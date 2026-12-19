@@ -68,6 +68,7 @@ New docs follow `../frameworks/knowledge/schemas/_system.md`. Topics marked *leg
 | [github-copilot/](github-copilot/index.md) | Which VS Code harness reads which instruction, skill and agent files; *legacy:* Copilot CLI internals and setup notes | 1 reference + 2 legacy |
 | [grpc/](grpc/index.md) | Deadlines, cancellation, retries and status codes (reliability); load balancing and name resolution on Kubernetes (operations); *legacy:* stale-connection keepalive deep dive | 2 subtopics + 1 legacy |
 | [nodejs/](nodejs/index.md) | Structuring a Node.js service in TypeScript with Express 5 and several business areas (layout and boundary checks, transports, outbox messaging, configuration, day-one steps); *legacy:* nvm, corepack, pnpm and yarn architecture | 1 subtopic + 1 legacy |
+| [webgpu/](webgpu/index.md) | WebGPU and WGSL from the W3C Candidate Recommendation Drafts of November 2026: the adapter, device and queue model, validation and device loss, resources and pipelines, WGSL types and memory layout, compute shaders, performance, browser and runtime support, and how it differs from WebGL 2 | topic index |
 
 ## References
 - `../frameworks/knowledge/index.md` — the framework that governs this folder.

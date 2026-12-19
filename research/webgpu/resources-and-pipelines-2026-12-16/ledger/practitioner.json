@@ -1,0 +1,1059 @@
+{
+  "profile": "practitioner",
+  "question": "How experienced WebGPU users structure resources and pipelines in real code: a full triangle or textured-quad run (from webgpufundamentals.org) with the code and what it draws; grouping bind groups by update frequency (per frame, per material, per object) and dynamic offsets (toji.dev); when to prefer explicit layouts over layout: \"auto\"; uniform buffer updates with writeBuffer versus mapped staging buffers; one command encoder per frame and one submit per frame; canvas setup with the preferred format (navigator.gpu.getPreferredCanvasFormat()) and alphaMode: \"premultiplied\" for transparent pages; resizing the canvas.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://webgpufundamentals.org/webgpu/lessons/webgpu-fundamentals.html",
+      "cache": "cache/d2ecaa0962be.txt",
+      "fetched": "2026-12-16T08:37:12Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (textbook-style tutorial series, open-source lesson site); seed",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://toji.dev/webgpu-best-practices/bind-groups",
+      "cache": "cache/23c0653616ca.txt",
+      "fetched": "2026-12-16T08:37:16Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (personal blog; no saved page shows an originator or maintainer role); seed",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/GPUCanvasContext/configure",
+      "cache": "cache/9f7b000c9240.txt",
+      "fetched": "2026-12-16T08:37:16Z",
+      "tier": "A",
+      "rank": 3,
+      "rule": "developer.mozilla.org/en-US/docs/",
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://webgpufundamentals.org/webgpu/lessons/webgpu-optimization.html",
+      "cache": "cache/07fae3e2d42d.txt",
+      "fetched": "2026-12-16T08:40:10Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (textbook-style tutorial series, open-source lesson site)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://webgpufundamentals.org/webgpu/lessons/webgpu-transparency.html",
+      "cache": "cache/214073553912.txt",
+      "fetched": "2026-12-16T08:44:30Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (textbook-style tutorial series, open-source lesson site)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://codelabs.developers.google.com/your-first-webgpu-app?hl=en",
+      "cache": "cache/aa70eb70f8f0.txt",
+      "fetched": "2026-12-16T08:43:14Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (browser vendor's engineering tutorial, Google Codelabs; 3 or 4 fit, higher number taken)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API",
+      "cache": "cache/57c5e67d5d96.txt",
+      "fetched": "2026-12-16T08:24:41Z",
+      "tier": "A",
+      "rank": 3,
+      "rule": "developer.mozilla.org/en-US/docs/",
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The triangle example gets a \"webgpu\" context from the canvas, asks for the preferred canvas format, and configures the context with the device and that format; the page says the format is rgba8unorm or bgra8unorm and querying it makes things faster.",
+      "quote": "We ask the system what the preferred canvas format is. This will be either \"rgba8unorm\" or \"bgra8unorm\". It’s not really that important what it is but querying it will make things faster for the user’s system.",
+      "loc": {
+        "heading": "Drawing triangles to textures",
+        "lines": [
+          271,
+          274
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The triangle's vertex shader holds three hard-coded clip-space positions (top center, bottom left, bottom right) and picks one by vertex_index.",
+      "quote": "vec2f( 0.0, 0.5), // top center vec2f(-0.5, -0.5), // bottom left vec2f( 0.5, -0.5) // bottom right",
+      "loc": {
+        "heading": "Drawing triangles to textures",
+        "lines": [
+          291,
+          293
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The fragment shader returns 1, 0, 0, 1, so the triangle is drawn red.",
+      "quote": "The code returns 1, 0, 0, 1 which is red.",
+      "loc": {
+        "heading": "Drawing triangles to textures",
+        "lines": [
+          376,
+          376
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The triangle's render pipeline uses layout 'auto', which asks WebGPU to derive the data layout from the shaders; this example uses no data.",
+      "quote": "We set layout to 'auto' which means to ask WebGPU to derive the layout of data from the shaders. We’re not using any data though.",
+      "loc": {
+        "heading": "Drawing triangles to textures",
+        "lines": [
+          412,
+          414
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The render pass descriptor clears to a semi-dark gray with loadOp 'clear' and keeps the result with storeOp 'store'; its view is filled in at render time.",
+      "quote": "we set up a clear value of semi-dark gray, and a loadOp and storeOp. loadOp: 'clear' specifies to clear the texture to the clear value before drawing.",
+      "loc": {
+        "heading": "Drawing triangles to textures",
+        "lines": [
+          463,
+          466
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Each render() call takes a view of the canvas's current texture, creates one command encoder, records one render pass (setPipeline, draw(3)), finishes it and submits the single command buffer.",
+      "quote": "renderPassDescriptor.colorAttachments[0].view = context.getCurrentTexture().createView(); … const encoder = device.createCommandEncoder({ label: 'our encoder' });",
+      "loc": {
+        "heading": "Drawing triangles to textures",
+        "lines": [
+          477,
+          481
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "The render function ends the pass, finishes the encoder and submits the command buffer to the device queue.",
+      "quote": "pass.end(); const commandBuffer = encoder.finish(); device.queue.submit([commandBuffer]);",
+      "loc": {
+        "heading": "Drawing triangles to textures",
+        "lines": [
+          487,
+          490
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "What the triangle example uses at draw time: no textures, buffers or bind groups, only a pipeline, the two shaders and a render pass descriptor targeting the canvas texture.",
+      "quote": "We’ve got no textures, no buffers, no bindGroups but we do have a pipeline, a vertex and fragment shader, and a render pass descriptor that tells our shader to render to the canvas texture.",
+      "loc": {
+        "heading": "Drawing triangles to textures",
+        "lines": [
+          523,
+          525
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Calls like setPipeline and draw only add commands to a command buffer; they run when the command buffer is submitted to the queue.",
+      "quote": "all of these functions we called like setPipeline, and draw only add commands to a command buffer. They don’t actually execute the commands. The commands are executed when we submit the command buffer to the device queue.",
+      "loc": {
+        "heading": "Drawing triangles to textures",
+        "lines": [
+          531,
+          534
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "In the compute example the bind group's layout comes from pipeline.getBindGroupLayout(0), where 0 matches @group(0) and binding 0 matches @binding(0).",
+      "quote": "We get the layout for the bindGroup from the pipeline. Then we set up bindGroup entries. The 0 in pipeline.getBindGroupLayout(0) corresponds to the @group(0) in the shader.",
+      "loc": {
+        "heading": "Run computations on the GPU",
+        "lines": [
+          754,
+          756
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "A mappable buffer cannot also have STORAGE usage, so the example copies results into a separate MAP_READ buffer to read them.",
+      "quote": "WebGPU buffers that can be mapped in JavaScript can’t be used for much else. In other words, we can not map the buffer we just created above and if we try to add the flag to make it mappable, we’ll get an error that it is not compatible with usage STORAGE.",
+      "loc": {
+        "heading": "Run computations on the GPU",
+        "lines": [
+          723,
+          726
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "The ArrayBuffer from getMappedRange is valid only until unmap; afterwards its length is 0.",
+      "quote": "the ArrayBuffer returned by getMappedRange is only valid until we call unmap. After unmap, its length will be set to 0 and its data no longer accessible.",
+      "loc": {
+        "heading": "Run computations on the GPU",
+        "lines": [
+          809,
+          811
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "Simple resizing: a ResizeObserver sets canvas.width/height from contentBoxSize, clamped between 1 and device.limits.maxTextureDimension2D, then re-renders.",
+      "quote": "canvas.width = Math.max(1, Math.min(width, device.limits.maxTextureDimension2D));",
+      "loc": {
+        "heading": "Simple Canvas Resizing",
+        "lines": [
+          872,
+          872
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "The size is clamped because too large a size makes WebGPU report a texture that is too large, and a zero size also causes errors.",
+      "quote": "We need to limit the size of the canvas to the largest size our device supports otherwise WebGPU will start generating errors that we tried to make a texture that is too large. We also need to make sure it doesn’t go to zero or again we’ll get errors.",
+      "loc": {
+        "heading": "Simple Canvas Resizing",
+        "lines": [
+          881,
+          884
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "After resizing, the next context.getCurrentTexture() in render returns a texture of the new size, so nothing else is needed; this simple version ignores zoom and high-resolution displays.",
+      "quote": "The new size texture is created when we call context.getCurrentTexture() inside render so there’s nothing left to do.",
+      "loc": {
+        "heading": "Simple Canvas Resizing",
+        "lines": [
+          892,
+          893
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "The simple resizing code does not handle zoom or high-resolution displays; the page points to a separate resizing article for those.",
+      "quote": "The code above does not handle responding to zoom which may change the resolution of the canvas. It also doesn’t deal with higher resolutions for high-res displays.",
+      "loc": {
+        "heading": "Simple Canvas Resizing",
+        "lines": [
+          897,
+          899
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "Bind groups made with layout 'auto' cannot be shared across pipelines; the site's examples mostly never share a bind group between pipelines.",
+      "quote": "layout: 'auto' is convenient but it’s impossible to share bind groups across pipelines using layout: 'auto'.",
+      "loc": {
+        "heading": "Simple Canvas Resizing",
+        "lines": [
+          1010,
+          1011
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "A bind group fixes which resources it points at, but their contents can still be updated and the shader sees the changes: bind groups are not snapshots.",
+      "quote": "From this point on the resources that the bind group points at cannot be changed, but the resources themselves can still have their contents updated, and those changes will be reflected in the shader. In other words: Bind groups do not create snapshots of the resources.",
+      "loc": {
+        "heading": "Resources and Bind Groups",
+        "lines": [
+          240,
+          240
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "When recording, buffers should be updated with the latest uniform values and the bind group set before the draw or dispatch call; the example writes with queue.writeBuffer, then encodes and submits once.",
+      "quote": "when recording a command buffer, the buffers should be updated with the latest uniform values and the bind group should be set prior to one of the draw*() or dispatch*() methods being called",
+      "loc": {
+        "heading": "Setting Bind Groups and Pipelines",
+        "lines": [
+          244,
+          244
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "setBindGroup must be called for each @group in the pipeline layout; a missing or incompatible bind group makes draw() or dispatchWorkgroups() fail.",
+      "quote": "setBindGroup() must be called once for each @group present in the shader/pipeline layout. If no bind group was set or the bind group given doesn’t use the corresponding bind group layout in the pipeline’s pipeline layout, then the call to draw() or dispatchWorkgroups() will fail.",
+      "loc": {
+        "heading": "Setting Bind Groups and Pipelines",
+        "lines": [
+          269,
+          269
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "Layouts generated by layout: 'auto', and bind groups made from them, work only with the pipeline that generated them.",
+      "quote": "The bind group layouts it produces (and thus and bind groups created with them) can only be used with the pipeline that generated the layout.",
+      "loc": {
+        "heading": "The downside of layout: 'auto'",
+        "lines": [
+          313,
+          313
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "With layout: 'auto', a binding the shader does not statically use is left out of the generated layout, so a bind group that includes it fails.",
+      "quote": "the globalState uniform was never statically used in the shader body, so during pipeline creation it was omitted by the automatic layout creation.",
+      "loc": {
+        "heading": "Hard to predict",
+        "lines": [
+          432,
+          432
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "layout: 'auto' fits pipelines with unique resource needs (some compute or post-processing passes); when several pipelines need the same data or data of the same structure, explicit pipeline layouts should be preferred.",
+      "quote": "any time you have multiple pipelines that need the same data, or at least data that fits the same structure, you should always prefer to use explicitly defined pipeline layouts.",
+      "loc": {
+        "heading": "Use sparingly",
+        "lines": [
+          440,
+          442
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "Explicit pipeline layouts let one bind group be reused across pipelines, so it is set once for several draws.",
+      "quote": "Explicit pipeline layouts allow for bind groups to be re-used between pipelines, which can be a big win for efficiency.",
+      "loc": {
+        "heading": "Bind Group reuse",
+        "lines": [
+          446,
+          446
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "Resources are split into bind groups by how often they change: camera uniforms (whole pass), material properties (semi-frequent), model matrix (every draw).",
+      "quote": "We can split the resources into groups based on the frequency of how often they need to change. The camera uniforms don’t change for the entirety of the render pass, so they can be in their own bind group. Material properties change semi-frequently, but not for every mesh, so they can go into separate bind group. And finally, the model matrix is different for every draw call, so it belongs in yet another bind group.",
+      "loc": {
+        "heading": "Grouping resources based on frequency of change",
+        "lines": [
+          573,
+          573
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "The render loop sets the camera group once, the material group once per material, and the mesh group per draw: state is set as rarely as possible and split by change frequency.",
+      "quote": "Set state as infrequently as possible, and break state up based on how frequently it changes.",
+      "loc": {
+        "heading": "Grouping resources based on frequency of change",
+        "lines": [
+          733,
+          733
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "Many implementations allow 4 bind groups at a time (limits.maxBindGroups); a Per Frame / Per Material / Per Draw split is common.",
+      "quote": "Note that many WebGPU implementations will be limited to 4 bind groups at a time (check limits.maxBindGroups on the GPUAdapter to determine the system’s actual limit, and pass the desired count in when calling requestDevice() to raise the limit in your own application.) This should be enough for most cases, though. The separation of bind groups into “Per Frame/Per Material/Per Draw” state as seen above is quite common.",
+      "loc": {
+        "heading": "Grouping resources based on frequency of change",
+        "lines": [
+          735,
+          735
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "The API does not care about group order, but for native-API performance @group(0) should hold the least frequently changing data and higher indices progressively more frequent data.",
+      "quote": "you should prefer to have @group(0) contain the values that change least frequently between draw/dispatch calls, and each subsequent @group index contain data that changes at progressively higher frequencies.",
+      "loc": {
+        "heading": "Group indices matter",
+        "lines": [
+          739,
+          739
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "A pipeline can reuse a pipeline layout that includes a group its shader does not reference, but a bind group must still be set for every layout at draw time.",
+      "quote": "Please note, however, that at draw time you will still need to set a bind group for every bind group layout in the pipeline layout, whether the shader used it or not.",
+      "loc": {
+        "heading": "Reusing pipeline layouts",
+        "lines": [
+          792,
+          792
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "The page's review: explicit bind group and pipeline layouts are usually right except in trivial apps; 'auto' is for one-off pipelines that share little state.",
+      "quote": "explicitly setting up your own bind group layouts and pipeline layouts is usually the right choice for anything other than the most trivial applications, and layout: 'auto' should be reserved for one-off pipelines that share little to no state with the rest of the app.",
+      "loc": {
+        "heading": "Have fun, and make cool stuff!",
+        "lines": [
+          814,
+          814
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "alphaMode 'opaque' is the default: alpha is ignored and cleared to 1.0 when the texture is displayed or used as an image source.",
+      "quote": "opaque: Alpha values are ignored — if a texture is not already opaque, the alpha channel is cleared to 1.0 when it is used as an image source or displayed to the screen. This is the default value.",
+      "loc": {
+        "heading": "Parameters",
+        "lines": [
+          315,
+          315
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "alphaMode 'premultiplied' means color values are premultiplied by alpha, e.g. 100% red at 50% alpha is [0.5, 0, 0, 0.5].",
+      "quote": "premultiplied: Color values are premultiplied by their alpha value. For example, 100% red at 50% alpha is [0.5, 0, 0, 0.5].",
+      "loc": {
+        "heading": "Parameters",
+        "lines": [
+          317,
+          317
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "The canvas format can be bgra8unorm, rgba8unorm or rgba16float; using getPreferredCanvasFormat() is recommended because another format may cost extra texture copies on some platforms.",
+      "quote": "This can be bgra8unorm, rgba8unorm, or rgba16float. The optimal canvas texture format for the current system can be returned by GPU.getPreferredCanvasFormat(). Using this is recommended — if you don't use the preferred format when configuring the canvas context, you may incur additional overhead, such as additional texture copies, depending on the platform.",
+      "loc": {
+        "heading": "Parameters",
+        "lines": [
+          329,
+          329
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "RENDER_ATTACHMENT is the default canvas texture usage, but it is not added automatically when usage is set explicitly.",
+      "quote": "GPUTextureUsage.RENDER_ATTACHMENT is the default usage, but note that it is not automatically included if a different value is explicitly set; in such cases you need to include it in addition.",
+      "loc": {
+        "heading": "Parameters",
+        "lines": [
+          355,
+          355
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "MDN's basic usage example configures the context with the device, the preferred canvas format and alphaMode \"premultiplied\".",
+      "quote": "context.configure({ device, format: navigator.gpu.getPreferredCanvasFormat(), alphaMode: \"premultiplied\", });",
+      "loc": {
+        "heading": "Basic usage",
+        "lines": [
+          386,
+          390
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "The site's usual (unoptimized) structure: at init, one uniform buffer and one bind group per object; at render, one encoder and pass, per-object uniform copy, bind and draw, then end, finish and submit.",
+      "quote": "start an encoder and render pass … end the render pass, finish the encoder, submit the command buffer",
+      "loc": {
+        "heading": "WebGPU Speed and Optimization",
+        "lines": [
+          54,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "The author says most WebGPU examples draw a few hundred things and usually do not need these optimizations.",
+      "quote": "To be clear, IMO, you don’t usually need to go this far. Most of the examples around the net using WebGPU draw a couple of hundred things and so really wouldn’t benefit from these optimizations.",
+      "loc": {
+        "heading": "WebGPU Speed and Optimization",
+        "lines": [
+          32,
+          36
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "For data written once, creating the buffer with mappedAtCreation: true is slightly faster and removes the need for COPY_DST, assuming the data is not later changed by writeBuffer or copies.",
+      "quote": "when you create a buffer you can pass in mappedAtCreation: true. This has 2 benefits. It’s slightly faster to put the data into the new buffer You don’t have to add GPUBufferUsage.COPY_DST to the buffer’s usage. This assumes you’re not going to change the data later via writeBuffer nor one of the copy to buffer functions.",
+      "loc": {
+        "heading": "Optimization: Mapped On Creation",
+        "lines": [
+          924,
+          932
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "Uniforms are split into a shared (global) buffer and per-object buffers; the global buffer is written once per frame outside the per-object loop.",
+      "quote": "Then, at render time, we update the global uniform buffer just once, outside the loop of rendering our objects.",
+      "loc": {
+        "heading": "Optimization: Split uniform buffers (shared, material, per model)",
+        "lines": [
+          1331,
+          1332
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "Instead of one writeBuffer per object (8000 calls for 8000 objects), one large uniform buffer with a per-object region is filled in one typed array and uploaded with a single writeBuffer call.",
+      "quote": "Instead, we could make one larger uniform buffer. We can then setup the bind group for each object to use it’s own portion of the larger buffer. At render time, we can update all the values for all of the objects in one large typed array and make just one call to device.queue.writeBuffer which should be faster.",
+      "loc": {
+        "heading": "Optimization: Use One large Uniform Buffer with buffer offsets",
+        "lines": [
+          1683,
+          1687
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "Uniform buffer offsets have a minimum alignment that defaults to 256 bytes, so each object's region is rounded up to device.limits.minUniformBufferOffsetAlignment.",
+      "quote": "Uniform buffer offsets have a minimum alignment which defaults to 256 bytes so we’ll round up the size we need per object to 256 bytes.",
+      "loc": {
+        "heading": "Optimization: Use One large Uniform Buffer with buffer offsets",
+        "lines": [
+          1689,
+          1691
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "writeBuffer copies the typed array to the GPU process and then into the GPU buffer; writing into a mapped buffer and issuing copyBufferToBuffer to the uniform buffer saves one copy.",
+      "quote": "When we call device.queue.writeBuffer, what happens is, WebGPU makes a copy of the data in the typed array. It copies that data to the GPU process (a separate process that talks to the GPU for security). In the GPU process that data is then copied to the GPU Buffer. We can skip one of those copies by using mapped buffers instead.",
+      "loc": {
+        "heading": "Optimization: Use Mapped Buffers",
+        "lines": [
+          1826,
+          1831
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "Because mapping is asynchronous, the example keeps a pool of already-mapped transfer buffers (MAP_WRITE | COPY_SRC, created with mappedAtCreation) and never waits for a map.",
+      "quote": "WebGPU mapping happens asynchronously so rather then map a buffer and wait for it to be ready, we’ll keep an array of already mapped buffers. Each frame, we either get an already mapped buffer or create a new one that is already mapped.",
+      "loc": {
+        "heading": "Optimization: Use Mapped Buffers",
+        "lines": [
+          1836,
+          1838
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S4",
+      "summary": "The transfer buffers in the pool are created with MAP_WRITE and COPY_SRC usage and mappedAtCreation: true.",
+      "quote": "usage: GPUBufferUsage.MAP_WRITE | GPUBufferUsage.COPY_SRC, mappedAtCreation: true,",
+      "loc": {
+        "heading": "Optimization: Use Mapped Buffers",
+        "lines": [
+          1851,
+          1852
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "The copyBufferToBuffer from the transfer buffer is encoded before the render pass in the same encoder, since it is a command that runs only at submit.",
+      "quote": "In this case though, our copy actually is a command so we have to encode it before the draw commands.",
+      "loc": {
+        "heading": "Optimization: Use Mapped Buffers",
+        "lines": [
+          1918,
+          1919
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "Right after submit the transfer buffer is mapped again with mapAsync(GPUMapMode.WRITE) and returned to the pool when the promise resolves; the author measured about 15000 objects at 75fps, about 87% more than the start.",
+      "quote": "Finally, as soon as we’ve submitted the command buffer we map the buffer again. Mapping is asynchronous so when it’s finally ready we’ll add it back to the list of already mapped buffers.",
+      "loc": {
+        "heading": "Optimization: Use Mapped Buffers",
+        "lines": [
+          1999,
+          2001
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "WebGPU cannot update a buffer the GPU is using; writing it right after submit would make WebGPU wait for the GPU, which is why double buffering can help.",
+      "quote": "This comes up as a possible optimization because WebGPU can not update a buffer that is currently in use.",
+      "loc": {
+        "heading": "Double buffer the large uniform buffer",
+        "lines": [
+          2025,
+          2026
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "A uniform buffer cannot be mapped directly in WebGPU version 1, hence the transfer buffer and copy.",
+      "quote": "It would be much nicer if we could directly map the uniform buffer and avoid the copy. Unfortunately, that ability is not available in WebGPU version 1",
+      "loc": {
+        "heading": "Directly map the uniform buffer",
+        "lines": [
+          2076,
+          2077
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "A WebGPU canvas is opaque by default (alpha ignored); to let the page show through, configure it with alphaMode 'premultiplied'.",
+      "quote": "By default a WebGPU canvas is opaque. Its alpha channel is ignored. To make it not ignored we have to set its alphaMode to 'premultiplied' when we call configure. The default is 'opaque'",
+      "loc": {
+        "heading": "Canvas alphaMode",
+        "lines": [
+          37,
+          39
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "With 'premultiplied', colors written to the canvas must already be multiplied by alpha.",
+      "quote": "It means, the colors you put in the canvas must have their color values already multiplied by the alpha value.",
+      "loc": {
+        "heading": "Canvas alphaMode",
+        "lines": [
+          47,
+          49
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "Clearing to 1, 0, 0, 0.01 is an illegal (not premultiplied) color: with alpha 0.01 no color channel may exceed 0.01.",
+      "quote": "The color of our canvas is 1, 0, 0, 0.01 but that is not a premultiplied color. “premultiplied” means the colors we put in the canvas must already be multiplied by the alpha value. Given an alpha value of 0.01, no other value should be greater than 0.01.",
+      "loc": {
+        "heading": "Canvas alphaMode",
+        "lines": [
+          183,
+          187
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "How an illegal color displays is undefined and browser-dependent.",
+      "quote": "Because the example 1, 0, 0, 0.01 is an illegal color, how it is displayed is undefined. It’s up to the browser what happens with illegal colors so don’t use illegal colors and expect the same results across devices.",
+      "loc": {
+        "heading": "Canvas alphaMode",
+        "lines": [
+          196,
+          199
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S5",
+      "summary": "Premultiplying can be done in the shader by returning color.rgb * color.a with color.a, or by copyExternalImageToTexture with premultipliedAlpha: true.",
+      "quote": "return vec4f(color.rgb * color.a, color.a)`;",
+      "loc": {
+        "heading": "Canvas alphaMode",
+        "lines": [
+          214,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S5",
+      "summary": "However the colors are produced, they must end up premultiplied in the canvas when alphaMode 'premultiplied' is used.",
+      "quote": "What’s important is that the colors in the canvas, one way or another, end up premultiplied if we’re using alphaMode: 'premultiplied'",
+      "loc": {
+        "heading": "Canvas alphaMode",
+        "lines": [
+          240,
+          242
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "Devices perform best with different texture formats; not using the preferred format may cause extra memory copies before display.",
+      "quote": "Different types of devices perform best when using different texture formats, and if you don't use the device's preferred format it may cause extra memory copies to happen behind the scenes before the image can be displayed as part of the page.",
+      "loc": {
+        "heading": "Configure the Canvas",
+        "lines": [
+          218,
+          218
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "Canvas configuration is separate from device creation, so one device can render to any number of canvases.",
+      "quote": "because canvas configuration is separate from device creation you can have any number of canvases that are all being rendered by a single device!",
+      "loc": {
+        "heading": "Configure the Canvas",
+        "lines": [
+          222,
+          222
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S6",
+      "summary": "A submitted command buffer cannot be reused; more work needs a new one, so finish() and submit() are often written as one line.",
+      "quote": "Once you submit a command buffer, it cannot be used again, so there's no need to hold on to it. If you want to submit more commands, you need to build another command buffer.",
+      "loc": {
+        "heading": "Clear the Canvas",
+        "lines": [
+          282,
+          282
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "After submit, returning control to the browser displays the current texture; each new update needs a new command buffer and a new getCurrentTexture() call.",
+      "quote": "If you want to update the canvas contents again after that, you need to record and submit a new command buffer, calling context.getCurrentTexture() again to get a new texture for a render pass.",
+      "loc": {
+        "heading": "Clear the Canvas",
+        "lines": [
+          289,
+          289
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S6",
+      "summary": "Once writeBuffer returns, the data has been copied, so the source TypedArray can be reused for the next upload.",
+      "quote": "once you call writeBuffer(), you don't have to preserve the contents of the source TypedArray any more. At that point, the contents have been copied and the GPU buffer is guaranteed to receive the data as it was at the time the call is made.",
+      "loc": {
+        "heading": "Use the ping-pong buffer pattern",
+        "lines": [
+          1355,
+          1355
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S6",
+      "summary": "Each update in the codelab's loop creates one encoder, records the pass, and submits once; the loop is driven by setInterval at 200 ms rather than requestAnimationFrame to slow the simulation.",
+      "quote": "// End the render pass and submit the command buffer pass.end(); device.queue.submit([encoder.finish()]);",
+      "loc": {
+        "heading": "Set up a render loop",
+        "lines": [
+          1426,
+          1428
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S6",
+      "summary": "layout: \"auto\" with getBindGroupLayout() works with a single pipeline; when several pipelines share resources the layout must be created explicitly and given to the bind group and the pipelines.",
+      "quote": "That approach works well when you only use a single pipeline, but if you have multiple pipelines that want to share resources, you need to create the layout explicitly, and then provide it to both the bind group and pipelines.",
+      "loc": {
+        "heading": "Use Bind Group and Pipeline Layouts",
+        "lines": [
+          1595,
+          1595
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S6",
+      "summary": "An explicit layout should describe every resource in the bind group, including ones a given pipeline does not use (the render pipeline ignores the second storage buffer).",
+      "quote": "You want to create a layout that describes all of the resources that are present in the bind group, not just the ones used by a specific pipeline.",
+      "loc": {
+        "heading": "Use Bind Group and Pipeline Layouts",
+        "lines": [
+          1597,
+          1597
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S6",
+      "summary": "A pipeline layout lists bind group layouts in @group order and can be shared by several pipelines.",
+      "quote": "A pipeline layout is a list of bind group layouts (in this case, you have one) that one or more pipelines use. The order of the bind group layouts in the array needs to correspond with the @group attributes in the shaders.",
+      "loc": {
+        "heading": "Use Bind Group and Pipeline Layouts",
+        "lines": [
+          1682,
+          1682
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S6",
+      "summary": "Compute and render passes go in the same command encoder; the compute pass is recorded first so the render pass uses its latest results.",
+      "quote": "Compute and render work can both happen in the same command encoder",
+      "loc": {
+        "heading": "Compute passes",
+        "lines": [
+          1727,
+          1727
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S6",
+      "summary": "The compute pass runs before the render pass so rendering uses the newest results, and the step counter is bumped between passes to swap the ping-pong buffers.",
+      "quote": "You want to do the compute pass before the render pass because it allows the render pass to immediately use the latest results from the compute pass.",
+      "loc": {
+        "heading": "Compute passes",
+        "lines": [
+          1750,
+          1750
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S7",
+      "summary": "MDN's app structure for a pass: create a command encoder, a pass encoder, issue commands, finish into a command buffer, submit through the device queue.",
+      "quote": "Create a command encoder that can encode a set of commands to be passed to the GPU to execute. … Submit the command buffer to the GPU via the logical device's command queue.",
+      "loc": {
+        "heading": "Pipelines and shaders: WebGPU app structure",
+        "lines": [
+          432,
+          440
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S7",
+      "summary": "MDN's basic render demo draws a triangle on a canvas with a solid blue background (cleared to r 0, g 0.5, b 1).",
+      "quote": "In our basic render demo we give a <canvas> element a solid blue background and draw a triangle onto it.",
+      "loc": {
+        "heading": "Basic render pipeline",
+        "lines": [
+          446,
+          446
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S7",
+      "summary": "MDN configures the canvas context with the device, the texture format and the alpha mode used for semi-transparent textures.",
+      "quote": "passing it an options object containing the GPUDevice that the rendering information will come from, the format the textures will have, and the alpha mode to use when rendering semi-transparent textures.",
+      "loc": {
+        "heading": "Get and configure the canvas context",
+        "lines": [
+          492,
+          492
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S7",
+      "summary": "MDN calls getPreferredCanvasFormat() the best practice, choosing bgra8unorm or rgba8unorm for the device.",
+      "quote": "The best practice for determining the texture format is to use the GPU.getPreferredCanvasFormat() method; this selects the most efficient format (either bgra8unorm or rgba8unorm) for the user's device.",
+      "loc": {
+        "heading": "Get and configure the canvas context",
+        "lines": [
+          506,
+          506
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S7",
+      "summary": "MDN uses writeBuffer instead of a mapping operation for vertex data and says the browser works out the most efficient way to write it.",
+      "quote": "However, in this case we are going to use the handy GPUQueue.writeBuffer() convenience method, which takes as its parameters the buffer to write to, the data source to write from, an offset value for each, and the size of data to write (we've specified the whole length of the array). The browser then works out the most efficient way to handle writing the data.",
+      "loc": {
+        "heading": "Create a buffer and write our triangle data into it",
+        "lines": [
+          530,
+          530
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S7",
+      "summary": "MDN says in more complex apps the layout is a GPUPipelineLayout, which lets the GPU plan the pipeline efficiently ahead of time; 'auto' generates an implicit bind group layout from the shader's bindings.",
+      "quote": "In more complex apps, this would take the form of a GPUPipelineLayout object, created using GPUDevice.createPipelineLayout() (you can see an example in our Basic compute pipeline), which allows the GPU to figure out how to run the pipeline most efficiently ahead of time. However, we are specifying the auto value, which will cause the pipeline to generate an implicit bind group layout based on any bindings defined in the shader code.",
+      "loc": {
+        "heading": "Define and create the render pipeline",
+        "lines": [
+          567,
+          567
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Is writeBuffer the most efficient upload path?",
+      "facts": [
+        "F70",
+        "F42",
+        "F59"
+      ],
+      "note": "MDN says the browser picks the most efficient way; webgpufundamentals says writeBuffer makes an extra copy that mapped transfer buffers avoid."
+    },
+    {
+      "id": "X2",
+      "topic": "Why prefer an explicit pipeline layout over 'auto'?",
+      "facts": [
+        "F71",
+        "F21",
+        "F24",
+        "F61"
+      ],
+      "note": "MDN gives ahead-of-time efficiency as the reason; toji.dev and the codelab give sharing bind groups across pipelines."
+    },
+    {
+      "id": "X3",
+      "topic": "When is layout 'auto' safe?",
+      "facts": [
+        "F61",
+        "F22",
+        "F23"
+      ],
+      "note": "The codelab says auto works well with a single pipeline; toji.dev adds that unused bindings are dropped from the auto layout even then."
+    },
+    {
+      "id": "X4",
+      "topic": "Which formats does the canvas take?",
+      "facts": [
+        "F1",
+        "F69",
+        "F33"
+      ],
+      "note": "Two pages give the preferred format as rgba8unorm or bgra8unorm; MDN configure also allows rgba16float as a configured format."
+    }
+  ]
+}

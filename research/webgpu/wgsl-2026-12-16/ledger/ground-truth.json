@@ -1,0 +1,2017 @@
+{
+  "profile": "ground-truth",
+  "question": "From the WGSL spec only (W3C Candidate Recommendation Draft, 28 November 2026), by section, the exact rules and values: (a) alignment and size table, roundUp, array stride, member offset, @align and @size; (b) uniform versus storage layout constraints and uniform_buffer_standard_layout; (c) which types may appear in which address space (atomics, runtime-sized arrays, bool, f16); (d) automatic conversion of abstract types and that concrete types never convert implicitly; (e) recursion, const/override/let/var, shader-creation vs pipeline-creation errors, run-time out-of-bounds and integer division by zero; (f) built-in values with stage, direction and type, built-in function categories, @const, derivative_uniformity; (g) entry-point rules, @workgroup_size, interface matching via @location.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.w3.org/TR/WGSL/",
+      "cache": "cache/95be865bb5de.txt",
+      "fetched": "2026-12-16T08:24:49Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "w3.org/TR/",
+      "rank_basis": "tier A: w3.org/TR/",
+      "seed": true,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "roundUp(k, n) is defined for positive integers as the ceiling of n divided by k, times k.",
+      "quote": "The roundUp function is defined for positive integers k and n as: roundUp(k, n) = ⌈n ÷ k⌉ × k",
+      "loc": {
+        "heading": "1.3. Mathematical Terms and Notation",
+        "lines": [
+          1348,
+          1350
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "StrideOf(A) is the byte distance between consecutive array elements: the element size rounded up to the element alignment, for both fixed-size and runtime-sized arrays.",
+      "quote": "StrideOf(A) is the element stride of A, defined as the number of bytes from the start of one array element to the start of the next element. It equals the size of the array’s element type, rounded up to the alignment of the element type: StrideOf(array<E, N>) = roundUp(AlignOf(E), SizeOf(E)) StrideOf(array<E>) = roundUp(AlignOf(E), SizeOf(E))",
+      "loc": {
+        "heading": "14.4. Memory Layout",
+        "lines": [
+          15076,
+          15082
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "A type's alignment must evenly divide the starting byte address of a value of that type; every alignment is a power of two.",
+      "quote": "a type’s alignment must evenly divide the byte address of the starting memory location of a value of that type. … Note: Each alignment value is always a power of two, by construction.",
+      "loc": {
+        "heading": "14.4.1. Alignment and Size",
+        "lines": [
+          15113,
+          15121
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Byte-size is the number of contiguous bytes reserved for the type and may include non-addressable trailing padding.",
+      "quote": "The byte-size of a type or structure member is the number of contiguous bytes reserved in host-shareable memory for the purpose of storing a value of the type or structure member. The size may include non-addressable padding at the end of the type.",
+      "loc": {
+        "heading": "14.4.1. Alignment and Size",
+        "lines": [
+          15123,
+          15126
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Table rows: bool size 4 (alignment 'See Note', 4); i32, u32, f32 align 4 size 4; f16 align 2 size 2.",
+      "quote": "bool See Note. 4 4 i32, u32, or f32 4 4 f16 2 2",
+      "loc": {
+        "heading": "14.4.1. Alignment and Size",
+        "lines": [
+          15141,
+          15159
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Table rows: atomic<T> align 4 size 4; vec2 of 32-bit scalars align 8 size 8; vec2<f16> align 4 size 4.",
+      "quote": "atomic<T> 4 4 vec2<T>, T is bool, i32, u32, or f32 8 8 vec2<f16> 4 4",
+      "loc": {
+        "heading": "14.4.1. Alignment and Size",
+        "lines": [
+          15161,
+          15177
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Table rows: vec3 of 32-bit scalars align 16 size 12; vec3<f16> align 8 size 6.",
+      "quote": "vec3<T>, T is bool, i32, u32, or f32 16 12 vec3<f16> 8 6",
+      "loc": {
+        "heading": "14.4.1. Alignment and Size",
+        "lines": [
+          15179,
+          15189
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Table rows: vec4 of 32-bit scalars align 16 size 16; vec4<f16> align 8 size 8.",
+      "quote": "vec4<T>, T is bool, i32, u32, or f32 16 16 vec4<f16> 8 8",
+      "loc": {
+        "heading": "14.4.1. Alignment and Size",
+        "lines": [
+          15191,
+          15201
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Matrices are column-major: matCxR has the alignment of vecR and the size of array<vecR, C>.",
+      "quote": "matCxR (col-major) (General form) AlignOf(vecR) SizeOf(array<vecR, C>)",
+      "loc": {
+        "heading": "14.4.1. Alignment and Size",
+        "lines": [
+          15203,
+          15209
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Examples from the table: mat2x2<f32> align 8 size 16; mat2x2<f16> align 4 size 8; mat3x2<f32> align 8 size 24.",
+      "quote": "mat2x2<f32> 8 16 mat2x2<f16> 4 8 mat3x2<f32> 8 24",
+      "loc": {
+        "heading": "14.4.1. Alignment and Size",
+        "lines": [
+          15211,
+          15227
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "mat2x3<f32> align 16 size 32 (columns padded to 16 bytes); mat2x3<f16> align 8 size 16.",
+      "quote": "mat2x3<f32> 16 32 mat2x3<f16> 8 16",
+      "loc": {
+        "heading": "14.4.1. Alignment and Size",
+        "lines": [
+          15247,
+          15257
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "mat3x3<f32> align 16 size 48; mat3x3<f16> align 8 size 24.",
+      "quote": "mat3x3<f32> 16 48 mat3x3<f16> 8 24",
+      "loc": {
+        "heading": "14.4.1. Alignment and Size",
+        "lines": [
+          15259,
+          15269
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "mat4x4<f32> align 16 size 64; mat4x4<f16> align 8 size 32.",
+      "quote": "mat4x4<f32> 16 64 mat4x4<f16> 8 32",
+      "loc": {
+        "heading": "14.4.1. Alignment and Size",
+        "lines": [
+          15307,
+          15317
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "A structure's alignment is the largest member alignment; its size is the end of the last member rounded up to the structure alignment.",
+      "quote": "struct S with members M1...MN max(AlignOfMember(S,1), ... , AlignOfMember(S,N)) roundUp(AlignOf(S), justPastLastMember) where justPastLastMember = OffsetOfMember(S,N) + SizeOfMember(S,N)",
+      "loc": {
+        "heading": "14.4.1. Alignment and Size",
+        "lines": [
+          15319,
+          15325
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "Arrays have the element alignment; a fixed-size array's size is N times the stride, a runtime-sized array's size is the runtime element count times the stride.",
+      "quote": "array<E, N> AlignOf(E) N × roundUp(AlignOf(E), SizeOf(E)) array<E> AlignOf(E) NRuntime × roundUp(AlignOf(E),SizeOf(E)) where NRuntime is the runtime-determined number of elements of T",
+      "loc": {
+        "heading": "14.4.1. Alignment and Size",
+        "lines": [
+          15327,
+          15339
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "buffer<N> has size N and no alignment; buffer (runtime-sized) has the size of the attached GPUBuffer.",
+      "quote": "buffer<N> N/A N buffer N/A The size of the attached WebGPU GPUBuffer",
+      "loc": {
+        "heading": "14.4.1. Alignment and Size",
+        "lines": [
+          15341,
+          15351
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "bool is given 4-byte size and alignment so adjacent bools avoid data races, but bool is not host-shareable and its internal layout is unspecified.",
+      "quote": "Note: The bool type is not host-shareable. WGSL specifies that a bool value has a size and alignment of 4 bytes, but does not specify the internal layout of a bool value.",
+      "loc": {
+        "heading": "14.4.4. Internal Layout of Values",
+        "lines": [
+          15511,
+          15513
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "Member size is k with @size(k), else SizeOf(member type); member alignment is k with @align(k), else AlignOf(member type).",
+      "quote": "SizeOfMember(S, i) is k if the i’th member of S has attribute size(k). Otherwise, it is SizeOf(T) where T is the type of the member. AlignOfMember(S, i) is k if the i’th member of S has attribute align(k). Otherwise, it is AlignOf(T) where T is the type of the member.",
+      "loc": {
+        "heading": "14.4.2. Structure Member Layout",
+        "lines": [
+          15378,
+          15382
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "The first member is at offset 0; each later member is at the previous member's end rounded up to the member's alignment.",
+      "quote": "OffsetOfMember(S, 1) = 0 … For each member index i > 1: OffsetOfMember(S, i) = roundUp(AlignOfMember(S, i ), OffsetOfMember(S, i-1) + SizeOfMember(S, i-1))",
+      "loc": {
+        "heading": "14.4.2. Structure Member Layout",
+        "lines": [
+          15395,
+          15401
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "Worked example: in struct B a vec2<f32> at offset 0 is followed by 8 bytes of padding so the vec3<f32> lands at offset 16; B has align 16 size 160.",
+      "quote": "struct B { // align(16) size(160) a: vec2<f32>, // offset(0) align(8) size(8) … b: vec3<f32>, // offset(16) align(16) size(12)",
+      "loc": {
+        "heading": "14.4.2. Structure Member Layout",
+        "lines": [
+          15413,
+          15416
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "Worked example with @size: a trailing f32 given @size(16) grows struct A from size 24 to size 32.",
+      "quote": "struct A { // align(8) size(32) … @size(16) x: f32 // offset(16) align(4) size(16)",
+      "loc": {
+        "heading": "14.4.2. Structure Member Layout",
+        "lines": [
+          15433,
+          15437
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "Array example: array<vec3<f32>, 8> has alignment 16, stride roundUp(16,12) = 16 and size 128.",
+      "quote": "alignment is 16 = AlignOf(vec3<f32>) = 16 … element stride is 16 = roundUp(AlignOf(vec3<f32>), SizeOf(vec3<f32>)) … size is 128 = stride * number_of_elements = 16 * 8 … var bigger_stride: array<vec3<f32>, 8>;",
+      "loc": {
+        "heading": "14.4.3. Array Layout Examples",
+        "lines": [
+          15469,
+          15473
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "A runtime-sized array's element count is floor(effective buffer binding size / element stride).",
+      "quote": "If B is the effective buffer binding size for the binding on the … N_runtime = floor(B / element stride) = floor(B / 4)",
+      "loc": {
+        "heading": "14.4.3. Array Layout Examples",
+        "lines": [
+          15480,
+          15482
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "Numeric values in host-shared buffers are little-endian; a matrix column i sits at k + i × AlignOf(vecR<T>).",
+      "quote": "Note: The above rules imply that numeric values in host-shared buffers are stored in little-endian format.",
+      "loc": {
+        "heading": "14.4.4. Internal Layout of Values",
+        "lines": [
+          15579,
+          15580
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S1",
+      "summary": "Matrix column vector i is placed at byte offset k + i × AlignOf(vecR<T>).",
+      "quote": "When a value V of matrix type matCxR<T> is placed at byte offset k of a host-shared buffer, then: Column vector i of V is placed at byte offset k + i × AlignOf(vecR<T>)",
+      "loc": {
+        "heading": "14.4.4. Internal Layout of Values",
+        "lines": [
+          15596,
+          15599
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S1",
+      "summary": "@align applies only to structure members; for address spaces other than uniform, n must be a multiple of RequiredAlignOf(T, AS).",
+      "quote": "Must only be applied to a member of a structure type. … If align(n) is applied to a member of S with type T, and S can be the store type for a variable in address space AS, where AS is not uniform, then n must satisfy: n = k × RequiredAlignOf(T,AS) for some positive integer k.",
+      "loc": {
+        "heading": "12.1. align",
+        "lines": [
+          12804,
+          12816
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S1",
+      "summary": "@align's parameter must be a const-expression of i32 or u32, positive, and a power of 2; it is satisfied only relative to the variable's base address.",
+      "quote": "An implementation will only satisfy the attribute relative to the base address of the variable. … Must be a const-expression that resolves to an i32 or u32. Must be positive. Must be a power of 2.",
+      "loc": {
+        "heading": "12.1. align",
+        "lines": [
+          12825,
+          12836
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S1",
+      "summary": "@size(n) reserves n bytes for a structure member; n must be at least SizeOf(T), the member type must have creation-fixed footprint, and n must be a positive i32/u32 const-expression.",
+      "quote": "Specifies the number of bytes reserved for a structure member. This number must be at least the byte-size of the type of the member: If size(n) is applied to a member with type T, then SizeOf(T) ≤ n. … Must only be applied to a member of a structure type. The member type must have creation-fixed footprint. Parameters Must be a const-expression that resolves to an i32 or u32. Must be positive.",
+      "loc": {
+        "heading": "12.13. size",
+        "lines": [
+          13118,
+          13133
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S1",
+      "summary": "Every address space except uniform uses the storage constraints; all structures and arrays reachable from a variable must obey them, and a violation is a shader-creation error.",
+      "quote": "All address spaces except uniform have the same constraints as the storage address space. All structure and array types directly or indirectly referenced by a variable must obey the constraints of the variable’s address space. Violations of an address space constraint results in a shader-creation error.",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15617,
+          15622
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S1",
+      "summary": "RequiredAlignOf(S, C) has two columns: one when uniform_buffer_standard_layout is supported or C is not uniform, one when it is not supported and C is uniform.",
+      "quote": "RequiredAlignOf(S, C), uniform_buffer_standard_layout is supported or C is not uniform RequiredAlignOf(S, C), uniform_buffer_standard_layout is not supported and C is uniform",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15633,
+          15643
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S1",
+      "summary": "Scalars, atomics, vectors and matrices have RequiredAlignOf equal to AlignOf in both columns.",
+      "quote": "bool, i32, u32, f32, or f16 AlignOf(S) AlignOf(S) atomic<T> AlignOf(S) AlignOf(S) vecN<T> AlignOf(S) AlignOf(S)",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15645,
+          15661
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S1",
+      "summary": "Without uniform_buffer_standard_layout, fixed-size arrays in uniform need alignment roundUp(16, AlignOf(S)).",
+      "quote": "array<T, N> AlignOf(S) roundUp(16, AlignOf(S))",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15669,
+          15673
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S1",
+      "summary": "Runtime-sized arrays are disallowed in uniform except as the result of a buffer_view built-in function.",
+      "quote": "array<T> AlignOf(S) Disallowed if C is uniform except as the result of a buffer_view built-in function roundUp(16, AlignOf(S)) Disallowed except as the result of a buffer_view built-in function",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15675,
+          15685
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S1",
+      "summary": "Without uniform_buffer_standard_layout, structures in uniform need alignment roundUp(16, AlignOf(S)).",
+      "quote": "struct S AlignOf(S) roundUp(16, AlignOf(S))",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15687,
+          15691
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S1",
+      "summary": "Every member offset must be a multiple of RequiredAlignOf(T, C) of the member type in the variable's address space.",
+      "quote": "Structure members of type T must have a byte offset from the start of the structure that is a multiple of the RequiredAlignOf(T, C) for the address space C: OffsetOfMember(S, i) = k × RequiredAlignOf(T, C)",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15693,
+          15697
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S1",
+      "summary": "Every array stride must be a positive multiple of RequiredAlignOf(T, C) of the element type.",
+      "quote": "Arrays of element type T must have an element stride that is a multiple of the RequiredAlignOf(T, C) for the address space C: StrideOf(array<T, N>) = k × RequiredAlignOf(T, C) StrideOf(array<T>) = k × RequiredAlignOf(T, C) Where k is a positive integer",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15701,
+          15708
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S1",
+      "summary": "Only when uniform_buffer_standard_layout is not supported: uniform array strides must be multiples of 16, and a member of structure type must be followed by at least roundUp(16, SizeOf(S)) bytes before the next member.",
+      "quote": "When uniform_buffer_standard_layout is not supported, the uniform address space requires that: Array elements are aligned to 16 byte boundaries. That is, StrideOf(array<T,N>) = 16 × k’ for some positive integer k'. If a structure member itself has a structure type S, then the number of bytes between the start of that member and the start of any following member must be at least roundUp(16, SizeOf(S)).",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15710,
+          15718
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S1",
+      "summary": "The spec presents @align and @size as the way to meet uniform layout rules, including mechanically translating GLSL std140 buffers.",
+      "quote": "Note: The following examples show how to use align and size attributes on structure members to satisfy layout requirements for uniform buffers. In particular, these techniques can be used mechanically transform a GLSL buffer with std140 layout to WGSL.",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15720,
+          15723
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S1",
+      "summary": "Uniform example: an f32 right after a one-f32 struct member is invalid (offset 4, needs 16); @align(16) on it makes it valid.",
+      "quote": "b: f32 // invalid: offset between a and b is 4 bytes, but must be at least 16 … @align(16) b: f32 // valid: offset between a and b is 16 bytes",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15732,
+          15738
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S1",
+      "summary": "Uniform example: array<f32,8> (stride 4) is invalid in uniform; wrapping the f32 in a struct member with @size(16) gives stride 16 and is valid.",
+      "quote": "a: array<f32,8> // stride 4 … Invalid, stride must be a multiple of 16 … @size(16) elem: f32 … a: array<wrapped_f32,8> // stride 16 … var<uniform> valid: big_stride; // Valid",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15745,
+          15756
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S1",
+      "summary": "The uniform_buffer_standard_layout language extension lets uniform buffers use the same layout constraints as other address spaces.",
+      "quote": "uniform_buffer_standard_layout Allow buffers in the uniform address space to use the same memory layout constraints as other address spaces.",
+      "loc": {
+        "heading": "4.1.2. Language Extensions",
+        "lines": [
+          3277,
+          3281
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S1",
+      "summary": "Host-shareable means concrete and one of: numeric scalar, numeric vector, matrix, atomic, fixed-size array with creation-fixed footprint and host-shareable element, runtime-sized array of host-shareable element, structure of host-shareable members, buffer type.",
+      "quote": "A type is host-shareable if it is both concrete and one of: a numeric scalar type a numeric vector type a matrix type an atomic type a fixed-size array type, if it has creation-fixed footprint and its element type is host-shareable a runtime-sized array type, if its element type is host-shareable a structure type, if all its members are host-shareable a buffer type",
+      "loc": {
+        "heading": "6.5.2. Host-shareable Types",
+        "lines": [
+          5348,
+          5364
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S1",
+      "summary": "A uniform buffer variable's store type must be host-shareable and constructible (or a fixed-size buffer) and meet the layout constraints.",
+      "quote": "A variable in the uniform address space is a uniform buffer variable. Its store type must be a host-shareable constructible type or a fixed-size buffer type, and must satisfy the address space layout constraints.",
+      "loc": {
+        "heading": "7.3. var Declarations",
+        "lines": [
+          7880,
+          7883
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S1",
+      "summary": "A storage buffer variable's store type must be host-shareable (not necessarily constructible) and meet the layout constraints; access mode read (default) or read_write.",
+      "quote": "A variable in the storage address space is a storage buffer variable. Its store type must be a host-shareable type and must satisfy the address space layout constraints. The variable may be declared with a read or read_write access mode; the default is read.",
+      "loc": {
+        "heading": "7.3. var Declarations",
+        "lines": [
+          7885,
+          7889
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S1",
+      "summary": "An immediate data variable must be host-shareable and constructible, excluding arrays and structures with array members; each entry point may statically access at most one.",
+      "quote": "A variable in the immediate address space is an immediate data variable. Its store type must be a host-shareable constructible type, excluding arrays and structures that contain array members. Each entry point must statically access at most one immediate data variable.",
+      "loc": {
+        "heading": "7.3. var Declarations",
+        "lines": [
+          7891,
+          7894
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S1",
+      "summary": "Only function and private variables may have an initializer; a private initializer must be a const- or override-expression.",
+      "quote": "Optionally has an initializer expression if the variable is in the private or function address spaces. If present, the initializer must evaluate to the variable’s store type. If present, the initializer for a private variable must be a const-expression or an override-expression. Variables in address spaces other than function or private must not have an initializer.",
+      "loc": {
+        "heading": "7.3. var Declarations",
+        "lines": [
+          7844,
+          7850
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S1",
+      "summary": "private, storage, uniform, workgroup and handle variables are module-scope only; function variables are function-scope only; handle must not be written and function is optional.",
+      "quote": "Variables in the private, storage, uniform, workgroup, and handle address spaces must only be declared in module scope, while variables in the function address space must only be declared in function scope. The address space must be specified for all address spaces except handle and function. The handle address space must not be specified. Specifying the function address space is optional.",
+      "loc": {
+        "heading": "7.3. var Declarations",
+        "lines": [
+          7866,
+          7873
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S1",
+      "summary": "Declaration table: var<uniform> is immutable, module scope, store type concrete constructible host-shareable or fixed-size buffer, no initializer.",
+      "quote": "var<uniform> Immutable Module Concrete constructible host-shareable or fixed-size buffer Disallowed",
+      "loc": {
+        "heading": "7. Variable and Value Declarations",
+        "lines": [
+          7548,
+          7556
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S1",
+      "summary": "Declaration table: var<workgroup> takes a concrete plain type with a fixed footprint (or fixed-size buffer) and no initializer; var<private> and var<function> take concrete constructible types.",
+      "quote": "var<workgroup>6,8 Mutable Module Concrete plain type with a fixed footprint or a fixed-size buffer9 Disallowed10 No var<private> Mutable Module Concrete constructible",
+      "loc": {
+        "heading": "7. Variable and Value Declarations",
+        "lines": [
+          7600,
+          7618
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S1",
+      "summary": "Declaration table notes: storage buffers with access other than read cannot be used in vertex shaders; atomics only in mutable storage buffers or workgroup variables.",
+      "quote": "Storage buffers and storage textures with an access mode other than read cannot be statically accessed in a vertex shader stage. See WebGPU createBindGroupLayout(). Atomic types can only appear in mutable storage buffers or workgroup variables.",
+      "loc": {
+        "heading": "7. Variable and Value Declarations",
+        "lines": [
+          7653,
+          7658
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S1",
+      "summary": "Workgroup variables can only be statically accessed in a compute shader stage.",
+      "quote": "Variables in the workgroup address space can only be statically accessed in a compute shader stage.",
+      "loc": {
+        "heading": "7. Variable and Value Declarations",
+        "lines": [
+          7665,
+          7666
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S1",
+      "summary": "Atomics may only be instantiated by workgroup variables or read_write storage buffers; atomic<vec2<u32>> must be in storage.",
+      "quote": "Atomic types may only be instantiated by variables in the workgroup address space or by storage buffer variables with a read_write access mode. If the store type is or contains atomic<vec2<u32>> then the variable must be in the storage address space.",
+      "loc": {
+        "heading": "6.2.8. Atomic Types",
+        "lines": [
+          4674,
+          4677
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S1",
+      "summary": "Atomics in workgroup have Workgroup memory scope; in storage, QueueFamily scope.",
+      "quote": "Atomic types in the workgroup address space have a memory scope of Workgroup, while those in the storage address space have a memory scope of QueueFamily.",
+      "loc": {
+        "heading": "6.2.8. Atomic Types",
+        "lines": [
+          4681,
+          4683
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S1",
+      "summary": "An expression must not evaluate to a runtime-sized array type.",
+      "quote": "An expression must not evaluate to a runtime-sized array type.",
+      "loc": {
+        "heading": "6.2.9. Array Types",
+        "lines": [
+          4721,
+          4721
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S1",
+      "summary": "A runtime-sized array inside a larger type may only be the last member of a structure that is not itself nested in an array or structure.",
+      "quote": "When a runtime-sized array is part of a larger type, it may only appear as the last element of a structure, which itself cannot be part of an enclosing array or structure.",
+      "loc": {
+        "heading": "6.2.10. Structure Types",
+        "lines": [
+          4887,
+          4888
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S1",
+      "summary": "Atomic and runtime-sized array types, and composites containing them, are not constructible (so they cannot be uniform, private or function store types).",
+      "quote": "Note: Atomic types and runtime-sized array types are not constructible. Composite types containing atomics and runtime-sized arrays are not constructible.",
+      "loc": {
+        "heading": "6.2.12. Constructible Types",
+        "lines": [
+          5007,
+          5008
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S1",
+      "summary": "An array whose element count is an override-expression (not const) is only valid as a workgroup memory view.",
+      "quote": "Note: The only valid use of an array type sized by an overridable constant is as a memory view in the workgroup address space. This includes the store type of a workgroup variable.",
+      "loc": {
+        "heading": "6.2.9. Array Types",
+        "lines": [
+          4799,
+          4801
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S1",
+      "summary": "Fixed-size array element count must be an override-expression evaluating to a concrete integer; a non-positive count is a shader-creation error if const, otherwise a pipeline-creation error.",
+      "quote": "It must be an override-expression. It must evaluate to a concrete integer scalar. If N is not greater than zero: It is a shader-creation error if N is a const-expression. Otherwise, it is a pipeline-creation error.",
+      "loc": {
+        "heading": "6.2.9. Array Types",
+        "lines": [
+          4725,
+          4733
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S1",
+      "summary": "Using f16 without the 'enable f16;' directive is a shader-creation error.",
+      "quote": "It is a shader-creation error if the f16 type is used unless the program contains the enable f16; directive to enable the f16 extension.",
+      "loc": {
+        "heading": "6.2.4. Floating Point Types",
+        "lines": [
+          4402,
+          4404
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S1",
+      "summary": "A type assertion e:T in a type rule is satisfied if e already has type T or its type is automatically convertible to T.",
+      "quote": "When a type assertion e:T is used as a type rule precondition, it is satisfied when: e is already of type T, or e is of type S, and type S is automatically convertible to type T, as defined below.",
+      "loc": {
+        "heading": "6.1.2. Conversion Rank",
+        "lines": [
+          3835,
+          3839
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S1",
+      "summary": "ConversionRank gives preference and feasibility; lower is better; a conversion is feasible when its rank is finite, and feasible conversions are value-preserving.",
+      "quote": "Lower ranks are more desirable. A feasible automatic conversion converts a value from type Src to type Dest, and is allowed when ConversionRank(Src,Dest) is finite. Such conversions are value-preserving, subject to limitations described in § 15.7 Floating Point Evaluation.",
+      "loc": {
+        "heading": "6.1.2. Conversion Rank",
+        "lines": [
+          3844,
+          3847
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S1",
+      "summary": "Automatic conversions happen only when a const-expression is converted to a GPU-usable typed value, or when a value is loaded from a memory reference.",
+      "quote": "Note: Automatic conversions only occur in two kinds of situations. First, when converting a const-expression to its corresponding typed numeric value that can be used on the GPU. Second, when a load from a reference-to-memory occurs, yielding the value stored in that memory.",
+      "loc": {
+        "heading": "6.1.2. Conversion Rank",
+        "lines": [
+          3849,
+          3851
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S1",
+      "summary": "Ranks: AbstractFloat to f32 is 1, AbstractFloat to f16 is 2.",
+      "quote": "AbstractFloat f32 1 See § 15.7.6 Floating Point Conversion AbstractFloat f16 2",
+      "loc": {
+        "heading": "6.1.2. Conversion Rank",
+        "lines": [
+          3893,
+          3905
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S1",
+      "summary": "Ranks: AbstractInt to i32 is 3 and to u32 is 4; either is a shader-creation error if the value does not fit.",
+      "quote": "AbstractInt i32 3 Identity if the value is in i32. Produces a shader-creation error otherwise. AbstractInt u32 4 Identity if the value is in u32. Produces a shader-creation error otherwise.",
+      "loc": {
+        "heading": "6.1.2. Conversion Rank",
+        "lines": [
+          3909,
+          3925
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S1",
+      "summary": "Ranks: AbstractInt to AbstractFloat is 5, AbstractInt to f32 is 6 (via AbstractFloat).",
+      "quote": "AbstractInt AbstractFloat 5 See § 15.7.6 Floating Point Conversion AbstractInt f32 6 Behaves as AbstractInt to AbstractFloat, and then AbstractFloat to f32",
+      "loc": {
+        "heading": "6.1.2. Conversion Rank",
+        "lines": [
+          3927,
+          3941
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S1",
+      "summary": "Rank: AbstractInt to f16 is 7 (via AbstractFloat).",
+      "quote": "AbstractInt f16 7 Behaves as AbstractInt to AbstractFloat, and then AbstractFloat to f16",
+      "loc": {
+        "heading": "6.1.2. Conversion Rank",
+        "lines": [
+          3943,
+          3949
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S1",
+      "summary": "Vectors, matrices and fixed-size arrays inherit the conversion rank of their component type; only fixed-size arrays may have an abstract component type.",
+      "quote": "vecN<S> vecN<T> ConversionRank(S,T) Inherit conversion rank from component type.",
+      "loc": {
+        "heading": "6.1.2. Conversion Rank",
+        "lines": [
+          3951,
+          3957
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S1",
+      "summary": "Every pair not listed has infinite rank: there are no automatic conversions between other types (for example between concrete types).",
+      "quote": "S T where above cases don’t apply infinity There are no automatic conversions between other types.",
+      "loc": {
+        "heading": "6.1.2. Conversion Rank",
+        "lines": [
+          4052,
+          4059
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S1",
+      "summary": "The concretization of S is the concrete, non-reference, non-swizzle type T with the lowest finite ConversionRank(S, T).",
+      "quote": "The type T is the concretization of type S if: T is concrete, and T is not a reference type, and T is not a swizzle view type, and ConversionRank(S, T) is finite, and For any other type T2 satisfying the above criteria, ConversionRank(S, T2) > ConversionRank(S, T).",
+      "loc": {
+        "heading": "6.1.2. Conversion Rank",
+        "lines": [
+          4064,
+          4074
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S1",
+      "summary": "f32 is always preferred to f16, so automatic conversion yields f16 only when the f16 extension is enabled.",
+      "quote": "Note: Conversion to f32 is always preferred over f16, therefore automatic conversion will only ever produce an f16 value if the f16 extension is enabled in the module.",
+      "loc": {
+        "heading": "6.1.2. Conversion Rank",
+        "lines": [
+          4079,
+          4081
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S1",
+      "summary": "1u + 2.5 is a shader-creation error: no feasible conversion from a GPU-materialized integer type to a floating point type.",
+      "quote": "Example: 1u + 2.5 results in a shader-creation error: … There is no feasible automatic conversion from a GPU-materialized integer scalar type to a floating point type.",
+      "loc": {
+        "heading": "6.2.1. Abstract Numeric Types",
+        "lines": [
+          4214,
+          4222
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S1",
+      "summary": "An unconstrained integer literal is inferred as i32 (rank 3); a declared u32 takes rank 4; a declared f32 takes AbstractInt to f32 at rank 6.",
+      "quote": "var i32_from_type : i32 = 1; // variable holds i32. AbstractInt to i32, conversion rank 3 var u32_from_type : u32 = 1; // variable holds u32. AbstractInt to u32, conversion rank 4 … // Automatically convert AbstractInt to f32, with conversion rank 6. var f32_promotion : f32 = 1; // variable holds f32",
+      "loc": {
+        "heading": "6.2.1. Abstract Numeric Types",
+        "lines": [
+          4265,
+          4270
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S1",
+      "summary": "Floating point literals never convert to integers; an i32 value cannot be assigned to f32.",
+      "quote": "// Invalid: no feasible conversion from floating point to integer var i32_demotion : i32 = 1.0; // Invalid",
+      "loc": {
+        "heading": "6.2.1. Abstract Numeric Types",
+        "lines": [
+          4272,
+          4273
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S1",
+      "summary": "Inference completes per statement: once some_i32 is i32, assigning it to an f32 is a type error (concrete types do not convert).",
+      "quote": "let some_f32 : f32 = some_i32; // Type error: i32 cannot be assigned to f32",
+      "loc": {
+        "heading": "6.2.1. Abstract Numeric Types",
+        "lines": [
+          4336,
+          4336
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S1",
+      "summary": "let x = 2147483648 is invalid: AbstractInt to i32 is chosen and the value is out of range, a shader-creation error.",
+      "quote": "Invalid. Select AbstractInt to i32 as above, but the value is out of … range, producing shader-creation error. … let i32_too_large_2 = 2147483648; // Invalid.",
+      "loc": {
+        "heading": "6.2.1. Abstract Numeric Types",
+        "lines": [
+          4292,
+          4294
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S1",
+      "summary": "Evaluation in AbstractInt or AbstractFloat must not overflow or produce infinity or NaN.",
+      "quote": "An evaluation of an expression in one of these types must not overflow or produce an infinite or NaN value.",
+      "loc": {
+        "heading": "6.2.1. Abstract Numeric Types",
+        "lines": [
+          4158,
+          4158
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S1",
+      "summary": "Recursive module-scope declarations are a shader-creation error; the declaration graph must have no cycle, so functions cannot be directly or indirectly recursive.",
+      "quote": "It is a shader-creation error if any module scope declaration is recursive. That is, no cycles can exist among the declarations: … This graph must not have a cycle. Note: The function body is part of the function declaration, thus functions must not be recursive, either directly or indirectly.",
+      "loc": {
+        "heading": "5. Declaration and Scope",
+        "lines": [
+          3480,
+          3493
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S1",
+      "summary": "Value declarations are fixed at different times: const at shader creation, override at pipeline creation, let when executed, parameters when the argument is evaluated.",
+      "quote": "const-declarations, at shader-creation time override-declarations, at pipeline-creation time let-declarations, when they are executed formal parameter declarations, when the associated function call argument is executed",
+      "loc": {
+        "heading": "7.2. Value Declarations",
+        "lines": [
+          7709,
+          7715
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S1",
+      "summary": "Variables are the only mutable data; the spec advises preferring const, then override, then let, then var, for performance.",
+      "quote": "Generally speaking, an author should prefer using declarations in the following order, with the most preferred option listed first: const-declaration override-declaration let-declaration variable declaration This will generally result in the best overall performance of a shader.",
+      "loc": {
+        "heading": "7.1. Variables vs Values",
+        "lines": [
+          7686,
+          7697
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S1",
+      "summary": "const needs a const-expression initializer, may be at module or function scope, and is the only declaration whose type may be abstract.",
+      "quote": "Each const-declaration requires an initializer. A const-declaration can be declared in module or function scope. The initializer expression must be a const-expression. The type of a const-declaration must be a concrete or abstract constructible type. const-declarations are the only declarations where the effective-value-type may be abstract.",
+      "loc": {
+        "heading": "7.2.1. const Declarations",
+        "lines": [
+          7723,
+          7730
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S1",
+      "summary": "override is module-scope only, must be a concrete scalar, has an optional override-expression default, and without one it is a pipeline-creation error if the API supplies no value.",
+      "quote": "The effective-value-type of an override-declaration must be a concrete scalar type. An initializer expression is optional. If present, it must be an override-expression and represents the pipeline-overridable constant default value. If no initializer is specified, it is a pipeline-creation error if a value is not provided at pipeline-creation time.",
+      "loc": {
+        "heading": "7.2.2. override Declarations",
+        "lines": [
+          7760,
+          7766
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S1",
+      "summary": "@id gives a pipeline constant ID that must be a unique integer in 0..65535; the API key is that ID in base 10, otherwise the declared name.",
+      "quote": "If the declaration has an id attribute applied, the literal operand is known as the pipeline constant ID, and must be a unique integer between 0 and 65535 inclusive. That is, two override-declarations must not use the same pipeline constant ID.",
+      "loc": {
+        "heading": "7.2.2. override Declarations",
+        "lines": [
+          7768,
+          7771
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S1",
+      "summary": "let is function-scope only, needs an initializer, and must be concrete constructible or a pointer (texture/sampler too with texture_and_sampler_let).",
+      "quote": "A let-declaration must only be declared in function scope, and as such, is a dynamic context. A let-declaration must have an initializer expression. The value is the concretized value of the initializer. The effective-value-type of a let-declaration must be either a concrete constructible type or a pointer type.",
+      "loc": {
+        "heading": "7.2.3. let Declarations",
+        "lines": [
+          7799,
+          7804
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S1",
+      "summary": "A const-expression may only reference const-declarations, const-functions, type aliases and structure names, and its type must have creation-fixed footprint.",
+      "quote": "An expression is a const-expression if all its identifiers resolve to: const-declarations, or const-functions, or type aliases, or structure names. The type of a const expression must resolve to a type with a creation-fixed footprint.",
+      "loc": {
+        "heading": "8.1.1. const Expressions",
+        "lines": [
+          8122,
+          8133
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S1",
+      "summary": "Non-const override-expressions are validated and evaluated only during pipeline creation, after API values are substituted; a substituted override's initializer is not evaluated.",
+      "quote": "Override-expressions other than const-expressions are only validated or evaluated during pipeline creation, and only after any API-provided values are substituted for override-declarations. If an override-declaration has its value substituted via the API, its initializer expression, if present, will not be evaluated.",
+      "loc": {
+        "heading": "8.1.2. override Expressions",
+        "lines": [
+          8248,
+          8252
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S1",
+      "summary": "Dividing an override by the literal 0 is a shader-creation error even though it is in an override initializer.",
+      "quote": "override b = a / 0; // shader-creation error, … regardless of attempting to override c",
+      "loc": {
+        "heading": "8.1.2. override Expressions",
+        "lines": [
+          8305,
+          8307
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S1",
+      "summary": "override b = 1 / a gives a pipeline-creation error only if a is 0, b is not overridden, and b is part of the entry point's shader.",
+      "quote": "if b is overridden, no error occurs. … if a is overridden to a non-zero value, no error occurs. … if a is 0 and b is not overridden, a pipeline-creation error occurs.",
+      "loc": {
+        "heading": "8.1.2. override Expressions",
+        "lines": [
+          8316,
+          8318
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S1",
+      "summary": "Signed integer division by zero: shader-creation error if the divisor is const, pipeline-creation error if override, otherwise (run time) the result is e1.",
+      "quote": "If T is a signed integer scalar type, evaluates to: If e2 is zero: It is a shader-creation error if e2 is a const-expression. It is a pipeline-creation error if e2 is an override-expression. Otherwise, e1.",
+      "loc": {
+        "heading": "8.8. Arithmetic Expressions",
+        "lines": [
+          9562,
+          9570
+        ]
+      }
+    },
+    {
+      "id": "F89",
+      "source": "S1",
+      "summary": "Signed division of the most negative value by -1 follows the same error rules and at run time yields e1.",
+      "quote": "If e1 is most negative value in T, and e2 is -1: It is a shader-creation error if e1 and e2 are const-expressions. It is a pipeline-creation error if e1 and e2 are override-expressions. Otherwise, e1.",
+      "loc": {
+        "heading": "8.8. Arithmetic Expressions",
+        "lines": [
+          9572,
+          9578
+        ]
+      }
+    },
+    {
+      "id": "F90",
+      "source": "S1",
+      "summary": "Unsigned division by zero: same error rules; at run time the result is e1.",
+      "quote": "If T is an unsigned integer scalar type, evaluates to: If e2 is zero: It is a shader-creation error if e2 is a const-expression. It is a pipeline-creation error if e2 is an override-expression. Otherwise, e1.",
+      "loc": {
+        "heading": "8.8. Arithmetic Expressions",
+        "lines": [
+          9588,
+          9596
+        ]
+      }
+    },
+    {
+      "id": "F91",
+      "source": "S1",
+      "summary": "Integer remainder by zero: same error rules; at run time the result is 0.",
+      "quote": "if e2 is zero: It is a shader-creation error if e2 is a const-expression. It is a pipeline-creation error if e2 is an override-expression. Otherwise, 0.",
+      "loc": {
+        "heading": "8.8. Arithmetic Expressions",
+        "lines": [
+          9626,
+          9632
+        ]
+      }
+    },
+    {
+      "id": "F92",
+      "source": "S1",
+      "summary": "Overflow on concrete integer types wraps modulo 2^bitwidth.",
+      "quote": "Expressions on concrete integer types that overflow produce a result that is modulo 2bitwidth",
+      "loc": {
+        "heading": "6.2.3. Integer Types",
+        "lines": [
+          4371,
+          4371
+        ]
+      }
+    },
+    {
+      "id": "F93",
+      "source": "S1",
+      "summary": "A floating-point const-expression that overflows or gives NaN/infinity is a shader-creation error; the same for an override-expression is a pipeline-creation error.",
+      "quote": "A shader-creation error results if any const-expression of floating-point type overflows or evaluates to NaN or infinity. A pipeline-creation error results if any override-expression of floating-point type overflows or evaluates to NaN or infinity.",
+      "loc": {
+        "heading": "15.7.2. Differences from IEEE-754",
+        "lines": [
+          18232,
+          18236
+        ]
+      }
+    },
+    {
+      "id": "F94",
+      "source": "S1",
+      "summary": "At run time, implementations may assume no overflow/infinity/NaN; if one occurs the final result is an indeterminate value.",
+      "quote": "Implementations may assume that overflow, infinities, and NaNs are not present during shader execution. In such an implementation, if the intermediate result of evaluating a runtime expression overflows, or yields an infinity or a NaN, the final result will be an indeterminate value of the target type.",
+      "loc": {
+        "heading": "15.7.2. Differences from IEEE-754",
+        "lines": [
+          18238,
+          18242
+        ]
+      }
+    },
+    {
+      "id": "F95",
+      "source": "S1",
+      "summary": "Indexing a fixed-size array value out of range: shader-creation error for a const index, pipeline-creation error for an override index, otherwise an indeterminate value may be returned.",
+      "quote": "If i is outside the range [0,N-1]: It is a shader-creation error if i is a const-expression. It is a pipeline-creation error if i is an override-expression. Otherwise, an indeterminate value for T may be returned.",
+      "loc": {
+        "heading": "8.5.3. Array Access Expression",
+        "lines": [
+          9180,
+          9186
+        ]
+      }
+    },
+    {
+      "id": "F96",
+      "source": "S1",
+      "summary": "Indexing an array memory view out of range with a runtime index yields an invalid memory reference.",
+      "quote": "If i is outside the range [0,N-1]: It is a shader-creation error if i is a const-expression. It is a pipeline-creation error if i is an override-expression. Otherwise, the expression evaluates to an invalid memory reference.",
+      "loc": {
+        "heading": "8.5.3. Array Access Expression",
+        "lines": [
+          9223,
+          9229
+        ]
+      }
+    },
+    {
+      "id": "F97",
+      "source": "S1",
+      "summary": "For a runtime-sized array, an index outside [0, N-1] at run time gives an invalid memory reference; a negative const or override index is an early error.",
+      "quote": "If at runtime the array has N elements, and i is outside the range [0,N-1], then the expression evaluates to an invalid memory reference. If i is a signed integer, and i is less than 0: It is a shader-creation error if i is a const-expression. It is a pipeline-creation error if i is an override-expression.",
+      "loc": {
+        "heading": "8.5.3. Array Access Expression",
+        "lines": [
+          9245,
+          9252
+        ]
+      }
+    },
+    {
+      "id": "F98",
+      "source": "S1",
+      "summary": "Accessing an invalid memory reference is an out-of-bounds access; the implementation does not perform it as written and it is a dynamic error.",
+      "quote": "An operation that accesses an invalid memory reference or an invalid swizzle view is an out-of-bounds access. … For this reason, an implementation will not perform the access as written. Executing an out-of-bounds access generates a dynamic error.",
+      "loc": {
+        "heading": "6.5.7. Out-of-Bounds Access",
+        "lines": [
+          5800,
+          5812
+        ]
+      }
+    },
+    {
+      "id": "F99",
+      "source": "S1",
+      "summary": "Possible outcomes include a trap: the invocation ends at once and its stage outputs become zero values.",
+      "quote": "Trap The shader invocation immediately terminates, and shader stage outputs are set to zero values.",
+      "loc": {
+        "heading": "6.5.7. Out-of-Bounds Access",
+        "lines": [
+          5827,
+          5829
+        ]
+      }
+    },
+    {
+      "id": "F100",
+      "source": "S1",
+      "summary": "An invalid load may return any value from the bound GPUBuffer (for buffers) or the originating variable, the zero value, or a vector (0,0,0,x).",
+      "quote": "Loads from an invalid reference may return one of: when the originating variable is a uniform buffer or a storage buffer, the value from any memory location(s) of the WebGPU GPUBuffer bound to the originating variable … the zero value for store type of the reference",
+      "loc": {
+        "heading": "6.5.7. Out-of-Bounds Access",
+        "lines": [
+          5833,
+          5842
+        ]
+      }
+    },
+    {
+      "id": "F101",
+      "source": "S1",
+      "summary": "An invalid store may write anywhere in the bound GPUBuffer (storage) or the originating variable, or not be executed.",
+      "quote": "Stores to an invalid reference may do one of: when the originating variable is a storage buffer, store the value to any memory location(s) of the WebGPU GPUBuffer bound to the originating variable … not be executed.",
+      "loc": {
+        "heading": "6.5.7. Out-of-Bounds Access",
+        "lines": [
+          5852,
+          5862
+        ]
+      }
+    },
+    {
+      "id": "F102",
+      "source": "S1",
+      "summary": "Out-of-bounds access breaks uniformity assumptions; workgroupBarrier may hang and derivatives may be invalid.",
+      "quote": "An out-of-bounds access invalidates the assumptions of uniformity analysis. … In particular, a call to workgroupBarrier may hang the shader, and derivatives may yield invalid results.",
+      "loc": {
+        "heading": "6.5.7. Out-of-Bounds Access",
+        "lines": [
+          5871,
+          5875
+        ]
+      }
+    },
+    {
+      "id": "F103",
+      "source": "S1",
+      "summary": "A const-function (marked @const, built-in only) can be called in const-expressions; a function with a non-const expression or declaration is a shader-creation error.",
+      "quote": "A function declared with a const attribute can be evaluated at shader-creation time. These functions are called const-functions. Calls to these functions can be part of const-expressions. It is a shader-creation error if the function contains any expressions that are not const-expressions, or any declarations that are not const-declarations. Note: The const attribute cannot be applied to user-declared functions.",
+      "loc": {
+        "heading": "11.3. const Functions",
+        "lines": [
+          12495,
+          12504
+        ]
+      }
+    },
+    {
+      "id": "F104",
+      "source": "S1",
+      "summary": "@const must not be applied to user-defined functions; it is a notation marking which built-in functions are usable in const-expressions.",
+      "quote": "Specifies that the function can be used as a const-function. This attribute must not be applied to a user-defined function. Must only be applied to function declarations. Note: This attribute is used as a notational convention to describe which built-in functions can be used in const-expressions.",
+      "loc": {
+        "heading": "12.5. const",
+        "lines": [
+          12915,
+          12922
+        ]
+      }
+    },
+    {
+      "id": "F105",
+      "source": "S1",
+      "summary": "Built-in overloads carry @const when usable in const-expressions, for example abs.",
+      "quote": "@const @must_use fn abs(e: T ) -> T",
+      "loc": {
+        "heading": "17.5.1. abs",
+        "lines": [
+          20782,
+          20782
+        ]
+      }
+    },
+    {
+      "id": "F106",
+      "source": "S1",
+      "summary": "A built-in function is a predeclared family of overloads with the same name.",
+      "quote": "Certain functions are predeclared, provided by the implementation, and therefore always available for use in a WGSL module. These are called built-in functions. A built-in function is a family of functions, all with the same name, but distinguished by the number, order, and types of their formal parameters.",
+      "loc": {
+        "heading": "17. Built-in Functions",
+        "lines": [
+          19494,
+          19499
+        ]
+      }
+    },
+    {
+      "id": "F107",
+      "source": "S1",
+      "summary": "Built-in function categories (contents list): constructor functions first.",
+      "quote": "17 Built-in Functions 17.1 Constructor Built-in Functions",
+      "loc": {
+        "heading": "Table of Contents",
+        "lines": [
+          627,
+          629
+        ]
+      }
+    },
+    {
+      "id": "F108",
+      "source": "S1",
+      "summary": "Further categories: bit reinterpretation, logical, array and numeric built-in functions.",
+      "quote": "17.2 Bit Reinterpretation Built-in Functions … 17.3 Logical Built-in Functions … 17.4 Array Built-in Functions … 17.5 Numeric Built-in Functions",
+      "loc": {
+        "heading": "Table of Contents",
+        "lines": [
+          673,
+          689
+        ]
+      }
+    },
+    {
+      "id": "F109",
+      "source": "S1",
+      "summary": "Further category: derivative built-in functions.",
+      "quote": "17.6 Derivative Built-in Functions",
+      "loc": {
+        "heading": "Table of Contents",
+        "lines": [
+          817,
+          817
+        ]
+      }
+    },
+    {
+      "id": "F110",
+      "source": "S1",
+      "summary": "Further category: texture built-in functions.",
+      "quote": "17.7 Texture Built-in Functions",
+      "loc": {
+        "heading": "Table of Contents",
+        "lines": [
+          837,
+          837
+        ]
+      }
+    },
+    {
+      "id": "F111",
+      "source": "S1",
+      "summary": "Further category: atomic built-in functions.",
+      "quote": "17.8 Atomic Built-in Functions",
+      "loc": {
+        "heading": "Table of Contents",
+        "lines": [
+          869,
+          869
+        ]
+      }
+    },
+    {
+      "id": "F112",
+      "source": "S1",
+      "summary": "Further category: data packing built-in functions.",
+      "quote": "17.9 Data Packing Built-in Functions",
+      "loc": {
+        "heading": "Table of Contents",
+        "lines": [
+          901,
+          901
+        ]
+      }
+    },
+    {
+      "id": "F113",
+      "source": "S1",
+      "summary": "Further categories: data unpacking and synchronization built-in functions.",
+      "quote": "17.10 Data Unpacking Built-in Functions … 17.11 Synchronization Built-in Functions",
+      "loc": {
+        "heading": "Table of Contents",
+        "lines": [
+          921,
+          937
+        ]
+      }
+    },
+    {
+      "id": "F151",
+      "source": "S1",
+      "summary": "Further category: subgroup built-in functions.",
+      "quote": "17.12 Subgroup Built-in Functions",
+      "loc": {
+        "heading": "Table of Contents",
+        "lines": [
+          947,
+          947
+        ]
+      }
+    },
+    {
+      "id": "F114",
+      "source": "S1",
+      "summary": "Last categories: quad operations and buffer view built-in functions.",
+      "quote": "17.13 Quad Operations … 17.14 Buffer View Built-in Functions",
+      "loc": {
+        "heading": "Table of Contents",
+        "lines": [
+          991,
+          1001
+        ]
+      }
+    },
+    {
+      "id": "F115",
+      "source": "S1",
+      "summary": "Derivative built-ins must only be used in fragment shaders and trigger a derivative_uniformity diagnostic when uniform control flow cannot be proven.",
+      "quote": "Calls to these functions: Must only be used in a fragment shader stage. Trigger a derivative_uniformity diagnostic if uniformity analysis cannot prove the call is in uniform control flow.",
+      "loc": {
+        "heading": "17.6. Derivative Built-in Functions",
+        "lines": [
+          22536,
+          22541
+        ]
+      }
+    },
+    {
+      "id": "F116",
+      "source": "S1",
+      "summary": "Functions computing derivatives: textureSample, textureSampleBias, textureSampleCompare and the dpdx/dpdy/fwidth families (coarse and fine).",
+      "quote": "The builtin functions that compute a derivative are: textureSample, textureSampleBias, and textureSampleCompare dpdx, dpdxCoarse, and dpdxFine dpdy, dpdyCoarse, and dpdyFine fwidth, fwidthCoarse, and fwidthFine",
+      "loc": {
+        "heading": "15.6.2. Derivatives",
+        "lines": [
+          17964,
+          17972
+        ]
+      }
+    },
+    {
+      "id": "F117",
+      "source": "S1",
+      "summary": "Derivative functions should only be called in uniform control flow in a fragment shader; in non-uniform control flow the result is indeterminate.",
+      "quote": "Because neighbouring invocations collaborate to compute derivatives, these functions should only be invoked in uniform control flow in a fragment shader. For each call to one of these functions, a derivative_uniformity diagnostic is triggered if uniformity analysis cannot prove the call occurs in uniform control flow. If one of these functions is called in non-uniform control flow, then the result is an indeterminate value.",
+      "loc": {
+        "heading": "15.6.2. Derivatives",
+        "lines": [
+          17996,
+          18001
+        ]
+      }
+    },
+    {
+      "id": "F118",
+      "source": "S1",
+      "summary": "textureSample is fragment-only and triggers derivative_uniformity when uniform control flow is not proven.",
+      "quote": "Must only be used in a fragment shader stage. If uniformity analysis cannot prove a call to this function is in uniform control flow, then a derivative_uniformity diagnostic is triggered.",
+      "loc": {
+        "heading": "17.7.8. textureSample",
+        "lines": [
+          23440,
+          23443
+        ]
+      }
+    },
+    {
+      "id": "F119",
+      "source": "S1",
+      "summary": "derivative_uniformity defaults to severity error and its triggering location is the call site of a derivative-computing built-in.",
+      "quote": "derivative_uniformity error The location of the call site for any builtin function that computes a derivative.",
+      "loc": {
+        "heading": "2.3.2. Filterable Triggering Rules",
+        "lines": [
+          1648,
+          1653
+        ]
+      }
+    },
+    {
+      "id": "F120",
+      "source": "S1",
+      "summary": "The derivative_uniformity severity defaults to error but a diagnostic filter can change it; a uniformity failure on a synchronization builtin is always a shader-creation error.",
+      "quote": "The diagnostic’s severity defaults to an error but can be controlled with a diagnostic filter. If a uniformity failure is triggered for a synchronization builtin, an error diagnostic is triggered, which results in a shader-creation error.",
+      "loc": {
+        "heading": "15.2. Uniformity",
+        "lines": [
+          16008,
+          16012
+        ]
+      }
+    },
+    {
+      "id": "F121",
+      "source": "S1",
+      "summary": "Example: @diagnostic(off,derivative_uniformity) on an if body, or the module-level diagnostic(off,derivative_uniformity); directive, silences it.",
+      "quote": "if (d < 0.5) @diagnostic(off,derivative_uniformity) { return textureSample(t,s,vec2(0,0)); }",
+      "loc": {
+        "heading": "2.3.3. Diagnostic Filtering",
+        "lines": [
+          1768,
+          1770
+        ]
+      }
+    },
+    {
+      "id": "F122",
+      "source": "S1",
+      "summary": "Synchronization built-ins are compute-only and must be invoked in uniform control flow.",
+      "quote": "All synchronization functions must only be used in the compute shader stage. All synchronization functions must only be invoked in uniform control flow.",
+      "loc": {
+        "heading": "17.11. Synchronization Built-in Functions",
+        "lines": [
+          24835,
+          24838
+        ]
+      }
+    },
+    {
+      "id": "F123",
+      "source": "S1",
+      "summary": "A built-in input is reached via an entry point parameter (or struct member) with @builtin; no duplicate names; the builtin must be an input of that stage.",
+      "quote": "An entry point must not have two built-in inputs with the same built-in value name. … Conversely, when a parameter or member of a parameter for an entry point has a builtin attribute, the corresponding builtin must be an input for the entry point’s shader stage.",
+      "loc": {
+        "heading": "13.3.1.1. Built-in Inputs and Outputs",
+        "lines": [
+          13474,
+          13484
+        ]
+      }
+    },
+    {
+      "id": "F124",
+      "source": "S1",
+      "summary": "A built-in output is set via the return type (or a struct member) with @builtin and must be an output of that stage.",
+      "quote": "Conversely, when the return type or member of a return type for an entry point has a builtin attribute, the corresponding builtin must be an output for the entry point’s shader stage.",
+      "loc": {
+        "heading": "13.3.1.1. Built-in Inputs and Outputs",
+        "lines": [
+          13497,
+          13498
+        ]
+      }
+    },
+    {
+      "id": "F125",
+      "source": "S1",
+      "summary": "Built-in table: vertex_index and instance_index are vertex inputs of type u32.",
+      "quote": "vertex_index vertex input u32 instance_index vertex input u32",
+      "loc": {
+        "heading": "13.3.1.1. Built-in Inputs and Outputs",
+        "lines": [
+          13516,
+          13530
+        ]
+      }
+    },
+    {
+      "id": "F126",
+      "source": "S1",
+      "summary": "clip_distances is a vertex output array<f32, N> with N ≤ 8, needing the clip_distances extension.",
+      "quote": "clip_distances vertex output array<f32, N> (N ≤ 8) clip_distances",
+      "loc": {
+        "heading": "13.3.1.1. Built-in Inputs and Outputs",
+        "lines": [
+          13532,
+          13540
+        ]
+      }
+    },
+    {
+      "id": "F127",
+      "source": "S1",
+      "summary": "position is a vertex output and a fragment input, both vec4<f32>.",
+      "quote": "position vertex output vec4<f32> fragment input vec4<f32>",
+      "loc": {
+        "heading": "13.3.1.1. Built-in Inputs and Outputs",
+        "lines": [
+          13542,
+          13554
+        ]
+      }
+    },
+    {
+      "id": "F128",
+      "source": "S1",
+      "summary": "front_facing is a fragment input bool; frag_depth is a fragment output f32.",
+      "quote": "front_facing fragment input bool frag_depth fragment output f32",
+      "loc": {
+        "heading": "13.3.1.1. Built-in Inputs and Outputs",
+        "lines": [
+          13556,
+          13570
+        ]
+      }
+    },
+    {
+      "id": "F129",
+      "source": "S1",
+      "summary": "primitive_index (fragment input u32, primitive_index extension) and sample_index (fragment input u32).",
+      "quote": "primitive_index fragment input u32 primitive_index sample_index fragment input u32",
+      "loc": {
+        "heading": "13.3.1.1. Built-in Inputs and Outputs",
+        "lines": [
+          13572,
+          13588
+        ]
+      }
+    },
+    {
+      "id": "F130",
+      "source": "S1",
+      "summary": "sample_mask is both a fragment input and a fragment output, u32.",
+      "quote": "sample_mask fragment input u32 fragment output u32",
+      "loc": {
+        "heading": "13.3.1.1. Built-in Inputs and Outputs",
+        "lines": [
+          13590,
+          13602
+        ]
+      }
+    },
+    {
+      "id": "F131",
+      "source": "S1",
+      "summary": "local_invocation_id (vec3<u32>) and local_invocation_index (u32) are compute inputs.",
+      "quote": "local_invocation_id compute input vec3<u32> local_invocation_index compute input u32",
+      "loc": {
+        "heading": "13.3.1.1. Built-in Inputs and Outputs",
+        "lines": [
+          13604,
+          13618
+        ]
+      }
+    },
+    {
+      "id": "F132",
+      "source": "S1",
+      "summary": "global_invocation_id (vec3<u32>) and global_invocation_index (u32, linear_indexing) are compute inputs.",
+      "quote": "global_invocation_id compute input vec3<u32> global_invocation_index compute input u32 linear_indexing",
+      "loc": {
+        "heading": "13.3.1.1. Built-in Inputs and Outputs",
+        "lines": [
+          13620,
+          13636
+        ]
+      }
+    },
+    {
+      "id": "F133",
+      "source": "S1",
+      "summary": "workgroup_id (vec3<u32>) and workgroup_index (u32, linear_indexing) are compute inputs.",
+      "quote": "workgroup_id compute input vec3<u32> workgroup_index compute input u32 linear_indexing",
+      "loc": {
+        "heading": "13.3.1.1. Built-in Inputs and Outputs",
+        "lines": [
+          13638,
+          13654
+        ]
+      }
+    },
+    {
+      "id": "F152",
+      "source": "S1",
+      "summary": "num_workgroups is a compute input of type vec3<u32>.",
+      "quote": "num_workgroups compute input vec3<u32>",
+      "loc": {
+        "heading": "13.3.1.1. Built-in Inputs and Outputs",
+        "lines": [
+          13656,
+          13662
+        ]
+      }
+    },
+    {
+      "id": "F134",
+      "source": "S1",
+      "summary": "subgroup_invocation_id is a u32 input for compute and fragment, needing the subgroups extension.",
+      "quote": "subgroup_invocation_id compute input u32 subgroups fragment",
+      "loc": {
+        "heading": "13.3.1.1. Built-in Inputs and Outputs",
+        "lines": [
+          13664,
+          13674
+        ]
+      }
+    },
+    {
+      "id": "F135",
+      "source": "S1",
+      "summary": "subgroup_size is a u32 input for compute and fragment, needing subgroups.",
+      "quote": "subgroup_size compute input u32 subgroups fragment",
+      "loc": {
+        "heading": "13.3.1.1. Built-in Inputs and Outputs",
+        "lines": [
+          13676,
+          13686
+        ]
+      }
+    },
+    {
+      "id": "F136",
+      "source": "S1",
+      "summary": "subgroup_id and num_subgroups are compute inputs u32, needing subgroups and subgroup_id.",
+      "quote": "subgroup_id compute input u32 subgroups and subgroup_id num_subgroups compute input u32 subgroups and subgroup_id",
+      "loc": {
+        "heading": "13.3.1.1. Built-in Inputs and Outputs",
+        "lines": [
+          13688,
+          13706
+        ]
+      }
+    },
+    {
+      "id": "F137",
+      "source": "S1",
+      "summary": "A vertex position output with w equal to zero is a dynamic error.",
+      "quote": "A dynamic error occurs if the w coordinate is zero.",
+      "loc": {
+        "heading": "13.3.1.1.10. position",
+        "lines": [
+          14026,
+          14026
+        ]
+      }
+    },
+    {
+      "id": "F138",
+      "source": "S1",
+      "summary": "A vertex shader must return position; an entry point can never be called; return types must be constructible.",
+      "quote": "A vertex shader must return the position built-in output value. An entry point must never be the target of a function call. If a function has a return type, it must be a constructible type.",
+      "loc": {
+        "heading": "11.4. Restrictions on Functions",
+        "lines": [
+          12527,
+          12531
+        ]
+      }
+    },
+    {
+      "id": "F139",
+      "source": "S1",
+      "summary": "Entry point parameters are stage inputs and the return type is stage outputs, each either directly or as a structure whose members are all inputs/outputs; compute entry points never return a value.",
+      "quote": "Each parameter must either be a shader stage input, or it must be declared with a structure type where each structure member is a shader stage input. … If present, the return type and its attributes must be a shader stage output, or it must be a structure type where each structure member is a shader stage output. Note: Compute entry points never have a return type.",
+      "loc": {
+        "heading": "13.2. Entry Point Declaration",
+        "lines": [
+          13316,
+          13327
+        ]
+      }
+    },
+    {
+      "id": "F140",
+      "source": "S1",
+      "summary": "Stage attributes apply only to functions, at most one per function, without parameters.",
+      "quote": "These attributes must only be applied to function declarations, and at most one may be present on a given function. They take no parameters.",
+      "loc": {
+        "heading": "12.16. Shader Stage Attributes",
+        "lines": [
+          13215,
+          13217
+        ]
+      }
+    },
+    {
+      "id": "F141",
+      "source": "S1",
+      "summary": "@workgroup_size: x, y, z dimensions, y and z default to 1, only on compute entry points.",
+      "quote": "The second parameter, if provided, specifies the y dimension, otherwise is assumed to be 1. The third parameter, if provided, specifies the z dimension, otherwise is assumed to be 1. Must only be applied to a compute shader entry point function.",
+      "loc": {
+        "heading": "12.15. workgroup_size",
+        "lines": [
+          13190,
+          13193
+        ]
+      }
+    },
+    {
+      "id": "F142",
+      "source": "S1",
+      "summary": "@workgroup_size takes 1 to 3 const or override i32/u32 parameters of one type; a non-positive const value is a shader-creation error; non-positive values or exceeding WebGPU limits (per dimension or product) is a pipeline-creation error.",
+      "quote": "Takes one, two, or three parameters. Each parameter must be a const-expression or an override-expression. All parameters must be the same type, either i32 or u32. A shader-creation error results if any specified parameter is a const-expression that evaluates to a non-positive value. A pipeline-creation error results if any specified parameter evaluates to a non-positive value or exceeds an upper bound specified by the WebGPU API, or if the product of the parameter values exceeds the upper bound specified by the WebGPU API",
+      "loc": {
+        "heading": "12.15. workgroup_size",
+        "lines": [
+          13198,
+          13209
+        ]
+      }
+    },
+    {
+      "id": "F143",
+      "source": "S1",
+      "summary": "Example in the spec: a @compute function without @workgroup_size is an error.",
+      "quote": "// Error: workgroup_size must be specified on compute shader @compute fn bad_shader() { }",
+      "loc": {
+        "heading": "13.2.1. Function Attributes for Entry Points",
+        "lines": [
+          13377,
+          13379
+        ]
+      }
+    },
+    {
+      "id": "F144",
+      "source": "S1",
+      "summary": "User-defined IO must be numeric scalar or vector with an IO location; compute shaders have no user-defined IO.",
+      "quote": "Each user-defined input datum and user-defined output datum must: be of numeric scalar type or numeric vector type. be assigned an IO location. See § 13.3.1.3 Input-output Locations. A compute shader must not have user-defined inputs or outputs.",
+      "loc": {
+        "heading": "13.3.1.2. User-defined Inputs and Outputs",
+        "lines": [
+          14417,
+          14424
+        ]
+      }
+    },
+    {
+      "id": "F145",
+      "source": "S1",
+      "summary": "Each IO location holds up to 16 bytes; every user-defined IO needs an explicit location; inputs of one entry point must not share a location.",
+      "quote": "Each input-output location can store a value up to 16 bytes in size. … Each user-defined input and output must have an explicitly specified IO location. … inputs must not contain two entries with the same location value.",
+      "loc": {
+        "heading": "13.3.1.3. Input-output Locations",
+        "lines": [
+          14428,
+          14441
+        ]
+      }
+    },
+    {
+      "id": "F146",
+      "source": "S1",
+      "summary": "Within any structure, members with @location must not repeat a location unless they are the dual-source-blending pair; input and output location numbers are separate.",
+      "quote": "Otherwise, members must not contain two entries with the same location value. Note: Location numbering is distinct between inputs and outputs: Location numbers for an entry point’s shader stage inputs do not conflict with location numbers for the entry point’s shader stage outputs.",
+      "loc": {
+        "heading": "13.3.1.3. Input-output Locations",
+        "lines": [
+          14454,
+          14457
+        ]
+      }
+    },
+    {
+      "id": "F147",
+      "source": "S1",
+      "summary": "The number of available locations is set by the WebGPU API, not by WGSL.",
+      "quote": "Note: The number of available locations for an entry point is defined by the WebGPU API.",
+      "loc": {
+        "heading": "13.3.1.3. Input-output Locations",
+        "lines": [
+          14463,
+          14463
+        ]
+      }
+    },
+    {
+      "id": "F148",
+      "source": "S1",
+      "summary": "@location applies to entry point parameters, return types or struct members of numeric scalar/vector type, never to compute inputs; its value is a non-negative i32/u32 const-expression.",
+      "quote": "Must only be applied to an entry point function parameter, entry point return type, or member of a structure type. Must only be applied to declarations of objects with numeric scalar or numeric vector type. Must not be included in compute shader stage inputs. Parameters Must be a const-expression that resolves to an i32 or u32. Must be non-negative.",
+      "loc": {
+        "heading": "12.11. location",
+        "lines": [
+          13069,
+          13079
+        ]
+      }
+    },
+    {
+      "id": "F149",
+      "source": "S1",
+      "summary": "Floating-point user-defined IO without an interpolate attribute defaults to @interpolate(perspective, center).",
+      "quote": "If the interpolation attribute is not specified, then @interpolate(perspective, center) is assumed.",
+      "loc": {
+        "heading": "13.3.1.4. Interpolation",
+        "lines": [
+          14593,
+          14593
+        ]
+      }
+    },
+    {
+      "id": "F150",
+      "source": "S1",
+      "summary": "Integer user-defined vertex outputs and fragment inputs must be flat; a fragment input whose interpolation differs from the vertex output at the same location is a pipeline-creation error.",
+      "quote": "User-defined vertex outputs and fragment inputs of scalar or vector integer type must always be specified with interpolation type flat. Interstage interface validation checks that, within a render pipeline, the interpolation properties of each user-defined fragment input match the interpolation properties of a vertex output with the same location assignment. If not, a pipeline-creation error will result.",
+      "loc": {
+        "heading": "13.3.1.4. Interpolation",
+        "lines": [
+          14609,
+          14615
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Size and alignment of atomic<vec2<u32>>",
+      "facts": [
+        "F6",
+        "F52"
+      ],
+      "note": "The 14.4.1 table gives a single row 'atomic<T> 4 4', while 6.2.8 allows atomic<vec2<u32>> (a 64-bit value) in storage; the table has no row for it (14.4.4 only says an atomic has the layout of its underlying type)."
+    },
+    {
+      "id": "X2",
+      "topic": "Does the @align multiple-of-RequiredAlignOf rule apply in uniform?",
+      "facts": [
+        "F26",
+        "F35"
+      ],
+      "note": "12.1 states the @align constraint only 'where AS is not uniform', while 14.4.5 requires every member offset to be a multiple of RequiredAlignOf(T, C) for every address space C, uniform included."
+    }
+  ]
+}

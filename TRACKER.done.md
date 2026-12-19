@@ -84,6 +84,41 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: V decides whether to add vuejs.org, blog.vuejs.org, router.vuejs.org, pinia.vuejs.org, nuxt.com/docs, volarjs.dev and github.com/vuejs as Rank 1 (svelte.dev/blog Rank 4) in source-ranks.json
 - from: 2026-12-16
 - closed: 2026-12-19 · rank rules committed in dad51cb
+### T-221 source-ranks: developer.chrome.com/docs/ and webkit.org/blog/ rules
+- status: done
+- next: V decides: as host-wide rules they contradict existing docs (cloudflare/turnstile and js-runtime rate Chrome docs Rank 1, WebKit blog Rank 4); options: no rule (rate per claim), or the rule plus changing those docs
+- from: 2026-12-16
+- closed: 2026-12-19
+
+### T-216 webgpu: decide the source-rank rules the five runs proposed
+- status: done
+- next: V decides: gpuweb.github.io/gpuweb/ 1, dawn.googlesource.com/dawn/ 1, webkit.org/blog/ 1, www.firefox.com/en-US/firefox/ 1, codelabs.developers.google.com/ 4, developer.chrome.com/docs/ 4, toji.dev/ 6, and webgpufundamentals.org/ (judges rated it 3 in one run and 6 in three); reports are in research/webgpu/*/report.md
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-218 webgpu: cover the specification chapters the learning path marks not yet
+- status: done
+- next: A second research wave: render bundles, draw calls, blending and stencil, occlusion queries, external textures, canvas colour spaces, per-feature behaviour, texture format tables; WGSL statements, operators, texture and sampler types, per-function built-in signatures; a Direct3D 12 / Metal / Vulkan mapping table (no source found yet)
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-220 webgpu: link threejs and babylonjs once those topics are merged
+- status: done
+- next: Check that knowledge/threejs/ and knowledge/babylonjs/ exist, then re-add the Related line removed from knowledge/webgpu/wgsl/entry-points-and-built-ins.md and confirm the other webgpu docs' path links resolve
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-219 webgpu: re-read the unsampled claims of the wgsl typed docs
+- status: done
+- next: The review of 2026-12-16 re-read 87 of 346 claims in knowledge/webgpu/wgsl/ and corrected 4 (dropped conditions); re-read the rest against research/webgpu/wgsl-2026-12-16/cache, and merge the uniformity rules that entry-points-and-built-ins.md and what-the-compiler-rejects.md both state
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-217 webgpu: run the browser-only behaviours in real browsers
+- status: done
+- next: In Chrome, Firefox and Safari: the detect-and-fall-back how-to's code (assembled, never executed), a device loss with reason unknown, canvas presentation; record each browser version. Also read the current Safari version (Apple's release-notes page needs JavaScript)
+- from: 2026-12-16
+- closed: 2026-12-16
 
 ### T-215 Validator: stripFences misses indented code fences
 - status: done

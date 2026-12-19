@@ -1,0 +1,1643 @@
+{
+ "profile": "ground-truth",
+ "question": "The normative behaviour of the WebGPU API (W3C Candidate Recommendation Draft of 16 November 2026), with its modal verbs: requestAdapter()/requestDevice() (options, requiredFeatures, requiredLimits, unsupported limit or feature, adapter single use); default vs. adapter limits and limit classes; timelines and asynchrony; validation rules and contagious invalidity; the error-scope stack and uncapturederror; device loss; security and privacy considerations; and the explainer's account of design intent and the native-API (D3D12, Metal, Vulkan) mapping.",
+ "terms": [
+  "GPU",
+  "GPUAdapter",
+  "adapter [[state]] \"valid\" / \"consumed\" / \"expired\"",
+  "fallback adapter",
+  "GPUDevice",
+  "logical device",
+  "GPUQueue",
+  "capability",
+  "feature",
+  "GPUFeatureName",
+  "limit",
+  "limit class (maximum, alignment)",
+  "GPUSupportedLimits",
+  "GPUSupportedFeatures",
+  "WebGPU object",
+  "WebGPU interface",
+  "internal object",
+  "valid / invalid",
+  "contagious invalidity",
+  "content timeline",
+  "device timeline",
+  "queue timeline",
+  "GPUError",
+  "GPUValidationError",
+  "GPUOutOfMemoryError",
+  "GPUInternalError",
+  "GPU error scope",
+  "GPUErrorFilter",
+  "error scope stack",
+  "uncapturederror",
+  "GPUUncapturedErrorEvent",
+  "lose the device",
+  "GPUDeviceLostInfo",
+  "GPUDeviceLostReason",
+  "destroyed-ness"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://www.w3.org/TR/webgpu/",
+   "cache": "cache/5f71975aec06.txt",
+   "fetched": "2026-12-16T08:24:49Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "w3.org/TR/",
+   "rank_basis": "tier A: w3.org/TR/",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://gpuweb.github.io/gpuweb/explainer/",
+   "cache": "cache/97ed0ab75020.txt",
+   "fetched": "2026-12-16T08:24:51Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (the GPU for the Web group's own explainer, published on gpuweb.github.io next to the Editor's Draft that S1 links as https://gpuweb.github.io/gpuweb/)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://github.com/gpuweb/gpuweb/blob/24929350e82dd393c9f2c0be959083708a47153b/design/ErrorHandling.md",
+   "cache": "cache/ec0ac3be67f7.txt",
+   "fetched": "2026-12-16T08:38:13Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (gpuweb/gpuweb repository design doc at a commit; the explainer defers to it with 'see ErrorHandling.md'). Historical design doc, partly superseded by S1",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "Object creation methods return objects synchronously but are internally asynchronous; most device-timeline errors surface as GPUErrors on the device rather than as exceptions or rejections.",
+   "quote": "Object creation operations in WebGPU don’t return promises, but nonetheless are internally asynchronous. Returned objects refer to internal objects which are manipulated on a device timeline. Rather than fail with exceptions or rejections, most errors that occur on a device timeline are communicated through GPUErrors generated on the associated device.",
+   "loc": {
+    "heading": "3.2.1. Invalid Internal Objects & Contagious Invalidity",
+    "lines": [
+     1147,
+     1150
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "Internal objects are valid or invalid; an invalid object never becomes valid again, while some valid objects can be invalidated.",
+   "quote": "Internal objects are either valid or invalid. An invalid object will never become valid at a later time, but some valid objects may be invalidated.",
+   "loc": {
+    "heading": "3.2.1. Invalid Internal Objects & Contagious Invalidity",
+    "lines": [
+     1152,
+     1154
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "Objects are invalid from creation when the descriptor is invalid, memory runs out, or they are created with or from another invalid object; the last case is named contagious invalidity.",
+   "quote": "Objects are invalid from creation if it wasn’t possible to create them. This can happen, for example, if the object descriptor doesn’t describe a valid object, or if there is not enough memory to allocate a resource. It can also happen if an object is created with or from another invalid object … this case is referred to as contagious invalidity.",
+   "loc": {
+    "heading": "3.2.1. Invalid Internal Objects & Contagious Invalidity",
+    "lines": [
+     1156,
+     1162
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "Most object types cannot become invalid after creation but can become unusable (device lost or destroyed, buffer destroyed); devices, adapters, command buffers and encoders can become invalid after creation.",
+   "quote": "Internal objects of most types cannot become invalid after they are created, but still may become unusable, e.g. if the owning device is lost or destroyed, or the object has a special internal state, like buffer state \"destroyed\". Internal objects of some types can become invalid after they are created; specifically, devices, adapters, GPUCommandBuffers, and command/pass/bundle encoders.",
+   "loc": {
+    "heading": "3.2.1. Invalid Internal Objects & Contagious Invalidity",
+    "lines": [
+     1164,
+     1170
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "An object is valid to use with a target object only if it is valid, its device is valid, and it belongs to the same device as the target.",
+   "quote": "object.[[valid]] must be true. object.[[device]].[[valid]] must be true. object.[[device]] must equal targetObject.[[device]].",
+   "loc": {
+    "heading": "3.2.1. Invalid Internal Objects & Contagious Invalidity",
+    "lines": [
+     1178,
+     1185
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "A WebGPU object is a WebGPU interface (content timeline, JavaScript-exposed) plus an internal object whose mutable state is touched only on one well-ordered device timeline.",
+   "quote": "A WebGPU object consists of a WebGPU Interface and an internal object. The WebGPU interface defines the public interface and state of the WebGPU object. It can be used on the content timeline where it was created, where it is a JavaScript-exposed WebIDL interface. Any interface which includes GPUObjectBase is a WebGPU interface. The internal object tracks the state of the WebGPU object on the device timeline. All reads/writes to the mutable state of an internal object occur from steps executing on a single well-ordered device timeline.",
+   "loc": {
+    "heading": "3.1.2. WebGPU Objects",
+    "lines": [
+     987,
+     997
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "The spec lists the promise-returning operations and guarantees no settlement order except two onSubmittedWorkDone/mapAsync orderings; applications must not rely on any other order.",
+   "quote": "WebGPU does not make any guarantees about the order in which these promises settle (resolve or reject), except for the following: … Applications must not rely on any other promise settlement ordering.",
+   "loc": {
+    "heading": "3.2.2. Promise Ordering",
+    "lines": [
+     1214,
+     1227
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "The content timeline is the Web script's execution and includes calling every method the spec describes.",
+   "quote": "Content timeline Associated with the execution of the Web script. It includes calling all methods described by this specification.",
+   "loc": {
+    "heading": "3.4.1. Timelines",
+    "lines": [
+     1321,
+     1324
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "The device timeline covers the user agent's GPU device operations, including creating adapters, devices, resources and state objects, possibly in a separate OS process.",
+   "quote": "Device timeline Associated with the GPU device operations that are issued by the user agent. It includes creation of adapters, devices, and GPU resources and state objects, which are typically synchronous operations from the point of view of the user agent part that controls the GPU, but can live in a separate OS process.",
+   "loc": {
+    "heading": "3.4.1. Timelines",
+    "lines": [
+     1329,
+     1336
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "The queue timeline is execution on the GPU's compute units: the actual draw, copy and compute jobs.",
+   "quote": "Queue timeline Associated with the execution of operations on the compute units of the GPU. It includes actual draw, copy, and compute jobs that run on the GPU.",
+   "loc": {
+    "heading": "3.4.1. Timelines",
+    "lines": [
+     1338,
+     1342
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "The timeline model does not require parallel execution, multiple processes or threads.",
+   "quote": "Implementing WebGPU does not require timelines to execute in parallel, so does not require multiple processes, or even multiple threads.",
+   "loc": {
+    "heading": "3.4.1. Timelines",
+    "lines": [
+     1316,
+     1317
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "An operation is asynchronous (promise or event) when its return value depends on work on a timeline other than the content timeline.",
+   "quote": "In this specification, asynchronous operations are used when the return value depends on work that happens on any timeline other than the Content timeline. They are represented by promises and events in API.",
+   "loc": {
+    "heading": "3.4.1. Timelines",
+    "lines": [
+     1389,
+     1391
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S1",
+   "summary": "Each requestAdapter() call returns a different adapter object, even for the same underlying implementation.",
+   "quote": "Adapters do not uniquely represent underlying implementations: calling requestAdapter() multiple times returns a different adapter object each time.",
+   "loc": {
+    "heading": "3.5.1. Adapters",
+    "lines": [
+     1679,
+     1681
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S1",
+   "summary": "An adapter creates at most one device: a successful requestDevice() sets its [[state]] to \"consumed\"; adapters may also expire at any time.",
+   "quote": "Each adapter object can only be used to create one device: upon a successful requestDevice() call, the adapter’s [[state]] changes to \"consumed\". Additionally, adapter objects may expire at any time.",
+   "loc": {
+    "heading": "3.5.1. Adapters",
+    "lines": [
+     1683,
+     1686
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S1",
+   "summary": "A fallback adapter trades performance for compatibility, predictability or privacy, and need not exist on every system.",
+   "quote": "An adapter may be considered a fallback adapter if it has significant performance caveats in exchange for some combination of wider compatibility, more predictable behavior, or improved privacy. It is not required that a fallback adapter is available on every system.",
+   "loc": {
+    "heading": "3.5.1. Adapters",
+    "lines": [
+     1694,
+     1696
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S1",
+   "summary": "Adapter [[limits]] are the best limits usable for devices on it, and each must be the same as or better than its default.",
+   "quote": "[[limits]], of type supported limits, readonly The best limits which can be used to create devices on this adapter. Each adapter limit must be the same or better than its default value in supported limits.",
+   "loc": {
+    "heading": "3.5.1. Adapters",
+    "lines": [
+     1704,
+     1709
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S1",
+   "summary": "Adapter [[state]] starts \"valid\" and can become \"consumed\" (already made a device) or \"expired\" (for another reason).",
+   "quote": "[[state]], initially \"valid\" \"valid\" The adapter can be used to create a device. \"consumed\" The adapter has already been used to create a device, and cannot be used again. \"expired\" The adapter has expired for some other reason.",
+   "loc": {
+    "heading": "3.5.1. Adapters",
+    "lines": [
+     1726,
+     1738
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S1",
+   "summary": "A device exclusively owns every internal object created from it; when the device is lost or destroyed, all those objects become implicitly unusable.",
+   "quote": "A device is the exclusive owner of all internal objects created from it: when the device becomes invalid (is lost or destroyed), it and all objects created on it (directly, e.g. createTexture(), or indirectly, e.g. createView()) become implicitly unusable.",
+   "loc": {
+    "heading": "3.5.2. Devices",
+    "lines": [
+     1753,
+     1758
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S1",
+   "summary": "Device [[features]] and [[limits]] are fixed at creation; no additional features or better limits can be used even if the adapter supports them.",
+   "quote": "The features which can be used on this device, as computed at creation. No additional features can be used, even if the underlying adapter can support them. … The limits which can be used on this device, as computed at creation. No better limits can be used, even if the underlying adapter can support them.",
+   "loc": {
+    "heading": "3.5.2. Devices",
+    "lines": [
+     1768,
+     1774
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S1",
+   "summary": "Creating a device starts from requiredFeatures plus the feature level's default features and each feature's dependencies.",
+   "quote": "Let features be the set of values in descriptor.requiredFeatures. Extend features with any default GPUFeatureNames as defined by the adapter.[[default feature level]]. For each feature in features: Extend features with the set of features required (directly or indirectly) by feature",
+   "loc": {
+    "heading": "3.5.2. Devices",
+    "lines": [
+     1785,
+     1794
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S1",
+   "summary": "Device limits start at the feature level's defaults; a requiredLimits value replaces the default only when it is defined and better.",
+   "quote": "Let limits be a new supported limits object with the default limits as defined by the adapter.[[default feature level]]. For each (key, value) pair in descriptor.requiredLimits: If value is not undefined and value is better than limits[key]: Set limits[key] to value.",
+   "loc": {
+    "heading": "3.5.2. Devices",
+    "lines": [
+     1796,
+     1803
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S1",
+   "summary": "To revoke access, the user agent loses the device with reason \"unknown\", possibly ahead of queued work; a failed operation with observable side effects or possible driver corruption should lose the device.",
+   "quote": "Any time the user agent needs to revoke access to a device, it calls lose the device(device, \"unknown\") on the device’s device timeline, potentially ahead of other operations currently queued on that timeline. If an operation fails with side effects that would observably change the state of objects on the device or potentially corrupt internal implementation/driver state, the device should be lost to prevent these changes from being observable.",
+   "loc": {
+    "heading": "3.5.2. Devices",
+    "lines": [
+     1825,
+     1831
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S1",
+   "summary": "For device losses not caused by destroy(), user agents should consider always warning developers, because the rest of the API keeps behaving as if nothing is wrong.",
+   "quote": "For all device losses not initiated by the application (via destroy()), user agents should consider issuing developer-visible warnings unconditionally, even if the lost promise is handled.",
+   "loc": {
+    "heading": "3.5.2. Devices",
+    "lines": [
+     1834,
+     1836
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S1",
+   "summary": "Losing a device invalidates it, then resolves device.lost on the content timeline with a GPUDeviceLostInfo carrying the reason and an implementation-defined message that applications should never parse.",
+   "quote": "To lose the device(device, reason) run the following device timeline steps: Invalidate device. Issue the following steps on the content timeline of device.[[content device]]: Resolve device.lost with a new GPUDeviceLostInfo with reason set to reason and message set to an implementation-defined value. Note: message should not disclose unnecessary user/system information and should never be parsed by applications.",
+   "loc": {
+    "heading": "3.5.2. Devices",
+    "lines": [
+     1841,
+     1852
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S1",
+   "summary": "A capability is a feature or a limit; only supported capabilities may be requested and requesting unsupported ones fails; a user agent must not reveal more than 32 configurations.",
+   "quote": "A capability is either a feature or a limit. A user agent must not reveal more than 32 distinguishable configurations or buckets. The capabilities of an adapter must conform to § 4.2.1 Adapter Capability Guarantees. Only supported capabilities may be requested in requestDevice(); requesting unsupported capabilities results in failure.",
+   "loc": {
+    "heading": "3.6. Optional Capabilities",
+    "lines": [
+     1873,
+     1880
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S1",
+   "summary": "Device capabilities start from the adapter defaults (no features, default limits) plus what requestDevice() asks for, and are enforced regardless of the adapter's capabilities.",
+   "quote": "The capabilities of a device are determined in \"a new device\" by starting with the adapter’s defaults (no features and the default supported limits) and adding capabilities as requested in requestDevice(). These capabilities are enforced regardless of the capabilities of the adapter.",
+   "loc": {
+    "heading": "3.6. Optional Capabilities",
+    "lines": [
+     1882,
+     1885
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S1",
+   "summary": "Validation uses the device's features: misusing a non-enabled method or enum always throws TypeError; other non-enabled use typically gives a validation error; a non-enabled WGSL enable always fails createShaderModule().",
+   "quote": "API calls perform validation according to the device’s features (not the adapter’s features): Using existing API surfaces in a non-enabled way typically results in a validation error. Using a non-enabled method or enum value always throws a TypeError. Using a non-enabled dictionary member with a (correctly-typed) non-default value typically results in a validation error. Using a non-enabled WGSL enable directive always results in a createShaderModule() validation error.",
+   "loc": {
+    "heading": "3.6.1. Features",
+    "lines": [
+     1898,
+     1908
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S1",
+   "summary": "Applications should only request features (and limits better than default) they actually need, since enabling them may cost performance and portability.",
+   "quote": "Even where supported, enabling features is not necessarily desirable, as doing so may have a performance impact. Because of this, and to improve portability across devices and implementations, applications should generally only request features that they may actually require.",
+   "loc": {
+    "heading": "3.6.1. Features",
+    "lines": [
+     1917,
+     1919
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S1",
+   "summary": "A device validates against exactly the limits fixed at creation, not the adapter's; a better limit value always relaxes validation.",
+   "quote": "A device supports the exact set of limits determined at creation (see § 3.6 Optional Capabilities). API calls perform validation according to these limits (not the adapter’s limits), no better or worse. For any given limit, some values are better than others. A better limit value always relaxes validation, enabling strictly more programs to be valid.",
+   "loc": {
+    "heading": "3.6.2. Limits",
+    "lines": [
+     1999,
+     2005
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S1",
+   "summary": "Limit class maximum: higher is better; may only be set to values at or above the default, and lower values are clamped to the default.",
+   "quote": "maximum The limit enforces a maximum on some value passed into the API. Higher values are better. May only be set to values ≥ the default. Lower values are clamped to the default.",
+   "loc": {
+    "heading": "3.6.2. Limits",
+    "lines": [
+     2009,
+     2016
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S1",
+   "summary": "Limit class alignment: the value must be a multiple of the limit; lower is better; only powers of 2 at or below the default are allowed; non-powers of 2 are invalid; higher powers of 2 are clamped to the default.",
+   "quote": "alignment The limit enforces a minimum alignment on some value passed into the API; that is, the value must be a multiple of the limit. Lower values are better. May only be set to powers of 2 which are ≤ the default. Values which are not powers of 2 are invalid. Higher powers of 2 are clamped to the default.",
+   "loc": {
+    "heading": "3.6.2. Limits",
+    "lines": [
+     2018,
+     2027
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S1",
+   "summary": "Default value of maxTextureDimension2D is 8192 (compatibility-mode default 4096), class maximum.",
+   "quote": "maxTextureDimension2D GPUSize32 maximum 8192 4096",
+   "loc": {
+    "heading": "3.6.2. Limits",
+    "lines": [
+     2047,
+     2052
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S1",
+   "summary": "Default value of maxBindGroups is 4, class maximum.",
+   "quote": "maxBindGroups GPUSize32 maximum 4 The maximum number of GPUBindGroupLayouts allowed in bindGroupLayouts when creating a GPUPipelineLayout.",
+   "loc": {
+    "heading": "3.6.2. Limits",
+    "lines": [
+     2075,
+     2083
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S1",
+   "summary": "minUniformBufferOffsetAlignment is an alignment-class limit with default 256 bytes.",
+   "quote": "minUniformBufferOffsetAlignment GPUSize32 alignment 256 bytes The required alignment for GPUBufferBinding.offset and the dynamic offsets provided in setBindGroup()",
+   "loc": {
+    "heading": "3.6.2. Limits",
+    "lines": [
+     2266,
+     2273
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S1",
+   "summary": "maxBufferSize is a maximum-class limit with default 268435456 bytes (256 MiB).",
+   "quote": "maxBufferSize GPUSize64 maximum 268435456 bytes (256 MiB) The maximum size of size when creating a GPUBuffer.",
+   "loc": {
+    "heading": "3.6.2. Limits",
+    "lines": [
+     2300,
+     2307
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S1",
+   "summary": "GPUSupportedFeatures entries are typed DOMString so that checking an unknown feature name returns false instead of throwing a TypeError.",
+   "quote": "The type of the GPUSupportedFeatures set entries is DOMString to allow user agents to gracefully handle valid GPUFeatureNames which are added in later revisions of the spec but which the user agent has not been updated to recognize yet. If the set entries type was GPUFeatureName the following code would throw an TypeError rather than reporting false",
+   "loc": {
+    "heading": "3.6.2.2. GPUSupportedFeatures",
+    "lines": [
+     2474,
+     2477
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S1",
+   "summary": "requestAdapter() creates a promise on the content timeline, issues initialization steps to the device timeline and returns the promise.",
+   "quote": "Let contentTimeline be the current Content timeline. Let promise be a new promise. Issue the initialization steps on the Device timeline of this. Return promise.",
+   "loc": {
+    "heading": "4.2. GPU",
+    "lines": [
+     2977,
+     2983
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S1",
+   "summary": "requestAdapter() resolves to null when the user agent cannot, or chooses not to, return an adapter.",
+   "quote": "null, if the user agent is unable to return an adapter, or makes an implementation-defined choice not to return an adapter.",
+   "loc": {
+    "heading": "4.2. GPU",
+    "lines": [
+     3012,
+     3013
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S1",
+   "summary": "On any system change that could alter requestAdapter() results (adapter added or removed, power configuration change), the user agent should expire all previously returned adapters.",
+   "quote": "Adapters may expire at any time. Upon any change in the system’s state that could affect the result of any requestAdapter() call, the user agent should expire all previously-returned adapters.",
+   "loc": {
+    "heading": "4.2. GPU",
+    "lines": [
+     3072,
+     3074
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S1",
+   "summary": "User agents may expire adapters often even without system change, so calling requestAdapter() again before requestDevice() is always necessary.",
+   "quote": "User agents may choose to expire adapters often, even when there has been no system state change (e.g. seconds or minutes after the adapter was created). This can help obfuscate real system state changes, and make developers more aware that calling requestAdapter() again is always necessary before calling requestDevice().",
+   "loc": {
+    "heading": "4.2. GPU",
+    "lines": [
+     3081,
+     3084
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S1",
+   "summary": "Every adapter must support default-or-better limits, power-of-2 alignment limits, and min uniform/storage offset alignments of at least 32 bytes.",
+   "quote": "All supported limits must be either the default value or better. All alignment-class limits must be powers of 2.",
+   "loc": {
+    "heading": "4.2.1. Adapter Capability Guarantees",
+    "lines": [
+     3108,
+     3110
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S1",
+   "summary": "GPURequestAdapterOptions members and defaults: featureLevel \"core\", powerPreference (no default), forceFallbackAdapter false, xrCompatible false.",
+   "quote": "dictionary GPURequestAdapterOptions { DOMString featureLevel = \"core\"; GPUPowerPreference powerPreference; boolean forceFallbackAdapter = false; boolean xrCompatible = false; };",
+   "loc": {
+    "heading": "4.2.2. Adapter Selection",
+    "lines": [
+     3163,
+     3168
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S1",
+   "summary": "If the requested feature level's capabilities are not all supported, requestAdapter() returns null; a \"compatibility\" request the implementation cannot enforce is treated as \"core\".",
+   "quote": "If the implementation or system does not support all of the capabilities in the requested feature level, requestAdapter() will return null.",
+   "loc": {
+    "heading": "4.2.2. Adapter Selection",
+    "lines": [
+     3184,
+     3185
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S1",
+   "summary": "powerPreference may influence which adapter is chosen but must not influence whether one is returned; \"high-performance\" makes UA-forced device loss more likely.",
+   "quote": "The value of this hint may influence which adapter is chosen, but it must not influence whether an adapter is returned or not.",
+   "loc": {
+    "heading": "4.2.2. Adapter Selection",
+    "lines": [
+     3227,
+     3228
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S1",
+   "summary": "With powerPreference \"high-performance\", user agents are more likely to force device loss to switch to a lower-power adapter.",
+   "quote": "By choosing this value, developers should be aware that, for devices created on the resulting adapter, user agents are more likely to force device loss, in order to save power by switching to a lower-power adapter.",
+   "loc": {
+    "heading": "4.2.2. Adapter Selection",
+    "lines": [
+     3265,
+     3267
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S1",
+   "summary": "forceFallbackAdapter true allows only a fallback adapter, and requestAdapter() resolves null if the user agent has none.",
+   "quote": "When set to true indicates that only a fallback adapter may be returned. If the user agent does not support a fallback adapter, will cause requestAdapter() to resolve to null.",
+   "loc": {
+    "heading": "4.2.2. Adapter Selection",
+    "lines": [
+     3273,
+     3275
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S1",
+   "summary": "requestDevice() is one-time: a successful call consumes the adapter.",
+   "quote": "This is a one-time action: if a device is returned successfully, the adapter becomes \"consumed\".",
+   "loc": {
+    "heading": "4.3. GPUAdapter",
+    "lines": [
+     3355,
+     3356
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S1",
+   "summary": "If requiredFeatures is not a subset of the adapter's features, requestDevice() rejects with a TypeError, the same error as for a feature name the browser does not know.",
+   "quote": "The set of values in descriptor.requiredFeatures must be a subset of those in adapter.[[features]]. Then issue the following steps on contentTimeline and return: Content timeline steps: Reject promise with a TypeError. Note: This is the same error that is produced if a feature name isn’t known by the browser at all (in its GPUFeatureName definition).",
+   "loc": {
+    "heading": "4.3. GPUAdapter",
+    "lines": [
+     3394,
+     3405
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S1",
+   "summary": "requestDevice() requires a non-consumed adapter and, for each defined requiredLimits entry, a known limit name, a value no better than the adapter's, and for alignment limits a power of 2 below 2^32.",
+   "quote": "adapter.[[state]] must not be \"consumed\". For each [key, value] in descriptor.requiredLimits for which value is not undefined: key must be the name of a member of supported limits. value must be no better than adapter.[[limits]][key]. If key’s class is alignment, value must be a power of 2 less than 232.",
+   "loc": {
+    "heading": "4.3. GPUAdapter",
+    "lines": [
+     3411,
+     3421
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S1",
+   "summary": "If the consumed-adapter or requiredLimits requirements fail, requestDevice() rejects with an OperationError.",
+   "quote": "If any are unmet, issue the following steps on contentTimeline and return: Content timeline steps: Reject promise with an OperationError.",
+   "loc": {
+    "heading": "4.3. GPUAdapter",
+    "lines": [
+     3427,
+     3432
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S1",
+   "summary": "If the adapter has expired or the request otherwise cannot be fulfilled, requestDevice() creates a device and immediately loses it with reason \"unknown\"; apps should restart from requestAdapter().",
+   "quote": "If adapter.[[state]] is \"expired\" or the user agent otherwise cannot fulfill the request: Let device be a new device. Lose the device(device, \"unknown\").",
+   "loc": {
+    "heading": "4.3. GPUAdapter",
+    "lines": [
+     3434,
+     3439
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S1",
+   "summary": "Otherwise the device is created from the descriptor and the adapter's state is set to \"consumed\".",
+   "quote": "Let device be the result of creating a new device from adapter with descriptor. Set adapter.[[adapter]].[[state]] to \"consumed\".",
+   "loc": {
+    "heading": "4.3. GPUAdapter",
+    "lines": [
+     3450,
+     3454
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S1",
+   "summary": "When the adapter could not fulfil the request, device.lost has already resolved before the requestDevice() promise resolves.",
+   "quote": "If the device is already lost because the adapter could not fulfill the request, device.lost has already resolved before promise resolves.",
+   "loc": {
+    "heading": "4.3. GPUAdapter",
+    "lines": [
+     3471,
+     3472
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S1",
+   "summary": "requiredFeatures: the request fails if the adapter cannot provide them, and exactly that set is allowed in validation on the device.",
+   "quote": "Specifies the features that are required by the device request. The request will fail if the adapter cannot provide these features. Exactly the specified set of features, and no more or less, will be allowed in validation of API calls on the resulting device.",
+   "loc": {
+    "heading": "4.3.1. GPUDeviceDescriptor",
+    "lines": [
+     3494,
+     3498
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S1",
+   "summary": "requiredLimits: the request fails if the adapter cannot provide them; each key with a defined value must name a supported limit; validation uses the device's exact limits.",
+   "quote": "Specifies the limits that are required by the device request. The request will fail if the adapter cannot provide these limits. Each key with a non-undefined value must be the name of a member of supported limits.",
+   "loc": {
+    "heading": "4.3.1. GPUDeviceDescriptor",
+    "lines": [
+     3502,
+     3505
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S1",
+   "summary": "GPUDevice.destroy() prevents further operations and fails outstanding async operations; it may be called multiple times; it unmaps all buffers, then loses the device with reason \"destroyed\".",
+   "quote": "Destroys the device, preventing further operations on it. Outstanding asynchronous operations will fail. Note: It is valid to destroy a device multiple times. … unmap() all GPUBuffers from this device. Issue the subsequent steps on the Device timeline of this. Lose the device(this.[[device]], \"destroyed\").",
+   "loc": {
+    "heading": "4.4. GPUDevice",
+    "lines": [
+     3621,
+     3635
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S1",
+   "summary": "The spec's init example says requestDevice() never returns null but may resolve to an already-lost device, and applications should retry after loss unless the reason is \"destroyed\".",
+   "quote": "requestDevice will never return null, but if a valid device request can't be … fulfilled for some reason it may resolve to a device which has already been lost.",
+   "loc": {
+    "heading": "4.5. Example",
+    "lines": [
+     3693,
+     3694
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S1",
+   "summary": "createBuffer() validates on the device timeline; on a failed requirement (including a lost device) it generates a validation error and invalidates the buffer; a failed allocation generates an out-of-memory error.",
+   "quote": "If any of the following requirements are unmet, generate a validation error, invalidate b and return. this must not be lost.",
+   "loc": {
+    "heading": "5.1.3. Buffer Creation",
+    "lines": [
+     4044,
+     4047
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S1",
+   "summary": "After device loss, errors are no longer surfaced: object validity is unobservable, popErrorScope() and uncapturederror stop reporting, most operations appear to succeed, but mapAsync() errors.",
+   "quote": "After a device is lost, errors are no longer surfaced, where possible. … popErrorScope() and uncapturederror stop reporting errors. (No errors are generated by the device loss itself. Instead, the GPUDevice.lost promise resolves to indicate the device is lost.) All operations which send a message back to the content timeline will skip their usual steps. Most will appear to succeed, except for mapAsync(), which produces an error",
+   "loc": {
+    "heading": "22. Errors & Debugging",
+    "lines": [
+     17623,
+     17634
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S1",
+   "summary": "GPUDeviceLostReason has exactly two values: \"unknown\" and \"destroyed\"; GPUDeviceLostInfo carries reason and message.",
+   "quote": "enum GPUDeviceLostReason { \"unknown\", \"destroyed\", };",
+   "loc": {
+    "heading": "22.1. Fatal Errors",
+    "lines": [
+     17641,
+     17644
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S1",
+   "summary": "device.lost is a promise created with the device that stays pending for its lifetime and resolves when the device is lost.",
+   "quote": "A slot-backed attribute holding a promise which is created with the device, remains pending for the lifetime of the device, then resolves when the device is lost.",
+   "loc": {
+    "heading": "22.1. Fatal Errors",
+    "lines": [
+     17660,
+     17661
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S1",
+   "summary": "Errors must only be generated by operations whose algorithms state the condition and the error subtype; a lost device generates no errors.",
+   "quote": "Errors must only be generated for operations that explicitly state the conditions one may be generated under in their respective algorithms, and the subtype of error that is generated. No errors are generated from a device which is lost.",
+   "loc": {
+    "heading": "22.2. GPUError",
+    "lines": [
+     17675,
+     17678
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S1",
+   "summary": "GPUValidationError means an operation failed validation; it always indicates an application error and should fail the same way on all devices with the same features and limits.",
+   "quote": "GPUValidationError is a subtype of GPUError which indicates that an operation did not satisfy all validation requirements. Validation errors are always indicative of an application error, and is expected to fail the same way across all devices assuming the same [[features]] and [[limits]] are in use.",
+   "loc": {
+    "heading": "22.2. GPUError",
+    "lines": [
+     17713,
+     17716
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S1",
+   "summary": "GPUOutOfMemoryError means not enough free memory; the operation may succeed with a lower requirement or after freeing other resources.",
+   "quote": "GPUOutOfMemoryError is a subtype of GPUError which indicates that there was not enough free memory to complete the requested operation. The operation may succeed if attempted again with a lower memory requirement (like using smaller texture dimensions), or if memory used by other resources is released first.",
+   "loc": {
+    "heading": "22.2. GPUError",
+    "lines": [
+     17733,
+     17736
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S1",
+   "summary": "GPUInternalError means a system- or implementation-specific failure even though validation passed, for example exceeding capabilities not captured by the limits.",
+   "quote": "GPUInternalError is a subtype of GPUError which indicates than an operation failed for a system or implementation-specific reason even when all validation requirements have been satisfied.",
+   "loc": {
+    "heading": "22.2. GPUError",
+    "lines": [
+     17753,
+     17754
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S1",
+   "summary": "GPUErrorFilter has three values: \"validation\", \"out-of-memory\" and \"internal\", each catching the matching GPUError subtype.",
+   "quote": "enum GPUErrorFilter { \"validation\", \"out-of-memory\", \"internal\", };",
+   "loc": {
+    "heading": "22.3. Error Scopes",
+    "lines": [
+     17784,
+     17788
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S1",
+   "summary": "The current error scope for an error is found by walking the device's error scope stack from the top down and taking the first scope whose filter matches the error type; otherwise none.",
+   "quote": "Let scope be the last item of device.[[errorScopeStack]]. While scope is not undefined: If scope.[[filter]] is type, return scope. Set scope to the previous item of device.[[errorScopeStack]]. Return undefined.",
+   "loc": {
+    "heading": "22.3. Error Scopes",
+    "lines": [
+     17835,
+     17844
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S1",
+   "summary": "Dispatching an error appends it to the matching scope; if no scope matches, the user agent may (if it chooses) fire an uncapturederror event on the device.",
+   "quote": "Let scope be the current error scope for error and device. If scope is not undefined: Append error to scope.[[errors]]. Return. Otherwise, issue the following steps to the content timeline: Content timeline steps: If the user agent chooses, queue a global task for GPUDevice device with the following steps: Fire a GPUUncapturedErrorEvent named \"uncapturederror\" on device, with an error of error.",
+   "loc": {
+    "heading": "22.3. Error Scopes",
+    "lines": [
+     17856,
+     17872
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S1",
+   "summary": "User agents should surface uncaptured errors in the console unless preventDefault() was called on the event, and may throttle the number of uncapturederror events.",
+   "quote": "After dispatching the event, user agents should surface uncaptured errors to developers, for example as warnings in the browser’s developer console, unless the event’s defaultPrevented is true. In other words, calling preventDefault() on the event should silence the console warning.",
+   "loc": {
+    "heading": "22.3. Error Scopes",
+    "lines": [
+     17874,
+     17877
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S1",
+   "summary": "If the device is lost, popErrorScope() resolves with null.",
+   "quote": "If this is lost: Issue the following steps on contentTimeline: Content timeline steps: Resolve promise with null.",
+   "loc": {
+    "heading": "22.3. Error Scopes",
+    "lines": [
+     17942,
+     17949
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S1",
+   "summary": "popErrorScope() on an empty error scope stack rejects its promise with an OperationError.",
+   "quote": "this.[[errorScopeStack]].size must be > 0. Then issue the following steps on contentTimeline and return: Content timeline steps: Reject promise with an OperationError.",
+   "loc": {
+    "heading": "22.3. Error Scopes",
+    "lines": [
+     17958,
+     17965
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S1",
+   "summary": "popErrorScope() resolves with any one of the scope's errors (or null), and should not pick an error caused by another error in the list.",
+   "quote": "Let error be any one of the items in scope.[[errors]], or null if there are none. For any two errors E1 and E2 in the list, if E2 was caused by E1, E2 should not be the one selected.",
+   "loc": {
+    "heading": "22.3. Error Scopes",
+    "lines": [
+     17970,
+     17974
+    ]
+   }
+  },
+  {
+   "id": "F73",
+   "source": "S1",
+   "summary": "popErrorScope() resolves at an unspecified later point and gives no ordering guarantee, which lets validation such as shader compilation finish out of order.",
+   "quote": "At an unspecified point now or in the future, issue the subsequent steps on contentTimeline. Note: By allowing popErrorScope() calls to resolve in any order, with any of the errors observed by the scope, this spec allows validation to complete out of order",
+   "loc": {
+    "heading": "22.3. Error Scopes",
+    "lines": [
+     17984,
+     17990
+    ]
+   }
+  },
+  {
+   "id": "F74",
+   "source": "S1",
+   "summary": "uncapturederror is for telemetry and may not fire for every uncaptured error, so known error cases should use pushErrorScope()/popErrorScope().",
+   "quote": "When a GPUError is generated that is not observed by any GPU error scope, the user agent may fire an event named uncapturederror at a GPUDevice using GPUUncapturedErrorEvent. Note: uncapturederror events are intended to be used for telemetry and reporting unexpected errors. They won’t necessarily be dispatched for all uncaptured errors",
+   "loc": {
+    "heading": "22.4. Telemetry",
+    "lines": [
+     18036,
+     18039
+    ]
+   }
+  },
+  {
+   "id": "F75",
+   "source": "S1",
+   "summary": "The Malicious use considerations section, which holds the security and privacy considerations, is non-normative.",
+   "quote": "This section is non-normative. It describes the risks associated with exposing this API on the Web.",
+   "loc": {
+    "heading": "2. Malicious use considerations",
+    "lines": [
+     633,
+     633
+    ]
+   }
+  },
+  {
+   "id": "F76",
+   "source": "S1",
+   "summary": "Security approach: strictly validate all commands before they reach the GPU, so a page only works with its own data; all inputs have defined behaviour and only valid workloads reach the driver.",
+   "quote": "The general approach is strictly validating all the commands before they reach GPU, ensuring that a page can only work with its own data.",
+   "loc": {
+    "heading": "2.1. Security Considerations",
+    "lines": [
+     638,
+     639
+    ]
+   }
+  },
+  {
+   "id": "F77",
+   "source": "S1",
+   "summary": "Because native APIs leave invalid usage undefined, WebGPU defines behaviour for every input and an implementation has to validate all input and only pass valid workloads to the driver.",
+   "quote": "In order to disallow insecure usage, the range of allowed WebGPU behaviors is defined for any input. An implementation has to validate all the input from the user and only reach the driver with the valid workloads.",
+   "loc": {
+    "heading": "2.1.1. CPU-based undefined behavior",
+    "lines": [
+     650,
+     652
+    ]
+   }
+  },
+  {
+   "id": "F78",
+   "source": "S1",
+   "summary": "WebGPU conceptually zero-initializes all resources, including shader variables and workgroup memory, to avoid leaking other applications' data.",
+   "quote": "In order to address that, WebGPU conceptually initializes all the resources to zero, although in practice an implementation may skip this step if it sees the developer initializing the contents manually.",
+   "loc": {
+    "heading": "2.1.3. Uninitialized data",
+    "lines": [
+     671,
+     673
+    ]
+   }
+  },
+  {
+   "id": "F79",
+   "source": "S1",
+   "summary": "API validation cannot guarantee in-bounds shader access; implementations may use robust buffer access or insert bounds checks, and an out-of-bounds load may return another in-bounds value, (0,0,0,X), or partially discard the draw/dispatch.",
+   "quote": "The WebGPU API can not guarantee that the data is accessed within bounds if the texture units are not involved. In order to prevent the shaders from accessing GPU memory an application doesn’t own, the WebGPU implementation may enable a special mode (called \"robust buffer access\") in the driver that guarantees that the access is limited to buffer bounds.",
+   "loc": {
+    "heading": "2.1.4. Out-of-bounds access in shaders",
+    "lines": [
+     696,
+     701
+    ]
+   }
+  },
+  {
+   "id": "F80",
+   "source": "S1",
+   "summary": "Permitted outcomes of an out-of-bounds shader load.",
+   "quote": "If the shader attempts to load data outside of physical resource bounds, the implementation is allowed to: return a value at a different location within the resource bounds return a value vector of \"(0, 0, 0, X)\" with any \"X\" partially discard the draw or dispatch call",
+   "loc": {
+    "heading": "2.1.4. Out-of-bounds access in shaders",
+    "lines": [
+     708,
+     715
+    ]
+   }
+  },
+  {
+   "id": "F81",
+   "source": "S1",
+   "summary": "timestamp-query values are reduced in precision; cross-origin isolation does not isolate device/queue-timeline timers because the device timeline usually runs in a process shared by origins.",
+   "quote": "To mitigate security and privacy concerns, the timing query values are aligned to a lower precision: see current queue timestamp. Note in particular: The device timeline typically runs in a process that is shared by multiple origins, so cross-origin isolation (provided by COOP/COEP) does not provide isolation of device/queue-timeline timers.",
+   "loc": {
+    "heading": "2.1.7.2. Device/queue-timeline timing",
+    "lines": [
+     760,
+     765
+    ]
+   }
+  },
+  {
+   "id": "F82",
+   "source": "S1",
+   "summary": "Against denial of service, an implementation may limit GPU memory per application and may use a watchdog timer against multi-second GPU hangs, as in WebGL.",
+   "quote": "A WebGPU implementation may limit the available GPU memory to an application, in order to keep other applications responsive. For GPU processing time, a WebGPU implementation may set up \"watchdog\" timer that makes sure an application doesn’t cause GPU unresponsiveness for more than a few seconds.",
+   "loc": {
+    "heading": "2.1.9. Denial of service",
+    "lines": [
+     783,
+     786
+    ]
+   }
+  },
+  {
+   "id": "F83",
+   "source": "S1",
+   "summary": "Fallible allocations from global heaps such as VRAM let a page probe remaining memory by allocating until failure.",
+   "quote": "This allows for probing the size of the system’s remaining available memory (for a given heap type) by attempting to allocate and watching for allocation failures.",
+   "loc": {
+    "heading": "2.1.11. Memory resources",
+    "lines": [
+     802,
+     803
+    ]
+   }
+  },
+  {
+   "id": "F84",
+   "source": "S1",
+   "summary": "Privacy: user agents need not expose real hardware limits and can bin platforms; default limits are high enough for most apps, and validation against requested limits keeps real capabilities from leaking by accident.",
+   "quote": "User agents are not obligated to expose the real hardware limits, they are in full control of how much the machine specifics are exposed. One strategy to reduce fingerprinting is binning all the target platforms into a few number of bins.",
+   "loc": {
+    "heading": "2.2.1. Machine-specific features and limits",
+    "lines": [
+     863,
+     865
+    ]
+   }
+  },
+  {
+   "id": "F85",
+   "source": "S1",
+   "summary": "Default limits are deliberately high, and all API use is validated against requested limits, so actual hardware capabilities are not exposed by accident.",
+   "quote": "The default limits are also deliberately high enough to allow most applications to work without requesting higher limits. All the usage of the API is validated according to the requested limits, so the actual hardware capabilities are not exposed to the users by accident.",
+   "loc": {
+    "heading": "2.2.1. Machine-specific features and limits",
+    "lines": [
+     868,
+     871
+    ]
+   }
+  },
+  {
+   "id": "F86",
+   "source": "S1",
+   "summary": "The spec's introduction says the API is designed to map efficiently to post-2014 native GPU APIs and is unrelated to WebGL/OpenGL ES.",
+   "quote": "The API is designed from the ground up to efficiently map to (post-2014) native GPU APIs. WebGPU is not related to WebGL and does not explicitly target OpenGL ES.",
+   "loc": {
+    "heading": "1. Introduction",
+    "lines": [
+     612,
+     613
+    ]
+   }
+  },
+  {
+   "id": "F87",
+   "source": "S2",
+   "summary": "A design goal is supporting implementations on D3D12, Metal and Vulkan, while being implementable in browsers' multi-process architecture.",
+   "quote": "Support implementations targeting various native GPU APIs: Microsoft’s D3D12, Apple’s Metal, and Khronos' Vulkan.",
+   "loc": {
+    "heading": "1.2. Goals",
+    "lines": [
+     243,
+     243
+    ]
+   }
+  },
+  {
+   "id": "F88",
+   "source": "S2",
+   "summary": "WebGPU is structured like current native GPU APIs but does not aim to expose all their functionality.",
+   "quote": "WebGPU is structured similarly to all current native GPU APIs, even if it doesn’t provide all their features.",
+   "loc": {
+    "heading": "1.2. Goals",
+    "lines": [
+     254,
+     254
+    ]
+   }
+  },
+  {
+   "id": "F89",
+   "source": "S2",
+   "summary": "Because the GPU process is less sandboxed and shared across origins, it must validate all messages; most validation rules exist for security and run in the GPU process.",
+   "quote": "GPU processes are less sandboxed than content processes, and they are typically shared between multiple origins. Therefore, they must validate all messages, for example to prevent a compromised content process from being able to look at the GPU memory used by another content process. Most of WebGPU’s validation rules are necessary to ensure it is secure to use, so all the validation needs to happen in the GPU process.",
+   "loc": {
+    "heading": "2.1. Sandboxed GPU Processes in Web Browsers",
+    "lines": [
+     285,
+     287
+    ]
+   }
+  },
+  {
+   "id": "F90",
+   "source": "S2",
+   "summary": "A device is a logical connection to an adapter that lets its owner act as the adapter's only user, and roots ownership of all objects created from it.",
+   "quote": "A WebGPU \"device\" (GPUDevice) represents a logical connection to a WebGPU adapter. It is called a \"device\" because it abstracts away the underlying implementation (e.g. video card) and encapsulates a single connection: code that owns a device can act as if it is the only user of the adapter.",
+   "loc": {
+    "heading": "3.1. Adapters and Devices",
+    "lines": [
+     367,
+     370
+    ]
+   }
+  },
+  {
+   "id": "F91",
+   "source": "S2",
+   "summary": "requestAdapter() never rejects but may resolve to null.",
+   "quote": "requestAdapter() never rejects, but may resolve to null if an adapter can’t be returned with the specified options.",
+   "loc": {
+    "heading": "3.1.1. Adapter Selection and Device Init",
+    "lines": [
+     387,
+     388
+    ]
+   }
+  },
+  {
+   "id": "F92",
+   "source": "S2",
+   "summary": "requestDevice() rejects only for an invalid request (exceeding adapter capabilities); other failures give an already-lost device, to reduce the cases apps must handle.",
+   "quote": "requestDevice() will reject (only) if the request is invalid, i.e. it exceeds the capabilities of the adapter. If anything else goes wrong in creation of the device, it will resolve to a GPUDevice which has already been lost",
+   "loc": {
+    "heading": "3.1.1. Adapter Selection and Device Init",
+    "lines": [
+     400,
+     403
+    ]
+   }
+  },
+  {
+   "id": "F93",
+   "source": "S2",
+   "summary": "An adapter that becomes unavailable (unplugged, powered off, stale) can no longer vend valid devices and returns already-lost devices.",
+   "quote": "From then on, such an adapter can no longer vend valid devices, and always returns already-lost GPUDevices.",
+   "loc": {
+    "heading": "3.1.1. Adapter Selection and Device Init",
+    "lines": [
+     412,
+     413
+    ]
+   }
+  },
+  {
+   "id": "F94",
+   "source": "S2",
+   "summary": "Work is validated strictly against the device's capabilities, not the adapter's, to avoid implicit dependence on the development machine.",
+   "quote": "When any work is issued to a device, it is strictly validated against the capabilities of the device - not the capabilities of the adapter. This eases development of portable applications by avoiding implicit dependence on the capabilities of the development system.",
+   "loc": {
+    "heading": "3.1.2. Optional Capabilities",
+    "lines": [
+     425,
+     428
+    ]
+   }
+  },
+  {
+   "id": "F95",
+   "source": "S2",
+   "summary": "Design intent of the error monad: objects are created immediately on the content timeline, validation is mostly asynchronous on the device timeline, and a failing call becomes a no-op whose returned object is tagged invalid.",
+   "quote": "Instead, in WebGPU all objects (like GPUBuffer) are created immediately on the content timeline and returned to JavaScript. The validation is almost all done asynchronously on the \"device timeline\". In the good case, when no errors occur , everything looks to JS as if it is synchronous. However, when an error occurs in a call, it becomes a no-op (except for error reporting). If the call returns an object (like createBuffer), the object is tagged as \"invalid\" on the GPU process side.",
+   "loc": {
+    "heading": "3.2.1. WebGPU’s Error Monad",
+    "lines": [
+     446,
+     450
+    ]
+   }
+  },
+  {
+   "id": "F96",
+   "source": "S2",
+   "summary": "All calls check their object arguments are valid, so a call that takes an invalid object and returns a new one yields an invalid object, hence \"contagious\".",
+   "quote": "All WebGPU calls validate that all their arguments are valid objects. As a result, if a call takes one WebGPU object and returns a new one, the new object is also invalid (hence the term \"contagious\").",
+   "loc": {
+    "heading": "3.2.1. WebGPU’s Error Monad",
+    "lines": [
+     455,
+     456
+    ]
+   }
+  },
+  {
+   "id": "F97",
+   "source": "S2",
+   "summary": "The explainer's reason for the design: avoiding double validation and synchronous round-trips for a chatty API by forwarding calls to the GPU process and validating there.",
+   "quote": "To avoid the overhead of validating commands twice in both the GPU and content process, WebGPU is designed so Javascript calls can be forwarded directly to the GPU process and validated there.",
+   "loc": {
+    "heading": "3.2.1. WebGPU’s Error Monad",
+    "lines": [
+     439,
+     439
+    ]
+   }
+  },
+  {
+   "id": "F98",
+   "source": "S2",
+   "summary": "Destroyed-ness differs from invalidity: it can change after creation, is not contagious, and is checked only on submission.",
+   "quote": "Unlike invalidity, destroyed-ness can change after creation, is not contagious, and is validated only when work is actually submitted (e.g. queue.writeBuffer() or queue.submit()), not when creating dependent objects",
+   "loc": {
+    "heading": "3.2.2. Early Destruction of WebGPU Objects",
+    "lines": [
+     534,
+     534
+    ]
+   }
+  },
+  {
+   "id": "F99",
+   "source": "S2",
+   "summary": "The explainer describes popErrorScope() as resolving, after enclosed operations report back, to null or the first captured error.",
+   "quote": "GPUDevice.popErrorScope() ends an error scope, popping it from the stack and returning a Promise<GPUError?>, which resolves once enclosed operations have completed and reported back. This includes exactly all fallible operations that were issued during between the push and pop calls. It resolves to null if no errors were captured, and otherwise resolves to an object describing the first error that was captured by the scope",
+   "loc": {
+    "heading": "3.3.2. Error Scopes",
+    "lines": [
+     614,
+     618
+    ]
+   }
+  },
+  {
+   "id": "F100",
+   "source": "S2",
+   "summary": "An error goes to the top-most scope at issue time; a capturing scope keeps only one error and silently ignores others; uncaptured errors pass down and at the bottom may fire uncapturederror.",
+   "quote": "Any device-timeline error from an operation is passed to the top-most error scope on the stack at the time it was issued. If an error scope captures an error, the error is not passed down the stack. Each error scope stores only one error it captures; any other errors it captures are silently ignored. If not, the error is passed down the stack to the enclosing error scope. If an error reaches the bottom of the stack, it may2 fire the uncapturederror event",
+   "loc": {
+    "heading": "3.3.2. Error Scopes",
+    "lines": [
+     621,
+     630
+    ]
+   }
+  },
+  {
+   "id": "F101",
+   "source": "S2",
+   "summary": "The explainer's GPUErrorFilter lists only \"out-of-memory\" and \"validation\".",
+   "quote": "enum GPUErrorFilter { \"out-of-memory\", \"validation\" };",
+   "loc": {
+    "heading": "3.3.2. Error Scopes",
+    "lines": [
+     652,
+     655
+    ]
+   }
+  },
+  {
+   "id": "F102",
+   "source": "S2",
+   "summary": "Error scopes replace WebGL's synchronous, flat getError so each component can capture its own errors asynchronously.",
+   "quote": "Its flat state model composes poorly: errors can leak to/from unrelated code, possibly in libraries/middleware, browser extensions, etc. We solve this with a stack of error \"scopes\", allowing each component to hermetically capture and handle its own errors.",
+   "loc": {
+    "heading": "3.3.2. Error Scopes",
+    "lines": [
+     602,
+     604
+    ]
+   }
+  },
+  {
+   "id": "F103",
+   "source": "S2",
+   "summary": "Device loss covers any situation preventing further use: destroy(), unrecoverable OOM, GPU process crash, GPU reset, GPU switched off or unplugged.",
+   "quote": "Any situation that prevents further use of a GPUDevice results in a device loss. These can arise due to WebGPU calls or external events; for example: device.destroy(), an unrecoverable out-of-memory condition, a GPU process crash, a long operation resulting in GPU reset, a GPU reset caused by another application, a discrete GPU being switched off to save power, or an external GPU being unplugged.",
+   "loc": {
+    "heading": "3.4. Device Loss",
+    "lines": [
+     771,
+     775
+    ]
+   }
+  },
+  {
+   "id": "F104",
+   "source": "S2",
+   "summary": "Native APIs let CPU and GPU access a mapped buffer concurrently and leave synchronisation to the app; WebGPU instead makes mapping an ownership transfer so no race is possible.",
+   "quote": "In native GPU APIs, when a buffer is mapped, its content becomes accessible to the CPU. At the same time the GPU can keep using the buffer’s content, which can lead to data races between the CPU and the GPU. … That’s why GPUBuffer mapping is done as an ownership transfer between the CPU and the GPU. At each instant, only one of the two can access it, so no race is possible.",
+   "loc": {
+    "heading": "3.5.1. CPU-GPU Ownership Transfer",
+    "lines": [
+     801,
+     808
+    ]
+   }
+  },
+  {
+   "id": "F105",
+   "source": "S2",
+   "summary": "Encoding commands into command buffers and submitting them to a queue follows the design of the underlying native APIs.",
+   "quote": "These operations are not issued directly; instead, they are encoded into GPUCommandBuffers via the builder-like GPUCommandEncoder interface, then later sent to the GPU with gpuQueue.submit(). This design is used by the underlying native APIs as well.",
+   "loc": {
+    "heading": "3.7. Command Encoding and Submission",
+    "lines": [
+     1099,
+     1102
+    ]
+   }
+  },
+  {
+   "id": "F106",
+   "source": "S2",
+   "summary": "Canvas configuration matches native surface/swap-chain paths that provide a fixed list of 1-3 textures.",
+   "quote": "This structure provides maximal compatibility with optimized paths in native graphics APIs. In these, typically, a platform-specific \"surface\" object can produce an API object called a \"swap chain\" which provides, possibly up-front, a possibly-fixed list of 1-3 textures to render into.",
+   "loc": {
+    "heading": "3.10.1. Canvas Configuration",
+    "lines": [
+     1202,
+     1205
+    ]
+   }
+  },
+  {
+   "id": "F107",
+   "source": "S2",
+   "summary": "Sites cannot tell missing hardware support from the user agent hiding a capability; user agents are expected to bucket capabilities.",
+   "quote": "It is not possible for sites to differentiate between hardware not supporting a feature and the user agent choosing not to expose it. User agents are expected to bucket the actual capabilities of the GPU and only expose a limited number of such buckets to the site.",
+   "loc": {
+    "heading": "4.1. What information might this feature expose to Web sites or other parties, and for what purposes is that exposure necessary?",
+    "lines": [
+     1308,
+     1309
+    ]
+   }
+  },
+  {
+   "id": "F108",
+   "source": "S3",
+   "summary": "Older design doc: a lost adapter makes requestDevice() return an already-lost device; an invalid descriptor makes it reject.",
+   "quote": "If the adapter is lost and therefore unable to create a device, `requestDevice()` returns an already-lost device. If the `descriptor` is invalid (e.g. it exceeds the limits of the adapter), `requestDevice()` rejects.",
+   "loc": {
+    "heading": "## *Fatal Errors*: requestAdapter, requestDevice, and device.lost",
+    "lines": [
+     65,
+     67
+    ]
+   }
+  },
+  {
+   "id": "F109",
+   "source": "S3",
+   "summary": "device.lost never rejects and may stay pending forever.",
+   "quote": "The `GPUDevice` provides a promise, `device.lost`, which resolves when the device is lost. It will **never** reject and may be pending forever.",
+   "loc": {
+    "heading": "## *Fatal Errors*: requestAdapter, requestDevice, and device.lost",
+    "lines": [
+     71,
+     72
+    ]
+   }
+  },
+  {
+   "id": "F110",
+   "source": "S3",
+   "summary": "Older design doc: after loss all further operations are errors, though the error event no longer fires, making them no-ops.",
+   "quote": "Once `lost` resolves, the `GPUDevice` cannot be used anymore. The device and all objects created from the device have become invalid. All further operations on the device and its objects are errors. The `\"validationerror\"` event will no longer fire. (This makes all further operations no-ops.)",
+   "loc": {
+    "heading": "## *Fatal Errors*: requestAdapter, requestDevice, and device.lost",
+    "lines": [
+     74,
+     77
+    ]
+   }
+  },
+  {
+   "id": "F111",
+   "source": "S3",
+   "summary": "Apps should retry from requestAdapter after device loss, and give up only on a null/rejected requestAdapter or a rejected requestDevice.",
+   "quote": "An app should never give up on getting WebGPU access due to `GPUDevice.lost` resolving. Instead of giving up, the app should try again starting with `requestAdapter`.",
+   "loc": {
+    "heading": "## *Fatal Errors*: requestAdapter, requestDevice, and device.lost",
+    "lines": [
+     79,
+     80
+    ]
+   }
+  },
+  {
+   "id": "F112",
+   "source": "S3",
+   "summary": "The filter mechanism exists so that fallible-allocation scopes do not accidentally silence validation errors.",
+   "quote": "The filter mechanism prevents developers from, e.g., accidentally silencing validation errors when trying to do fallible allocation.",
+   "loc": {
+    "heading": "## Error Scopes",
+    "lines": [
+     298,
+     298
+    ]
+   }
+  },
+  {
+   "id": "F113",
+   "source": "S3",
+   "summary": "Older design doc: each scope stores only the first error it captures and returns it on pop.",
+   "quote": "Each error scope stores only the **first error** it captures, and returns that error when the scope is popped. Any further errors it captures are **silently ignored**.",
+   "loc": {
+    "heading": "## Error Scopes",
+    "lines": [
+     301,
+     302
+    ]
+   }
+  },
+  {
+   "id": "F114",
+   "source": "S3",
+   "summary": "Older design doc: popErrorScope() throws OperationError on an empty stack and always rejects with OperationError when the device is lost.",
+   "quote": "If there are no error scopes on the stack, `popErrorScope()` throws OperationError. If the device is lost, `popErrorScope()` always rejects with OperationError.",
+   "loc": {
+    "heading": "## Error Scopes",
+    "lines": [
+     306,
+     308
+    ]
+   }
+  },
+  {
+   "id": "F115",
+   "source": "S3",
+   "summary": "Error scope state is per device and per execution context; a GPUDevice posted to a Worker starts with an empty stack.",
+   "quote": "Error scope state is **per-device, per-execution-context**. That is, when a `GPUDevice` is posted to a Worker for the first time, the new `GPUDevice` copy's error scope stack is empty.",
+   "loc": {
+    "heading": "## Error Scopes",
+    "lines": [
+     310,
+     311
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "popErrorScope() on a lost device",
+   "facts": [
+    "F70",
+    "F114"
+   ],
+   "note": "the CR Draft resolves the promise with null; the older gpuweb design doc says it always rejects with OperationError"
+  },
+  {
+   "id": "X2",
+   "topic": "which error popErrorScope() returns",
+   "facts": [
+    "F72",
+    "F99",
+    "F113"
+   ],
+   "note": "the CR Draft returns any one stored error (not one caused by another); the explainer and design doc say the first captured error"
+  },
+  {
+   "id": "X3",
+   "topic": "GPUErrorFilter values",
+   "facts": [
+    "F66",
+    "F101"
+   ],
+   "note": "the CR Draft has validation, out-of-memory and internal; the explainer lists only out-of-memory and validation"
+  },
+  {
+   "id": "X4",
+   "topic": "what calls do after device loss",
+   "facts": [
+    "F59",
+    "F110"
+   ],
+   "note": "the CR Draft says errors are no longer surfaced and most operations appear to succeed (mapAsync errors); the design doc says all further operations are errors that become no-ops"
+  },
+  {
+   "id": "X5",
+   "topic": "popErrorScope() with an empty stack",
+   "facts": [
+    "F71",
+    "F114"
+   ],
+   "note": "the CR Draft rejects the returned promise with OperationError; the design doc says it throws OperationError"
+  },
+  {
+   "id": "X6",
+   "topic": "when requestDevice() rejects",
+   "facts": [
+    "F48",
+    "F50",
+    "F92"
+   ],
+   "note": "the explainer says it rejects only if the request exceeds adapter capabilities; the CR Draft also rejects (OperationError) for a consumed adapter and splits TypeError (features) from OperationError (limits)"
+  },
+  {
+   "id": "X7",
+   "topic": "when popErrorScope() resolves",
+   "facts": [
+    "F73",
+    "F99"
+   ],
+   "note": "the explainer says once enclosed operations have completed and reported back; the CR Draft says at an unspecified point with no ordering guarantee"
+  }
+ ]
+}

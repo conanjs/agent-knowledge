@@ -1,0 +1,1876 @@
+{
+  "profile": "ground-truth",
+  "question": "The normative rules from the W3C WebGPU spec (Candidate Recommendation Draft, 16 November 2026, Rank 1): buffer usage flags and allowed combinations, mappedAtCreation and its size rule, mapAsync states, getMappedRange alignment; writeBuffer and writeTexture alignment and size rules, copyBufferToTexture bytesPerRow multiple of 256; texture descriptor fields and view creation; sampler descriptor defaults; bind group layout entries, hasDynamicOffset, minBindingSize; layout \"auto\" rules; render pipeline state; render pass descriptor; encoder states and single submission of a command buffer; GPUCanvasContext.configure fields, supported context formats, getPreferredCanvasFormat(), when getCurrentTexture() returns a new texture and when the canvas texture is presented and destroyed. Each rule with its exact modal verb and conditions.",
+  "terms": [
+    "GPUBuffer",
+    "GPUBufferUsage",
+    "GPUTexture",
+    "GPUTextureView",
+    "GPUTextureUsage",
+    "GPUSampler",
+    "GPUBindGroupLayout",
+    "GPUBindGroup",
+    "GPUPipelineLayout",
+    "GPURenderPipeline",
+    "GPUCommandEncoder",
+    "GPURenderPassEncoder",
+    "GPUCommandBuffer",
+    "GPUQueue",
+    "GPUCanvasContext",
+    "GPUCanvasConfiguration",
+    "binding number",
+    "bind group index",
+    "@group / @binding",
+    "GPUAutoLayoutMode \"auto\"",
+    "default pipeline layout",
+    "getBindGroupLayout",
+    "color attachment",
+    "depth/stencil attachment",
+    "GPULoadOp",
+    "GPUStoreOp",
+    "buffer mapping",
+    "mapAsync",
+    "getMappedRange",
+    "mappedAtCreation",
+    "GPUTextureViewDimension",
+    "current texture",
+    "getCurrentTexture",
+    "supported context formats",
+    "encoder state",
+    "immediate pipeline creation",
+    "WGSL"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.w3.org/TR/webgpu/",
+      "cache": "cache/5f71975aec06.txt",
+      "fetched": "2026-12-16T08:24:41Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "w3.org/TR/",
+      "rank_basis": "tier A: w3.org/TR/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://www.w3.org/TR/WGSL/",
+      "cache": "cache/95be865bb5de.txt",
+      "fetched": "2026-12-16T08:46:09Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "w3.org/TR/",
+      "rank_basis": "tier A: w3.org/TR/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "GPUBufferUsage flag values: MAP_READ 0x0001, MAP_WRITE 0x0002, COPY_SRC 0x0004, COPY_DST 0x0008, INDEX 0x0010, VERTEX 0x0020, UNIFORM 0x0040, STORAGE 0x0080, INDIRECT 0x0100, QUERY_RESOLVE 0x0200.",
+      "quote": "const GPUFlagsConstant MAP_READ = 0x0001; const GPUFlagsConstant MAP_WRITE = 0x0002; const GPUFlagsConstant COPY_SRC = 0x0004; const GPUFlagsConstant COPY_DST = 0x0008; const GPUFlagsConstant INDEX = 0x0010; const GPUFlagsConstant VERTEX = 0x0020; const GPUFlagsConstant UNIFORM = 0x0040; const GPUFlagsConstant STORAGE = 0x0080; const GPUFlagsConstant INDIRECT = 0x0100; const GPUFlagsConstant QUERY_RESOLVE = 0x0200;",
+      "loc": {
+        "heading": "5.1.2. Buffer Usages",
+        "lines": [
+          3919,
+          3928
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "MAP_READ lets the buffer be mapped for reading and may only be combined with COPY_DST.",
+      "quote": "MAP_READ The buffer can be mapped for reading. (Example: calling mapAsync() with GPUMapMode.READ) May only be combined with COPY_DST.",
+      "loc": {
+        "heading": "5.1.2. Buffer Usages",
+        "lines": [
+          3933,
+          3938
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "MAP_WRITE lets the buffer be mapped for writing and may only be combined with COPY_SRC.",
+      "quote": "MAP_WRITE The buffer can be mapped for writing. (Example: calling mapAsync() with GPUMapMode.WRITE) May only be combined with COPY_SRC.",
+      "loc": {
+        "heading": "5.1.2. Buffer Usages",
+        "lines": [
+          3940,
+          3945
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "createBuffer validation: usage must not be 0; a usage containing MAP_READ must contain no other flag except COPY_DST, and one containing MAP_WRITE no other flag except COPY_SRC; otherwise a validation error and an invalid buffer.",
+      "quote": "If any of the following requirements are unmet, generate a validation error, invalidate b and return. this must not be lost. descriptor.usage must not be 0. … If descriptor.usage contains MAP_READ: descriptor.usage must contain no other flags except COPY_DST. If descriptor.usage contains MAP_WRITE: descriptor.usage must contain no other flags except COPY_SRC.",
+      "loc": {
+        "heading": "5.1.3. Buffer Creation",
+        "lines": [
+          4044,
+          4062
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "GPUBufferDescriptor: size and usage are required; mappedAtCreation defaults to false.",
+      "quote": "dictionary GPUBufferDescriptor : GPUObjectDescriptorBase { required GPUSize64 size; required GPUBufferUsageFlags usage; boolean mappedAtCreation = false; };",
+      "loc": {
+        "heading": "5.1.1. GPUBufferDescriptor",
+        "lines": [
+          3886,
+          3891
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "mappedAtCreation: true creates the buffer already mapped so getMappedRange() can be called at once; it is valid even when usage has neither MAP_READ nor MAP_WRITE, which is how initial data is set.",
+      "quote": "If true creates the buffer in an already mapped state, allowing getMappedRange() to be called immediately. It is valid to set mappedAtCreation to true even if usage does not contain MAP_READ or MAP_WRITE. This can be used to set the buffer’s initial data.",
+      "loc": {
+        "heading": "5.1.1. GPUBufferDescriptor",
+        "lines": [
+          3905,
+          3909
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "With mappedAtCreation true, a size that is not a multiple of 4 throws a RangeError; the mapping is created in WRITE mode over the whole buffer.",
+      "quote": "If descriptor.mappedAtCreation is true: If descriptor.size is not a multiple of 4, throw a RangeError. Set b.[[mapping]] to ? initialize an active buffer mapping with mode WRITE and range [0, descriptor.size].",
+      "loc": {
+        "heading": "5.1.3. Buffer Creation",
+        "lines": [
+          4029,
+          4036
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "mapState has three values: \"unmapped\" (not mapped for getMappedRange), \"pending\" (a mapping was requested and may succeed or fail validation), \"mapped\" (getMappedRange may be used).",
+      "quote": "\"unmapped\" The buffer is not mapped for use by this.getMappedRange(). \"pending\" A mapping of the buffer has been requested, but is pending. It may succeed, or fail validation in mapAsync(). \"mapped\" The buffer is mapped and this.getMappedRange() may be used.",
+      "loc": {
+        "heading": "5.1. GPUBuffer",
+        "lines": [
+          3775,
+          3786
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "There is never more than one pending map: mapAsync refuses immediately when a request is already in flight.",
+      "quote": "There is never more than one pending map, because mapAsync() will refuse immediately if a request is already in flight.",
+      "loc": {
+        "heading": "5.1. GPUBuffer",
+        "lines": [
+          3804,
+          3805
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "A mapped buffer cannot be used by the GPU and must be unmapped with unmap() before work using it can be submitted.",
+      "quote": "A mapped GPUBuffer cannot be used by the GPU and must be unmapped using unmap() before work using it can be submitted to the Queue timeline.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4134,
+          4136
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The ArrayBuffer from getMappedRange() can only be detached by unmap() (directly or via buffer or device destroy) and cannot be transferred; other attempts throw a TypeError.",
+      "quote": "The returned ArrayBuffer can only be detached by unmap() (directly, or via GPUBuffer.destroy() or GPUDevice.destroy()), and cannot be transferred. A TypeError is thrown by any other operation that attempts to do so.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4140,
+          4143
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "GPUMapMode.READ requires MAP_READ usage and edits to the returned ArrayBuffer are discarded at unmap(); WRITE requires MAP_WRITE and edits are stored in the buffer at unmap().",
+      "quote": "READ Only valid with buffers created with the MAP_READ usage. Once the buffer is mapped, calls to getMappedRange() will return an ArrayBuffer containing the buffer’s current values. Changes to the returned ArrayBuffer will be discarded after unmap() is called. WRITE Only valid with buffers created with the MAP_WRITE usage. Once the buffer is mapped, calls to getMappedRange() will return an ArrayBuffer containing the buffer’s current values. Changes to the returned ArrayBuffer will be stored in the GPUBuffer after unmap() is called.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4155,
+          4169
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "mapAsync when mapState is not \"unmapped\": a validation error on the device timeline and a promise rejected with OperationError.",
+      "quote": "If this.mapState is not \"unmapped\": Issue the early-reject steps on the Device timeline of this.[[device]]. Return a promise rejected with OperationError.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4230,
+          4235
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "mapAsync validation: buffer internal state \"available\", offset a multiple of 8, range size a multiple of 4, range inside the buffer, mode exactly one of READ or WRITE, with the matching MAP_READ / MAP_WRITE usage.",
+      "quote": "If any of the following conditions are unsatisfied: this must be valid this.[[internal state]] is \"available\". offset is a multiple of 8. rangeSize is a multiple of 4. offset + rangeSize ≤ this.size mode contains only bits defined in GPUMapMode. mode contains exactly one of READ or WRITE. If mode contains READ then this.usage must contain MAP_READ. If mode contains WRITE then this.usage must contain MAP_WRITE.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4273,
+          4291
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "Resolution of the mapAsync promise only means the buffer is mapped; it does not imply completion of other operations or other promises.",
+      "quote": "The resolution of the returned Promise only indicates that the buffer has been mapped. It does not guarantee the completion of any other operations visible to the content timeline, and in particular does not imply that any other Promise returned from onSubmittedWorkDone() or mapAsync() on other GPUBuffers have resolved.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4183,
+          4187
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "getMappedRange throws OperationError unless the buffer is mapped, offset is a multiple of 8, size a multiple of 4, the range lies inside the mapped range and does not overlap a range already returned.",
+      "quote": "If any of the following conditions are unsatisfied, throw an OperationError and return. this.[[mapping]] is not null. offset is a multiple of 8. rangeSize is a multiple of 4. offset ≥ this.[[mapping]].range[0]. offset + rangeSize ≤ this.[[mapping]].range[1]. [offset, offset + rangeSize) does not overlap another range in this.[[mapping]].views.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4444,
+          4457
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "unmap() rejects a pending map with AbortError and detaches every ArrayBuffer returned by getMappedRange().",
+      "quote": "If this.[[pending_map]] is not null: Reject this.[[pending_map]] with an AbortError. Set this.[[pending_map]] to null. … For each ArrayBuffer ab in this.[[mapping]].views: Perform DetachArrayBuffer(ab, \"WebGPUBufferMapping\").",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4498,
+          4510
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "writeBuffer: dataOffset and size are counted in elements when data is a TypedArray, in bytes otherwise.",
+      "quote": "Offset in into data to begin writing from. Given in elements if data is a TypedArray and bytes otherwise. … Size of content to write from data to buffer. Given in elements if data is a TypedArray and bytes otherwise.",
+      "loc": {
+        "heading": "19.2. GPUQueue",
+        "lines": [
+          16310,
+          16318
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "writeBuffer content-timeline checks: contentsSize ≥ 0, dataOffset + contentsSize within data, and the size in bytes a multiple of 4; else OperationError is thrown.",
+      "quote": "If any of the following conditions are unsatisfied, throw an OperationError and return. contentsSize ≥ 0. dataOffset + contentsSize ≤ dataSize. contentsSize, converted to bytes, is a multiple of 4 bytes.",
+      "loc": {
+        "heading": "19.2. GPUQueue",
+        "lines": [
+          16333,
+          16340
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "writeBuffer device-timeline checks: buffer \"available\" (not mapped), usage includes COPY_DST, bufferOffset a multiple of 4 bytes, and the write fits in the buffer; else a validation error.",
+      "quote": "If any of the following conditions are unsatisfied, generate a validation error and return. buffer is valid to use with this. buffer.[[internal state]] is \"available\". buffer.usage includes COPY_DST. bufferOffset, converted to bytes, is a multiple of 4 bytes. bufferOffset + contentsSize, converted to bytes, ≤ buffer.size bytes.",
+      "loc": {
+        "heading": "19.2. GPUQueue",
+        "lines": [
+          16351,
+          16362
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "writeTexture has no alignment requirement on bytesPerRow or offset, unlike copyBufferToTexture.",
+      "quote": "Note: unlike GPUCommandEncoder.copyBufferToTexture(), there is no alignment requirement on either dataLayout.bytesPerRow or dataLayout.offset.",
+      "loc": {
+        "heading": "19.2. GPUQueue",
+        "lines": [
+          16439,
+          16442
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "For a buffer side of a texel copy (GPUTexelCopyBufferInfo), bytesPerRow must be a multiple of 256.",
+      "quote": "Return true if and only if all of the following conditions are satisfied: imageCopyBuffer.buffer must be a valid GPUBuffer. imageCopyBuffer.bytesPerRow must be a multiple of 256.",
+      "loc": {
+        "heading": "11.2.2. GPUTexelCopyBufferInfo",
+        "lines": [
+          11328,
+          11332
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "copyBufferToTexture validates GPUTexelCopyBufferInfo(source) and requires source.buffer.usage to contain COPY_SRC.",
+      "quote": "If any of the following conditions are unsatisfied, invalidate this and return. validating GPUTexelCopyBufferInfo(source) returns true. source.buffer.usage contains COPY_SRC.",
+      "loc": {
+        "heading": "13.5. Texel Copy Commands",
+        "lines": [
+          12501,
+          12506
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "GPUTexelCopyBufferLayout members: offset (default 0), bytesPerRow, rowsPerImage.",
+      "quote": "dictionary GPUTexelCopyBufferLayout { GPUSize64 offset = 0; GPUSize32 bytesPerRow; GPUSize32 rowsPerImage; };",
+      "loc": {
+        "heading": "11.2.1. GPUTexelCopyBufferLayout",
+        "lines": [
+          11248,
+          11252
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S1",
+      "summary": "bytesPerRow is required when there is more than one texel block row; rowsPerImage when there is more than one texel image (copy depth > 1).",
+      "quote": "Required if there are multiple texel block rows (i.e. the copy height or depth is more than one block). rowsPerImage, of type GPUSize32 Number of texel block rows per single texel image of the texture. rowsPerImage × bytesPerRow is the stride, in bytes, between the beginning of each texel image of data and the subsequent texel image. Required if there are multiple texel images (i.e. the copy depth is more than one).",
+      "loc": {
+        "heading": "11.2.1. GPUTexelCopyBufferLayout",
+        "lines": [
+          11290,
+          11300
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S1",
+      "summary": "Texel copy layout validation: bytesPerRow must be specified if heightInBlocks > 1, both bytesPerRow and rowsPerImage if depthOrArrayLayers > 1, and bytesPerRow must be ≥ the bytes in the last row.",
+      "quote": "If heightInBlocks > 1, layout.bytesPerRow must be specified. If copyExtent.depthOrArrayLayers > 1, layout.bytesPerRow and layout.rowsPerImage must be specified. If specified, layout.bytesPerRow must be ≥ bytesInLastRow.",
+      "loc": {
+        "heading": "11.2.6. Subroutines",
+        "lines": [
+          11686,
+          11694
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S1",
+      "summary": "copyBufferToBuffer requires COPY_SRC on the source, COPY_DST on the destination, size and both offsets multiples of 4, and two different buffers.",
+      "quote": "source.usage contains COPY_SRC. destination.usage contains COPY_DST. size is a multiple of 4. sourceOffset is a multiple of 4. destinationOffset is a multiple of 4. source.size ≥ (sourceOffset + size). destination.size ≥ (destinationOffset + size). source and destination are not the same GPUBuffer.",
+      "loc": {
+        "heading": "13.4. Buffer Copy Commands",
+        "lines": [
+          12356,
+          12370
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S1",
+      "summary": "GPUTextureDescriptor: size, format and usage are required; mipLevelCount defaults to 1, sampleCount to 1, dimension to \"2d\".",
+      "quote": "required GPUExtent3D size; GPUIntegerCoordinate mipLevelCount = 1; GPUSize32 sampleCount = 1; GPUTextureDimension dimension = \"2d\"; required GPUTextureFormat format; required GPUTextureUsageFlags usage;",
+      "loc": {
+        "heading": "6.1.1. GPUTextureDescriptor",
+        "lines": [
+          4777,
+          4782
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S1",
+      "summary": "viewFormats lists the formats createView() may use on the texture besides its own format.",
+      "quote": "Specifies what view format values will be allowed when calling createView() on this texture (in addition to the texture’s actual format).",
+      "loc": {
+        "heading": "6.1.1. GPUTextureDescriptor",
+        "lines": [
+          4816,
+          4818
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S1",
+      "summary": "Each viewFormats entry must be texture view format compatible: equal to the format, or differing only by the -srgb suffix on a device with \"core-features-and-limits\".",
+      "quote": "Formats in this list must be texture view format compatible with the texture format. Two GPUTextureFormats format and viewFormat are texture view format compatible on a given device if: format equals viewFormat, or format and viewFormat differ only in whether they are srgb formats (have the -srgb suffix) and device.[[features]] contains \"core-features-and-limits\".",
+      "loc": {
+        "heading": "6.1.1. GPUTextureDescriptor",
+        "lines": [
+          4833,
+          4839
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S1",
+      "summary": "Adding formats to viewFormats may have a significant performance impact, so formats should not be added unnecessarily.",
+      "quote": "Adding a format to this list may have a significant performance impact, so it is best to avoid adding formats unnecessarily.",
+      "loc": {
+        "heading": "6.1.1. GPUTextureDescriptor",
+        "lines": [
+          4822,
+          4823
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S1",
+      "summary": "\"1d\" textures cannot have mipmaps, be multisampled, use compressed or depth/stencil formats, or be render targets; \"3d\" textures cannot be multisampled.",
+      "quote": "\"1d\" Specifies a texture that has one dimension, width. \"1d\" textures cannot have mipmaps, be multisampled, use compressed or depth/stencil formats, or be used as a render target. \"2d\" Specifies a texture that has a width and height, and may have layers. \"3d\" Specifies a texture that has a width, height, and depth. \"3d\" textures cannot be multisampled, and their format must support 3d textures",
+      "loc": {
+        "heading": "6.1.1. GPUTextureDescriptor",
+        "lines": [
+          4856,
+          4869
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S1",
+      "summary": "GPUTextureUsage flag values: COPY_SRC 0x01, COPY_DST 0x02, TEXTURE_BINDING 0x04, STORAGE_BINDING 0x08, RENDER_ATTACHMENT 0x10, TRANSIENT_ATTACHMENT 0x20.",
+      "quote": "const GPUFlagsConstant COPY_SRC = 0x01; const GPUFlagsConstant COPY_DST = 0x02; const GPUFlagsConstant TEXTURE_BINDING = 0x04; const GPUFlagsConstant STORAGE_BINDING = 0x08; const GPUFlagsConstant RENDER_ATTACHMENT = 0x10; const GPUFlagsConstant TRANSIENT_ATTACHMENT = 0x20;",
+      "loc": {
+        "heading": "6.1.2. Texture Usages",
+        "lines": [
+          4877,
+          4882
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S1",
+      "summary": "The maximum mip level count for a 2d texture is floor(log2(max(width, height))) + 1; for 1d it is 1.",
+      "quote": "\"1d\" Return 1. \"2d\" Let m = max(size.width, size.height). \"3d\" Let m = max(max(size.width, size.height), size.depthOrArrayLayers). Return floor(log2(m)) + 1.",
+      "loc": {
+        "heading": "6.1.2. Texture Usages",
+        "lines": [
+          4933,
+          4945
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S1",
+      "summary": "createTexture validation: usage not 0, every size component > 0, mipLevelCount > 0, sampleCount either 1 or 4.",
+      "quote": "descriptor.usage must not be 0. descriptor.usage must contain only bits present in this’s allowed texture usages. descriptor.size.width, descriptor.size.height, and descriptor.size.depthOrArrayLayers must be > zero. descriptor.mipLevelCount must be > zero. descriptor.sampleCount must be either 1 or 4.",
+      "loc": {
+        "heading": "6.1.3. Texture Creation",
+        "lines": [
+          5062,
+          5072
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S1",
+      "summary": "When sampleCount > 1: mipLevelCount must be 1, depthOrArrayLayers 1, no STORAGE_BINDING, and RENDER_ATTACHMENT must be included; mipLevelCount must not exceed the maximum mip level count.",
+      "quote": "If descriptor.sampleCount > 1: descriptor.mipLevelCount must be 1. descriptor.size.depthOrArrayLayers must be 1. descriptor.usage must not include the STORAGE_BINDING bit. descriptor.usage must include the RENDER_ATTACHMENT bit. descriptor.format must support multisampling according to § 26.1 Texture Format Capabilities. descriptor.mipLevelCount must be ≤ maximum mipLevel count(descriptor.dimension, descriptor.size).",
+      "loc": {
+        "heading": "6.1.3. Texture Creation",
+        "lines": [
+          5132,
+          5145
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S1",
+      "summary": "A texture with RENDER_ATTACHMENT usage must have a renderable format and dimension \"2d\" or \"3d\".",
+      "quote": "If descriptor.usage includes the RENDER_ATTACHMENT bit: descriptor.format must be a renderable format. descriptor.dimension must be either \"2d\" or \"3d\".",
+      "loc": {
+        "heading": "6.1.3. Texture Creation",
+        "lines": [
+          5147,
+          5151
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S1",
+      "summary": "A texture view format must be the texture format or one of its viewFormats; view usage defaults to 0 meaning the texture full usage, must be a subset of it, and must be set explicitly when the format does not support all the texture usages.",
+      "quote": "format, of type GPUTextureFormat The format of the texture view. Must be either the format of the texture or one of the viewFormats specified during its creation. dimension, of type GPUTextureViewDimension The dimension to view the texture as. usage, of type GPUTextureUsageFlags, defaulting to 0 The allowed usage(s) for the texture view. Must be a subset of the usage flags of the texture. If 0, defaults to the full set of usage flags of the texture. Note: If the view’s format doesn’t support all of the texture’s usages, the default will fail, and the view’s usage must be specified explicitly.",
+      "loc": {
+        "heading": "6.2.1. Texture View Creation",
+        "lines": [
+          5281,
+          5298
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S1",
+      "summary": "GPUTextureViewDimension values: \"1d\", \"2d\", \"2d-array\", \"cube\", \"cube-array\", \"3d\".",
+      "quote": "enum GPUTextureViewDimension { \"1d\", \"2d\", \"2d-array\", \"cube\", \"cube-array\", \"3d\", };",
+      "loc": {
+        "heading": "6.2.1. Texture View Creation",
+        "lines": [
+          5345,
+          5352
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S1",
+      "summary": "When dimension is not given, a 2d texture with one array layer gets a \"2d\" view, otherwise \"2d-array\"; 1d and 3d textures get \"1d\" and \"3d\".",
+      "quote": "If resolved.dimension is not provided and texture.dimension is: \"1d\" Set resolved.dimension to \"1d\". \"2d\" If the array layer count of texture is 1: Set resolved.dimension to \"2d\". Otherwise: Set resolved.dimension to \"2d-array\". \"3d\" Set resolved.dimension to \"3d\".",
+      "loc": {
+        "heading": "6.2.1. Texture View Creation",
+        "lines": [
+          5652,
+          5671
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S1",
+      "summary": "A view mipLevelCount defaults to the texture mip levels minus baseMipLevel.",
+      "quote": "If resolved.mipLevelCount is not provided: set resolved.mipLevelCount to texture.mipLevelCount − resolved.baseMipLevel.",
+      "loc": {
+        "heading": "6.2.1. Texture View Creation",
+        "lines": [
+          5648,
+          5650
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S1",
+      "summary": "A view arrayLayerCount defaults to 1 for \"1d\"/\"2d\"/\"3d\", 6 for \"cube\", remaining layers for array dimensions; usage 0 resolves to the texture usage.",
+      "quote": "If resolved.arrayLayerCount is not provided and resolved.dimension is: \"1d\", \"2d\", or \"3d\" Set resolved.arrayLayerCount to 1. \"cube\" Set resolved.arrayLayerCount to 6. \"2d-array\" or \"cube-array\" Set resolved.arrayLayerCount to the array layer count of texture − resolved.baseArrayLayer. If resolved.usage is 0: set resolved.usage to texture.usage.",
+      "loc": {
+        "heading": "6.2.1. Texture View Creation",
+        "lines": [
+          5673,
+          5691
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S1",
+      "summary": "createView: a multisampled texture (sampleCount > 1) only allows \"2d\" views.",
+      "quote": "If this.sampleCount > 1, descriptor.dimension must be \"2d\".",
+      "loc": {
+        "heading": "6.2.1. Texture View Creation",
+        "lines": [
+          5572,
+          5573
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S1",
+      "summary": "createView: a \"cube\" view needs a 2d texture, arrayLayerCount 6 and width equal to height.",
+      "quote": "\"cube\" this.dimension must be \"2d\". descriptor.arrayLayerCount must be 6. this.width must equal this.height.",
+      "loc": {
+        "heading": "6.2.1. Texture View Creation",
+        "lines": [
+          5593,
+          5599
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S1",
+      "summary": "GPUSamplerDescriptor defaults: address modes \"clamp-to-edge\", mag/min/mipmap filters \"nearest\", lodMinClamp 0, lodMaxClamp 32, maxAnisotropy 1, compare absent.",
+      "quote": "dictionary GPUSamplerDescriptor : GPUObjectDescriptorBase { GPUAddressMode addressModeU = \"clamp-to-edge\"; GPUAddressMode addressModeV = \"clamp-to-edge\"; GPUAddressMode addressModeW = \"clamp-to-edge\"; GPUFilterMode magFilter = \"nearest\"; GPUFilterMode minFilter = \"nearest\"; GPUMipmapFilterMode mipmapFilter = \"nearest\"; float lodMinClamp = 0; float lodMaxClamp = 32; GPUCompareFunction compare; [Clamp] unsigned short maxAnisotropy = 1; };",
+      "loc": {
+        "heading": "7.1.1. GPUSamplerDescriptor",
+        "lines": [
+          6253,
+          6265
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S1",
+      "summary": "Providing compare makes the sampler a comparison sampler.",
+      "quote": "When provided the sampler will be a comparison sampler with the specified GPUCompareFunction.",
+      "loc": {
+        "heading": "7.1.1. GPUSamplerDescriptor",
+        "lines": [
+          6298,
+          6299
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S1",
+      "summary": "createSampler validation: lodMinClamp ≥ 0, lodMaxClamp ≥ lodMinClamp, maxAnisotropy ≥ 1, and with maxAnisotropy > 1 all three filters must be \"linear\".",
+      "quote": "descriptor.lodMinClamp ≥ 0. descriptor.lodMaxClamp ≥ descriptor.lodMinClamp. descriptor.maxAnisotropy ≥ 1. Note: Most implementations support maxAnisotropy values in range between 1 and 16, inclusive. The provided maxAnisotropy value will be clamped to the maximum value that the platform supports. If descriptor.maxAnisotropy > 1: descriptor.magFilter, descriptor.minFilter, and descriptor.mipmapFilter must be \"linear\".",
+      "loc": {
+        "heading": "7.1.2. Sampler Creation",
+        "lines": [
+          6466,
+          6483
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S1",
+      "summary": "GPUBindGroupLayoutEntry has required binding and visibility, plus one of buffer, sampler, texture, storageTexture, externalTexture.",
+      "quote": "dictionary GPUBindGroupLayoutEntry { required GPUIndex32 binding; required GPUShaderStageFlags visibility; GPUBufferBindingLayout buffer; GPUSamplerBindingLayout sampler; GPUTextureBindingLayout texture; GPUStorageTextureBindingLayout storageTexture; GPUExternalTextureBindingLayout externalTexture; };",
+      "loc": {
+        "heading": "8.1.1. Bind Group Layout Creation",
+        "lines": [
+          6536,
+          6545
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S1",
+      "summary": "The entry binding is a unique id within the layout matching GPUBindGroupEntry.binding and a WGSL @binding attribute.",
+      "quote": "A unique identifier for a resource binding within the GPUBindGroupLayout, corresponding to a GPUBindGroupEntry.binding and a @binding attribute in the GPUShaderModule.",
+      "loc": {
+        "heading": "8.1.1. Bind Group Layout Creation",
+        "lines": [
+          6551,
+          6553
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S1",
+      "summary": "visibility is a bitset of GPUShaderStage members; each set bit makes the resource accessible from that stage.",
+      "quote": "A bitset of the members of GPUShaderStage. Each set bit indicates that a GPUBindGroupLayoutEntry’s resource will be accessible from the associated shader stage.",
+      "loc": {
+        "heading": "8.1.1. Bind Group Layout Creation",
+        "lines": [
+          6557,
+          6559
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S1",
+      "summary": "GPUShaderStage values: VERTEX 0x1, FRAGMENT 0x2, COMPUTE 0x4.",
+      "quote": "const GPUFlagsConstant VERTEX = 0x1; const GPUFlagsConstant FRAGMENT = 0x2; const GPUFlagsConstant COMPUTE = 0x4;",
+      "loc": {
+        "heading": "8.1.1. Bind Group Layout Creation",
+        "lines": [
+          6580,
+          6582
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S1",
+      "summary": "Exactly one of the binding-type members must be set.",
+      "quote": "Exactly one of these members must be set, indicating the binding type. The contents of the member specify options specific to that type.",
+      "loc": {
+        "heading": "8.1.1. Bind Group Layout Creation",
+        "lines": [
+          6571,
+          6572
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S1",
+      "summary": "createBindGroupLayout: each binding must be unique and < maxBindingsPerBindGroup.",
+      "quote": "The binding of each entry in descriptor is unique. The binding of each entry in descriptor must be < limits.maxBindingsPerBindGroup.",
+      "loc": {
+        "heading": "8.1.1. Bind Group Layout Creation",
+        "lines": [
+          6955,
+          6958
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S1",
+      "summary": "createBindGroupLayout: with VERTEX visibility, a buffer entry must be \"uniform\" or \"read-only-storage\" and a storageTexture entry \"read-only\".",
+      "quote": "If entry.visibility includes VERTEX: If entry.buffer is provided, entry.buffer.type must be \"uniform\" or \"read-only-storage\". If entry.storageTexture is provided, entry.storageTexture.access must be \"read-only\".",
+      "loc": {
+        "heading": "8.1.1. Bind Group Layout Creation",
+        "lines": [
+          6974,
+          6983
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S1",
+      "summary": "GPUBufferBindingLayout defaults: type \"uniform\", hasDynamicOffset false, minBindingSize 0.",
+      "quote": "dictionary GPUBufferBindingLayout { GPUBufferBindingType type = \"uniform\"; boolean hasDynamicOffset = false; GPUSize64 minBindingSize = 0; };",
+      "loc": {
+        "heading": "8.1.1. Bind Group Layout Creation",
+        "lines": [
+          6775,
+          6779
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S1",
+      "summary": "hasDynamicOffset indicates the binding requires a dynamic offset.",
+      "quote": "hasDynamicOffset, of type boolean, defaulting to false Indicates whether this binding requires a dynamic offset.",
+      "loc": {
+        "heading": "8.1.1. Bind Group Layout Creation",
+        "lines": [
+          6787,
+          6789
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S1",
+      "summary": "minBindingSize is always checked in createBindGroup; if non-zero pipeline creation checks it is ≥ the shader variable minimum size; if 0 the check moves to each draw/dispatch.",
+      "quote": "minBindingSize, of type GPUSize64, defaulting to 0 Indicates the minimum size of a buffer binding used with this bind point. Bindings are always validated against this size in createBindGroup(). If this is not 0, pipeline creation additionally validates that this value ≥ the minimum buffer binding size of the variable. If this is 0, it is ignored by pipeline creation, and instead draw/dispatch commands validate that each binding in the GPUBindGroup satisfies the minimum buffer binding size of the variable.",
+      "loc": {
+        "heading": "8.1.1. Bind Group Layout Creation",
+        "lines": [
+          6791,
+          6802
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S1",
+      "summary": "GPUSamplerBindingLayout type defaults to \"filtering\".",
+      "quote": "dictionary GPUSamplerBindingLayout { GPUSamplerBindingType type = \"filtering\"; };",
+      "loc": {
+        "heading": "8.1.1. Bind Group Layout Creation",
+        "lines": [
+          6819,
+          6821
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S1",
+      "summary": "GPUTextureBindingLayout defaults: sampleType \"float\", viewDimension \"2d\", multisampled false.",
+      "quote": "dictionary GPUTextureBindingLayout { GPUTextureSampleType sampleType = \"float\"; GPUTextureViewDimension viewDimension = \"2d\"; boolean multisampled = false; };",
+      "loc": {
+        "heading": "8.1.1. Bind Group Layout Creation",
+        "lines": [
+          6837,
+          6841
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S1",
+      "summary": "GPUStorageTextureBindingLayout: access defaults to \"write-only\", format required, viewDimension \"2d\".",
+      "quote": "dictionary GPUStorageTextureBindingLayout { GPUStorageTextureAccess access = \"write-only\"; required GPUTextureFormat format; GPUTextureViewDimension viewDimension = \"2d\"; };",
+      "loc": {
+        "heading": "8.1.1. Bind Group Layout Creation",
+        "lines": [
+          6864,
+          6868
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S1",
+      "summary": "createBindGroup: effective binding size ≥ minBindingSize; a \"uniform\" binding needs UNIFORM usage, size ≤ maxUniformBufferBindingSize and offset a multiple of minUniformBufferOffsetAlignment.",
+      "quote": "effective buffer binding size(bufferBinding) ≥ layoutBinding.buffer.minBindingSize. If layoutBinding.buffer.type is \"uniform\" bufferBinding.buffer.usage includes UNIFORM. effective buffer binding size(bufferBinding) ≤ limits.maxUniformBufferBindingSize. bufferBinding.offset is a multiple of limits.minUniformBufferOffsetAlignment.",
+      "loc": {
+        "heading": "8.2.1. Bind Group Creation",
+        "lines": [
+          7311,
+          7325
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S1",
+      "summary": "createBindGroup: a storage binding needs STORAGE usage, size ≤ maxStorageBufferBindingSize and a multiple of 4, offset a multiple of minStorageBufferOffsetAlignment.",
+      "quote": "\"storage\" or \"read-only-storage\" bufferBinding.buffer.usage includes STORAGE. effective buffer binding size(bufferBinding) ≤ limits.maxStorageBufferBindingSize. effective buffer binding size(bufferBinding) is a multiple of 4. bufferBinding.offset is a multiple of limits.minStorageBufferOffsetAlignment.",
+      "loc": {
+        "heading": "8.2.1. Bind Group Creation",
+        "lines": [
+          7327,
+          7339
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S1",
+      "summary": "setBindGroup: index must be < maxBindGroups and dynamicOffsets.size must equal the layout dynamic offset count.",
+      "quote": "index must be < this.[[device]].[[limits]].maxBindGroups. dynamicOffsets.size must equal dynamicOffsetCount.",
+      "loc": {
+        "heading": "14.1. Bind Groups",
+        "lines": [
+          13010,
+          13013
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S1",
+      "summary": "setBindGroup: each dynamic offset keeps offset + minBindingSize inside the buffer and must be a multiple of minUniformBufferOffsetAlignment (uniform) or minStorageBufferOffsetAlignment (storage).",
+      "quote": "bufferBinding.offset + dynamicOffsets[dynamicOffsetIndex] + bufferLayout.minBindingSize must be ≤ bufferBinding.buffer.size. If bufferLayout.type is \"uniform\": dynamicOffset must be a multiple of minUniformBufferOffsetAlignment. If bufferLayout.type is \"storage\" or \"read-only-storage\": dynamicOffset must be a multiple of minStorageBufferOffsetAlignment.",
+      "loc": {
+        "heading": "14.1. Bind Groups",
+        "lines": [
+          13030,
+          13041
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S1",
+      "summary": "Dynamic offsets are applied in binding-number order of the entries with hasDynamicOffset true.",
+      "quote": "Dynamic offset are applied in GPUBindGroupLayoutEntry.binding order. This means that if dynamic bindings is the list of each GPUBindGroupLayoutEntry in the GPUBindGroupLayout with buffer?.hasDynamicOffset set to true, sorted by GPUBindGroupLayoutEntry.binding, then dynamic offset[i], as supplied to setBindGroup(), will correspond to dynamic bindings[i].",
+      "loc": {
+        "heading": "14.1. Bind Groups",
+        "lines": [
+          13125,
+          13130
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S1",
+      "summary": "The spec example for dynamic offsets writes the layout member as `dynamicOffset: true`, not the IDL name hasDynamicOffset.",
+      "quote": "let layout = gpuDevice.createBindGroupLayout({ entries: [{ binding: 1, buffer: {}, }, { binding: 2, buffer: { dynamicOffset: true }, }, { binding: 0, buffer: { dynamicOffset: true }, }]",
+      "loc": {
+        "heading": "14.1. Bind Groups",
+        "lines": [
+          13136,
+          13146
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S1",
+      "summary": "Pipeline layout is a GPUPipelineLayout or \"auto\"; with \"auto\" the pipeline cannot share bind groups with any other pipeline.",
+      "quote": "layout, of type (GPUPipelineLayout or GPUAutoLayoutMode) The GPUPipelineLayout for this pipeline, or \"auto\" to generate the pipeline layout automatically. Note: If \"auto\" is used the pipeline cannot share GPUBindGroups with any other pipelines.",
+      "loc": {
+        "heading": "10.1. Base pipelines",
+        "lines": [
+          8172,
+          8178
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S1",
+      "summary": "A pipeline created with layout \"auto\" gets a default layout; explicit layouts are recommended in most cases since bind groups from default layouts cannot be used with other pipelines and the default structure may change when shaders change.",
+      "quote": "A GPUPipelineBase object that was created with a layout set to \"auto\" has a default layout created and used instead. Note: Default layouts are provided as a convenience for simple pipelines, but use of explicit layouts is recommended in most cases. Bind groups created from default layouts cannot be used with other pipelines, and the structure of the default layout may change when altering shaders, causing unexpected bind group creation errors.",
+      "loc": {
+        "heading": "10.1.1. Default pipeline layout",
+        "lines": [
+          8247,
+          8253
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S1",
+      "summary": "The default layout is built from each resource statically used by the entry points, taking binding from its @binding and visibility from the stage.",
+      "quote": "For each resource resource statically used by entryPoint: Let group be resource’s \"group\" decoration. Let binding be resource’s \"binding\" decoration. Let entry be a new GPUBindGroupLayoutEntry. Set entry.binding to binding. Set entry.visibility to shaderStage.",
+      "loc": {
+        "heading": "10.1.1. Default pipeline layout",
+        "lines": [
+          8276,
+          8286
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S1",
+      "summary": "Each bind group layout of a default pipeline layout has [[exclusivePipeline]] set to that pipeline.",
+      "quote": "Let groupDesc be groupDescs[i]. Let bindGroupLayout be the result of calling device.createBindGroupLayout()(groupDesc). Set bindGroupLayout.[[exclusivePipeline]] to pipeline.",
+      "loc": {
+        "heading": "10.1.1. Default pipeline layout",
+        "lines": [
+          8426,
+          8430
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S1",
+      "summary": "[[exclusivePipeline]]: if non-null, bind groups created with that layout can only be used with that pipeline.",
+      "quote": "[[exclusivePipeline]], of type GPUPipelineBase?, readonly The pipeline that created this GPUBindGroupLayout, if it was created as part of a default pipeline layout. If not null, GPUBindGroups created with this GPUBindGroupLayout can only be used with the specified GPUPipelineBase.",
+      "loc": {
+        "heading": "8.1.1. Bind Group Layout Creation",
+        "lines": [
+          6899,
+          6904
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S1",
+      "summary": "Layouts are group-equivalent only if their [[exclusivePipeline]] are equal and their entries match; group-equivalent layouts are interchangeable.",
+      "quote": "Two GPUBindGroupLayout objects a and b are considered group-equivalent if and only if all of the following conditions are satisfied: a.[[exclusivePipeline]] == b.[[exclusivePipeline]]. … If bind groups layouts are group-equivalent they can be interchangeably used in all contents.",
+      "loc": {
+        "heading": "8.1.2. Compatibility",
+        "lines": [
+          7019,
+          7030
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S1",
+      "summary": "At draw/dispatch, every bind group the pipeline uses must be set and its layout must be group-equivalent with the pipeline layout entry.",
+      "quote": "All bind groups used by the pipeline must be set and compatible with the pipeline layout, determined as follows: For each pair of (GPUIndex32 index, GPUBindGroupLayout bindGroupLayout) in bindGroupLayouts: If bindGroupLayout is null, continue. Let bindGroup be encoder.[[bind_groups]][index]. Let dynamicOffsets be encoder.[[dynamic_offsets]][index]. bindGroup must not be null. bindGroup.[[layout]] must be group-equivalent with bindGroupLayout.",
+      "loc": {
+        "heading": "14.1. Bind Groups",
+        "lines": [
+          13232,
+          13244
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S1",
+      "summary": "createPipelineLayout rejects layouts whose [[exclusivePipeline]] is not null, and at most maxBindGroups layouts.",
+      "quote": "Every non-null GPUBindGroupLayout in bindGroupLayouts must be valid to use with this and have a [[exclusivePipeline]] of null. The size of descriptor.bindGroupLayouts must be ≤ limits.maxBindGroups.",
+      "loc": {
+        "heading": "8.3.1. Pipeline Layout Creation",
+        "lines": [
+          7604,
+          7609
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S1",
+      "summary": "getBindGroupLayout(index) returns a new GPUBindGroupLayout object, a copy of the pipeline layout entry at index; index must be < maxBindGroups.",
+      "quote": "this must be valid. index < limits.maxBindGroups. Initialize layout so it is a copy of this.[[layout]].[[bindGroupLayouts]][index]. Note: GPUBindGroupLayout is only ever used by-value, not by-reference, so this is equivalent to returning the same internal object with a new WebGPU interface. A new GPUBindGroupLayout WebGPU interface is returned each time to avoid a round-trip between the Content timeline and the Device timeline.",
+      "loc": {
+        "heading": "10.1. Base pipelines",
+        "lines": [
+          8233,
+          8243
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S1",
+      "summary": "In a pipeline layout, bindGroupLayouts element N corresponds to @group(N) in the shader module.",
+      "quote": "A list of optional GPUBindGroupLayouts the pipeline will use. Each element corresponds to a @group attribute in the GPUShaderModule, with the Nth element corresponding with @group(N).",
+      "loc": {
+        "heading": "8.3.1. Pipeline Layout Creation",
+        "lines": [
+          7542,
+          7544
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S1",
+      "summary": "A resource full binding address is shader stage mask, bind group index and binding number; a bind group bindings must be a superset of the resources the shader uses at that index.",
+      "quote": "The full binding address of a resource can be defined as a trio of: shader stage mask, to which the resource is visible bind group index binding number The components of this address can also be seen as the binding space of a pipeline. A GPUBindGroup (with the corresponding GPUBindGroupLayout) covers that space for a fixed bind group index. The contained bindings need to be a superset of the resources used by the shader at this bind group index.",
+      "loc": {
+        "heading": "8.3. GPUPipelineLayout",
+        "lines": [
+          7477,
+          7485
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S1",
+      "summary": "GPURenderPipelineDescriptor: vertex required; primitive and multisample default to {}; depthStencil and fragment optional.",
+      "quote": "required GPUVertexState vertex; GPUPrimitiveState primitive = {}; GPUDepthStencilState depthStencil; GPUMultisampleState multisample = {}; GPUFragmentState fragment;",
+      "loc": {
+        "heading": "10.3.1. Render Pipeline Creation",
+        "lines": [
+          9146,
+          9150
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S1",
+      "summary": "Without fragment, the \"No Color Output\" mode is enabled.",
+      "quote": "Describes the fragment shader entry point of the pipeline and its output colors. If not provided, the § 23.2.8 No Color Output mode is enabled.",
+      "loc": {
+        "heading": "10.3.1. Render Pipeline Creation",
+        "lines": [
+          9173,
+          9174
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S1",
+      "summary": "createRenderPipeline creates the pipeline using immediate pipeline creation.",
+      "quote": "Creates a GPURenderPipeline using immediate pipeline creation.",
+      "loc": {
+        "heading": "10.3.1. Render Pipeline Creation",
+        "lines": [
+          9178,
+          9178
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S1",
+      "summary": "createRenderPipelineAsync resolves when the pipeline is ready to use, rejects with GPUPipelineError on failure, and is preferred whenever possible.",
+      "quote": "Creates a GPURenderPipeline using async pipeline creation. The returned Promise resolves when the created pipeline is ready to be used without additional delay. If pipeline creation fails, the returned Promise rejects with an GPUPipelineError. (A GPUError is not dispatched to the device.) Note: Use of this method is preferred whenever possible, as it prevents blocking the queue timeline work on pipeline compilation.",
+      "loc": {
+        "heading": "10.3.1. Render Pipeline Creation",
+        "lines": [
+          9288,
+          9296
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S1",
+      "summary": "Pipeline creation uses a default pipeline layout when layout is \"auto\" and the given layout otherwise.",
+      "quote": "Let layout be a new default pipeline layout for pipeline if descriptor.layout is \"auto\", and descriptor.layout otherwise.",
+      "loc": {
+        "heading": "10.3.1. Render Pipeline Creation",
+        "lines": [
+          9224,
+          9226
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S1",
+      "summary": "GPUPrimitiveState defaults: topology \"triangle-list\", frontFace \"ccw\", cullMode \"none\"; stripIndexFormat has no default.",
+      "quote": "dictionary GPUPrimitiveState { GPUPrimitiveTopology topology = \"triangle-list\"; GPUIndexFormat stripIndexFormat; GPUFrontFace frontFace = \"ccw\"; GPUCullMode cullMode = \"none\";",
+      "loc": {
+        "heading": "10.3.2. Primitive State",
+        "lines": [
+          9574,
+          9578
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S1",
+      "summary": "stripIndexFormat must be set and match the index buffer format to use a strip topology with indexed draws; it is not allowed with non-strip topologies.",
+      "quote": "For pipelines with strip topologies (\"line-strip\" or \"triangle-strip\"), this determines the index buffer format and primitive restart value (\"uint16\"/0xFFFF or \"uint32\"/0xFFFFFFFF). It is not allowed on pipelines with non-strip topologies. Note: Some implementations require knowledge of the primitive restart value to compile pipeline state objects. To use a strip-topology pipeline with an indexed draw call (drawIndexed() or drawIndexedIndirect()), this must be set, and it must match the index buffer format used with the draw call (set in setIndexBuffer()).",
+      "loc": {
+        "heading": "10.3.2. Primitive State",
+        "lines": [
+          9593,
+          9605
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S1",
+      "summary": "GPUMultisampleState defaults: count 1, mask 0xFFFFFFFF, alphaToCoverageEnabled false; the pipeline is only compatible with attachments of matching sample count.",
+      "quote": "dictionary GPUMultisampleState { GPUSize32 count = 1; GPUSampleMask mask = 0xFFFFFFFF; boolean alphaToCoverageEnabled = false; }; GPUMultisampleState has the following members, which describe how a GPURenderPipeline interacts with a render pass’s multisampled attachments. count, of type GPUSize32, defaulting to 1 Number of samples per pixel. This GPURenderPipeline will be compatible only with attachment textures (colorAttachments and depthStencilAttachment) with matching sampleCounts.",
+      "loc": {
+        "heading": "10.3.3. Multisample State",
+        "lines": [
+          9719,
+          9733
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S1",
+      "summary": "Multisample validation: count must be 1 or 4; alphaToCoverageEnabled needs count > 1.",
+      "quote": "descriptor.count must be either 1 or 4. If descriptor.alphaToCoverageEnabled is true: descriptor.count > 1.",
+      "loc": {
+        "heading": "10.3.3. Multisample State",
+        "lines": [
+          9753,
+          9757
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S1",
+      "summary": "GPUFragmentState.targets lists the formats and behaviors of the color targets the pipeline writes.",
+      "quote": "targets, of type sequence<GPUColorTargetState?> A list of GPUColorTargetState defining the formats and behaviors of the color targets this pipeline writes to.",
+      "loc": {
+        "heading": "10.3.4. Fragment State",
+        "lines": [
+          9766,
+          9769
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S1",
+      "summary": "targets.size must be ≤ maxColorAttachments.",
+      "quote": "descriptor.targets.size must be ≤ device.[[limits]].maxColorAttachments.",
+      "loc": {
+        "heading": "10.3.4. Fragment State",
+        "lines": [
+          9787,
+          9788
+        ]
+      }
+    },
+    {
+      "id": "F89",
+      "source": "S1",
+      "summary": "GPUColorTargetState: format required and must match the color attachment view format; blend undefined disables blending; writeMask defaults to 0xF (ALL).",
+      "quote": "dictionary GPUColorTargetState { required GPUTextureFormat format; GPUBlendState blend; GPUColorWriteFlags writeMask = 0xF; // GPUColorWrite.ALL }; format, of type GPUTextureFormat The GPUTextureFormat of this color target. The pipeline will only be compatible with GPURenderPassEncoders which use a GPUTextureView of this format in the corresponding color attachment. blend, of type GPUBlendState The blending behavior for this color target. If left undefined, disables blending for this color target.",
+      "loc": {
+        "heading": "10.3.5. Color Target State",
+        "lines": [
+          9931,
+          9947
+        ]
+      }
+    },
+    {
+      "id": "F90",
+      "source": "S1",
+      "summary": "GPUBlendState has required color and alpha blend components.",
+      "quote": "dictionary GPUBlendState { required GPUBlendComponent color; required GPUBlendComponent alpha; };",
+      "loc": {
+        "heading": "10.3.5. Color Target State",
+        "lines": [
+          9953,
+          9956
+        ]
+      }
+    },
+    {
+      "id": "F91",
+      "source": "S1",
+      "summary": "GPUBlendComponent defaults: operation \"add\", srcFactor \"one\", dstFactor \"zero\".",
+      "quote": "dictionary GPUBlendComponent { GPUBlendOperation operation = \"add\"; GPUBlendFactor srcFactor = \"one\"; GPUBlendFactor dstFactor = \"zero\"; };",
+      "loc": {
+        "heading": "10.3.5.1. Blend State",
+        "lines": [
+          9978,
+          9982
+        ]
+      }
+    },
+    {
+      "id": "F92",
+      "source": "S1",
+      "summary": "GPUDepthStencilState: format required, depthWriteEnabled and depthCompare optional in IDL, stencil masks 0xFFFFFFFF, depth bias 0.",
+      "quote": "dictionary GPUDepthStencilState { required GPUTextureFormat format; boolean depthWriteEnabled; GPUCompareFunction depthCompare; GPUStencilFaceState stencilFront = {}; GPUStencilFaceState stencilBack = {}; GPUStencilValue stencilReadMask = 0xFFFFFFFF; GPUStencilValue stencilWriteMask = 0xFFFFFFFF; GPUDepthBias depthBias = 0; float depthBiasSlopeScale = 0; float depthBiasClamp = 0; };",
+      "loc": {
+        "heading": "10.3.6. Depth/Stencil State",
+        "lines": [
+          10166,
+          10181
+        ]
+      }
+    },
+    {
+      "id": "F93",
+      "source": "S1",
+      "summary": "For a format with depth, depthWriteEnabled must be provided, and depthCompare must be provided if depth writes are on or a stencil depthFailOp is not \"keep\".",
+      "quote": "If descriptor.format has a depth component: descriptor.depthWriteEnabled must be provided. descriptor.depthCompare must be provided if: descriptor.depthWriteEnabled is true, or descriptor.stencilFront.depthFailOp is not \"keep\", or descriptor.stencilBack.depthFailOp is not \"keep\".",
+      "loc": {
+        "heading": "10.3.6. Depth/Stencil State",
+        "lines": [
+          10293,
+          10305
+        ]
+      }
+    },
+    {
+      "id": "F94",
+      "source": "S1",
+      "summary": "Vertex state: buffers default to []; each attribute is bound by shaderLocation and every location must be unique within the vertex state.",
+      "quote": "sequence<GPUVertexBufferLayout?> \" href=\"#dom-gpuvertexstate-buffers\" id=\"ref-for-dom-gpuvertexstate-buffers④\">buffers = []; }; buffers, of type sequence<GPUVertexBufferLayout?>, defaulting to [] … Each attribute appears as a separate input in a vertex shader, each bound by a numeric location, which is specified by shaderLocation. Every location must be unique within the GPUVertexState.",
+      "loc": {
+        "heading": "10.3.7.1. Vertex Formats",
+        "lines": [
+          11020,
+          11039
+        ]
+      }
+    },
+    {
+      "id": "F95",
+      "source": "S1",
+      "summary": "GPUVertexBufferLayout: arrayStride and attributes required; stepMode defaults to \"vertex\".",
+      "quote": "dictionary GPUVertexBufferLayout { required GPUSize64 arrayStride; GPUVertexStepMode stepMode = \"vertex\"; required sequence<GPUVertexAttribute> \" href=\"#dom-gpuvertexbufferlayout-attributes\" id=\"ref-for-dom-gpuvertexbufferlayout-attributes②\">attributes; };",
+      "loc": {
+        "heading": "10.3.7.1. Vertex Formats",
+        "lines": [
+          11041,
+          11045
+        ]
+      }
+    },
+    {
+      "id": "F96",
+      "source": "S1",
+      "summary": "arrayStride must be ≤ maxVertexBufferArrayStride and a multiple of 4.",
+      "quote": "descriptor.arrayStride ≤ device.[[device]].[[limits]].maxVertexBufferArrayStride. descriptor.arrayStride is a multiple of 4.",
+      "loc": {
+        "heading": "10.3.7.1. Vertex Formats",
+        "lines": [
+          11092,
+          11095
+        ]
+      }
+    },
+    {
+      "id": "F97",
+      "source": "S1",
+      "summary": "GPURenderPassDescriptor: colorAttachments required; depthStencilAttachment, occlusionQuerySet, timestampWrites optional; maxDrawCount defaults to 50000000.",
+      "quote": "required sequence<GPURenderPassColorAttachment?> \" href=\"#dom-gpurenderpassdescriptor-colorattachments\" id=\"ref-for-dom-gpurenderpassdescriptor-colorattachments⑥\">colorAttachments; GPURenderPassDepthStencilAttachment depthStencilAttachment; GPUQuerySet occlusionQuerySet; GPURenderPassTimestampWrites timestampWrites; GPUSize64 maxDrawCount = 50000000;",
+      "loc": {
+        "heading": "17.1.1. Render Pass Encoder Creation",
+        "lines": [
+          14146,
+          14150
+        ]
+      }
+    },
+    {
+      "id": "F98",
+      "source": "S1",
+      "summary": "GPURenderPassColorAttachment: view, loadOp, storeOp required; depthSlice, resolveTarget, clearValue optional.",
+      "quote": "dictionary GPURenderPassColorAttachment { required (GPUTexture or GPUTextureView) view; GPUIntegerCoordinate depthSlice; (GPUTexture or GPUTextureView) resolveTarget; GPUColor clearValue; required GPULoadOp loadOp; required GPUStoreOp storeOp; };",
+      "loc": {
+        "heading": "17.1.1.1. Color Attachments",
+        "lines": [
+          14256,
+          14264
+        ]
+      }
+    },
+    {
+      "id": "F99",
+      "source": "S1",
+      "summary": "clearValue defaults to {r: 0, g: 0, b: 0, a: 0} and is ignored unless loadOp is \"clear\".",
+      "quote": "Indicates the value to clear view to prior to executing the render pass. If not provided, defaults to {r: 0, g: 0, b: 0, a: 0}. Ignored if loadOp is not \"clear\".",
+      "loc": {
+        "heading": "17.1.1.1. Color Attachments",
+        "lines": [
+          14284,
+          14286
+        ]
+      }
+    },
+    {
+      "id": "F100",
+      "source": "S1",
+      "summary": "resolveTarget receives the resolved output of a multisampled color attachment view.",
+      "quote": "resolveTarget, of type (GPUTexture or GPUTextureView) Describes the texture subresource that will receive the resolved output for this color attachment if view is multisampled.",
+      "loc": {
+        "heading": "17.1.1.1. Color Attachments",
+        "lines": [
+          14276,
+          14279
+        ]
+      }
+    },
+    {
+      "id": "F101",
+      "source": "S1",
+      "summary": "With resolveTarget: the render texture sampleCount must be > 1, the resolve texture 1, non-3d renderable, matching render extents and formats.",
+      "quote": "If this.resolveTarget is provided: Let resolveViewDescriptor be this.resolveTarget.[[descriptor]]. Let resolveTexture be this.resolveTarget.[[texture]]. renderTexture.sampleCount must be > 1. resolveTexture.sampleCount must be 1. this.resolveTarget must be a non-3d renderable texture view. this.resolveTarget.[[renderExtent]] and this.view.[[renderExtent]] must match. resolveViewDescriptor.format must equal renderViewDescriptor.format. resolveTexture.format must equal renderTexture.format.",
+      "loc": {
+        "heading": "17.1.1.1. Color Attachments",
+        "lines": [
+          14343,
+          14362
+        ]
+      }
+    },
+    {
+      "id": "F102",
+      "source": "S1",
+      "summary": "A renderable texture view must have RENDER_ATTACHMENT usage, dimension \"2d\", \"2d-array\" or \"3d\", one mip level and one array layer.",
+      "quote": "A GPUTextureView view is a renderable texture view if the all of the requirements in the following device timeline steps are met: Let descriptor be view.[[descriptor]]. descriptor.usage must contain RENDER_ATTACHMENT. descriptor.dimension must be \"2d\" or \"2d-array\" or \"3d\". descriptor.mipLevelCount must be 1. descriptor.arrayLayerCount must be 1.",
+      "loc": {
+        "heading": "17.1.1.1. Color Attachments",
+        "lines": [
+          14369,
+          14382
+        ]
+      }
+    },
+    {
+      "id": "F103",
+      "source": "S1",
+      "summary": "Depth/stencil: depthClearValue must be given and within 0.0–1.0 when depthLoadOp is \"clear\"; depth load/store ops must be provided when the format has depth and depthReadOnly is false, and must not be provided otherwise.",
+      "quote": "If this.depthLoadOp is \"clear\", this.depthClearValue must be provided and must be between 0.0 and 1.0, inclusive. If format has a depth aspect and this.depthReadOnly is false: this.depthLoadOp must be provided. this.depthStoreOp must be provided. Otherwise: this.depthLoadOp must not be provided. this.depthStoreOp must not be provided.",
+      "loc": {
+        "heading": "17.1.1.2. Depth/Stencil Attachments",
+        "lines": [
+          14498,
+          14512
+        ]
+      }
+    },
+    {
+      "id": "F104",
+      "source": "S1",
+      "summary": "GPULoadOp \"load\" loads the existing value, \"clear\" loads the clear value; \"clear\" is recommended when the initial value does not matter since it is much cheaper on some (mostly mobile) hardware.",
+      "quote": "\"load\" Loads the existing value for this attachment into the render pass. \"clear\" Loads a clear value for this attachment into the render pass. Note: On some GPU hardware (primarily mobile), \"clear\" is significantly cheaper because it avoids loading data from main memory into tile-local memory. On other GPU hardware, there isn’t a significant difference. As a result, it is recommended to use \"clear\" rather than \"load\" in cases where the initial value doesn’t matter (e.g. the render target will be cleared using a skybox).",
+      "loc": {
+        "heading": "17.1.1.3. Load & Store Operations",
+        "lines": [
+          14547,
+          14560
+        ]
+      }
+    },
+    {
+      "id": "F105",
+      "source": "S1",
+      "summary": "GPUStoreOp \"store\" keeps the pass result, \"discard\" discards it; discarded attachments behave as if cleared to zero.",
+      "quote": "\"store\" Stores the resulting value of the render pass for this attachment. \"discard\" Discards the resulting value of the render pass for this attachment. Note: Discarded attachments behave as if they are cleared to zero, but implementations are not required to perform a",
+      "loc": {
+        "heading": "17.1.1.3. Load & Store Operations",
+        "lines": [
+          14567,
+          14576
+        ]
+      }
+    },
+    {
+      "id": "F106",
+      "source": "S1",
+      "summary": "Encoder state is \"open\" (can encode), \"locked\" (a pass is active on the command encoder; any command invalidates the encoder) or \"ended\" (any command is a validation error).",
+      "quote": "The encoder state may be one of the following: \"open\" The encoder is available to encode new commands. \"locked\" The encoder cannot be used, because it is locked by a child encoder: it is a GPUCommandEncoder, and a GPURenderPassEncoder or GPUComputePassEncoder is active. The encoder becomes \"open\" again when the pass is ended. Any command issued in this state invalidates the encoder. \"ended\" The encoder has been ended and new commands can no longer be encoded. Any command issued in this state will generate a validation error.",
+      "loc": {
+        "heading": "13.1. GPUCommandsMixin",
+        "lines": [
+          11847,
+          11865
+        ]
+      }
+    },
+    {
+      "id": "F107",
+      "source": "S1",
+      "summary": "beginRenderPass validates the encoder state and sets the command encoder to \"locked\".",
+      "quote": "Validate the encoder state of this. If it returns false, invalidate pass and return. Set this.[[state]] to \"locked\".",
+      "loc": {
+        "heading": "13.3. Pass Encoding",
+        "lines": [
+          12040,
+          12043
+        ]
+      }
+    },
+    {
+      "id": "F108",
+      "source": "S1",
+      "summary": "Render pass end(): the pass must be \"open\" and the parent \"locked\"; the pass becomes \"ended\" and the parent \"open\" again.",
+      "quote": "If any of the following requirements are unmet, generate a validation error and return. this.[[state]] must be \"open\". parentEncoder.[[state]] must be \"locked\". Set this.[[state]] to \"ended\". Set parentEncoder.[[state]] to \"open\".",
+      "loc": {
+        "heading": "17.1.2. Finalization",
+        "lines": [
+          14702,
+          14711
+        ]
+      }
+    },
+    {
+      "id": "F109",
+      "source": "S1",
+      "summary": "Once finish() has been called the command encoder can no longer be used.",
+      "quote": "A GPUCommandBuffer containing the commands recorded by the GPUCommandEncoder can be created by calling finish(). Once finish() has been called the command encoder can no longer be used.",
+      "loc": {
+        "heading": "13.7. Finalization",
+        "lines": [
+          12866,
+          12868
+        ]
+      }
+    },
+    {
+      "id": "F110",
+      "source": "S1",
+      "summary": "finish() requires the encoder valid, state \"open\" and an empty debug group stack, then sets the state to \"ended\".",
+      "quote": "this must be valid. this.[[state]] must be \"open\". this.[[debug_group_stack]] must be empty. Set this.[[state]] to \"ended\".",
+      "loc": {
+        "heading": "13.7. Finalization",
+        "lines": [
+          12906,
+          12912
+        ]
+      }
+    },
+    {
+      "id": "F111",
+      "source": "S1",
+      "summary": "submit() schedules the command buffers; submitted command buffers cannot be used again.",
+      "quote": "Schedules the execution of the command buffers by the GPU on this queue. Submitted command buffers cannot be used again.",
+      "loc": {
+        "heading": "19.2. GPUQueue",
+        "lines": [
+          16642,
+          16644
+        ]
+      }
+    },
+    {
+      "id": "F112",
+      "source": "S1",
+      "summary": "submit() requires every command buffer in the call to be unique, else a validation error.",
+      "quote": "If any of the following requirements are unmet, generate a validation error, invalidate each GPUCommandBuffer in commandBuffers and return. Every GPUCommandBuffer in commandBuffers must be unique.",
+      "loc": {
+        "heading": "19.2. GPUQueue",
+        "lines": [
+          16671,
+          16674
+        ]
+      }
+    },
+    {
+      "id": "F113",
+      "source": "S1",
+      "summary": "After submission each command buffer is invalidated.",
+      "quote": "For each commandBuffer in commandBuffers: Invalidate commandBuffer.",
+      "loc": {
+        "heading": "19.2. GPUQueue",
+        "lines": [
+          16706,
+          16708
+        ]
+      }
+    },
+    {
+      "id": "F114",
+      "source": "S1",
+      "summary": "submit() requires every buffer used through bind groups to be \"available\" (not mapped) and textures not destroyed.",
+      "quote": "GPUBuffer b b.[[internal state]] must be \"available\". GPUTexture t t.[[destroyed]] must be false.",
+      "loc": {
+        "heading": "19.2. GPUQueue",
+        "lines": [
+          16684,
+          16691
+        ]
+      }
+    },
+    {
+      "id": "F115",
+      "source": "S1",
+      "summary": "getPreferredCanvasFormat() returns the optimal format for 8-bit SDR display, only \"rgba8unorm\" or \"bgra8unorm\", meant to be passed to configure().",
+      "quote": "Returns an optimal GPUTextureFormat for displaying 8-bit depth, standard dynamic range content on this system. Must only return \"rgba8unorm\" or \"bgra8unorm\". The returned value can be passed as the format to configure() calls on a GPUCanvasContext to ensure the associated canvas is able to display its contents efficiently.",
+      "loc": {
+        "heading": "4.2. GPU",
+        "lines": [
+          3044,
+          3050
+        ]
+      }
+    },
+    {
+      "id": "F116",
+      "source": "S1",
+      "summary": "Supported context formats are \"bgra8unorm\", \"rgba8unorm\" and \"rgba16float\", which must be supported for any device.",
+      "quote": "The supported context formats are the set of GPUTextureFormats: «\"bgra8unorm\", \"rgba8unorm\", \"rgba16float\"». These formats must be supported when specified as a GPUCanvasConfiguration.format regardless of the given GPUCanvasConfiguration.device.",
+      "loc": {
+        "heading": "21.4. GPUCanvasConfiguration",
+        "lines": [
+          17444,
+          17448
+        ]
+      }
+    },
+    {
+      "id": "F117",
+      "source": "S1",
+      "summary": "Canvas configuration cannot use srgb formats; use the non-srgb format, list the srgb one in viewFormats and create an srgb view.",
+      "quote": "Note: Canvas configuration cannot use srgb formats like \"bgra8unorm-srgb\". Instead, use the non-srgb equivalent (\"bgra8unorm\"), specify the srgb format in the viewFormats, and use createView() to create a view with an srgb format.",
+      "loc": {
+        "heading": "21.4. GPUCanvasConfiguration",
+        "lines": [
+          17450,
+          17453
+        ]
+      }
+    },
+    {
+      "id": "F118",
+      "source": "S1",
+      "summary": "GPUCanvasConfiguration: device and format required; usage defaults to 0x10 (RENDER_ATTACHMENT), viewFormats [], colorSpace \"srgb\", toneMapping {}, alphaMode \"opaque\".",
+      "quote": "dictionary GPUCanvasConfiguration { required GPUDevice device; required GPUTextureFormat format; GPUTextureUsageFlags usage = 0x10; // GPUTextureUsage.RENDER_ATTACHMENT sequence<GPUTextureFormat> \" href=\"#dom-gpucanvasconfiguration-viewformats\" id=\"ref-for-dom-gpucanvasconfiguration-viewformats②\">viewFormats = []; PredefinedColorSpace colorSpace = \"srgb\"; CanvasToneMapping toneMapping = {}; GPUCanvasAlphaMode alphaMode = \"opaque\"; };",
+      "loc": {
+        "heading": "21.4. GPUCanvasConfiguration",
+        "lines": [
+          17460,
+          17468
+        ]
+      }
+    },
+    {
+      "id": "F119",
+      "source": "S1",
+      "summary": "RENDER_ATTACHMENT is not added automatically when usage is set explicitly; it must be included to render into the canvas texture.",
+      "quote": "The usage that textures returned by getCurrentTexture() will have. RENDER_ATTACHMENT is the default, but is not automatically included if the usage is explicitly set. Be sure to include RENDER_ATTACHMENT when setting a custom usage if you wish to use textures returned by getCurrentTexture() as color targets for a render pass.",
+      "loc": {
+        "heading": "21.4. GPUCanvasConfiguration",
+        "lines": [
+          17484,
+          17488
+        ]
+      }
+    },
+    {
+      "id": "F120",
+      "source": "S1",
+      "summary": "configure() clears the drawing buffer to transparent black.",
+      "quote": "Configures the context for this canvas. This clears the drawing buffer to transparent black (in Replace the drawing buffer).",
+      "loc": {
+        "heading": "21.2. GPUCanvasContext",
+        "lines": [
+          17095,
+          17096
+        ]
+      }
+    },
+    {
+      "id": "F121",
+      "source": "S1",
+      "summary": "configure() throws a TypeError when format is not a supported context format or usage includes TRANSIENT_ATTACHMENT.",
+      "quote": "If Supported context formats does not contain configuration.format, throw a TypeError. If configuration.usage includes the TRANSIENT_ATTACHMENT bit, throw a TypeError.",
+      "loc": {
+        "heading": "21.2. GPUCanvasContext",
+        "lines": [
+          17130,
+          17134
+        ]
+      }
+    },
+    {
+      "id": "F122",
+      "source": "S1",
+      "summary": "colorSpace is the color space getCurrentTexture() values should be displayed with.",
+      "quote": "The color space that values written into textures returned by getCurrentTexture() should be displayed with.",
+      "loc": {
+        "heading": "21.4. GPUCanvasConfiguration",
+        "lines": [
+          17497,
+          17498
+        ]
+      }
+    },
+    {
+      "id": "F123",
+      "source": "S1",
+      "summary": "alphaMode decides the effect of alpha on the canvas texture contents when read, displayed or used as an image source.",
+      "quote": "Determines the effect that alpha values will have on the content of textures returned by getCurrentTexture() when read, displayed, or used as an image source.",
+      "loc": {
+        "heading": "21.4. GPUCanvasConfiguration",
+        "lines": [
+          17522,
+          17523
+        ]
+      }
+    },
+    {
+      "id": "F124",
+      "source": "S1",
+      "summary": "\"opaque\" ignores alpha (cleared to 1.0 when read); \"premultiplied\" reads colors as premultiplied by alpha, and out-of-gamut premultiplied values give undefined compositing on screen.",
+      "quote": "Read RGB as opaque and ignore alpha values. If the content is not already opaque, the alpha channel is cleared to 1.0 in \"get a copy of the image contents of a context\". \"premultiplied\" Read RGBA as premultiplied: color values are premultiplied by their alpha value. 100% red at 50% alpha is [0.5, 0, 0, 0.5]. … displayed to the screen Compositing results are undefined.",
+      "loc": {
+        "heading": "21.5. GPUCanvasAlphaMode",
+        "lines": [
+          17595,
+          17613
+        ]
+      }
+    },
+    {
+      "id": "F125",
+      "source": "S1",
+      "summary": "The canvas texture descriptor is size [canvas.width, canvas.height, 1], configured format, usage and viewFormats, other members default.",
+      "quote": "size: [canvas.width, canvas.height, 1]. format: configuration.format. usage: configuration.usage. viewFormats: configuration.viewFormats. and other members set to their defaults.",
+      "loc": {
+        "heading": "21.4. GPUCanvasConfiguration",
+        "lines": [
+          17541,
+          17549
+        ]
+      }
+    },
+    {
+      "id": "F126",
+      "source": "S1",
+      "summary": "getCurrentTexture() throws InvalidStateError if unconfigured; when [[currentTexture]] is null it replaces the drawing buffer and creates a new texture backed by it.",
+      "quote": "If this.[[configuration]] is null, throw an InvalidStateError and return. Assert this.[[textureDescriptor]] is not null. Let device be this.[[configuration]].device. If this.[[currentTexture]] is null: Replace the drawing buffer of this. Set this.[[currentTexture]] to the result of calling device.createTexture() with this.[[textureDescriptor]], except with the GPUTexture’s underlying storage pointing to this.[[drawingBuffer]].",
+      "loc": {
+        "heading": "21.2. GPUCanvasContext",
+        "lines": [
+          17225,
+          17239
+        ]
+      }
+    },
+    {
+      "id": "F127",
+      "source": "S1",
+      "summary": "The same GPUTexture is returned by every getCurrentTexture() call until \"Expire the current texture\" runs, even if it is destroyed or invalid.",
+      "quote": "Note: The same GPUTexture object will be returned by every call to getCurrentTexture() until \"Expire the current texture\" runs, even if that GPUTexture is destroyed, failed validation, or failed to allocate.",
+      "loc": {
+        "heading": "21.2. GPUCanvasContext",
+        "lines": [
+          17256,
+          17258
+        ]
+      }
+    },
+    {
+      "id": "F128",
+      "source": "S1",
+      "summary": "An application should call getCurrentTexture() in the same task that renders to it, or the texture could be destroyed before rendering finishes.",
+      "quote": "An application should call getCurrentTexture() in the same task that renders to the canvas texture. Otherwise, the texture could get destroyed by these steps before the application is finished rendering to it.",
+      "loc": {
+        "heading": "21.2. GPUCanvasContext",
+        "lines": [
+          17206,
+          17209
+        ]
+      }
+    },
+    {
+      "id": "F129",
+      "source": "S1",
+      "summary": "For a visible canvas, changes made through currentTexture are presented when the rendering is updated; at or before that point the texture is destroyed and the slot set to null.",
+      "quote": "In the steady-state of a visible canvas, any changes to the drawing buffer made through the currentTexture get presented when updating the rendering of a WebGPU canvas. At or before that point, the texture is also destroyed and [[currentTexture]] is set to null, signalling that a new one is to be created by the next call to getCurrentTexture().",
+      "loc": {
+        "heading": "21.2. GPUCanvasContext",
+        "lines": [
+          17067,
+          17071
+        ]
+      }
+    },
+    {
+      "id": "F130",
+      "source": "S1",
+      "summary": "Expiry is called by configure(), canvas resize, presentation, transferToImageBitmap() and others; destroying the current texture does not change the drawing buffer.",
+      "quote": "Destroying the currentTexture has no effect on the drawing buffer contents; it only terminates write-access to the drawing buffer early. During the same frame, getCurrentTexture() continues returning the same destroyed texture. Expire the current texture sets the currentTexture to null. It is called by configure(), resizing the canvas, presentation, transferToImageBitmap(), and others.",
+      "loc": {
+        "heading": "21.2. GPUCanvasContext",
+        "lines": [
+          17073,
+          17080
+        ]
+      }
+    },
+    {
+      "id": "F131",
+      "source": "S1",
+      "summary": "Updating the rendering of a WebGPU canvas expires the current texture and records the drawing buffer as the last presented image; not for standalone OffscreenCanvas.",
+      "quote": "Run the following content timeline steps: Expire the current texture of context. Note: If this already happened in the task queued by getCurrentTexture(), it has no effect. Set context.[[lastPresentedImage]] to context.[[drawingBuffer]]. Note: This is just a reference, not a copy; the drawing buffer’s contents can’t change in-place after the current texture has expired. Note: This does not happen for standalone OffscreenCanvases (created by new OffscreenCanvas()).",
+      "loc": {
+        "heading": "21.3. HTML Specification Hooks",
+        "lines": [
+          17412,
+          17426
+        ]
+      }
+    },
+    {
+      "id": "F132",
+      "source": "S1",
+      "summary": "Setting canvas width or height replaces the drawing buffer (losing its contents) and recomputes the texture descriptor.",
+      "quote": "Note: Like WebGL and 2d canvas, resizing a WebGPU canvas loses the current contents of the drawing buffer. In WebGPU, it does so by replacing the drawing buffer. When an HTMLCanvasElement or OffscreenCanvas canvas with a GPUCanvasContext context has its width or height attributes set, update the canvas size by running the following content timeline steps: Replace the drawing buffer of context. Let configuration be context.[[configuration]] If configuration is not null: Set context.[[textureDescriptor]] to the GPUTextureDescriptor for the canvas and configuration(canvas, configuration).",
+      "loc": {
+        "heading": "21.4.1. Canvas Context sizing",
+        "lines": [
+          17559,
+          17575
+        ]
+      }
+    },
+    {
+      "id": "F133",
+      "source": "S1",
+      "summary": "The resize algorithm runs whenever width or height is set, even to the same value.",
+      "quote": "Note: This algorithm is run any time the canvas width or height attributes are set, even if their value is not changed.",
+      "loc": {
+        "heading": "21.4.1. Canvas Context sizing",
+        "lines": [
+          17581,
+          17582
+        ]
+      }
+    },
+    {
+      "id": "F134",
+      "source": "S1",
+      "summary": "The drawing buffer outlives currentTexture and keeps previous contents after presentation; it is cleared only when replaced.",
+      "quote": "The drawing buffer outlives the [[currentTexture]] and contains the previously-rendered contents even after the canvas has been presented. It is only cleared in Replace the drawing buffer.",
+      "loc": {
+        "heading": "21.2. GPUCanvasContext",
+        "lines": [
+          17053,
+          17055
+        ]
+      }
+    },
+    {
+      "id": "F135",
+      "source": "S2",
+      "summary": "@binding gives the binding number of a resource in a bind group and may only be applied to a resource variable.",
+      "quote": "Specifies the binding number of the resource in a bind group. See § 13.3.2 Resource Interface. Must only be applied to a resource variable.",
+      "loc": {
+        "heading": "12.2. binding",
+        "lines": [
+          12848,
+          12851
+        ]
+      }
+    },
+    {
+      "id": "F136",
+      "source": "S2",
+      "summary": "@group gives the bind group of a resource and may only be applied to a resource variable.",
+      "quote": "Specifies the binding group of the resource. See § 13.3.2 Resource Interface. Must only be applied to a resource variable.",
+      "loc": {
+        "heading": "12.7. group",
+        "lines": [
+          12964,
+          12967
+        ]
+      }
+    },
+    {
+      "id": "F137",
+      "source": "S2",
+      "summary": "Every resource variable must have both @group and @binding; with the stage they form its binding address; no two resource variables may share the same group/binding pair.",
+      "quote": "Each resource variable must be declared with both group and binding attributes. Together with the shader’s stage, these identify the binding address of the resource on the shader’s pipeline. See WebGPU § 8.3 GPUPipelineLayout. Immediate data variables do not use group or binding attributes. Two different resource variables in a shader must not have the same group and binding values, when considered as a pair.",
+      "loc": {
+        "heading": "13.3.2. Resource Interface",
+        "lines": [
+          14637,
+          14647
+        ]
+      }
+    },
+    {
+      "id": "F138",
+      "source": "S2",
+      "summary": "A resource variable bound to an incompatible WebGPU binding member or type is a pipeline-creation error.",
+      "quote": "WebGPU requires that a shader’s resource interface match the layout of the pipeline using the shader. It is a pipeline-creation error if a WGSL variable in a resource interface is bound to an incompatible WebGPU binding member or binding type, where compatibility is defined by the following table.",
+      "loc": {
+        "heading": "13.3.3. Resource Layout Compatibility",
+        "lines": [
+          14651,
+          14656
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "name of the dynamic-offset member of GPUBufferBindingLayout",
+      "facts": [
+        "F55",
+        "F66"
+      ],
+      "note": "the IDL says hasDynamicOffset; the spec own example in 14.1 writes dynamicOffset: true (same source, IDL vs example)"
+    }
+  ]
+}

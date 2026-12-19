@@ -1,0 +1,512 @@
+{
+  "browser": "firefox",
+  "exe": "C:\\Program Files\\Mozilla Firefox\\firefox.exe",
+  "fileVersion": "162.0.1",
+  "startedAt": "2026-12-16T13:55:08.629Z",
+  "finishedAt": "2026-12-16T13:56:20.139Z",
+  "timedOut": false,
+  "crashes": [
+    {
+      "n": 1,
+      "killed": 3668,
+      "main": 3024,
+      "at": "2026-12-16T13:55:23.842Z"
+    },
+    {
+      "n": 2,
+      "killed": 31788,
+      "main": 3024,
+      "at": "2026-12-16T13:56:14.056Z"
+    }
+  ],
+  "phases": {
+    "env": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0",
+      "isSecureContext": true,
+      "hasGpu": true,
+      "origin": "http://127.0.0.1:57058",
+      "preferredCanvasFormat": "bgra8unorm",
+      "wgslLanguageFeatures": [
+        "packed_4x8_integer_dot_product",
+        "pointer_composite_access",
+        "readonly_and_readwrite_storage_textures"
+      ],
+      "adapter": {
+        "info": {
+          "vendor": "",
+          "architecture": "",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false
+        },
+        "features": [
+          "bgra8unorm-storage",
+          "core-features-and-limits",
+          "depth-clip-control",
+          "depth32float-stencil8",
+          "dual-source-blending",
+          "float32-blendable",
+          "float32-filterable",
+          "indirect-first-instance",
+          "rg11b10ufloat-renderable",
+          "shader-f16",
+          "texture-compression-bc",
+          "texture-compression-bc-sliced-3d",
+          "timestamp-query"
+        ],
+        "limits": {
+          "maxTextureDimension2D": 16384,
+          "maxBindGroups": 8,
+          "maxComputeInvocationsPerWorkgroup": 1024,
+          "maxStorageBufferBindingSize": 2147483644
+        }
+      }
+    },
+    "fallback": [
+      {
+        "id": "F1",
+        "claim": "the how-to code returns a working WebGPU renderer when every step succeeds",
+        "observed": {
+          "outcome": "webgpu",
+          "pixel": [
+            0,
+            0,
+            102,
+            255
+          ],
+          "bitmap": [
+            0,
+            0,
+            102,
+            255
+          ],
+          "events": []
+        },
+        "pass": true
+      },
+      {
+        "id": "F2",
+        "claim": "a canvas with a WebGPU context returns null from getContext(\"webgl2\") and getContext(\"2d\")",
+        "observed": {
+          "webgl2": null,
+          "twoD": null
+        },
+        "pass": true
+      },
+      {
+        "id": "F3",
+        "claim": "fallback() destroys the device, replaces the canvas, and WebGL 2 starts on the new canvas; the lost handler ignores \"destroyed\"",
+        "observed": {
+          "r3": "fallback",
+          "lostReason": "destroyed",
+          "canvasReplaced": true,
+          "events": [
+            {
+              "fallback": "uncaptured-error",
+              "detail": null
+            },
+            {
+              "webgl2": true
+            },
+            {
+              "lostHandler": "destroyed"
+            },
+            {
+              "fallback": "uncaptured-error",
+              "detail": null
+            }
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "F3b",
+        "claim": "a second fallback() call does nothing",
+        "observed": {
+          "second": "already-fallen-back"
+        },
+        "pass": true
+      },
+      {
+        "id": "F4",
+        "claim": "requiredFeatures with a feature the adapter lacks: requestDevice() rejects with TypeError and the code falls back",
+        "observed": {
+          "missing": "texture-compression-astc",
+          "out4": "fallback",
+          "events": [
+            {
+              "fallback": "device-rejected",
+              "detail": {
+                "name": "TypeError",
+                "ctor": "TypeError",
+                "message": "`GPUAdapter.requestDevice`: 'texture-compression-astc' was requested in `requiredFeatures`, but it is not supported by adapter 0x100000003."
+              }
+            },
+            {
+              "webgl2": true
+            }
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "F4b",
+        "claim": "an unknown feature name also rejects with TypeError",
+        "observed": {
+          "name": "TypeError",
+          "ctor": "TypeError",
+          "message": "GPUAdapter.requestDevice: 'no-such-feature' (value of element of 'requiredFeatures' member of GPUDeviceDescriptor) is not a valid value for enumeration GPUFeatureName."
+        },
+        "pass": true
+      },
+      {
+        "id": "F5",
+        "claim": "an invalid createBuffer() inside the setup scopes: popErrorScope() returns a GPUValidationError and the code falls back",
+        "observed": {
+          "out5": "fallback",
+          "events": [
+            {
+              "fallback": "setup-failed",
+              "detail": {
+                "ctor": "GPUValidationError",
+                "message": "Validation Error\n\nCaused by:\n  In Device::create_buffer\n    Invalid usage flags BufferUsages { buffer_usages_webgpu: BufferUsagesWebGPU(0x0), buffer_usages_wgpu: BufferUsagesWGPU(0x0) }\n"
+              }
+            },
+            {
+              "webgl2": true
+            }
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "F6",
+        "claim": "a second requestDevice() on the same adapter rejects with OperationError",
+        "observed": {
+          "name": "OperationError",
+          "ctor": "DOMException",
+          "message": "The adapter has already been consumed."
+        },
+        "pass": true
+      },
+      {
+        "id": "F7",
+        "claim": "a required limit better than the adapter's rejects with OperationError",
+        "observed": {
+          "name": "OperationError",
+          "ctor": "DOMException",
+          "message": "requestDevice: Request for limit 'maxBindGroups' must be <= supported 8, was 9."
+        },
+        "pass": true
+      },
+      {
+        "id": "F8",
+        "claim": "after destroy(): lost reason \"destroyed\"; createBuffer() does not throw and raises no uncapturederror",
+        "observed": {
+          "reason": "destroyed",
+          "message": "Device destroyed",
+          "threw8": null,
+          "uncaptured": 0
+        },
+        "pass": true
+      }
+    ],
+    "canvas": [
+      {
+        "id": "C0",
+        "claim": "reading the canvas back gives the clear colour [0, 0, 0.4, 1] in the submitting task and after presentation (drawImage, createImageBitmap, toDataURL)",
+        "observed": {
+          "sameTask2D": [
+            0,
+            0,
+            102,
+            255
+          ],
+          "afterPresent2D": [
+            0,
+            0,
+            102,
+            255
+          ],
+          "afterPresentBitmap": [
+            0,
+            0,
+            102,
+            255
+          ],
+          "afterPresentDataURL": [
+            0,
+            0,
+            102,
+            255
+          ],
+          "visibilityState": "visible",
+          "hasFocus": true
+        },
+        "pass": true
+      },
+      {
+        "id": "C1",
+        "claim": "before configure(): getConfiguration() is null and getCurrentTexture() throws InvalidStateError",
+        "observed": {
+          "configuration": "no getConfiguration",
+          "error": {
+            "name": "InvalidStateError",
+            "ctor": "DOMException",
+            "message": "GPUCanvasContext.getCurrentTexture: Canvas not configured"
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "C2",
+        "claim": "getConfiguration() after configure({device, format}): format as given, usage RENDER_ATTACHMENT (16), viewFormats [], colorSpace \"srgb\", alphaMode \"opaque\"",
+        "observed": {
+          "format": "bgra8unorm",
+          "usage": 16,
+          "viewFormats": [],
+          "alphaMode": "opaque"
+        },
+        "pass": false
+      },
+      {
+        "id": "C3",
+        "claim": "two getCurrentTexture() calls in one task return the same object, sized like the canvas",
+        "observed": {
+          "same": true,
+          "width": 64,
+          "height": 64,
+          "canvas": [
+            64,
+            64
+          ],
+          "format": "bgra8unorm",
+          "usage": 17
+        },
+        "pass": true
+      },
+      {
+        "id": "C4",
+        "claim": "frame() of the how-to: after presentation the canvas shows the clear colour [0, 0, 0.4, 1]",
+        "observed": {
+          "pixel": [
+            0,
+            0,
+            102,
+            255
+          ],
+          "bitmap": [
+            0,
+            0,
+            102,
+            255
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "C5",
+        "claim": "after the browser presents, getCurrentTexture() returns a new texture and the kept one is destroyed (using it is a validation error)",
+        "observed": {
+          "newObject": true,
+          "error": {
+            "ctor": "GPUValidationError",
+            "message": "Validation Error\n\nCaused by:\n  In Texture::create_view failed\n    Texture with '' label has been destroyed\n"
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "C6",
+        "claim": "setting canvas.width to its current value replaces the drawing buffer and loses its contents",
+        "observed": {
+          "before": [
+            229,
+            229,
+            229,
+            255
+          ],
+          "beforeBitmap": [
+            229,
+            229,
+            229,
+            255
+          ],
+          "after": [
+            229,
+            229,
+            229,
+            255
+          ],
+          "afterBitmap": [
+            229,
+            229,
+            229,
+            255
+          ]
+        },
+        "pass": false
+      },
+      {
+        "id": "C7",
+        "claim": "alphaMode \"opaque\": a clear with alpha 0 is shown with full alpha",
+        "observed": {
+          "pixel": [
+            102,
+            0,
+            0,
+            255
+          ],
+          "bitmap": [
+            102,
+            0,
+            0,
+            255
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "C8",
+        "claim": "configure() accepts bgra8unorm, rgba8unorm, rgba16float and throws TypeError for -srgb and other formats",
+        "observed": {
+          "bgra8unorm": "ok",
+          "rgba8unorm": "ok",
+          "rgba16float": "TypeError",
+          "bgra8unorm-srgb": "TypeError",
+          "rgba8unorm-srgb": "TypeError",
+          "r8unorm": "TypeError"
+        },
+        "pass": false
+      },
+      {
+        "id": "C9",
+        "claim": "configure with the non-srgb format and the srgb format in viewFormats, then render through an srgb view: no error",
+        "observed": {
+          "error": null
+        },
+        "pass": true
+      },
+      {
+        "id": "C10",
+        "claim": "usage set by hand without RENDER_ATTACHMENT: rendering to the canvas texture is a validation error",
+        "observed": {
+          "error": "Validation Error\n\nCaused by:\n  In CommandEncoder::finish\n    In a pass parameter\n      The color attachment at index 0's texture view is not renderable:\n        The texture this view references doesn't include the RENDER_ATTACHMENT usage. Provided usages: TextureUsages(COPY_SRC | TEXTURE_BINDING)\n"
+        },
+        "pass": true
+      },
+      {
+        "id": "C11",
+        "claim": "canvas wider than maxTextureDimension2D: validation fails inside getCurrentTexture()",
+        "observed": {
+          "max": 8192,
+          "thrown11": null,
+          "error": "Validation Error\n\nCaused by:\n  In Device::create_texture\n    Dimension X value 8193 exceeds the limit of 8192\n"
+        },
+        "pass": true
+      },
+      {
+        "id": "C12",
+        "claim": "after unconfigure(): getConfiguration() is null and getCurrentTexture() throws InvalidStateError",
+        "observed": {
+          "configuration": "no getConfiguration",
+          "error": {
+            "name": "InvalidStateError",
+            "ctor": "DOMException",
+            "message": "GPUCanvasContext.getCurrentTexture: Canvas not configured"
+          }
+        },
+        "pass": true
+      }
+    ],
+    "loss-1": [
+      {
+        "id": "D0",
+        "claim": "compute works before the loss",
+        "observed": {
+          "value": 42
+        },
+        "pass": true
+      },
+      {
+        "id": "D1",
+        "claim": "a GPU-process crash resolves device.lost with reason \"unknown\"",
+        "observed": {
+          "crash": {
+            "killed": 3668,
+            "main": 3024,
+            "at": "2026-12-16T13:55:23.842Z"
+          },
+          "lost": {
+            "reason": "unknown",
+            "message": "WebGPUChild destroyed",
+            "msAfterKillRequest": 4943
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "D2",
+        "claim": "calls on the lost device do not throw and raise no uncapturederror",
+        "observed": {
+          "threw": null,
+          "uncaptured": 0
+        },
+        "pass": true
+      },
+      {
+        "id": "D3",
+        "claim": "requestDevice() on an adapter obtained before the loss resolves with a device already lost, reason \"unknown\"",
+        "observed": {
+          "resolved": true,
+          "lost": {
+            "reason": "unknown",
+            "message": "WebGPUChild destroyed"
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "D4",
+        "claim": "after the loss, a new adapter and device work and can draw to the same canvas",
+        "observed": {
+          "adapter": true,
+          "value": 42,
+          "pixel": [
+            0,
+            0,
+            102,
+            255
+          ],
+          "bitmap": [
+            0,
+            0,
+            102,
+            255
+          ]
+        },
+        "pass": true
+      }
+    ],
+    "loss-2": [
+      {
+        "id": "D5",
+        "claim": "a second GPU-process crash within two minutes: requestAdapter() afterwards (one guide says Chrome then gives this page no adapter until it reloads)",
+        "observed": {
+          "crash": {
+            "killed": 31788,
+            "main": 3024,
+            "at": "2026-12-16T13:56:14.056Z"
+          },
+          "lost": {
+            "reason": "unknown",
+            "message": "WebGPUChild destroyed"
+          },
+          "adapterAfter": null
+        },
+        "pass": null
+      }
+    ],
+    "final": []
+  }
+}

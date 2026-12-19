@@ -1,0 +1,1227 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^spec]",
+      "url": "https://www.w3.org/TR/webgpu/",
+      "cache": "cache/5f71975aec06.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: w3.org/TR/"
+    },
+    {
+      "ref": "[^explainer]",
+      "url": "https://gpuweb.github.io/gpuweb/explainer/",
+      "cache": "cache/97ed0ab75020.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "WebGPU (the gpuweb project)",
+      "rank_basis": "step 2 rule 2: the GPU for the Web Community Group's own published explainer on the project's own site (page line 39: 'published by the GPU for the Web Community Group'); claims are about WebGPU"
+    },
+    {
+      "ref": "[^design-errors]",
+      "url": "https://github.com/gpuweb/gpuweb/blob/24929350e82dd393c9f2c0be959083708a47153b/design/ErrorHandling.md",
+      "cache": "cache/ec0ac3be67f7.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "WebGPU (the gpuweb project)",
+      "rank_basis": "step 2 rule 2: a design note in the project's own repository pinned at a commit; claims are about WebGPU. Its content (GPUFence, a 'validationerror' event, two filters) shows it describes an earlier API draft than the 2026 CRD"
+    },
+    {
+      "ref": "[^chrome-overview]",
+      "url": "https://developer.chrome.com/docs/web-platform/webgpu/overview?hl=en",
+      "cache": "cache/f7ed8d105868.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Chrome's WebGPU implementation and its shipping",
+      "rank_basis": "step 2 rule 2: Chrome's own docs, cited only for which Chrome versions shipped WebGPU on which platforms"
+    },
+    {
+      "ref": "[^chrome-140]",
+      "url": "https://developer.chrome.com/blog/new-in-webgpu-140?hl=en",
+      "cache": "cache/048a5defc3f5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Chrome 140 and Dawn behaviour",
+      "rank_basis": "step 2 rule 2: Chrome's official WebGPU release notes, cited for Chrome 140 and Dawn changes"
+    },
+    {
+      "ref": "[^dawn]",
+      "url": "https://dawn.googlesource.com/dawn/+/a506814acc9b50d3fc7c7c8583f7624911798579/docs/dawn/overview.md",
+      "cache": "cache/26d400784d13.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Dawn",
+      "rank_basis": "step 2 rule 2: the Dawn repository's own docs at a commit; claim is about Dawn"
+    },
+    {
+      "ref": "[^skia]",
+      "url": "https://skia.googlesource.com/skia/+/chrome/m149/src/gpu/graphite/dawn/DawnErrorChecker.cpp",
+      "cache": "cache/24d57fb29a23.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Skia's Dawn backend code",
+      "rank_basis": "step 2 rule 2: Skia's own source at release branch chrome/m149; claim is about what that code does"
+    },
+    {
+      "ref": "[^mdn-webgpu]",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API",
+      "cache": "cache/57c5e67d5d96.txt",
+      "tier": "A",
+      "rank": 3,
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/"
+    },
+    {
+      "ref": "[^mdn-reason]",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/GPUDeviceLostInfo/reason",
+      "cache": "cache/5f5dcb9fad0c.txt",
+      "tier": "A",
+      "rank": 3,
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/"
+    },
+    {
+      "ref": "[^mdn-requestdevice]",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/GPUAdapter/requestDevice",
+      "cache": "cache/be2f3ed331cc.txt",
+      "tier": "A",
+      "rank": 3,
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/"
+    },
+    {
+      "ref": "[^chrome-gpgpu]",
+      "url": "https://developer.chrome.com/docs/modern-web-guidance/guides/performance/data-parallel-computation",
+      "cache": "cache/233524808bf2.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "step 2 rule 4 (class): a browser vendor's usage guide about the WebGPU API in general, not the home of the WebGPU project; vetted engineering literature (Rank 4). Rank 3 also arguable; the higher number is taken"
+    },
+    {
+      "ref": "[^toji-errors]",
+      "url": "https://toji.dev/webgpu-best-practices/error-handling.html",
+      "cache": "cache/51c21a29bf5a.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "step 2 rule 4 (class): personal site. The spec cache lists Brandon Jones (Google) as an editor (line 44), but the claims are about best practices he did not originate, and rule 3 applies only to mailing-list posts, so Rank 6"
+    },
+    {
+      "ref": "[^toji-loss]",
+      "url": "https://toji.dev/webgpu-best-practices/device-loss.html",
+      "cache": "cache/756a72035046.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "step 2 rule 4 (class): personal site; same reasoning as [^toji-errors]"
+    },
+    {
+      "ref": "[^issue-10469]",
+      "url": "https://github.com/gpuweb/gpuweb/issues/10469",
+      "cache": "cache/a32597bcd8d8.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^discussion-4533]",
+      "url": "https://github.com/gpuweb/gpuweb/discussions/4533",
+      "cache": "cache/8c8e383104bf.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 52,
+    "checked_roles_1_5": 52,
+    "claims_role_6": 28,
+    "checked_role_6": 28,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## 1. Mental model > ### The problem",
+      "role": 1,
+      "claim": "Native GPU APIs (application programming interfaces) such as Direct3D 12 (Microsoft's D3D12), Metal (Apple) and Vulkan (Khronos) generally guarantee no outcome when their valid-usage rules are broken, and the spec warns that this \"undefined behavior\" can be exploited to access memory the attacker does not own or to make the driver execute arbitrary code",
+      "source": "[^spec]",
+      "verdict": "overstates",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "Native APIs specify the valid usage for the commands (for example, see vkCreateDescriptorSetLayout) and generally don’t guarantee any outcome if the valid usage rules are not followed.",
+      "note": "The behaviour and the exploit warning are supported, but the spec never names Direct3D 12 or Metal (searched the spec cache for 'Direct3D', 'D3D12', 'D3D', 'Metal': no hit; its only example is a Vulkan call). The claim attributes the property to two named APIs the cited page lacks."
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model > ### The problem",
+      "role": 1,
+      "claim": "The spec calls WebGPU's security requirements \"the same as ever for the web\" and \"non-negotiable\", and its general approach is to validate every command strictly before it reaches the GPU, so that a page can only work with its own data",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The security requirements for WebGPU are the same as ever for the web, and are likewise non-negotiable. The general approach is strictly validating all the commands before they reach GPU",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model > ### The thesis",
+      "role": 1,
+      "claim": "WebGPU is designed from the ground up to map efficiently to post-2014 native GPU APIs; it sees physical GPU hardware as GPUAdapters, connects through a GPUDevice that manages resources, executes commands through the device's GPUQueues",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WebGPU sees physical GPU hardware as GPUAdapters. It provides a connection to an adapter via GPUDevice, which manages resources, and the device’s GPUQueues, which execute commands.",
+      "note": "'designed from the ground up to efficiently map to (post-2014) native GPU APIs' also present."
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model > ### The thesis",
+      "role": 1,
+      "claim": "Browsers run the GPU driver in a GPU process that is less sandboxed than content processes and typically shared between origins, so that process must validate every message; to avoid validating twice, JavaScript calls are forwarded straight to the GPU process and validated there",
+      "source": "[^explainer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "GPU processes are less sandboxed than content processes, and they are typically shared between multiple origins. Therefore, they must validate all messages",
+      "note": "Line 439 supports the 'validating twice' half."
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Adapter identifies one WebGPU implementation on the system: an instance of the platform's compute or rendering functionality, and of the browser's WebGPU implementation on top of it",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An adapter identifies an implementation of WebGPU on the system: both an instance of compute/rendering functionality on the platform underlying a browser, and an instance of a browser’s implementation",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Device is the logical instantiation of an adapter; exclusive owner of its objects, so when lost or destroyed it and every object created on it, directly or indirectly, become unusable",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A device is the exclusive owner of all internal objects created from it: when the device becomes invalid (is lost or destroyed), it and all objects created on it",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "device.queue is the device's primary queue; its submit() schedules command buffers for execution by the GPU",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The primary GPUQueue for this device. / Schedules the execution of the command buffers by the GPU on this queue.",
+      "note": "Two passages, lines 3596 and 16642."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Capability is either a feature (optional functionality not supported on all implementations) or a limit (a numeric limit on the use of WebGPU on a device)",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A capability is either a feature or a limit. / Each limit is a numeric limit on the usage of WebGPU on a device.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A WebGPU object is a JavaScript-facing interface plus an internal object holding its state on the device timeline; an invalid object never becomes valid again",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A WebGPU object consists of a WebGPU Interface and an internal object. / An invalid object will never become valid at a later time",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Each adapter object can create only one device: after a successful requestDevice() its state changes to consumed, adapters may expire at any time, [[state]] is valid, consumed or expired",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each adapter object can only be used to create one device: upon a successful requestDevice() call, the adapter’s [[state]] changes to \"consumed\". Additionally, adapter objects may expire at any time.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A device's capabilities start from the adapter's defaults (no features and default limits), add what requestDevice() asks for, and are enforced regardless of what the adapter supports",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "by starting with the adapter’s defaults (no features and the default supported limits) and adding capabilities as requested in requestDevice(). These capabilities are enforced regardless of the capabilities of the adapter.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Three timelines: content, device (can live in a separate OS process), queue; an implementation need not run them in parallel, so needs neither several processes nor several threads",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Implementing WebGPU does not require timelines to execute in parallel, so does not require multiple processes, or even multiple threads.",
+      "note": "Timeline definitions at lines 1321-1343 match."
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works > ### 3.1",
+      "role": 3,
+      "claim": "requestAdapter() resolves to null when the UA cannot or chooses not to return an adapter, when the system lacks a capability of the requested feature level, and when forceFallbackAdapter is true but there is no fallback adapter; powerPreference may influence which adapter but must not influence whether one is returned",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "null, if the user agent is unable to return an adapter, or makes an implementation-defined choice not to return an adapter. / it must not influence whether an adapter is returned or not.",
+      "note": "Feature-level and fallback cases at lines 3181 and 3273."
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works > ### 3.2",
+      "role": 3,
+      "claim": "requestDevice checks features, then state and limits, then creates the device; limits start from the feature level's defaults, better requested values replace them; calls validated against the device's limits, no better or worse",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "API calls perform validation according to these limits (not the adapter’s limits), no better or worse.",
+      "note": "Order of checks and limit construction match the algorithms at lines 3388-3440 and 1796-1803."
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works > ### 3.3",
+      "role": 3,
+      "claim": "An operation is asynchronous when its result depends on another timeline; the dispatchWorkgroups example across content, device and queue timelines",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "asynchronous operations are used when the return value depends on work that happens on any timeline other than the Content timeline.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works > ### 3.4",
+      "role": 3,
+      "claim": "Object creation does not return a promise but is internally asynchronous; most device-timeline errors are reported as GPUErrors rather than exceptions or rejections",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Object creation operations in WebGPU don’t return promises, but nonetheless are internally asynchronous.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works > ### 3.4",
+      "role": 3,
+      "claim": "An object is invalid from creation when its descriptor is invalid, memory is short, or it is created with or from an invalid object (contagious invalidity); valid to use requires object valid, device valid, same device as target",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this case is referred to as contagious invalidity. / object.[[device]] must equal targetObject.[[device]].",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works > ### 3.4",
+      "role": 3,
+      "claim": "A call that fails validation becomes a no-op except for error reporting; a returned object is tagged invalid on the GPU-process side; an invalid input yields an invalid output",
+      "source": "[^explainer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, when an error occurs in a call, it becomes a no-op (except for error reporting).",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works > ### 3.4",
+      "role": 3,
+      "claim": "Using a non-enabled method or enum value always throws a TypeError; using an existing API in a non-enabled way typically produces a validation error",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Using a non-enabled method or enum value always throws a TypeError.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works > ### 3.4",
+      "role": 3,
+      "claim": "Destroyed-ness can change after creation, is not contagious, and is checked only when work is submitted, e.g. writeBuffer() or submit()",
+      "source": "[^explainer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unlike invalidity, destroyed-ness can change after creation, is not contagious, and is validated only when work is actually submitted",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works > ### 3.5",
+      "role": 3,
+      "claim": "Dispatch: error class mapped to filter, scope stack walked from top; if none found the UA may fire uncapturederror; after it, UAs should show uncaptured errors to developers unless preventDefault() was called",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "user agents should surface uncaptured errors to developers, for example as warnings in the browser’s developer console, unless the event’s defaultPrevented is true.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works > ### 3.5",
+      "role": 3,
+      "claim": "popErrorScope() pops the top scope and resolves to null if it captured nothing, or otherwise to one of its errors",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "resolves to any GPUError observed by the error scope, or null if none.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works > ### 3.5",
+      "role": 3,
+      "claim": "The pop resolves at an unspecified point now or in the future; any-order resolution allows validation to finish out of order, e.g. shader compilation on a background thread",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By allowing popErrorScope() calls to resolve in any order, with any of the errors observed by the scope, this spec allows validation to complete out of order",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works > ### 3.6",
+      "role": 3,
+      "claim": "Causes of loss: destroy(), unrecoverable OOM, GPU process crash, long operation resetting the GPU, reset by another app, discrete GPU switched off, external GPU unplugged",
+      "source": "[^explainer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "device.destroy(), an unrecoverable out-of-memory condition, a GPU process crash, a long operation resulting in GPU reset, a GPU reset caused by another application",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works > ### 3.6",
+      "role": 3,
+      "claim": "Whenever the UA needs to revoke access it loses the device with reason unknown, possibly ahead of queued operations; losing invalidates and resolves device.lost with reason and implementation-defined message, which should never be parsed",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Any time the user agent needs to revoke access to a device, it calls lose the device(device, \"unknown\") on the device’s device timeline, potentially ahead of other operations",
+      "note": "Message note at line 1852."
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works > ### 3.6",
+      "role": 3,
+      "claim": "destroy() unmaps all buffers and loses the device with reason destroyed; outstanding async operations fail; calling it more than once is valid",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Destroys the device, preventing further operations on it. Outstanding asynchronous operations will fail. Note: It is valid to destroy a device multiple times.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works > ### 3.6",
+      "role": 3,
+      "claim": "After loss errors are no longer surfaced where possible: validity unobservable, popErrorScope() and uncapturederror stop reporting, loss itself generates no error, mapAsync() produces an error",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Most will appear to succeed, except for mapAsync(), which produces an error because it is impossible to provide the correct mapped data after the device has been lost.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works > ### 3.6",
+      "role": 3,
+      "claim": "On any system change the UA should expire all previously returned adapters, and it may expire them often even without one, which hides real system changes and makes developers more aware that requestAdapter() must be called again before every requestDevice()",
+      "source": "[^spec]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "This can help obfuscate real system state changes, and make developers more aware that calling requestAdapter() again is always necessary before calling requestDevice().",
+      "note": "'can help obfuscate' is written as the plain statement 'hides'; the should/may parts are correct."
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works > ### 3.7",
+      "role": 3,
+      "claim": "dawn_native translates to D3D12, Metal or Vulkan with a validating frontend and translating backends; Tint converts WGSL to HLSL, MSL or SPIR-V; for the process split, dawn_wire has a client that serializes commands and a server that deserializes, checks and calls them",
+      "source": "[^dawn]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "wire: code for an implementation of WebGPU as a client-server architecture.",
+      "note": "Everything matches except 'for the process split': the Dawn page describes a client-server architecture and never mentions processes. The purpose is added by the doc."
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works > ### 3.7",
+      "role": 3,
+      "claim": "Chrome 113 first shipped WebGPU on ChromeOS devices with Vulkan support, Windows devices with Direct3D 12 support, and macOS; Android followed in Chrome 121",
+      "source": "[^chrome-overview]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Android support was later in Chrome 121 on devices running Android 12 and greater powered by Qualcomm and ARM GPUs.",
+      "note": "Dropped qualifier: Android support in Chrome 121 is limited to Android 12+ devices with Qualcomm and ARM GPUs."
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works > ### 3.7",
+      "role": 3,
+      "claim": "WebGPU encodes GPU work into command buffers that queue.submit() sends later, a design the native APIs use as well",
+      "source": "[^explainer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "then later sent to the GPU with gpuQueue.submit(). This design is used by the underlying native APIs as well.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works > ### 3.8",
+      "role": 3,
+      "claim": "The allowed range of behaviours is defined for any input; an implementation has to validate all user input and reach the driver only with valid workloads",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In order to disallow insecure usage, the range of allowed WebGPU behaviors is defined for any input.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 3. How it works > ### 3.8",
+      "role": 3,
+      "claim": "Validation cannot guarantee in-bounds access without texture units, so an implementation may enable robust buffer access or insert bounds checks; an OOB load may return another in-bounds value, (0,0,0,X), or partially discard the draw/dispatch",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the WebGPU implementation may enable a special mode (called \"robust buffer access\") in the driver that guarantees that the access is limited to buffer bounds.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 3. How it works > ### 3.8",
+      "role": 3,
+      "claim": "Timestamp query values are aligned to a lower precision because the device timeline typically runs in a process shared by several origins; an implementation may limit GPU memory and use a watchdog timer",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the timing query values are aligned to a lower precision",
+      "note": "The shared-process point is the spec's 'Note in particular' under that mitigation; the watchdog text is at line 785."
+    },
+    {
+      "id": "C35",
+      "section": "## 3. How it works > ### 3.8",
+      "role": 3,
+      "claim": "A user agent must not reveal more than 32 configurations or buckets; it need not expose real hardware limits; binning; real capabilities not exposed by accident",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A user agent must not reveal more than 32 distinguishable configurations or buckets.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples > ### 4.1",
+      "role": 4,
+      "claim": "In the explainer's walk-through the oversized buffer is invalid, the encoder becomes invalid, finish() returns an invalid command buffer, and the submit becomes a no-op",
+      "source": "[^explainer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// The command references an invalid object so it becomes a no-op.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples > ### 4.2",
+      "role": 4,
+      "claim": "createSampler({ maxAnisotropy: 0 }) is invalid because maxAnisotropy must be at least 1; the scope resolves to an error and the code discards the sampler and logs the message",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "maxAnisotropy: 0, // Invalid, maxAnisotropy must be at least 1.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples > ### 4.3",
+      "role": 4,
+      "claim": "Chrome's guide requests shader-f16 only when supported, sets maxBufferSize and maxStorageBufferBindingSize to min(need, adapter limit); exceeding a default limit fails on every device",
+      "source": "[^chrome-gpgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "was created with, so exceeding a default limit fails on every device, not only on",
+      "note": "Code at lines 711-731."
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples > ### 4.4",
+      "role": 4,
+      "claim": "The guide pops the two scopes in reverse order and falls back; adds an uncapturederror listener and a lost handler ignoring destroyed, reacting only while the device is active, because one failure reports errors from both finish() and submit()",
+      "source": "[^chrome-gpgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a single invalid pass reports errors from both finish() and submit()",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 4. Worked examples > ### 4.5",
+      "role": 4,
+      "claim": "Chrome 140: a second requestDevice() on one adapter fails because the adapter has been consumed, where earlier versions returned a device lost at creation",
+      "source": "[^chrome-140]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "any subsequent requestDevice() calls using the same adapter will now result in a rejected promise. Previously, these calls would return a device that was lost at creation.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants > ### 5.1",
+      "role": 5,
+      "claim": "Maximum and alignment limit classes: what may be set, invalid values, clamping",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "May only be set to powers of 2 which are ≤ the default. Values which are not powers of 2 are invalid. Higher powers of 2 are clamped to the default.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants > ### 5.1",
+      "role": 5,
+      "claim": "maxTextureDimension2D 8192 (4096 compat), maxBindGroups 4, minUniformBufferOffsetAlignment 256 bytes, maxBufferSize 268435456 bytes (256 MiB)",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "268435456 bytes (256 MiB)",
+      "note": "All four values found in the limits table (lines 2049-2305)."
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants > ### 5.2",
+      "role": 5,
+      "claim": "A required feature the adapter lacks rejects with TypeError, the same error as for an unknown feature name",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note: This is the same error that is produced if a feature name isn’t known by the browser at all",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants > ### 5.2",
+      "role": 5,
+      "claim": "Consumed adapter, unknown limit key, value better than adapter's, alignment not a power of 2 below 2^32: rejects with OperationError",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "adapter.[[state]] must not be \"consumed\".",
+      "note": "Followed by the limit requirements and 'Reject promise with an OperationError.'"
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants > ### 5.2",
+      "role": 5,
+      "claim": "Expired adapter or request otherwise unfulfillable: resolves to a device already lost with reason unknown, whose lost resolved first",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the device is already lost because the adapter could not fulfill the request, device.lost has already resolved before promise resolves.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants > ### 5.2",
+      "role": 5,
+      "claim": "Otherwise resolves to a new device and the adapter becomes consumed",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is a one-time action: if a device is returned successfully, the adapter becomes \"consumed\".",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants > ### 5.3",
+      "role": 5,
+      "claim": "GPUErrorFilter values and their error types; validation always an application error expected to fail the same way; OOM may succeed smaller; internal = system failure though validation passed",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Validation errors are always indicative of an application error, and is expected to fail the same way across all devices assuming the same [[features]] and [[limits]] are in use.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants > ### 5.3",
+      "role": 5,
+      "claim": "GPUDeviceLostReason has two values, unknown and destroyed",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "enum GPUDeviceLostReason { \"unknown\", \"destroyed\", };",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants > ### 5.4",
+      "role": 5,
+      "claim": "Applications must not rely on any promise settlement order other than the two guaranteed ones",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Applications must not rely on any other promise settlement ordering.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants > ### 5.4",
+      "role": 5,
+      "claim": "Applications should generally request only features and better-than-default limits they may require, for performance and portability",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "applications should generally only request features that they may actually require.",
+      "note": "Limits note at line 1991."
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants > ### 5.4",
+      "role": 5,
+      "claim": "uncapturederror events are for telemetry, not dispatched for every error, should not be used for known error cases; use error scopes",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "so they should not be used for handling known error cases that may occur during normal operation of an application.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants > ### 5.4",
+      "role": 5,
+      "claim": "With high-performance, developers should be aware UAs are more likely to force device loss to switch to a lower-power adapter",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "developers should be aware that, for devices created on the resulting adapter, user agents are more likely to force device loss",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1",
+      "role": 6,
+      "claim": "Chrome's guide: most calls do not throw, invalid submit dropped, mapAsync stale or zeroed data, writeBuffer throws OperationError for non-multiple-of-4, wrap finish/submit in a validation scope",
+      "source": "[^chrome-gpgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An invalid submit is dropped, and mapAsync() can still resolve with stale or zeroed data. One exception: device.queue.writeBuffer() throws an OperationError",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1",
+      "role": 6,
+      "claim": "Browsers find it extremely hard to link a GPU error to its JS call; no pause, no call stack; with no error handling the console message is detailed and often enough",
+      "source": "[^toji-errors]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it’s extremely difficult for browsers to clearly link any errors that may occur while performing GPU work to the JavaScript calls that ultimately caused those errors.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1",
+      "role": 6,
+      "claim": "An await inside an error scope is not fine, because pops resolve asynchronously (§3.5); an await can leave the scope covering no calls or leave scopes open so unrelated errors land in them and pops are random; enclose only synchronous code",
+      "source": "[^toji-errors]",
+      "verdict": "unsupported",
+      "severity": "SOFT_WARN",
+      "page_says": "they can’t automatically account for asynchronous code",
+      "note": "The harms and the advice are supported, but the stated reason is not: Toji's reason is that an await pauses the function so push/pop no longer enclose the WebGPU calls; neither the guide nor spec §3.5 ties this to pops resolving asynchronously."
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1",
+      "role": 6,
+      "claim": "A participant in issue #10469: reusing a consumed adapter is a deterministic program error, while expiry can happen at any time and goes to the device-lost path",
+      "source": "[^issue-10469]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"consumed\" is a deterministic result of creating a device, and thus attempting to reuse it is an error in the program",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1",
+      "role": 6,
+      "claim": "Request a new adapter each time you create a device, including after a loss",
+      "source": "[^chrome-gpgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Request a new adapter each time you create a device, including after device loss: an adapter can create only one device.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1",
+      "role": 6,
+      "claim": "Ignoring loss: canvas goes black or freezes, compute-only page stops with no feedback; watch lost, new adapter and device, re-upload; sync restorable state to JS",
+      "source": "[^toji-loss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the page wasn’t rendering to a canvas at all, such as if you’re only doing compute work with the GPU, then the user may not get any feedback",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1",
+      "role": 6,
+      "claim": "Awaiting device.lost in the main flow blocks forever and the program hangs; attach a then callback",
+      "source": "[^toji-loss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In an ideal situation it’ll never be called, so you’ll just block forever and your program will hang.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1",
+      "role": 6,
+      "claim": "A null requestAdapter() result carries no reason, and it is not unusual: incompatible hardware or browser configuration can cause it; fall back or tell the user, not ask to restart",
+      "source": "[^toji-loss]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "A page failing to get a GPUAdapter is not necessarily unusual, and could be the result of incompatible hardware, browser configuration",
+      "note": "Dropped qualifier: 'not necessarily unusual' written as 'not unusual'."
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1",
+      "role": 6,
+      "claim": "A device enforces exactly its limits, so asking only for what is needed gives the same validation errors on every device; higher limits can cost performance",
+      "source": "[^chrome-gpgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A device enforces exactly the limits it was created with, so an app that requests only what it needs gets the same validation errors on every device",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1",
+      "role": 6,
+      "claim": "A maintainer in discussion #4533 calls lower-than-hardware limits completely expected (bucketing, implementation limits); a user reports 64/16 in Firefox vs 12/8 in Chromium",
+      "source": "[^discussion-4533]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is completely expected. Browser can expose any limits lower than what the hardware supports",
+      "note": "Firefox 64/16 vs Chromium 12/8 at line 182; 'Maintainer' role shown on the page."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1",
+      "role": 6,
+      "claim": "Listening to uncapturederror stops the message reaching the console, so repeat it yourself",
+      "source": "[^toji-errors]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "listening to the uncapturederror event will prevent errors from showing up in the console",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1",
+      "role": 6,
+      "claim": "destroy() unmaps mapped buffers while real loss does not; a new device can always be created after destroy(), a real loss may prevent it",
+      "source": "[^toji-loss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "destroy() unmaps mapped buffers, while a real device loss will not.",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1",
+      "role": 6,
+      "claim": "Chrome's limits: second GPU process crash within two minutes blocks new adapters until refresh; three crashes within two minutes block all pages until two minutes pass or restart",
+      "source": "[^toji-loss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the GPU process crashes three times within two minutes then all pages will be blocked from getting new adapters/devices.",
+      "note": "Under the page's 'Chrome specific testing' heading."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "role": 6,
+      "claim": "Toji's device-loss guide (Rank 6, updated October 2024) says a consumed or expired adapter returns a lost device",
+      "source": "[^toji-loss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "calling adapter.requestDevice() on an adapter that was consumed or expired will return a lost device.",
+      "note": "'Last Updated: Oct 23, 2024' at line 51."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "role": 6,
+      "claim": "Issue #10469 (September 2026): Firefox and Safari still give several devices from one adapter; meeting notes record Chromium gives an OperationError",
+      "source": "[^issue-10469]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Firefox and Safari are not passing the test (they will give you multiple devices from one adapter)",
+      "note": "'in Chromium I get an OperationError doing this' in the meeting notes."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "role": 6,
+      "claim": "Native Dawn offers an opt-in MultipleDevicesPerAdapter feature that lets adapters create several devices without being consumed",
+      "source": "[^chrome-140]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The new wgpu::InstanceFeatureName::MultipleDevicesPerAdapter feature lets adapters create multiple devices without being \"consumed\".",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "role": 6,
+      "claim": "MDN reason page (last modified June 2025) says destroyed is the only value and reason is undefined for other causes",
+      "source": "[^mdn-reason]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "At the moment the only value defined in the spec is \"destroyed\"",
+      "note": "'reason returns undefined' at line 301; last modified Jun 18, 2025."
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "role": 6,
+      "claim": "MDN requestDevice page says it rejects limit values higher than the adapter's",
+      "source": "[^mdn-requestdevice]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "or because their values are higher than the adapter's values for those limits.",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "role": 6,
+      "claim": "MDN says WebGPU calls are validated asynchronously in the GPU process",
+      "source": "[^mdn-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WebGPU calls are validated asynchronously in the GPU process.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "role": 6,
+      "claim": "The explainer is a Community Group report, not a W3C Standard nor on the Standards Track",
+      "source": "[^explainer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is not a W3C Standard nor is it on the W3C Standards Track.",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "role": 6,
+      "claim": "The spec is a Candidate Recommendation Draft on the Recommendation track",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "published by the GPU for the Web Working Group as a Candidate Recommendation Draft using the Recommendation track.",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "role": 6,
+      "claim": "The explainer lists only the out-of-memory and validation filters, says popErrorScope() resolves once enclosed operations have completed and reported back, and calls an unusable adapter \"stale\"",
+      "source": "[^explainer]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "An adapter may become unavailable, e.g. if it is unplugged from the system, disabled to save power, or marked \"stale\" ([[current]] becomes false).",
+      "note": "Filters and pop timing match (lines 609-616). But 'stale' is one of three ways an adapter becomes unavailable, not the explainer's name for every unusable adapter."
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "role": 6,
+      "claim": "Toji's guide says asynchronous resolution lets errors be reported without stalling the GPU pipeline",
+      "source": "[^toji-errors]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it allows the errors to be detected and reported without causing pipeline stalls on the GPU.",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "role": 6,
+      "claim": "Skia's Dawn backend pops internal, OOM and validation scopes and waits on each, by busy-waiting or WaitAny with max uint64_t timeout",
+      "source": "[^skia]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "status = instance.WaitAny(internalFuture, /*timeout=*/std::numeric_limits<uint64_t>::max());",
+      "note": "busyWait() variant at lines 156-176."
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "role": 6,
+      "claim": "Spec: popErrorScope returns any one error (a caused error should not be selected); on a lost device resolves null; with no scope rejects OperationError",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For any two errors E1 and E2 in the list, if E2 was caused by E1, E2 should not be the one selected.",
+      "note": "Lost-device null and empty-stack OperationError in the same algorithm."
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "role": 6,
+      "claim": "Design note: a scope stores only the first error; popErrorScope throws OperationError with no scope; always rejects with OperationError on a lost device",
+      "source": "[^design-errors]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the device is lost, `popErrorScope()` always rejects with OperationError.",
+      "note": "'stores only the **first error**' at line 301; empty-stack 'throws OperationError' at line 306."
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "role": 6,
+      "claim": "Spec: operations sending a message back skip their usual steps and most appear to succeed, mapAsync() excepted",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All operations which send a message back to the content timeline will skip their usual steps. Most will appear to succeed, except for mapAsync()",
+      "note": ""
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "role": 6,
+      "claim": "Design note: all further operations on the device and its objects are errors, which makes them no-ops",
+      "source": "[^design-errors]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All further operations on the device and its objects are errors.",
+      "note": "'(This makes all further operations no-ops.)' follows."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "requestDevice() on a consumed adapter",
+      "winner": "[^spec] rank 1, [^chrome-140] rank 1",
+      "loser": "[^toji-loss] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "ok": true
+    },
+    {
+      "topic": "One device per adapter across browsers",
+      "winner": "[^spec] rank 1",
+      "loser": "[^issue-10469] rank 6 (implementation reports)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "ok": true
+    },
+    {
+      "topic": "GPUDeviceLostInfo.reason values",
+      "winner": "[^spec] rank 1",
+      "loser": "[^mdn-reason] rank 3",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "ok": true
+    },
+    {
+      "topic": "requiredLimits 'higher' versus 'better'",
+      "winner": "[^spec] rank 1",
+      "loser": "[^mdn-requestdevice] rank 3",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "ok": true
+    },
+    {
+      "topic": "Where validation runs (GPU process required or not)",
+      "winner": "[^spec] rank 1",
+      "loser": "[^mdn-webgpu] rank 3",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "ok": true
+    },
+    {
+      "topic": "Explainer vs spec: filters, pop timing, stale/expired",
+      "winner": "[^spec] rank 1 (normative, Recommendation track)",
+      "loser": "[^explainer] rank 1 (Community Group report)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "ok": true
+    },
+    {
+      "topic": "popErrorScope() edge cases (which error, lost device, empty stack)",
+      "winner": "open conflict: [^spec] rank 1 vs [^design-errors] rank 1",
+      "loser": "open conflict, both sides cited with rank",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2 (marked ⚖️ open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "What later calls do after a loss",
+      "winner": "open conflict: [^spec] rank 1 vs [^design-errors] rank 1",
+      "loser": "open conflict, both sides cited with rank",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2 (marked ⚖️ open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "Waiting on popErrorScope() (web promise vs native blocking)",
+      "winner": "not a contradiction: both hold in their own context",
+      "loser": "[^toji-errors] rank 6 / [^skia] rank 1 (scope: Skia)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 1. Mental model > ### The problem",
+      "rule": "grounding",
+      "evidence": "C1: the claim names Direct3D 12 and Metal as native APIs that guarantee no outcome when valid-usage rules are broken; the cited spec names neither (its only example is Vulkan's vkCreateDescriptorSetLayout)."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works > ### 3.6 Device loss",
+      "rule": "grounding",
+      "evidence": "C28: spec says expiring adapters often 'can help obfuscate real system state changes'; the doc writes 'which hides real system changes'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works > ### 3.7 How the API lands on Direct3D 12, Metal and Vulkan",
+      "rule": "grounding",
+      "evidence": "C29: 'for the process split' is not in the Dawn page, which describes dawn_wire as 'a client-server architecture'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works > ### 3.7 How the API lands on Direct3D 12, Metal and Vulkan",
+      "rule": "grounding",
+      "evidence": "C30: Android support in Chrome 121 is limited on the page to 'devices running Android 12 and greater powered by Qualcomm and ARM GPUs'; the qualifier is dropped."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1 Misconceptions",
+      "rule": "grounding",
+      "evidence": "C55: the reason given for the await pitfall ('because pops resolve asynchronously') is not the cited guide's reason (an await moves the WebGPU calls outside the push/pop pair)."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1 Misconceptions",
+      "rule": "grounding",
+      "evidence": "C60: guide says a null adapter 'is not necessarily unusual'; the doc says 'it is not unusual'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2 Conflicts between sources",
+      "rule": "grounding",
+      "evidence": "C74: the explainer lists 'stale' as one of three ways an adapter becomes unavailable; the doc says the explainer 'calls an unusable adapter stale'."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 1. Mental model > ### The problem",
+      "action": "Replace 'Native GPU APIs (application programming interfaces) such as Direct3D 12 (Microsoft's D3D12), Metal (Apple) and Vulkan (Khronos) generally guarantee no outcome' with 'Native GPU APIs (application programming interfaces) generally guarantee no outcome (the spec's example is Vulkan's vkCreateDescriptorSetLayout)'. Or keep the names and cite a saved source that says Direct3D 12 and Metal leave invalid usage undefined. [^spec] §2.1.1 supports only the narrower wording."
+    },
+    {
+      "section": "## 3. How it works > ### 3.6 Device loss",
+      "action": "In item 5, change 'which hides real system changes' to 'which can help obfuscate real system changes' ([^spec] §4.2, 'This can help obfuscate real system state changes')."
+    },
+    {
+      "section": "## 3. How it works > ### 3.7 How the API lands on Direct3D 12, Metal and Vulkan",
+      "action": "In the Dawn bullet, replace 'for the process split, `dawn_wire` has' with 'for a client-server architecture, `dawn_wire` has' ([^dawn]: 'an implementation of WebGPU as a client-server architecture'), or cite a saved source that ties dawn_wire to Chrome's GPU process."
+    },
+    {
+      "section": "## 3. How it works > ### 3.7 How the API lands on Direct3D 12, Metal and Vulkan",
+      "action": "In the Platforms bullet, change 'Android followed in Chrome 121' to 'Android followed in Chrome 121, on devices running Android 12 or later with Qualcomm and ARM GPUs' ([^chrome-overview])."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1 Misconceptions",
+      "action": "In the await bullet, replace 'It is not, because pops resolve asynchronously (§3.5).' with 'It is not: an await pauses the function, so the push and pop no longer enclose the WebGPU calls.' ([^toji-errors], 'they can’t automatically account for asynchronous code')."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.1 Misconceptions",
+      "action": "In the requestAdapter() bullet, change 'it is not unusual' to 'it is not necessarily unusual' ([^toji-loss])."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions > ### 6.2 Conflicts between sources",
+      "action": "In the explainer bullet, replace 'calls an unusable adapter \"stale\"' with 'lists \"stale\" (its [[current]] flag false) as one way an adapter becomes unavailable, beside being unplugged or disabled to save power' ([^explainer] §3.1.1)."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}
