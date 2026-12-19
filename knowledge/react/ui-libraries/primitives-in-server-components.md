@@ -119,14 +119,14 @@ Page D, the client-file fix for the `render` function: page A's dialog, `Button`
 
 | Build | Observed |
 |---|---|
-| A | `next build` exited with code 1 while collecting configuration for `/settings`: `Failed to collect configuration for /settings`, caused by a `createContext is not a function` `TypeError`, with no `client-only` text ✅[^probe-04] |
+| A | `next build` exited with code 1 while collecting configuration for `/settings`: `Failed to collect configuration for /settings`, with a `createContext is not a function` error, with no `client-only` text ✅[^probe-04] |
 | A2 | `next build` exited with code 1 with the same failure: `Failed to collect configuration for /settings`, `createContext is not a function`, no `client-only` text ✅[^probe-04] |
 | B | `next build` exited with code 1 while prerendering `/settings`: "Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with "use server".", pointing at `{render: function render, children: </>}` ✅[^probe-04] |
 | C | `next build` exited with code 0, `○ /settings` (static); `GET /settings` returned 200 with the Base UI trigger `<button type="button" … aria-haspopup="dialog" aria-expanded="false">`, the accordion header as `<h2 data-orientation="vertical" …>` and React Aria's `<button class="react-aria-Button" … type="button" …>` ✅[^probe-04] |
 | D | `next build` exited with code 0, `○ /settings` (static); `GET /settings` returned 200 with the same Base UI trigger, `<h2 data-orientation="vertical" …>`, and React Aria `<button class="react-aria-Button" … type="button" …>` ✅[^probe-04] |
 
 What each result maps to:
-- **The dialog.** It built in pages C and D straight from the server file. The `./dialog` subpath resolves to a file without the directive ✅[^baseui-dialog-index] that re-exports the parts ✅[^baseui-dialog-parts], including `./root/DialogRoot.mjs`, which starts with `'use client';` ✅[^baseui-dialogroot] (How it works, step 3), and a server module may import components from a `'use client'` module ✅[^react-use-client].
+- **The dialog.** It built in pages C and D straight from the server file. The `./dialog` subpath resolves to `dialog/index.mjs` ✅[^baseui-pkg], a file without the directive ✅[^baseui-dialog-index] that re-exports the parts ✅[^baseui-dialog-parts], including `./root/DialogRoot.mjs`, which starts with `'use client';` ✅[^baseui-dialogroot] (How it works, step 3), and a server module may import components from a `'use client'` module ✅[^react-use-client].
 - **The React Aria button.** Pages A and A2 failed at build time, as the package's entry file announces with its comment on `import "client-only";` ✅[^rac-index], but with a `createContext is not a function` error rather than a message naming `client-only` ✅[^probe-04]; the lab run in Edge cases records the same error. Through the `'use client'` re-export in pages C and D it built and rendered.
 - **`render`.** The element form passed in page C, the function form failed in page B, and the function form inside `'use client'` `./header-accordion` passed in page D ✅[^probe-04]: a function that is neither a Server Function nor exported from a client-marked module is not a supported prop from a Server Component to a Client Component, while JSX is ✅[^react-use-client]. A function form, or a class-name function such as the React Aria styling page's `<ListBoxItem className={({isSelected}) => isSelected ? 'selected' : 'unselected'}>` example ✅[^ra-styling], belongs in a `'use client'` file.
 
@@ -163,7 +163,7 @@ So, on these versions, for `app/settings/page.js` (no `'use client'`, statically
 - On React 18 or newer, remove React Aria's `SSRProvider`; it is needed only for SSR with React 16 or 17.
 
 ## Verification status
-- Verified: 109 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 110 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `react/ui-libraries/primitives-in-server-components-deep-dive.md` — the deep dive this doc was distilled from (research run of 2026-12-16, judged PASS in round 4 after its three unverified claims were fixed; its saved source pages are under `research/react/primitives-in-server-components-2026-12-16/cache/`).
@@ -179,7 +179,7 @@ So, on these versions, for `app/settings/page.js` (no `'use client'`, statically
 - [radix-ui@1.8.4 dist/index.mjs](https://unpkg.com/radix-ui@1.8.4/dist/index.mjs) — Radix, npm package file, fetched 2026. Rank 1. Backs: Summary, How it works 3. [^radix-index]
 - [@radix-ui/react-dialog@1.3.4 dist/index.mjs](https://unpkg.com/@radix-ui/react-dialog@1.3.4/dist/index.mjs) — Radix, npm package file, fetched 2026. Rank 1. Backs: Summary, How it works 2, 3 and 6, Edge cases. [^radix-dialog]
 - [@radix-ui/react-slot@1.5.3 dist/index.mjs](https://unpkg.com/@radix-ui/react-slot@1.5.3/dist/index.mjs) — Radix, npm package file, fetched 2026. Rank 1. Backs: How it works 3–4, Edge cases. [^radix-slot]
-- [@base-ui/react@1.9.0 package.json](https://unpkg.com/@base-ui/react@1.9.0/package.json) — Base UI, npm package file, fetched 2026. Rank 1. Backs: How it works 3. [^baseui-pkg]
+- [@base-ui/react@1.9.0 package.json](https://unpkg.com/@base-ui/react@1.9.0/package.json) — Base UI, npm package file, fetched 2026. Rank 1. Backs: How it works 3, Worked example. [^baseui-pkg]
 - [@base-ui/react@1.9.0 index.mjs](https://unpkg.com/@base-ui/react@1.9.0/index.mjs) — Base UI, npm package file, fetched 2026. Rank 1. Backs: Summary, How it works 3. [^baseui-index]
 - [@base-ui/react@1.9.0 dialog/index.mjs](https://unpkg.com/@base-ui/react@1.9.0/dialog/index.mjs) — Base UI, npm package file, fetched 2026. Rank 1. Backs: How it works 3, Worked example. [^baseui-dialog-index]
 - [@base-ui/react@1.9.0 dialog/index.parts.mjs](https://unpkg.com/@base-ui/react@1.9.0/dialog/index.parts.mjs) — Base UI, npm package file, fetched 2026. Rank 1. Backs: How it works 3, Worked example. [^baseui-dialog-parts]

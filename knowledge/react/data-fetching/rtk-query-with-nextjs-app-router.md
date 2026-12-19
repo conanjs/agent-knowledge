@@ -67,7 +67,7 @@ Run date 2026-12-19; `run-code-harness.mjs` ran `probe-03` in a container with `
 
 Input:
 - A posts API on loopback (`127.0.0.1:4100`, in `probe-03.js`) holding posts with IDs 1, 2 and 3 (the RTK Query page's example gives IDs 1, 2 and 3 ✅[^rtkq-refetch]; the probe names them `post 1`, `post 2` and `post 3`).
-- The page's API slice: `getPosts` with `providesTags` giving `{ type: 'Post', id }` per post plus `'Post'`, and `editPost` with `invalidatesTags: ['Post']` ✅[^rtkq-refetch], in a store built with `configureStore`. In `probe-03.js`, no React component renders, so the script subscribes with `rtk.endpoints.getPosts.initiate()` (its slice is named `rtk`, reducer path `api`); in the RTK Query page's scenario, a component subscribes with `useGetPostsQuery()` ✅[^rtkq-refetch].
+- The page's API slice: `getPosts` with `providesTags` giving `{ type: 'Post', id }` per post plus `'Post'`, and `editPost` with `invalidatesTags: ['Post']` ✅[^rtkq-refetch], in a store built with `configureStore`. In `probe-03.js`, no React component renders, so the script subscribes with `rtk.endpoints.getPosts.initiate()` (its slice is named `rtk`, reducer path `api`) ✅[^probe-03]; in the RTK Query page's scenario, a component subscribes with `useGetPostsQuery()` ✅[^rtkq-refetch].
 - `app/posts/page.js`, a Server Component that fetches the same API and renders `Posts: {posts.length}` and one `<li>` per post; `next build` prerendered it as static (`○`) ✅[^probe-03].
 - `app/actions.js`, the Server Function behind the page's form:
   ```js
@@ -93,7 +93,7 @@ Input:
 
 On these versions, steps 3 and 4 show the two caches apart (with RTK Query running in a separate Node.js process, not inside the Next.js app): tag invalidation refreshed only RTK Query's cache, and the prerendered page changed only after step 5 (which had no control run omitting `revalidatePath`) ✅[^probe-03]. Step 5 calls `revalidatePath`, one of the calls the Redux guide says you should make after a mutation, alongside `revalidateTag` (How it works step 7) ✅[^rdx-next].
 
-Step 6 ran in a second probe, `probe-24` on 2026-12-19, with the React hooks themselves: `@reduxjs/toolkit` 2.16.0 with react-redux 9.3.1, next 16.5.2 (`next build`, `next start`), react 19.3.1, in Chromium headless shell 161.0.8219.4 driven by Playwright 1.66.1, Node.js 24.22.1, no network ✅[^probe-24]. The root layout renders the guide's `'use client'` `StoreProvider` (`useState(makeStore)` and react-redux's `Provider`) and `<Link>`s to `/posts` and `/about`. `/posts` shows the Server Component's list, a Client Component's list from `useGetPostsQuery()` with the same slice, a button that calls `editPost` through `useEditPostMutation()`, and the form with `createPost` above. After each mutation the browser goes to `/about` and back to `/posts` with `<Link>`. Output, trimmed:
+Step 6 ran in a second probe, `probe-24` on 2026-12-19, with the React hooks themselves: `@reduxjs/toolkit` 2.16.0 with react-redux 9.3.1, next 16.5.2 (`next build`, `next start`), react 19.3.1, in Chromium 161.0.8219.4 driven by Playwright 1.66.1, Node.js 24.22.1, no network ✅[^probe-24]. The root layout renders the guide's `'use client'` `StoreProvider` (`useState(makeStore)` and react-redux's `Provider`) and `<Link>`s to `/posts` and `/about`. `/posts` shows the Server Component's list, a Client Component's list from `useGetPostsQuery()` with the same slice, a button that calls `editPost` through `useEditPostMutation()`, and the form with `createPost` above. After each mutation the browser goes to `/about` and back to `/posts` with `<Link>`. Output, trimmed:
 
 ```text
 --- first load: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1' (browser GETs 1)
@@ -142,7 +142,7 @@ How much of the state belongs in Redux at all is a separate trade-off, in the "L
 - Treat RTK Query's `dehydrate()` / `hydrate()` as planned until a release ships it.
 
 ## Verification status
-- Verified: 81 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 82 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `react/data-fetching/rtk-query-with-app-router-deep-dive.md` — the deep dive this doc was distilled from; not the source of any fact.
