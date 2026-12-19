@@ -3,7 +3,7 @@ schema: deep-dive/v1
 topic: tensorflow/data
 status: verified
 applies-to: ["TensorFlow 2.22.0 (tf.data API reference, data guide, performance guide and TFRecord tutorial, all shown under the v2.22.0 selector, read 2026-12-16)", "TensorFlow Profiler guides last updated 2022-11-16 and 2024-07-25", "TensorFlow Datasets performance tips last updated 2023-12-13"]
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 last-verified: 2026-12-16
 synthesized-into:
   - { path: tensorflow/data/input-pipeline-order.md, on: 2026-12-16 }
@@ -59,7 +59,7 @@ ranked-sources: true
 On the first iteration the elements are cached, in the given file or in memory, and later iterations read the cache; `cache` then produces exactly the same elements on each iteration, so to randomize the order you call `shuffle` after `cache` ✅[^ds]. The transformations before `cache` (such as opening and reading files) run only during the first epoch ✅[^perf]. A cache file also persists across runs (§4.5).
 
 ### 3.5 `prefetch`
-`prefetch` uses a background thread and an internal buffer to prepare elements ahead of the time they are requested ✅[^perf]. Like the other dataset methods it works on elements and has no concept of examples versus batches: `examples.prefetch(2)` buffers 2 examples, `examples.batch(20).prefetch(2)` buffers 2 batches of 20 ✅[^ds].
+`prefetch` uses a background thread and an internal buffer to prepare elements ahead of the time they are requested ✅[^perf]. Like other `Dataset` methods it works on the elements of the input dataset, and the API reference states of `prefetch` that it has no concept of examples versus batches: `examples.prefetch(2)` buffers 2 examples, `examples.batch(20).prefetch(2)` buffers 2 batches of 20 ✅[^ds].
 
 ### 3.6 `map` and `interleave`
 `map` applies `map_func` to each element and returns the results in the same order as the input; its `num_parallel_calls` is the number of elements processed asynchronously in parallel, which `tf.data.AUTOTUNE` sets from the available CPU; and `tf.numpy_function` or `tf.py_function` inside it in general preclude parallel execution, because of the Python GIL (Global Interpreter Lock) ✅[^ds].
@@ -100,7 +100,7 @@ The Profiler's input pipeline analyzer reports, in its Summary, the percentage o
 | Pipeline | Measured | |
 |---|---|---|
 | naive → `.prefetch(tf.data.AUTOTUNE)` | 0.323 s → 0.307 s | ✅[^perf] |
-| `interleave` over 2 datasets, default → `num_parallel_calls=AUTOTUNE`; `map` (a 0.03 s `py_function`), sequential → `num_parallel_calls=AUTOTUNE` | 0.503 s → 0.421 s; 0.517 s → 0.395 s | ✅[^perf] |
+| `interleave` over 2 datasets, default → `num_parallel_calls=AUTOTUNE`; `map` (a 0.03 s `py_function`), the guide's "sequential" baseline (no `num_parallel_calls`) → `num_parallel_calls=AUTOTUNE` | 0.503 s → 0.421 s; 0.517 s → 0.395 s | ✅[^perf] |
 | `Dataset.range(10000)`, no training step: `map(increment).batch(256)` → `batch(256).map(increment)` | 0.203 s → 0.060 s | ✅[^perf] |
 | 5 epochs: `map` then `cache`; the figure pipelines, naive (`flat_map`, `map`, `batch`, `unbatch`) → optimized (parallel `interleave`, `batch`, parallel `map`, `cache`, parallel `map`, `prefetch`, `unbatch`) | 0.411 s; 13.69 s → 7.13 s | ✅[^perf] |
 
@@ -169,7 +169,7 @@ Signatures and defaults as the 2.22 API reference states them ✅[^ds]:
 
 ### 6.1 Six misconceptions
 
-**M1. "`shuffle` after `batch` shuffles examples."** Wrong: dataset methods work on elements and have no concept of examples versus batches ✅[^ds], so after `batch` each element is a batch, and a later `shuffle` reorders whole batches whose contents stay fixed. What holds instead, and the harm: the TensorFlow Datasets guide batches after shuffling "to get unique batches at each epoch", and warns that poorly shuffled data can result in lower training accuracy ✅[^tfds]. Do instead: `shuffle(...)`, then `batch(...)`.
+**M1. "`shuffle` after `batch` shuffles examples."** Wrong: dataset methods work on elements; the API reference says of `prefetch` that it has no concept of examples versus batches ✅[^ds], and after `batch` each element is a batch, so a later `shuffle` reorders whole batches whose contents stay fixed. What holds instead, and the harm: the TensorFlow Datasets guide batches after shuffling "to get unique batches at each epoch", and warns that poorly shuffled data can result in lower training accuracy ✅[^tfds]. Do instead: `shuffle(...)`, then `batch(...)`.
 
 **M2. "A small `buffer_size` shuffles fully."** Wrong: a perfect shuffle requires a buffer at least as large as the dataset; with 10,000 elements and `buffer_size=1000`, the first element is picked only from the first 1,000 ✅[^ds] (and §4.2). Harm: the lower training accuracy of poorly shuffled data; for data sharded into files, epochs also read the shards in the same order unless the files are shuffled (`shuffle_files=True` in TensorFlow Datasets) ✅[^tfds]. The other extreme costs too: large buffers shuffle more thoroughly but can take a lot of memory and significant time to fill, and the guide suggests `interleave` across files if that becomes a problem ✅[^guide]. Do instead: a full-size buffer only for data known to fit in memory (§5.2), otherwise shuffle files and records.
 
@@ -177,14 +177,20 @@ Signatures and defaults as the 2.22 API reference states them ✅[^ds]:
 
 **M4. "`repeat` before `shuffle` is the same as after."** Wrong: a `shuffle` placed before `repeat` shows every element of one epoch before moving to the next, while a `repeat` before `shuffle` mixes the epoch boundaries together; in the guide's `repeat(2).shuffle(buffer_size=100).batch(10)` run, batches near the boundary mix item IDs above 600 with IDs below 50 ✅[^guide]. Harm: elements of the next epoch arrive before the current epoch is finished, so an "epoch" no longer means each example once. Do instead: `shuffle`, then `repeat`; or create epochs by iterating the dataset in Python, which TF 2 allows because datasets are Python iterables ✅[^ds].
 
-**M5. "`prefetch` anywhere helps equally."** Wrong: most pipelines should end with `prefetch`, which improves latency and throughput at the cost of additional memory for the prefetched elements ✅[^ds]; and because it counts elements, `prefetch(2)` before `batch(20)` holds 2 examples and after it holds 2 batches (§3.5). Harm: memory. `interleave`, `prefetch` and `shuffle` keep internal buffers, so when a `map` changes the size of elements, its order relative to them changes memory use ✅[^perf]. Do instead: one `prefetch(tf.data.AUTOTUNE)` as the last step; the Profiler check in §3.10 step 2 confirms it.
+**M5. "`prefetch` anywhere helps equally."** Wrong: most pipelines should end with `prefetch`, which often improves latency and throughput at the cost of additional memory for the prefetched elements ✅[^ds]; and because it counts elements, `prefetch(2)` before `batch(20)` holds 2 examples and after it holds 2 batches (§3.5). Harm: memory. `interleave`, `prefetch` and `shuffle` keep internal buffers, so when a `map` changes the size of elements, its order relative to them changes memory use ✅[^perf]. Do instead: one `prefetch(tf.data.AUTOTUNE)` as the last step; the Profiler check in §3.10 step 2 confirms it.
 
-**M6. "`num_parallel_calls` changes nothing about order."** Half true, which makes it misleading: with `deterministic` unset, `Options.deterministic` (True by default) keeps the order (§3.7). But `deterministic=False`, or the option set to False, lets parallel `map`, `interleave` and `batch` yield elements out of order, and a stateful `map_func` with `num_parallel_calls > 1` may give non-deterministic values whatever the flag (§3.7). TensorFlow Datasets itself disables `options.deterministic` when `shuffle_files=True`, for a slight performance boost, and deterministic shuffling needs `read_config.shuffle_seed` or an override of `read_config.options.deterministic` ✅[^tfds]. Harm: runs stop being reproducible ([reproducibility in general](../../machine-learning/ml-systems/reproducibility-and-determinism.md)). Do instead: keep `deterministic` True when order matters, and keep parallel map functions stateless.
+**M6. "`num_parallel_calls` changes nothing about order."** Half true, which makes it misleading: with `deterministic` unset, `Options.deterministic` (True by default) keeps the order (§3.7). But `deterministic=False`, or the option set to False, lets parallel `map`, `interleave` and `batch` yield elements out of order, and a stateful `map_func` with `num_parallel_calls > 1` may give non-deterministic values whatever the flag (§3.7). TensorFlow Datasets itself disables `options.deterministic` when `shuffle_files=True`, which may give a slight performance boost; to get deterministic shuffling you can opt out by setting `read_config.shuffle_seed` or overriding `read_config.options.deterministic` ✅[^tfds]. Harm: runs stop being reproducible ([reproducibility in general](../../machine-learning/ml-systems/reproducibility-and-determinism.md)). Do instead: keep `deterministic` True when order matters, and keep parallel map functions stateless.
 
-### 6.2 Other pitfalls
-- **`cache()` on data that does not fit, and RAM pressure.** Large datasets are sharded and typically do not fit in memory, so they should not be cached; for limited RAM, the TensorFlow Datasets guide turns off autotune, auto-sharding and prefetch injection through `tf.data.Options` ✅[^tfds]. See also §6.3, last item.
-- **Stopping early.** A cache whose input is not iterated to `StopIteration` may not be used by later iterations (§5.2).
-- **A stale file cache** ignores pipeline changes (§4.5).
+### 6.2 Decision table and other pitfalls
+
+| Goal or symptom | Order or option | Cost or caveat |
+|---|---|---|
+| Randomize examples inside unique batches | `shuffle` before `batch` and before `repeat` (§3.9, M1, M4) | Full-size shuffle buffer fits only small datasets; otherwise OOM (§5.2, M2) |
+| Reuse expensive deterministic preprocessing | Deterministic `map` before `cache`; random `map` after `cache` and `batch` (§3.9, M3) | Must iterate to `StopIteration` to finalize cache (§5.2); a file cache persists and ignores earlier pipeline changes until removed or renamed (§4.5) |
+| Overlap data loading and training | `prefetch(tf.data.AUTOTUNE)` last (§3.9, M5) | Extra memory for buffered elements (sized in elements, not examples) |
+| Reproducible order with parallel transforms | Keep `deterministic` unset/`True` and stateless `map_func`; in TFDS opt out via `read_config.shuffle_seed` or `read_config.options.deterministic` (§3.7, M6) | May give up the throughput gain of out-of-order delivery |
+| Dataset too large for memory | Do not call `cache()`; in TFDS with limited RAM, disable autotune, auto-sharding and prefetch injection through `tf.data.Options` ✅[^tfds] (see also §6.3, last item) | Slower epochs without caching or autotuning |
+
 - **Input starvation as a review finding:** see the `input-pipeline-starvation` class in [ML and LLM problem classes](../../performance/code-review/problem-classes-ml-and-llm-applications.md).
 
 ### 6.3 Conflicts between sources

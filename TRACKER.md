@@ -53,11 +53,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Research or lab: the HTTP/2 case of the 6-connection cap (needs a TLS lab), Cloudflare buffering and 125 s between bytes, Google Cloud LB idle timeout, ASP.NET Core keep-alive default, NATS JetStream replay, and the example server's 64 KiB slow-client branch (research/web-apis/sse-lab-2026-12-16/resumable-server.mjs)
 - from: 2026-12-16
 
-### T-s9kcbs Point nestjs/learning-path.md SSE row at the new SSE docs
-- status: open
-- next: In knowledge/nestjs/learning-path.md, link the Server-Sent Events row to web-apis/server-sent-events/sse-server-frameworks.md (outside the SSE session's folder, so left for a NestJS-owned change)
-- from: 2026-12-16
-
 ### T-ms27wy PyTorch KB: run the GPU and multi-process claims
 - status: open
 - next: knowledge/pytorch/devices-and-speed/ and distributed/ rest on documentation only (lab 2026-12-16 was CPU-only Windows): on a CUDA machine run once each of async timing, allocated vs reserved memory, autocast+GradScaler, a 2-process DDP job with set_epoch; also torch.compile's default backend (lab had no C++ compiler). Record in research/pytorch/ and the matching docs
@@ -104,11 +99,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Each is marked in its doc: default build.target Baseline date (2026-01-01 vs 2025-05-01), optimizeDeps.entries default, handleHotUpdate per environment, whether the Environment API is recommended, runner.import return type, runInlinedModule, Node require(esm) on <=22, the Vitest browser provider; re-read the pages after the next Vite/Vitest minor or run a small lab probe
 - from: 2026-12-16
 
-### T-a5s0na Vite lab: find why the dev-mode SSR script printed nothing
-- status: open
-- next: research/vite/lab-2026-12-16/ssr/dev.mjs (createServer middleware mode, ssrLoadModule and createServerModuleRunner) printed nothing in 90 s on vite 8.4.4; rerun with DEBUG=vite:* and a timeout, then add a dev-mode SSR claim to knowledge/vite/environments-and-ssr/server-side-rendering.md
-- from: 2026-12-16
-
 ### T-3bepq6 Vite/Vitest KB: cover what the research left out
 - status: open
 - next: Not covered: CVE-2026-39364, Preview and Worker options pages, Getting Started scaffolding; Vitest 5.0 -> 5.1.2 changes, mockReset/restoreMocks defaults, browser provider pages, the CLI flag list; lab probes suggested: vitest.config without mergeConfig drops define, nested vi.mock error, DEBUG=vitest:projects shared vs own server
@@ -117,11 +107,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-cgjqsq TensorFlow KB: run the GPU, TensorFlow Serving and tensorflowjs_converter behaviours in a lab
 - status: open
 - next: On a Linux or WSL2 machine with an NVIDIA GPU and Docker, run one probe per documentation-only statement (memory growth, memory_limit, mixed precision speed, XLA, Serving REST call, tfjs conversion) and record it in knowledge/tensorflow/lab-setup.md
-- from: 2026-12-16
-
-### T-39pssv TensorFlow KB: patch the judge's remaining warnings in the six promoted deep dives
-- status: open
-- next: Apply the warnings listed in research/tensorflow/*/verdicts/ to knowledge/tensorflow/*/*-deep-dive.md; the typed docs already carry the corrected wording
 - from: 2026-12-16
 
 ### T-6n41rn TensorFlow KB: settle the open conflicts and unsourced points

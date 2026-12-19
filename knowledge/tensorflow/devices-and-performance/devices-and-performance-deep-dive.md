@@ -4,7 +4,7 @@ topic: tensorflow/devices-and-performance
 status: verified
 last-verified: 2026-12-16
 applies-to: ["TensorFlow 2.22.0 (API pages marked v2.22.0; guides and tutorials unversioned, tutorial runs printed 2.21.0)", "Keras 3.16.0 (source at tag v3.16.0)", "sources read 2026-12-16"]
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 synthesized-into:
   - { path: tensorflow/devices-and-performance/device-placement-and-gpu-memory.md, on: 2026-12-16 }
   - { path: tensorflow/devices-and-performance/mixed-precision-and-xla.md, on: 2026-12-16 }
@@ -18,7 +18,7 @@ ranked-sources: true
 # TensorFlow devices and performance: GPU placement and memory, mixed precision, XLA and distribution strategies
 
 ## Summary
-**TL;DR:** By default TensorFlow runs an op on the GPU when the op has a GPU kernel and maps nearly all memory of every visible GPU into the process; memory growth and memory limits change that only if they are set before the GPUs are initialized ✅[^tf-gpu]. Mixed precision speeds up only recent NVIDIA GPUs, Cloud TPUs and recent Intel CPUs ✅[^tf-mp]; XLA (Accelerated Linear Algebra) compiles a function again for each new input shape, dtype or non-tensor argument ✅[^hf-xla]; synchronous `tf.distribute` strategies such as `MirroredStrategy` mirror the model's variables on every replica and split each batch across the replicas ✅[^tf-dist].
+**TL;DR:** By default TensorFlow runs an op on the GPU when the op has a GPU kernel and maps nearly all memory of every visible GPU into the process; memory growth and memory limits change that only if they are set before the GPUs are initialized ✅[^tf-gpu]. Mixed precision speeds up only recent NVIDIA GPUs, Cloud TPUs and recent Intel CPUs ✅[^tf-mp]; XLA (Accelerated Linear Algebra) compiles a function again for each new input shape, dtype or non-tensor argument ✅[^hf-xla]; `MirroredStrategy` (and likewise `TPUStrategy` and `MultiWorkerMirroredStrategy`) mirrors the model's variables on every replica and splits each batch across the replicas, while the synchronous `CentralStorageStrategy` keeps variables on the CPU instead ✅[^tf-dist].
 
 **Use this when:** you choose which GPUs a TensorFlow 2.22 program sees and how much memory it takes; you turn on `mixed_float16` or `mixed_bfloat16` in Keras 3.16, with `fit` or a custom loop; you consider `jit_compile=True`; you train on several GPUs or machines with `MirroredStrategy`, `MultiWorkerMirroredStrategy` or `ParameterServerStrategy` and need the batch-size, loss and learning-rate rules.
 

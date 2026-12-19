@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: how-to
 topic: vite/environments-and-ssr
 status: verified
-applies-to: ["Vite 8 (vite.dev docs read 2026-12-16, whose navigation shows v8.4.2; module-runner source and runtimes guide at tag v8.4.4)", "@vitejs/plugin-react 6.3.0 README", "Cloudflare Vite plugin docs read 2026-12-16", "vite 8.4.4 lab run on Windows 11 x64 with Node.js 24.22.1 (2026-12-16)"]
+applies-to: ["Vite 8 (vite.dev docs read 2026-12-16, whose navigation shows v8.4.2; module-runner source and runtimes guide at tag v8.4.4)", "@vitejs/plugin-react 6.3.0 README", "Cloudflare Vite plugin docs read 2026-12-16", "vite 8.4.4 lab run on Windows 11 x64 with Node.js 24.22.1 (2026-12-16; dev-mode SSR rerun 2026-12-19)"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [vite, vite-8, ssr, middleware-mode, module-runner, ssrLoadModule, ssr-manifest, ssr-external, noExternal]
 derived-from: [vite/environments-and-ssr/environments-and-ssr-deep-dive.md]
 ranked-sources: true
@@ -90,6 +90,7 @@ ranked-sources: true
 | `npm run build:client` | `dist/client/.vite/ssr-manifest.json` exists ✅[^ssr-guide] |
 | `npx vite build --ssr src/entry-server.js`, with `ssr: { noExternal: true }` and the default `ssr.target` (lab, vite 8.4.4) | Exit 0 and `dist/entry-server.js`, with `lodash-es` bundled into it while `import … from "node:fs"` and `import … from "path"` stayed imports ✅[^lab] |
 | `node -e "import('./dist/entry-server.js').then(m => console.log('render():', m.render()))"` (lab entry: `chunk([1, 2, 3], 2)` from `lodash-es`, `typeof readFileSync`, `path.sep.length`, `import.meta.env.SSR`) | `render(): <p>[[1,2],[3]] function 1 SSR=true</p>` ✅[^lab]: the bundled dependency works and `import.meta.env.SSR` became `true` |
+| `DEBUG=vite:* node dev.mjs` in `ssr/` (`createServer` with `middlewareMode: true`, `appType: 'custom'`, `logLevel: 'silent'`, `ssr: { noExternal: true }`; calls `server.ssrLoadModule('/src/entry-server.js')`, then `createServerModuleRunner(server.environments.ssr).import('/src/entry-server.js')`; lab rerun 2026-12-19, vite 8.4.4, Node.js 24.22.1) | Both calls print `<p>[[1,2],[3]] function 1 SSR=true</p>` (~4.6 s; 640 `lodash-es` files transformed through Vite, then served from memory cache; the 2026-12-16 90 s silence did not reproduce) ✅[^lab] |
 
 ## Troubleshooting
 | Symptom | Cause | Fix |
@@ -111,7 +112,7 @@ ranked-sources: true
 - Check which dependencies the server bundle includes after changing `ssr.noExternal` or `ssr.target`.
 
 ## Verification status
-- Verified: 47 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 48 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - [Environment API for Frameworks](https://vite.dev/guide/api-environment-frameworks) — Vite project, Vite 8 docs, read 2026-12-16. Rank 1. Backs: Summary, Steps 1–2, Verify (dev), Troubleshooting (server graph). [^env-frameworks]
@@ -124,7 +125,7 @@ ranked-sources: true
 - [fix: resolve the solid-js server build for webworker SSR targets (#442)](https://github.com/solidjs/solid-vite-plugin/pull/442) — solid-vite-plugin pull request, read 2026-12-16. Rank 6. Backs: Troubleshooting (`webworker` conditions, `resolve.conditions`). [^solid-pr]
 - `vite/environments-and-ssr/environments-and-ssr-deep-dive.md` — the judged deep dive this doc was synthesized from.
 
-- `vite/lab-setup.md` — the Vite lab of 2026-12-16 (vite 8.4.4, Node.js 24.22.1, Windows 11 x64), one run per claim; sources and outputs in `research/vite/lab-2026-12-16/`. [^lab]
+- `vite/lab-setup.md` — the Vite lab of 2026-12-16 (vite 8.4.4, Node.js 24.22.1, Windows 11 x64), one run per claim; sources and outputs in `research/vite/lab-2026-12-16/` (including the 2026-12-19 `ssr/dev.mjs` rerun in `README.md`). [^lab]
 
 ## Related
 - `vite/environments-and-ssr/environments-and-module-runners.md` — what the `ssr` environment and its runner are.
