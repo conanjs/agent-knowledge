@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: react/data-fetching
 status: verified
-applies-to: ["Redux Toolkit 2.x with RTK Query (docs read 2026-12-16; Redux 'Setup with Next.js' guide last updated 2026-11-14)", "Next.js 16.5 App Router (docs at v16.5.2)"]
+applies-to: ["Redux Toolkit 2.x with RTK Query (docs read 2026-12-16; Redux 'Setup with Next.js' guide last updated 2026-11-14)", "Next.js 16.5 App Router (docs at v16.5.2)", "harness probe 2026-12-19: @reduxjs/toolkit 2.16.0 with next 16.5.2 and react 19.3.1 (image kb-probe-reactlibs1:1.0.0)"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 derived-from: [react/data-fetching/rtk-query-with-app-router-deep-dive.md]
 tags: [react, nextjs, app-router, redux, redux-toolkit, rtk-query, react-server-components, makestore, storeprovider, providestags, invalidatestags, revalidatepath, revalidatetag]
 ranked-sources: true
@@ -63,18 +63,35 @@ Five actors take part:
 8. **The Pages Router page.** RTK Query's SSR page supports Next.js through rehydration with `next-redux-wrapper`: in `getStaticProps` or `getServerSideProps`, dispatch each query's `initiate` action, wait with `await Promise.all(dispatch(api.util.getRunningQueriesThunk()))`, and configure `extractRehydrationInfo` in `createApi` ✅[^rtkq-ssr]. The Redux guide names `next-redux-wrapper` with `getServerSideProps` as the Pages Router's way of setting up Redux ✅[^rdx-next], so this workflow belongs to the Pages Router, and step 6 holds for the App Router.
 
 ## Worked example
-A `/posts` screen whose list is fetched with RTK Query, plus a "new post" form that runs a Server Function. The post IDs are the RTK Query page's own example values ✅[^rtkq-refetch].
+One recorded run of a `/posts` screen whose list comes from RTK Query, next to a Next.js page that renders the same posts and a "new post" form that runs a Server Function, in the harness probe `probe-03` on 2026-12-19: `@reduxjs/toolkit` 2.16.0, next 16.5.2 (Turbopack, `next build` then `next start`), react 19.3.1, Node.js 24.22.1 on Linux, no network ✅[^probe-03].
 
-| # | Event | Result | Cache involved |
+Input:
+- A posts API on loopback holding posts 1, 2 and 3, the RTK Query page's own example values ✅[^rtkq-refetch].
+- The page's API slice: `getPosts` with `providesTags` giving `{ type: 'Post', id }` per post plus `'Post'`, and `editPost` with `invalidatesTags: ['Post']` ✅[^rtkq-refetch], in a store built with `configureStore`. The probe renders no React component, so it subscribes with `api.endpoints.getPosts.initiate()` where the page's component calls `useGetPostsQuery()` ✅[^rtkq-refetch].
+- `app/posts/page.js`, a Server Component that fetches the same API and renders `Posts: {posts.length}` and one `<li>` per post; `next build` prerendered it as static (`○`).
+- `app/actions.js`, the Server Function behind the page's form:
+  ```js
+  'use server'
+  import { revalidatePath } from 'next/cache'
+  import { redirect } from 'next/navigation'
+  export async function createPost() {
+    await fetch('http://127.0.0.1:4100/post', { method: 'POST', body: JSON.stringify({ name: 'new post' }) })
+    revalidatePath('/posts')
+    redirect('/posts')
+    console.log('after redirect')
+  }
+  ```
+
+| # | Event | Observed | Cache involved |
 |---|---|---|---|
-| 1 | A Client Component renders and calls `useGetPostsQuery()`, subscribing to the `getPosts` endpoint's cached data ✅[^rtkq-refetch] | No cached data exists yet, so a request is sent ✅[^rtkq-refetch]: `/posts` returns posts 1, 2 and 3 ✅[^rtkq-refetch] | RTK Query |
-| 2 | `getPosts` stores the data | Provided tags registered: `{ type: 'Post', id: 1 }`, `{ type: 'Post', id: 2 }`, `{ type: 'Post', id: 3 }` ✅[^rtkq-refetch] | RTK Query |
-| 3 | The `editPost` mutation, declared with `invalidatesTags: ['Post']`, completes ✅[^rtkq-refetch] | The `'Post'` tag is registered as invalidated and the previously provided `'Post'` tags are removed ✅[^rtkq-refetch] | RTK Query |
-| 4 | The component is still subscribed | `/posts` is fetched again and new tags are registered ✅[^rtkq-refetch] | RTK Query |
-| 5 | The form calls the Server Function `createPost`, which mutates data, calls `revalidatePath('/posts')` and then `redirect('/posts')` ✅[^next-mutating] | The Next.js cache for `/posts` is revalidated before the redirect. The order matters: `redirect` throws a framework-handled control-flow exception, and no code after it runs ✅[^next-mutating] | Next.js |
-| 6 | The guide's "Mutations" check: perform a mutation, navigate away from the route and back ✅[^rdx-next] | Expected: the data on the original route is updated ✅[^rdx-next] | Both |
+| 1 | Subscribe to `getPosts`; no cached data exists yet | 1 request to `/posts`, which returned posts 1, 2 and 3 ✅[^probe-03] | RTK Query |
+| 2 | `getPosts` stores the data | Tags provided for `getPosts(undefined)`: `{"type":"Post","id":1}`, `{"type":"Post","id":2}`, `{"type":"Post","id":3}` and `{"type":"Post"}` ✅[^probe-03]. The page's scenario lists the three tags with an id ✅[^rtkq-refetch]; the fourth comes from the `'Post'` that its example's `providesTags` also returns ✅[^rtkq-refetch] | RTK Query |
+| 3 | `editPost({ id: 1, name: 'post 1 (edited)' })` completes while the subscription is active | One more request to `/posts`; RTK Query's cache then held `post 1 (edited)`, with the same four tags provided again ✅[^probe-03]. In between, per the page, the `'Post'` tag is registered as invalidated and the previously provided `'Post'` tags are removed ✅[^rtkq-refetch] | RTK Query |
+| 4 | `GET /posts` from `next start` | Still 3 posts, post 1 named `post 1`: RTK Query's invalidation did not reach the page Next.js had prerendered ✅[^probe-03] | Next.js |
+| 5 | The form is posted to `createPost`, as a form without JavaScript does | Status 303 with `location: /posts`; the next `GET /posts` showed 4 posts and `post 1 (edited)`; the `next start` log had no `after redirect` ✅[^probe-03]. That fits the order the Next.js docs give: `redirect` throws a framework-handled control-flow exception, and no code after it runs, so `revalidatePath` goes before it ✅[^next-mutating] | Next.js |
+| 6 | Not run, since it needs a browser: the guide's "Mutations" check, perform a mutation, navigate away from the route and back ✅[^rdx-next] | Expected: the data on the original route is updated ✅[^rdx-next] | Both |
 
-Steps 3 and 4 touch only RTK Query's cache; step 5 is the call the Redux guide asks for after a mutation (How it works step 7).
+On these versions, steps 3 and 4 show the two caches apart: tag invalidation refreshed only RTK Query's cache, and the prerendered page changed only after step 5, the call the Redux guide asks for after a mutation (How it works step 7) ✅[^probe-03].
 
 ## Edge cases
 | Case | What happens | Why |
@@ -107,7 +124,7 @@ How much of the state belongs in Redux at all is a separate trade-off, in the "L
 - Treat RTK Query's `dehydrate()` / `hydrate()` as planned until a release ships it.
 
 ## Verification status
-- Verified: 69 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 73 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `react/data-fetching/rtk-query-with-app-router-deep-dive.md` — the deep dive this doc was distilled from; not the source of any fact.
@@ -115,6 +132,7 @@ How much of the state belongs in Redux at all is a separate trade-off, in the "L
 - [Server Side Rendering (RTK Query)](https://redux-toolkit.js.org/rtk-query/usage/server-side-rendering) — Redux Toolkit docs, living. Rank 1. Backs: the Pages Router workflow and its tips (Problem, How it works 8, Edge cases). [^rtkq-ssr]
 - [Automated Re-fetching (RTK Query)](https://redux-toolkit.js.org/rtk-query/usage/automated-refetching) — Redux Toolkit docs, living. Rank 1. Backs: tags, `providesTags`, `invalidatesTags`, the `getPosts` / `editPost` scenario (Summary, Problem, How it works 7, Worked example, Edge cases). [^rtkq-refetch]
 - [Mutating Data](https://nextjs.org/docs/app/getting-started/mutating-data) — Vercel (Next.js docs, v16.5.2), 2026. Rank 1. Backs: Server Functions, `revalidatePath`, `revalidateTag`, `refresh`, `updateTag`, `redirect` order (Summary, How it works 7, Worked example, Edge cases). [^next-mutating]
+- [`research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-03.js`](../../../research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-03.js) — the `probe-03` block of `research/judge-leftovers-2026-12-19/worked-react-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-reactlibs1:1.0.0` (`@reduxjs/toolkit` 2.16.0, next 16.5.2 with Turbopack, react 19.3.1, Node.js 24.22.1, no network). It serves posts 1 to 3 on loopback, runs the RTK Query page's `getPosts` / `editPost` slice against them, builds and starts a Next.js page that renders the same posts, posts its form to the Server Function, and prints the requests, tags and posts seen after each step, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/worked-react-claude/verdicts/round-1.harness.json`. Backs: Worked example. [^probe-03]
 - [Next.js App Router / React Server Components (RSCs) and RTK Query, discussion #4251](https://github.com/reduxjs/redux-toolkit/discussions/4251) — reduxjs/redux-toolkit, maintainer answer, 2024. Rank 6. Backs: Edge cases. [^gh-4251]
 - [RTK Query and Next 13 app dir / React Server components: status and discussion, issue #3508](https://github.com/reduxjs/redux-toolkit/issues/3508) — reduxjs/redux-toolkit, maintainers, 2023. Rank 6. Backs: Edge cases. [^gh-3508]
 - [NextJS app router navigation preventing refetch with RTK Query, issue #4181](https://github.com/reduxjs/redux-toolkit/issues/4181) — reduxjs/redux-toolkit, 2024. Rank 6. Backs: Edge cases. [^gh-4181]

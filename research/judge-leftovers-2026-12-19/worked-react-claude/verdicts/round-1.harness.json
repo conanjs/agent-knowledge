@@ -1,0 +1,106 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "reactlibs1": {
+   "image": "kb-probe-reactlibs1:1.0.0",
+   "id": "sha256:6b30eeca896c7fbc978ce985c1cf05eaba8669cdbd95480c20fc4a86ca510ef6",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   }
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-01",
+   "mode": "verify",
+   "runtime": "reactlibs1",
+   "expect": "stdout:result: first line imports react/compiler-runtime; MyApp cached; Counter left as written; eslint exit 1, react-hooks/refs error on line 10",
+   "uses": null,
+   "repeat": 1,
+   "line": 9,
+   "file": "probe-01.js",
+   "block_sha": "7a2fc6ca8b26",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: @babel/core 8.1.8, babel-plugin-react-compiler 1.0.0, @babel/plugin-syntax-jsx 8.1.5, eslint 10.17.0, eslint-plugin-react-hooks 7.1.1, react 19.3.1, node v24.22.1\n--- babel output of src/App.jsx\nimport { c as _c } from \"react/compiler-runtime\";\nimport { useRef, useState } from 'react';\nexport default function MyApp() {\n  const $ = _c(1);\n  let t0;\n  if ($[0] === Symbol.for(\"react.memo_cache_sentinel\")) {\n    t0 = <div>Hello World</div>;\n    $[0] = t0;\n  } else {\n    t0 = $[0];\n  }\n  return t0;\n}\nexport function Counter() {\n  const [n, setN] = useState(0);\n  const renders = useRef(0);\n  renders.current = renders.current + 1;\n  return <button onClick={() => setN(n + 1)}>{n}</button>;\n}\n--- end\n--- eslint src/App.jsx: exit 1\n/tmp/proj/src/App.jsx\n  10:3   error  Error: Cannot access refs during render\n\nReact refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).\n\n   8 |   const [n, setN] = useState(0);\n   9 |   const renders = useRef(0);\n> 10 |   renders.current = renders.current + 1;\n     |   ^^^^^^^^^^^^^^^ Cannot update ref during render\n  11 |   return <button onClick={() => setN(n + 1)}>{n}</button>;\n  12 | }\n  13 |                          react-hooks/refs\n  10:21  error  Error: Cannot access refs during render\n\nReact refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).\n\n   8 |   const [n, setN] = useState(0);\n   9 |   const renders = useRef(0);\n> 10 |   renders.current = renders.current + 1;\n     |                     ^^^^^^^^^^^^^^^ Cannot access ref value during render\n  11 |   return <button onClick={() => setN(n + 1)}>{n}</button>;\n  12 | }\n  13 |  react-hooks/refs\n\n✖ 2 problems (2 errors, 0 warnings)\nresult: first line imports react/compiler-runtime; MyApp cached; Counter left as written; eslint exit 1, react-hooks/refs error on line 10\n",
+   "stderr": "",
+   "duration_ms": 2258,
+   "runs": 1
+  },
+  {
+   "probe_id": "probe-02",
+   "mode": "verify",
+   "runtime": "reactlibs1",
+   "expect": "stdout:result: first load server 10, hydrated 10 with +0 GET; refocus 90 s later: client 11, server 10; invalidateQueries: client 12, server 10; after revalidatePath: server 13",
+   "uses": null,
+   "repeat": 1,
+   "line": 69,
+   "file": "probe-02.js",
+   "block_sha": "756b89f19f65",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: next 16.5.2, react 19.3.1, @tanstack/react-query 5.108.9, @tanstack/query-core 5.108.9, node v24.22.1\nreact-query source: useQuery.js: return useBaseQuery(options, QueryObserver, queryClient); | QueryClientProvider.js: client.mount();\n--- next build: exit 0\n✓ Compiled successfully in 5.5s\n┌ ○ /_not-found\n└ ○ /posts\n--- first load, GET /posts: Nr of posts: 10, <li> 10; API GETs so far: 1; dehydrated: [\"posts\"] with 10 posts, status success\n--- first load, client cache hydrated and observed: 10 posts, isStale false; API GETs +0\n--- one post added, clock moved 90 s ahead, refocus: client cache 11 posts; API GETs +1; GET /posts: Nr of posts: 10, <li> 10\n--- mutation with invalidateQueries only: client cache 12 posts; GET /posts: Nr of posts: 10, <li> 10\n--- Server Function addPost with revalidatePath('/posts'): POST 200; GET /posts: Nr of posts: 13, <li> 13; API has 13 posts\nresult: first load server 10, hydrated 10 with +0 GET; refocus 90 s later: client 11, server 10; invalidateQueries: client 12, server 10; after revalidatePath: server 13\n",
+   "stderr": "",
+   "duration_ms": 9681,
+   "runs": 1
+  },
+  {
+   "probe_id": "probe-03",
+   "mode": "verify",
+   "runtime": "reactlibs1",
+   "expect": "stdout:result: RTK Query refetched after editPost (+1 GET) and holds 'post 1 (edited)'; Next.js page after it: 3 posts, post 1 'post 1'; Server Function: 303; Next.js page after it: 4 posts, post 1 'post 1 (edited)'; code after redirect ran: false",
+   "uses": null,
+   "repeat": 1,
+   "line": 225,
+   "file": "probe-03.js",
+   "block_sha": "50b0b2642025",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: @reduxjs/toolkit 2.16.0, next 16.5.2, react 19.3.1, node v24.22.1\n--- next build: exit 0\n✓ Compiled successfully in 4.4s\n┌ ○ /_not-found\n└ ○ /posts\n--- GET /posts (Next.js): 3 posts, post 1 'post 1'; API GETs so far: 1\n--- RTK Query getPosts: ids 1, 2, 3; API GETs +1\n    tags provided by getPosts(undefined): [{\"type\":\"Post\",\"id\":1},{\"type\":\"Post\",\"id\":2},{\"type\":\"Post\",\"id\":3},{\"type\":\"Post\"}]\n--- RTK Query editPost (invalidatesTags ['Post']) while subscribed: API GETs +1; post 1 in RTK Query's cache: post 1 (edited)\n    tags provided by getPosts(undefined) after the refetch: [{\"type\":\"Post\",\"id\":1},{\"type\":\"Post\",\"id\":2},{\"type\":\"Post\",\"id\":3},{\"type\":\"Post\"}]\n--- GET /posts (Next.js) after the RTK Query mutation: 3 posts, post 1 'post 1'\n--- POST the form (Server Function createPost): status 303, location /posts\n--- GET /posts (Next.js) after the Server Function: 4 posts, post 1 'post 1 (edited)'\n--- next start log has \"after redirect\": false\nresult: RTK Query refetched after editPost (+1 GET) and holds 'post 1 (edited)'; Next.js page after it: 3 posts, post 1 'post 1'; Server Function: 303; Next.js page after it: 4 posts, post 1 'post 1 (edited)'; code after redirect ran: false\n",
+   "stderr": "",
+   "duration_ms": 8488,
+   "runs": 1
+  },
+  {
+   "probe_id": "probe-04",
+   "mode": "verify",
+   "runtime": "reactlibs1",
+   "expect": "stdout:result: build A exit 1 (createContext is not a function); build B exit 1 (Functions cannot be passed directly to Client Components); build C exit 0; GET /settings 200, dialog trigger yes, h2 header yes, React Aria button yes",
+   "uses": null,
+   "repeat": 1,
+   "line": 347,
+   "file": "probe-04.js",
+   "block_sha": "7d29d4bf441c",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: next 16.5.2, react 19.3.1, @base-ui/react 1.9.0, react-aria-components 1.23.0, node v24.22.1\n--- page A\n// app/settings/page.js: no 'use client' here, so this module is server code\nimport { Dialog } from '@base-ui/react/dialog';\nimport { Button } from 'react-aria-components';\n\nexport default function Page() {\n  return (\n    <main>\n      <Dialog.Root>\n        <Dialog.Trigger>Open settings</Dialog.Trigger>\n      </Dialog.Root>\n      <Button>Save</Button>\n    </main>\n  )\n}\n--- page C\n// app/settings/page.js: no 'use client' here, so this module is server code\nimport { Dialog } from '@base-ui/react/dialog';\nimport { Accordion } from '@base-ui/react/accordion';\nimport { Button } from './save-button';\n\nexport default function Page() {\n  return (\n    <main>\n      <Dialog.Root>\n        <Dialog.Trigger>Open settings</Dialog.Trigger>\n      </Dialog.Root>\n      <Accordion.Root>\n        <Accordion.Item>\n          <Accordion.Header render={<h2 />}>\n            <Accordion.Trigger>Notifications</Accordion.Trigger>\n          </Accordion.Header>\n          <Accordion.Panel>Email and push settings</Accordion.Panel>\n        </Accordion.Item>\n      </Accordion.Root>\n      <Button>Save</Button>\n    </main>\n  )\n}\n\n--- build A: exit 1\n✓ Compiled successfully in 5.2s\nError: Failed to collect configuration for /settings\n[cause]: TypeError: l.default.createContext is not a function\nError: Failed to collect page data for /settings\n--- build B: exit 1\n✓ Compiled successfully in 4.4s\nError occurred prerendering page \"/settings\". Read more: https://nextjs.org/docs/messages/prerender-error\nError: Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\". Or maybe you meant to call this function rather than return it.\n{render: function render, children: </>}\n--- build C: exit 0\n✓ Compiled successfully in 5.1s\n┌ ○ /_not-found\n└ ○ /settings\n--- GET /settings: 200\n    dialog trigger: <button type=\"button\" tabindex=\"0\" data-base-ui-click-trigger=\"\" id=\"base-ui-_R_elfivb_\" aria-haspopup=\"dialog\" aria-expanded=\"false\">\n    accordion header: <h2 data-orientation=\"vertical\" data-hidden=\"\" data-index=\"-1\" data-closed=\"\">\n    React Aria button: <button class=\"react-aria-Button\" data-rac=\"\" type=\"button\" tabindex=\"0\" data-react-aria-pressable=\"true\" id=\"react-aria-_R_1lfivb_\">\nresult: build A exit 1 (createContext is not a function); build B exit 1 (Functions cannot be passed directly to Client Components); build C exit 0; GET /settings 200, dialog trigger yes, h2 header yes, React Aria button yes\n",
+   "stderr": "",
+   "duration_ms": 22402,
+   "runs": 1
+  },
+  {
+   "probe_id": "probe-05",
+   "mode": "verify",
+   "runtime": "reactlibs1",
+   "expect": "stdout:result: build 1 exit 1 (Functions cannot be passed directly to Client Components, on /mui-direct); build 2 exit 1 (Functions cannot be passed directly to Client Components, on /mantine-direct); build 3 exit 0; GET /mui-wrapped 200 <a href=/mui-target>, Emotion styles in <head> 1, in <body> 0; GET /mantine-wrapped 200 <a href=/mantine-target>",
+   "uses": null,
+   "repeat": 1,
+   "line": 407,
+   "file": "probe-05.js",
+   "block_sha": "6a795435b505",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: next 16.5.2, react 19.3.1, @mui/material 9.6.0, @mui/material-nextjs 9.6.0, @emotion/react 11.14.0, @emotion/cache 11.14.0, @mantine/core 9.9.1, node v24.22.1\n--- app/(mui)/mui-direct/page.js\n// Server Component file (no 'use client')\nimport Link from 'next/link';\nimport Button from '@mui/material/Button';\n\nexport default function Page() {\n  return (\n    <Button id=\"nav\" component={Link} href=\"/mui-target\" variant=\"contained\">\n      Go to target\n    </Button>\n  );\n}\n--- components/client-link.js\n'use client';\nimport Link from 'next/link';\n\nexport default Link;\n\n--- build 1 (mui-direct): exit 1\n✓ Compiled successfully in 5.7s\nError occurred prerendering page \"/mui-direct\". Read more: https://nextjs.org/docs/messages/prerender-error\nError: Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\". Or maybe you meant to call this function rather than return it.\n{id: \"nav\", component: function i, href: ..., variant: ..., children: ...}\n--- build 2 (mantine-direct): exit 1\n✓ Compiled successfully in 5.7s\nError occurred prerendering page \"/mantine-direct\". Read more: https://nextjs.org/docs/messages/prerender-error\nError: Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\". Or maybe you meant to call this function rather than return it.\n{id: \"nav\", component: function i, href: ..., children: ...}\n--- build 3 (mui-wrapped, mantine-wrapped): exit 0\n✓ Compiled successfully in 5.6s\n┌ ○ /_not-found\n├ ○ /mantine-target\n├ ○ /mantine-wrapped\n├ ○ /mui-target\n└ ○ /mui-wrapped\n--- GET /mui-wrapped: 200\n    <a class=\"MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-sizeMedium MuiButton-colorPrimary mui-1sbna68\" tabindex=\"0\" id=\"nav\" href=\"/mui-target\">\n    <style data-emotion> tags: 1 in <head>, 0 in <body>\n--- GET /mantine-wrapped: 200\n    <a style=\"--button-color:var(--mantine-color-white)\" class=\"mantine-focus-auto mantine-active m_77c9d27d mantine-Button-root m_87cf2631 mantine-UnstyledButton-root\" id=\"nav\" href=\"/mantine-target\">\nresult: build 1 exit 1 (Functions cannot be passed directly to Client Components, on /mui-direct); build 2 exit 1 (Functions cannot be passed directly to Client Components, on /mantine-direct); build 3 exit 0; GET /mui-wrapped 200 <a href=/mui-target>, Emotion styles in <head> 1, in <body> 0; GET /mantine-wrapped 200 <a href=/mantine-target>\n",
+   "stderr": "",
+   "duration_ms": 25986,
+   "runs": 1
+  }
+ ]
+}

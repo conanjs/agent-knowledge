@@ -49,11 +49,12 @@ Feature: Code-probe harness
     And the file "run/verdicts/round-1.harness.json" has a line containing '"timeout": <timeout>,'
 
     Examples:
-      | runtime   | image                          | timeout |
-      | next16    | kb-probe-next16:16.5.2         | 180     |
-      | typeorm1  | kb-probe-typeorm1:1.1.4-pg18.7 | 30      |
-      | pnpm12    | kb-probe-pnpm12:12.21.0        | 60      |
-      | nestauth1 | kb-probe-nestauth1:1.0.0       | 120     |
+      | runtime    | image                          | timeout |
+      | next16     | kb-probe-next16:16.5.2         | 180     |
+      | typeorm1   | kb-probe-typeorm1:1.1.4-pg18.7 | 30      |
+      | pnpm12     | kb-probe-pnpm12:12.21.0        | 60      |
+      | nestauth1  | kb-probe-nestauth1:1.0.0       | 120     |
+      | reactlibs1 | kb-probe-reactlibs1:1.0.0      | 180     |
 
   Scenario: Without Docker every probe is not_run and the harness exits with 3
     Given the base fixture tree of "run-code-harness-no-docker"

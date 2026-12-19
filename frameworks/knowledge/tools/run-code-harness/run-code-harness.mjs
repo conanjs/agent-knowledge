@@ -15,7 +15,7 @@
 // stdout:<text> (the output contains the text, whatever the exit code; verify only), uses=<lib id>[,<lib id>], repeat=<n> (a timing-dependent probe: passes when every run
 // passes, fails when every run fails, "mixed" otherwise).
 // Each run gets the sandbox's limits (10 s, 1 CPU, 512 MB, 128 processes, 64 MB /tmp), or those its runtime raises: an
-// app runtime (next16, typeorm1, pnpm12, nestauth1) has its packages built into its image, and a build needs more.
+// app runtime (next16, typeorm1, pnpm12, nestauth1, reactlibs1) has its packages built into its image, and a build needs more.
 // harness.json records each runtime's image, image id and limits.
 // Exit codes: 0 every probe passed, 1 a probe failed or was mixed, 2 usage error or a bad tag, 3 Docker is not available
 // (every probe is not_run: the claims they back stay unverified).
@@ -41,6 +41,7 @@ export const RUNTIMES = {
   typeorm1: { image: 'kb-probe-typeorm1:1.1.4-pg18.7', ext: 'js', verify: (f) => `kb-with-postgres node ${f}`, syntax: (f) => `node --check ${f}`, limits: { timeout: 30, tmpfs: '256m' } },
   pnpm12: { image: 'kb-probe-pnpm12:12.21.0', ext: 'js', verify: (f) => `node ${f}`, syntax: (f) => `node --check ${f}`, limits: { timeout: 60, tmpfs: '256m' } },
   nestauth1: { image: 'kb-probe-nestauth1:1.0.0', ext: 'js', verify: (f) => `node ${f}`, syntax: (f) => `node --check ${f}`, limits: { timeout: 120, memory: '2g', pids: 1024, tmpfs: '1g' } },
+  reactlibs1: { image: 'kb-probe-reactlibs1:1.0.0', ext: 'js', verify: (f) => `node ${f}`, syntax: (f) => `node --check ${f}`, limits: { timeout: 180, memory: '2g', pids: 1024, tmpfs: '1g' } },
 };
 const MODES = ['verify', 'syntax-only', 'lib'];
 // The sandbox's limits for one probe run (timeout in seconds); a runtime's `limits` overrides some of them.
