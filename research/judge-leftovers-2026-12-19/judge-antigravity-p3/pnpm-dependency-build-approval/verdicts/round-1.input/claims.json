@@ -1,0 +1,24 @@
+{
+ "sampled": true,
+ "note": "Claims added or changed by commits 61dc3c81 and db35827f in the passages shown (plus one unchanged prior no_cache claim where noted). doc_line is the line in the doc; line is the line in this doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "claims": 1,
+   "lines_kept": 1
+  }
+ },
+ "sample_size": 1,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 29,
+   "line": 9,
+   "heading": "## [D1] Steps",
+   "change": "db35827f (probe-02, Steps 1)",
+   "claim": "In a probe on pnpm 12.21.0 with default settings, a project with no `pnpm-workspace.yaml` whose only dependency was a local tarball package with a `postinstall` script gave the same: `pnpm install` exited with code 1 and printed `ERR_PNPM_IGNORED_BUILDS` with the package's name under \"Ignored build scripts\", and the package was still linked into `node_modules` and loaded, with its script not run ✅[^probe-02]",
+   "context": "1. Run `pnpm install` and note each package the error names. Example from an app on pnpm 12.21.0: the install exited with code 1 and `ERR_PNPM_IGNORED_BUILDS` for `esbuild`, which came in through vite's optional `tsx` peer, while every package was linked and worked ✅[^D1-app]. In a probe on pnpm 12.21.0 with default settings, a project with no `pnpm-workspace.yaml` whose only dependency was a local tarball package with a `postinstall` script gave the same: `pnpm install` exited with code 1 and printed `ERR_PNPM_IGNORED_BUILDS` with the package's name under \"Ignored build scripts\", and the package was still linked into `node_modules` and loaded, with its script not run ✅[^probe-02]."
+  }
+ ]
+}

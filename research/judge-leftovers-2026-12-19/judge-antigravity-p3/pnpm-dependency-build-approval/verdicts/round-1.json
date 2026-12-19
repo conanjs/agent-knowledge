@@ -1,0 +1,81 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Steps",
+      "role": 3
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-app]",
+      "url": "../../research/social-network-app-2026-12-16/README.md",
+      "cache": null,
+      "tier": "local",
+      "rank": "local",
+      "rank_basis": "local artifact (research findings directory path)"
+    },
+    {
+      "ref": "[^probe-02]",
+      "url": "../../research/judge-leftovers-2026-12-19/harness-probes/probes/probe-02.js",
+      "cache": "probes/probe-02.js",
+      "tier": "local",
+      "rank": "local",
+      "rank_basis": "local code probe extracted and run by the harness (harness.json)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 2,
+    "checked_roles_1_5": 1,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Steps",
+      "role": 3,
+      "claim": "In a probe on pnpm 12.21.0 with default settings, a project with no `pnpm-workspace.yaml` whose only dependency was a local tarball package with a `postinstall` script gave the same: `pnpm install` exited with code 1 and printed `ERR_PNPM_IGNORED_BUILDS` with the package's name under \"Ignored build scripts\", and the package was still linked into `node_modules` and loaded, with its script not run ✅[^probe-02]",
+      "source": "[^probe-02]",
+      "verdict": "observed",
+      "probe": "probe-02",
+      "severity": "none",
+      "page_says": "pnpm 12.21.0, node v24.22.1 ... Ignored build scripts: kb-build-fixture@file:../../opt/kb/fixtures/kb-\n      build-fixture-1.0.0.tgz ... result: exit 1, ERR_PNPM_IGNORED_BUILDS printed; require: kb-build-fixture loaded; postinstall ran: false",
+      "note": "probe-02 passed in harness.json (pnpm 12.21.0, node v24.22.1; single run in kb-probe-pnpm12:12.21.0). The code writes only package.json with the single local tarball dependency kb-build-fixture (no pnpm-workspace.yaml, .npmrc, or CLI flags), runs pnpm install, logs stdout+stderr verbatim, dynamically checks r.status, ERR_PNPM_IGNORED_BUILDS, require() on node_modules/kb-build-fixture, and postinstall-ran inside fs.realpathSync(pkg). The try/catch reports load failures in the result line rather than hiding them, so a broken link or install exit code mismatch would fail the harness expect string. The claim is worded as a versioned observation (pnpm 12.21.0; Node.js 24.22.1 is recorded in applies-to and the [^probe-02] reference) and sits in role 3, where probes are permitted. Full output also shows Virtual store node_modules/.pnpm and the package name directly after Ignored build scripts:. Note that the tarball itself is inside the container image rather than INPUT, so its postinstall writing postinstall-ran is documented in the probe comment and reference entry."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 1,
+    "claims": 1,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

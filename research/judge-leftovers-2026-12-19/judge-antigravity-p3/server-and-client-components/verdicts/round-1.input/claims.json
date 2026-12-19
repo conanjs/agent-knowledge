@@ -1,0 +1,75 @@
+{
+ "sampled": true,
+ "note": "Claims added or changed by commits 61dc3c81 and db35827f in the passages shown (plus one unchanged prior no_cache claim where noted). doc_line is the line in the doc; line is the line in this doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/rendering-and-routing/server-and-client-components.md",
+   "claims": 6,
+   "lines_kept": 4
+  }
+ },
+ "sample_size": 6,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nextjs/rendering-and-routing/server-and-client-components.md",
+   "doc_line": 77,
+   "line": 9,
+   "heading": "## [D1] Worked example",
+   "change": "61dc3c81 + db35827f (Worked example walkthrough label; structure finding)",
+   "note": "Check both the cited claim ([^D1-sc]) and whether labelling this Worked example as a source walkthrough leaves a Diátaxis role-4 structure SOFT_WARN (the rest of the Worked example is omitted from this excerpt).",
+   "claim": "A source walkthrough, not a recorded run: a cart inside a modal, the composition example of the Next.js docs ✅[^D1-sc]. The table follows that example through the steps the docs describe; nothing was built or run for it, so it shows no output. The runs on next 16.5.2 that this doc records are the lab and the harness probe in Edge cases.",
+   "context": "A source walkthrough, not a recorded run: a cart inside a modal, the composition example of the Next.js docs ✅[^D1-sc]. The table follows that example through the steps the docs describe; nothing was built or run for it, so it shows no output. The runs on next 16.5.2 that this doc records are the lab and the harness probe in Edge cases."
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/nextjs/rendering-and-routing/server-and-client-components.md",
+   "doc_line": 121,
+   "line": 15,
+   "heading": "## [D1] Edge cases",
+   "change": "unchanged (prior no_cache S9; [^flight-refs] now included in cache/)",
+   "claim": "The call throws \"Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.\" ✅[^D1-flight-refs][^D1-lab-client-fn]",
+   "context": "| A Server Component calls a plain function exported from a `'use client'` module, for example a parser kept next to the Client Component that uses it | The call throws \"Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.\" ✅[^D1-flight-refs][^D1-lab-client-fn]. In next 16.5.2 with react 19.3.1, in a lab on Windows 11 and in a harness probe on Linux, a prerendered page with the call failed `next build`; a page that awaits `searchParams` built cleanly and answered a request with status 500 ✅[^D1-lab-client-fn][^probe-03]. In the probe, the same per-request page importing the function from a module without the directive answered 200 with the function's result ✅[^probe-03]. An app on 16.5.2 hit it on such a per-request page, which `next build` had passed, and fixed it by moving the function to a module without the directive ✅[^D1-app] | A server module that imports from a `'use client'` module may use what it imports only as a component or as serializable prop values: \"Any other use case will throw an exception\" ✅[^D1-useclient]. In `react-server-dom-webpack` 19.3.1, a named export read from a client module on the server is a client reference whose function throws that error when it is called ✅[^D1-flight-refs]. In next 16.5.2, in the lab and in the probe, the error pointed to the call in the page's render (`app/static/page.js:3:27`), and `next build` reported it only for the page it prerendered: the per-request page that makes the same call built cleanly ✅[^D1-lab-client-fn][^probe-03] |"
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/nextjs/rendering-and-routing/server-and-client-components.md",
+   "doc_line": 121,
+   "line": 15,
+   "heading": "## [D1] Edge cases",
+   "change": "db35827f (S2, probe-03 + lab-client-fn)",
+   "claim": "In next 16.5.2 with react 19.3.1, in a lab on Windows 11 and in a harness probe on Linux, a prerendered page with the call failed `next build`; a page that awaits `searchParams` built cleanly and answered a request with status 500 ✅[^D1-lab-client-fn][^probe-03]",
+   "context": "| A Server Component calls a plain function exported from a `'use client'` module, for example a parser kept next to the Client Component that uses it | The call throws \"Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.\" ✅[^D1-flight-refs][^D1-lab-client-fn]. In next 16.5.2 with react 19.3.1, in a lab on Windows 11 and in a harness probe on Linux, a prerendered page with the call failed `next build`; a page that awaits `searchParams` built cleanly and answered a request with status 500 ✅[^D1-lab-client-fn][^probe-03]. In the probe, the same per-request page importing the function from a module without the directive answered 200 with the function's result ✅[^probe-03]. An app on 16.5.2 hit it on such a per-request page, which `next build` had passed, and fixed it by moving the function to a module without the directive ✅[^D1-app] | A server module that imports from a `'use client'` module may use what it imports only as a component or as serializable prop values: \"Any other use case will throw an exception\" ✅[^D1-useclient]. In `react-server-dom-webpack` 19.3.1, a named export read from a client module on the server is a client reference whose function throws that error when it is called ✅[^D1-flight-refs]. In next 16.5.2, in the lab and in the probe, the error pointed to the call in the page's render (`app/static/page.js:3:27`), and `next build` reported it only for the page it prerendered: the per-request page that makes the same call built cleanly ✅[^D1-lab-client-fn][^probe-03] |"
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/nextjs/rendering-and-routing/server-and-client-components.md",
+   "doc_line": 121,
+   "line": 15,
+   "heading": "## [D1] Edge cases",
+   "change": "db35827f (S3/S10, probe-03)",
+   "claim": "In the probe, the same per-request page importing the function from a module without the directive answered 200 with the function's result ✅[^probe-03]",
+   "context": "| A Server Component calls a plain function exported from a `'use client'` module, for example a parser kept next to the Client Component that uses it | The call throws \"Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.\" ✅[^D1-flight-refs][^D1-lab-client-fn]. In next 16.5.2 with react 19.3.1, in a lab on Windows 11 and in a harness probe on Linux, a prerendered page with the call failed `next build`; a page that awaits `searchParams` built cleanly and answered a request with status 500 ✅[^D1-lab-client-fn][^probe-03]. In the probe, the same per-request page importing the function from a module without the directive answered 200 with the function's result ✅[^probe-03]. An app on 16.5.2 hit it on such a per-request page, which `next build` had passed, and fixed it by moving the function to a module without the directive ✅[^D1-app] | A server module that imports from a `'use client'` module may use what it imports only as a component or as serializable prop values: \"Any other use case will throw an exception\" ✅[^D1-useclient]. In `react-server-dom-webpack` 19.3.1, a named export read from a client module on the server is a client reference whose function throws that error when it is called ✅[^D1-flight-refs]. In next 16.5.2, in the lab and in the probe, the error pointed to the call in the page's render (`app/static/page.js:3:27`), and `next build` reported it only for the page it prerendered: the per-request page that makes the same call built cleanly ✅[^D1-lab-client-fn][^probe-03] |"
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/nextjs/rendering-and-routing/server-and-client-components.md",
+   "doc_line": 121,
+   "line": 15,
+   "heading": "## [D1] Edge cases",
+   "change": "61dc3c81 (S5 mechanism split onto [^flight-refs])",
+   "claim": "In `react-server-dom-webpack` 19.3.1, a named export read from a client module on the server is a client reference whose function throws that error when it is called ✅[^D1-flight-refs]",
+   "context": "| A Server Component calls a plain function exported from a `'use client'` module, for example a parser kept next to the Client Component that uses it | The call throws \"Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.\" ✅[^D1-flight-refs][^D1-lab-client-fn]. In next 16.5.2 with react 19.3.1, in a lab on Windows 11 and in a harness probe on Linux, a prerendered page with the call failed `next build`; a page that awaits `searchParams` built cleanly and answered a request with status 500 ✅[^D1-lab-client-fn][^probe-03]. In the probe, the same per-request page importing the function from a module without the directive answered 200 with the function's result ✅[^probe-03]. An app on 16.5.2 hit it on such a per-request page, which `next build` had passed, and fixed it by moving the function to a module without the directive ✅[^D1-app] | A server module that imports from a `'use client'` module may use what it imports only as a component or as serializable prop values: \"Any other use case will throw an exception\" ✅[^D1-useclient]. In `react-server-dom-webpack` 19.3.1, a named export read from a client module on the server is a client reference whose function throws that error when it is called ✅[^D1-flight-refs]. In next 16.5.2, in the lab and in the probe, the error pointed to the call in the page's render (`app/static/page.js:3:27`), and `next build` reported it only for the page it prerendered: the per-request page that makes the same call built cleanly ✅[^D1-lab-client-fn][^probe-03] |"
+  },
+  {
+   "id": "D1-J6",
+   "doc": "knowledge/nextjs/rendering-and-routing/server-and-client-components.md",
+   "doc_line": 121,
+   "line": 15,
+   "heading": "## [D1] Edge cases",
+   "change": "61dc3c81 + db35827f (S5, lab-client-fn + probe-03)",
+   "claim": "In next 16.5.2, in the lab and in the probe, the error pointed to the call in the page's render (`app/static/page.js:3:27`), and `next build` reported it only for the page it prerendered: the per-request page that makes the same call built cleanly ✅[^D1-lab-client-fn][^probe-03]",
+   "context": "| A Server Component calls a plain function exported from a `'use client'` module, for example a parser kept next to the Client Component that uses it | The call throws \"Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.\" ✅[^D1-flight-refs][^D1-lab-client-fn]. In next 16.5.2 with react 19.3.1, in a lab on Windows 11 and in a harness probe on Linux, a prerendered page with the call failed `next build`; a page that awaits `searchParams` built cleanly and answered a request with status 500 ✅[^D1-lab-client-fn][^probe-03]. In the probe, the same per-request page importing the function from a module without the directive answered 200 with the function's result ✅[^probe-03]. An app on 16.5.2 hit it on such a per-request page, which `next build` had passed, and fixed it by moving the function to a module without the directive ✅[^D1-app] | A server module that imports from a `'use client'` module may use what it imports only as a component or as serializable prop values: \"Any other use case will throw an exception\" ✅[^D1-useclient]. In `react-server-dom-webpack` 19.3.1, a named export read from a client module on the server is a client reference whose function throws that error when it is called ✅[^D1-flight-refs]. In next 16.5.2, in the lab and in the probe, the error pointed to the call in the page's render (`app/static/page.js:3:27`), and `next build` reported it only for the page it prerendered: the per-request page that makes the same call built cleanly ✅[^D1-lab-client-fn][^probe-03] |"
+  }
+ ]
+}

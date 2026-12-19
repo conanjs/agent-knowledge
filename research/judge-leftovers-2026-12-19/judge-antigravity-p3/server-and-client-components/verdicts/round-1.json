@@ -1,0 +1,204 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Server and Client Components in the Next.js App Router",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-sc]",
+      "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
+      "cache": "cache/f66d8e2f74a8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-useclient]",
+      "url": "https://react.dev/reference/rsc/use-client",
+      "cache": "cache/710e8089a449.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-flight-refs]",
+      "url": "https://github.com/react/react/blob/v19.3.1/packages/react-server-dom-webpack/src/ReactFlightWebpackReferences.js",
+      "cache": "cache/a907ee5a7924.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/react/react/"
+    },
+    {
+      "ref": "[^D1-lab-client-fn]",
+      "url": "../../../research/nextjs/lab-client-function-2026-12-19/README.md",
+      "cache": null,
+      "tier": null,
+      "rank": "local",
+      "rank_basis": "local artifact (lab directory, not present in INPUT)"
+    },
+    {
+      "ref": "[^D1-app]",
+      "url": "../../../research/social-network-app-2026-12-16/README.md",
+      "cache": null,
+      "tier": null,
+      "rank": "local",
+      "rank_basis": "local artifact (app findings, not present in INPUT)"
+    },
+    {
+      "ref": "[^probe-03]",
+      "url": "../../../research/judge-leftovers-2026-12-19/harness-probes/probes/probe-03.js",
+      "cache": "probes/probe-03.js",
+      "tier": null,
+      "rank": "local",
+      "rank_basis": "local harness probe (code in probes/probe-03.js, result in harness.json)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 1,
+    "checked_roles_1_5": 1,
+    "claims_role_6": 5,
+    "checked_role_6": 5,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "A source walkthrough, not a recorded run: a cart inside a modal, the composition example of the Next.js docs ✅[^D1-sc]. The table follows that example through the steps the docs describe; nothing was built or run for it, so it shows no output. The runs on next 16.5.2 that this doc records are the lab and the harness probe in Edge cases.",
+      "source": "[^D1-sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For example, a <Cart> component that fetches data on the server, inside a <Modal> component that uses client state to toggle visibility.",
+      "note": "Under 'Interleaving Server and Client Components' (cache/f66d8e2f74a8.txt lines 402-441; intro line 173 calls them examples of composing them together), the Next.js v16.5.2 docs show <Cart /> inside <Modal>. The remaining sentences describe this doc itself. The admission that nothing was built or run triggers a separate role-4 Diataxis structure SOFT_WARN, not a grounding failure."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "The call throws \"Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.\" ✅[^D1-flight-refs][^D1-lab-client-fn]",
+      "source": "[^D1-flight-refs][^D1-lab-client-fn]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "cache/a907ee5a7924.txt: \"Attempted to call ${String(name)}() from the server but ${String(name)} is on the client.\" Not found: parseTab (searched cache/a907ee5a7924.txt)",
+      "note": "In cache/a907ee5a7924.txt lines 302-310 (react-server-dom-webpack v19.3.1), the template matches word-for-word for a named export with name='parseTab'. However, this claim omits the 'named export' and 'react-server-dom-webpack' qualifiers (though the row's Why cell states them): in the same file, __esModule default exports (lines 244-250) throw 'Attempted to call the default export of ${moduleId} from the server...', and 'then' exports (lines 256-292) are special-cased as thenables. Also, the literal 'parseTab' does not appear in [^D1-flight-refs]; it comes from the uncached local artifact [^D1-lab-client-fn] (and [^probe-03], which this claim does not cite). Role 6 -> SOFT_WARN."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "In next 16.5.2 with react 19.3.1, in a lab on Windows 11 and in a harness probe on Linux, a prerendered page with the call failed `next build`; a page that awaits `searchParams` built cleanly and answered a request with status 500 ✅[^D1-lab-client-fn][^probe-03]",
+      "source": "[^D1-lab-client-fn][^probe-03]",
+      "verdict": "observed",
+      "probe": "probe-03",
+      "severity": "none",
+      "page_says": "versions: next 16.5.2, react 19.3.1 ... result: build A exit 1, error on /static; build B exit 0; GET /dynamic 500 with the error logged",
+      "note": "probe-03.js is valid (does not swallow errors, prints real build exit codes and HTTP status, checks actual installed versions). In harness.json (status: pass, Linux kernel/container image kb-probe-next16:16.5.2), build A exited 1 on prerendered /static, build B (with /static removed) exited 0 with /dynamic marked dynamic, and GET /dynamic?tab=b returned 500 with the error logged. Worded as a versioned observation in role 6. Note: the Windows 11 lab citation [^D1-lab-client-fn] is a local artifact not inside INPUT and could not be checked separately."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "In the probe, the same per-request page importing the function from a module without the directive answered 200 with the function's result ✅[^probe-03]",
+      "source": "[^probe-03]",
+      "verdict": "observed",
+      "probe": "probe-03",
+      "severity": "none",
+      "page_says": "--- GET /fixed?tab=b: 200 tab: b",
+      "note": "probe-03.js defines app/fixed/page.js identically to app/dynamic/page.js except importing parseTab from lib/tabs-shared.js (no 'use client' directive). harness.json (status: pass) records GET /fixed?tab=b returning 200 with '<p>tab: b</p>' (after stripping '<!-- -->'), matching parseTab('b') === 'b'. Worded as a probe observation in role 6."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "In `react-server-dom-webpack` 19.3.1, a named export read from a client module on the server is a client reference whose function throws that error when it is called ✅[^D1-flight-refs]",
+      "source": "[^D1-flight-refs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "registerClientReferenceImpl(function () { throw new Error( ... `Attempted to call ${String(name)}() from the server but ${String(name)} is on the client.",
+      "note": "In cache/a907ee5a7924.txt (react-server-dom-webpack at tag v19.3.1), createClientModuleProxy (lines 353-366) delegates named export reads to getReference (lines 212-318), which registers a ClientReference ($$typeof: CLIENT_REFERENCE_TAG, lines 53-63) whose function body (lines 302-310) throws the exact quoted error message from the row, wrapped in new Proxy(reference, deepProxyHandlers) (line 315, no apply trap so calling it invokes reference directly). Properly scoped to react-server-dom-webpack 19.3.1 and named exports."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "In next 16.5.2, in the lab and in the probe, the error pointed to the call in the page's render (`app/static/page.js:3:27`), and `next build` reported it only for the page it prerendered: the per-request page that makes the same call built cleanly ✅[^D1-lab-client-fn][^probe-03]",
+      "source": "[^D1-lab-client-fn][^probe-03]",
+      "verdict": "observed",
+      "probe": "probe-03",
+      "severity": "none",
+      "page_says": "Error occurred prerendering page \"/static\". ... at <unknown> (app/static/page.js:3:27) ... Export encountered an error on /static/page: /static, exiting the build. ... --- build B (/dynamic and /fixed): exit 0",
+      "note": "In probe-03.js, app/static/page.js line 3 col 27 is the '(' of parseTab('b'), matching the stack frame in harness.json (status: pass, next 16.5.2). Build A reported the error on /static and exited 1 immediately; build B (with /static removed) built the per-request /dynamic page cleanly with exit 0. Worded as an observation in role 6. Note: the lab citation [^D1-lab-client-fn] is a local artifact not inside INPUT and could not be checked separately."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Edge cases",
+      "rule": "grounding",
+      "evidence": "D1-J2 omits 'named export' and 'react-server-dom-webpack' (though the Why cell states them) and quotes the literal 'parseTab()' error message without citing [^probe-03]; [^D1-flight-refs] contains '${String(name)}' for named exports (lines 302-310) while __esModule default exports (lines 244-250) throw 'Attempted to call the default export of ${moduleId}...' and 'then' (lines 256-292) is special-cased, and [^D1-lab-client-fn] is not present in INPUT."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "Role 4 explicitly states it is 'a source walkthrough, not a recorded run' where 'nothing was built or run for it, so it shows no output', directing readers to Edge cases (role 6) for the recorded runs on next 16.5.2. Under Diataxis, role 4 should hold real runs with inputs and outputs."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Edge cases",
+      "action": "On the claim for D1-J2, also cite [^probe-03] to ground the literal parseTab() error output in Next.js 16.5.2, and qualify the sentence (or its Case column) as applying to a named export function in react-server-dom-webpack 19.3.1 (default exports via __esModule throw 'Attempted to call the default export of <moduleId>…' per [^D1-flight-refs] lines 244-250, and 'then' exports are special-cased at lines 256-292)."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Include a concrete recorded run with real inputs and outputs in role 4 (either by building and running the <Cart>/<Modal> example from [^D1-sc] or by placing a runnable reproduction such as [^probe-03] with its captured build/request output in Worked example) instead of relying solely on an unexecuted source walkthrough."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 6,
+    "claims": 6,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}
