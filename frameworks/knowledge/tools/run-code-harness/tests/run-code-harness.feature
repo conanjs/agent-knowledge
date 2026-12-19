@@ -50,13 +50,14 @@ Feature: Code-probe harness
     And the file "run/verdicts/round-1.harness.json" has a line containing '"timeout": <timeout>,'
 
     Examples:
-      | runtime    | image                          | timeout |
-      | next16     | kb-probe-next16:16.5.2         | 180     |
-      | typeorm1   | kb-probe-typeorm1:1.1.4-pg18.7 | 30      |
-      | pnpm12     | kb-probe-pnpm12:12.21.0        | 60      |
-      | nestauth1  | kb-probe-nestauth1:1.0.0       | 120     |
-      | reactlibs1 | kb-probe-reactlibs1:1.0.0      | 180     |
-      | browser1   | kb-probe-browser1:1.66.1       | 180     |
+      | runtime       | image                          | timeout |
+      | next16        | kb-probe-next16:16.5.2         | 180     |
+      | typeorm1      | kb-probe-typeorm1:1.1.4-pg18.7 | 30      |
+      | pnpm12        | kb-probe-pnpm12:12.21.0        | 60      |
+      | nestauth1     | kb-probe-nestauth1:1.0.0       | 120     |
+      | reactlibs1    | kb-probe-reactlibs1:1.0.0      | 180     |
+      | browser1      | kb-probe-browser1:1.66.1       | 180     |
+      | reactbrowser1 | kb-probe-reactbrowser1:1.0.0   | 180     |
 
   Scenario Outline: Docker run arguments preserve the sandbox for browser and existing runtimes
     When Docker arguments are built for "<runtime>" in "<mode>" mode
