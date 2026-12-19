@@ -1,0 +1,1288 @@
+{
+  "profile": "ground-truth",
+  "question": "For Vite 8 (latest 8.4.4), the exact mechanism and values of: middleware mode (server.middlewareMode, appType: 'custom'), ssrLoadModule and the module-runner way that replaces it, transformIndexHtml, ssr.external / ssr.noExternal (types, defaults, true), ssr.target, ssr.resolve.conditions / ssr.resolve.externalConditions, vite build --ssr, build.ssrManifest and the SSR manifest shape, preload directives, import.meta.env.SSR; ModuleRunner constructor options and transports (createServerModuleRunner, custom transports, runtimes other than Node.js); signatures and return values of createServer, build, createBuilder, preview, resolveConfig, mergeConfig, loadConfigFromFile, loadEnv, searchForWorkspaceRoot, transformWithOxc and the deprecated esbuild helper (transformWithEsbuild).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vite.dev/guide/ssr",
+      "cache": "cache/ba6dbfdd7590.txt",
+      "fetched": "2026-12-16T09:14:24Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official docs, facts about Vite)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vite.dev/guide/api-javascript",
+      "cache": "cache/0436f2d0d4a9.txt",
+      "fetched": "2026-12-16T09:14:24Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official docs, facts about Vite)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vite.dev/guide/api-environment-runtimes",
+      "cache": "cache/398d5c09934b.txt",
+      "fetched": "2026-12-16T09:14:24Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official docs, facts about Vite)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://vite.dev/config/ssr-options",
+      "cache": "cache/464175f97e57.txt",
+      "fetched": "2026-12-16T09:14:25Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official docs, facts about Vite)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://vite.dev/guide/api-environment-frameworks",
+      "cache": "cache/7c8e5c238942.txt",
+      "fetched": "2026-12-16T09:07:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official docs, facts about Vite)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://vite.dev/config/build-options",
+      "cache": "cache/7c70a12e43ed.txt",
+      "fetched": "2026-12-16T09:12:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official docs, facts about Vite)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/module-runner/types.ts",
+      "cache": "cache/619ad6bed766.txt",
+      "fetched": "2026-12-16T09:12:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vitejs/vite source at release tag v8.4.4)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/node/ssr/runtime/serverModuleRunner.ts",
+      "cache": "cache/658219fba23c.txt",
+      "fetched": "2026-12-16T09:12:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vitejs/vite source at release tag v8.4.4)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The SSR guide recommends running Vite in middleware mode so the app keeps full control of its main server.",
+      "quote": "When building an SSR app, you likely want to have full control over your main server and decouple Vite from the production environment. It is therefore recommended to use Vite in middleware mode.",
+      "loc": {
+        "heading": "Setting Up the Dev Server",
+        "lines": [
+          233,
+          233
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The example sets server.middlewareMode: true with appType: 'custom'; 'custom' disables Vite's own HTML serving so the parent server takes over.",
+      "quote": "Create Vite server in middleware mode and configure the app type as 'custom', disabling Vite's own HTML serving logic so parent server can take control",
+      "loc": {
+        "heading": "Setting Up the Dev Server",
+        "lines": [
+          267,
+          269
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "vite.middlewares stays the same reference across server restarts (a new internal stack is swapped in), so mounting it once remains valid.",
+      "quote": "When the server restarts (for example after the user modifies vite.config.js), `vite.middlewares` is still going to be the same reference (with a new internal stack of Vite and plugin-injected middlewares). The following is valid even after restarts.",
+      "loc": {
+        "heading": "Setting Up the Dev Server",
+        "lines": [
+          292,
+          295
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "vite.middlewares is a Connect instance usable as middleware in any connect-compatible Node.js framework.",
+      "quote": "Here vite is an instance of ViteDevServer. vite.middlewares is a Connect instance which can be used as a middleware in any connect-compatible Node.js framework.",
+      "loc": {
+        "heading": "Setting Up the Dev Server",
+        "lines": [
+          337,
+          337
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "By default a change to a module imported only by the SSR environment does not reload the browser page.",
+      "quote": "By default, updating a module that is only imported by the SSR environment does not reload the page in the browser.",
+      "loc": {
+        "heading": "Setting Up the Dev Server",
+        "lines": [
+          341,
+          341
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "transformIndexHtml injects the Vite HMR client and applies plugin HTML transforms to the template.",
+      "quote": "2. Apply Vite HTML transforms. This injects the Vite HMR client, and also applies HTML transforms from Vite plugins, e.g. global preambles from @vitejs/plugin-react",
+      "loc": {
+        "heading": "Setting Up the Dev Server",
+        "lines": [
+          571,
+          573
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "ssrLoadModule transforms ESM source for Node.js without bundling and invalidates efficiently, similar to HMR.",
+      "quote": "3. Load the server entry. ssrLoadModule automatically transforms ESM source code to be usable in Node.js! There is no bundling required, and provides efficient invalidation similar to HMR.",
+      "loc": {
+        "heading": "Setting Up the Dev Server",
+        "lines": [
+          591,
+          593
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "The SSR build script uses vite build with --ssr and the SSR entry; the flag marks an SSR build and should name the entry.",
+      "quote": "\"build:server\": \"vite build --outDir dist/server --ssr src/entry-server.js\" … Note the --ssr flag which indicates this is an SSR build. It should also specify the SSR entry.",
+      "loc": {
+        "heading": "Building for Production",
+        "lines": [
+          704,
+          708
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "In production the server imports the built SSR entry with import() instead of calling vite.ssrLoadModule.",
+      "quote": "Instead of await vite.ssrLoadModule('/src/entry-server.js'), use import('./dist/server/entry-server.js') (this file is the result of the SSR build).",
+      "loc": {
+        "heading": "Building for Production",
+        "lines": [
+          714,
+          714
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "The --ssrManifest flag of vite build writes .vite/ssr-manifest.json in the build output directory.",
+      "quote": "vite build supports the --ssrManifest flag which will generate .vite/ssr-manifest.json in build output directory",
+      "loc": {
+        "heading": "Generating Preload Directives",
+        "lines": [
+          722,
+          722
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The SSR manifest comes from the client build and maps module IDs to their chunks and asset files.",
+      "quote": "the SSR manifest is generated from the client build because we want to map module IDs to client files). The manifest contains mappings of module IDs to their associated chunks and asset files.",
+      "loc": {
+        "heading": "Generating Preload Directives",
+        "lines": [
+          728,
+          728
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "To use the manifest, the framework must collect the module IDs used during a render; with them the server can render preload directives for async-route files, or 103 Early Hints.",
+      "quote": "To leverage the manifest, frameworks need to provide a way to collect the module IDs of the components that were used during a server render call. … This would provide us with enough information to render preload directives for files used by async routes!",
+      "loc": {
+        "heading": "Generating Preload Directives",
+        "lines": [
+          730,
+          741
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "import.meta.env.SSR is statically replaced at build time, so unused SSR or client branches can be tree-shaken.",
+      "quote": "If you need to perform conditional logic based on SSR vs. client, you can use … This is statically replaced during build so it will allow tree-shaking of unused branches.",
+      "loc": {
+        "heading": "Conditional Logic",
+        "lines": [
+          216,
+          229
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "Dependencies are externalized from the SSR transform by default; linked dependencies are not, to keep HMR.",
+      "quote": "Dependencies are \"externalized\" from Vite's SSR transform module system by default when running SSR. … For linked dependencies, they are not externalized by default to take advantage of Vite's HMR.",
+      "loc": {
+        "heading": "SSR Externals",
+        "lines": [
+          749,
+          753
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "ssr.noExternal: true bundles every dependency and throws if a Node.js built-in is imported.",
+      "quote": "You can enable this behavior by setting ssr.noExternal to true. This will do two things: … Throw an error if any Node.js built-ins are imported",
+      "loc": {
+        "heading": "SSR Bundle",
+        "lines": [
+          819,
+          823
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "The SSR build targets node by default; ssr.target 'webworker' switches it, and package entry resolution differs per platform.",
+      "quote": "The default target for the SSR build is a node environment, but you can also run the server in a Web Worker. Packages entry resolution is different for each platform. You can configure the target to be Web Worker using the ssr.target set to 'webworker'.",
+      "loc": {
+        "heading": "SSR Target",
+        "lines": [
+          815,
+          815
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "SSR package resolution uses resolve.conditions by default; ssr.resolve.conditions and ssr.resolve.externalConditions customize it.",
+      "quote": "By default package entry resolution will use the conditions set in resolve.conditions for the SSR build. You can use ssr.resolve.conditions and ssr.resolve.externalConditions to customize this behavior.",
+      "loc": {
+        "heading": "SSR Resolve Conditions",
+        "lines": [
+          827,
+          827
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "Vite passes an ssr property in the options object of resolveId, load and transform for SSR-specific plugin logic.",
+      "quote": "To support conditional transforms, Vite passes an additional ssr property in the options object of the following plugin hooks:",
+      "loc": {
+        "heading": "SSR-specific Plugin Logic",
+        "lines": [
+          761,
+          767
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "createServer takes an optional InlineConfig and resolves to a ViteDevServer.",
+      "quote": "async function createServer(inlineConfig?: InlineConfig): Promise<ViteDevServer>",
+      "loc": {
+        "heading": "createServer",
+        "lines": [
+          170,
+          170
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "createServer and build in one Node.js process both depend on process.env.NODE_ENV and mode; set them to development or use a child process.",
+      "quote": "When using createServer and build in the same Node.js process, both functions rely on process.env.NODE_ENV to work properly, which also depends on the mode config option. To prevent conflicting behavior, set process.env.NODE_ENV or the mode of the two APIs to development.",
+      "loc": {
+        "heading": "createServer",
+        "lines": [
+          236,
+          236
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "With middleware mode plus a WebSocket proxy, the parent http server must be passed in middlewareMode (the example uses middlewareMode: { server: parentServer }).",
+      "quote": "When using middleware mode combined with proxy config for WebSocket, the parent http server should be provided in middlewareMode to bind the proxy correctly.",
+      "loc": {
+        "heading": "createServer",
+        "lines": [
+          240,
+          240
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "InlineConfig adds configFile to UserConfig; false disables automatic config file resolution.",
+      "quote": "configFile: specify config file to use. If not set, Vite will try to automatically resolve one from project root. Set to false to disable auto resolving.",
+      "loc": {
+        "heading": "InlineConfig",
+        "lines": [
+          321,
+          323
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "ViteDevServer.httpServer is null in middleware mode, and resolvedUrls returns null in middleware mode.",
+      "quote": "Will be null in middleware mode. … httpServer: http.Server | null",
+      "loc": {
+        "heading": "ViteDevServer",
+        "lines": [
+          352,
+          354
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "transformIndexHtml(url, html, originalUrl?) applies built-in and plugin HTML transforms and resolves to a string.",
+      "quote": "Apply Vite built-in HTML transforms and any plugin HTML transforms. … transformIndexHtml( url: string, html: string, originalUrl?: string, ): Promise<string>",
+      "loc": {
+        "heading": "ViteDevServer",
+        "lines": [
+          388,
+          394
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "ssrLoadModule(url, { fixStacktrace? }) loads a URL as an instantiated module for SSR and resolves to its exports record.",
+      "quote": "Load a given URL as an instantiated module for SSR. … ssrLoadModule( url: string, options?: { fixStacktrace?: boolean }, ): Promise<Record<string, any>>",
+      "loc": {
+        "heading": "ViteDevServer",
+        "lines": [
+          396,
+          401
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "build takes an optional InlineConfig and resolves to a RolldownOutput, an array of them, or a RolldownWatcher.",
+      "quote": "async function build( inlineConfig?: InlineConfig, ): Promise<RolldownOutput | RolldownOutput[] | RolldownWatcher>",
+      "loc": {
+        "heading": "build",
+        "lines": [
+          448,
+          450
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "preview takes an optional InlineConfig and resolves to a PreviewServer.",
+      "quote": "async function preview(inlineConfig?: InlineConfig): Promise<PreviewServer>",
+      "loc": {
+        "heading": "preview",
+        "lines": [
+          497,
+          497
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "resolveConfig(inlineConfig, command, defaultMode='development', defaultNodeEnv='development', isPreview=false) resolves to a ResolvedConfig; command is serve in dev and preview, build in build.",
+      "quote": "async function resolveConfig( inlineConfig: InlineConfig, command: 'build' | 'serve', defaultMode = 'development', defaultNodeEnv = 'development', isPreview = false, ): Promise<ResolvedConfig> The command value is serve in dev and preview, and build in build.",
+      "loc": {
+        "heading": "resolveConfig",
+        "lines": [
+          588,
+          596
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "mergeConfig(defaults, overrides, isRoot=true) deep-merges two configs and returns a plain object; isRoot is false when merging nested options such as two build options.",
+      "quote": "function mergeConfig( defaults: Record<string, any>, overrides: Record<string, any>, isRoot = true, ): Record<string, any> Deeply merge two Vite configs. isRoot represents the level within the Vite config which is being merged.",
+      "loc": {
+        "heading": "mergeConfig",
+        "lines": [
+          603,
+          609
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "mergeConfig skips null and undefined values in overrides, and accepts only object-form configs (call a callback config first).",
+      "quote": "Note that null and undefined values in overrides are skipped and not merged. … mergeConfig accepts only config in object form. If you have a config in callback form, you should call it before passing into mergeConfig.",
+      "loc": {
+        "heading": "mergeConfig",
+        "lines": [
+          611,
+          615
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "searchForWorkspaceRoot(current, root = searchForPackageRoot(current)) returns a string; it finds a workspace root by a workspaces field, lerna.json or pnpm-workspace.yaml, else falls back to root.",
+      "quote": "function searchForWorkspaceRoot( current: string, root = searchForPackageRoot(current), ): string … Search for the root of the potential workspace if it meets the following conditions, otherwise it would fallback to root:",
+      "loc": {
+        "heading": "searchForWorkspaceRoot",
+        "lines": [
+          647,
+          654
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "loadEnv(mode, envDir, prefixes='VITE_') returns a string record of .env variables merged with matching process.env values; only VITE_-prefixed ones by default.",
+      "quote": "function loadEnv( mode: string, envDir: string, prefixes: string | string[] = 'VITE_', ): Record<string, string> … By default, only env variables prefixed with VITE_ are loaded, unless prefixes is changed.",
+      "loc": {
+        "heading": "loadEnv",
+        "lines": [
+          669,
+          677
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S2",
+      "summary": "transformWithOxc(code, filename, options?, inMap?) resolves to the Oxc transform result without errors, plus a warnings string array.",
+      "quote": "async function transformWithOxc( code: string, filename: string, options?: OxcTransformOptions, inMap?: object, ): Promise<Omit<OxcTransformResult, 'errors'> & { warnings: string[] }>",
+      "loc": {
+        "heading": "transformWithOxc",
+        "lines": [
+          695,
+          700
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S2",
+      "summary": "transformWithEsbuild(code, filename, options?, inMap?) resolves to ESBuildTransformResult and is deprecated in favour of transformWithOxc.",
+      "quote": "async function transformWithEsbuild( code: string, filename: string, options?: EsbuildTransformOptions, inMap?: object, ): Promise<ESBuildTransformResult> Deprecated: Use transformWithOxc instead.",
+      "loc": {
+        "heading": "transformWithEsbuild",
+        "lines": [
+          709,
+          716
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S2",
+      "summary": "loadConfigFromFile(configEnv, configFile?, configRoot=process.cwd(), logLevel?, customLogger?) resolves to { path, config, dependencies } or null, loading the file with Rolldown.",
+      "quote": "async function loadConfigFromFile( configEnv: ConfigEnv, configFile?: string, configRoot: string = process.cwd(), logLevel?: LogLevel, customLogger?: Logger, ): Promise<{ path: string config: UserConfig dependencies: string[] } | null> Load a Vite config file manually with Rolldown.",
+      "loc": {
+        "heading": "loadConfigFromFile",
+        "lines": [
+          725,
+          737
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "A dev server has client and ssr environments by default; the ssr one runs in the Vite server's Node runtime with full HMR.",
+      "quote": "A Vite dev server exposes two environments by default: a client environment and an ssr environment. … The SSR environment runs in the same Node runtime as the Vite server by default and allows application servers to be used to render requests during dev with full HMR support.",
+      "loc": {
+        "heading": "Creating a New Environment Factory",
+        "lines": [
+          237,
+          237
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "A module runner differs from server.ssrLoadModule because it is decoupled from the server; runtimes such as workerd or a Worker Thread can run modules.",
+      "quote": "It is different from server.ssrLoadModule because the runner implementation is decoupled from the server. … Other environments could run modules connecting to a JS runtime like workerd, or a Worker Thread as Vitest does.",
+      "loc": {
+        "heading": "Creating a New Environment Factory",
+        "lines": [
+          241,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "HotChannel transports get server.fs restrictions by default; skipFsCheck: true bypasses them for transports not exposed over the network.",
+      "quote": "By default, HotChannel transports have server.fs restrictions applied, meaning only files within the allowed directories can be served. If your transport is not exposed over the network (e.g., it communicates via worker threads or in-process calls), you can set skipFsCheck: true on the HotChannel to bypass these restrictions.",
+      "loc": {
+        "heading": "Creating a New Environment Factory",
+        "lines": [
+          270,
+          270
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "Module-runner APIs come from the lightweight vite/module-runner entry point; the ModuleRunner constructor takes options, an evaluator defaulting to ESModulesEvaluator, and an optional debugger.",
+      "quote": "All APIs in the next section are imported from vite/module-runner unless stated otherwise. … constructor( public options: ModuleRunnerOptions, public evaluator: ModuleEvaluator = new ESModulesEvaluator(), private debug?: ModuleRunnerDebugger, ) {}",
+      "loc": {
+        "heading": "ModuleRunner",
+        "lines": [
+          276,
+          286
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "In this page's signature, runner.import is generic and resolves to T; it also lists clearCache, close and isClosed.",
+      "quote": "public async import<T = any>(url: string): Promise<T>",
+      "loc": {
+        "heading": "ModuleRunner",
+        "lines": [
+          291,
+          291
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "ESModulesEvaluator runs code with new AsyncFunction; runtimes that forbid unsafe evaluation need their own evaluator.",
+      "quote": "Vite exports ESModulesEvaluator out of the box, it uses new AsyncFunction to evaluate the code. You can provide your own implementation if your JavaScript runtime doesn't support unsafe evaluation.",
+      "loc": {
+        "heading": "ModuleRunner",
+        "lines": [
+          307,
+          307
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "On a full-reload HMR event the runner re-executes affected modules but replaces, not updates, the exports object.",
+      "quote": "When Vite server triggers full-reload HMR event, all affected modules will be re-executed. Be aware that Module Runner doesn't update exports object when this happens (it overrides it)",
+      "loc": {
+        "heading": "ModuleRunner",
+        "lines": [
+          309,
+          309
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "The docs' ModuleRunnerOptions lists transport, sourcemapInterceptor (false, 'node', 'prepareStackTrace' or an object), hmr (default true) and evaluatedModules.",
+      "quote": "Disable HMR or configure HMR options. @default true",
+      "loc": {
+        "heading": "ModuleRunnerOptions",
+        "lines": [
+          362,
+          366
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "The docs' ModuleEvaluator.runInlinedModule takes (context, code, id), id being the ID used to fetch the module.",
+      "quote": "* @param id ID that was used to fetch the module",
+      "loc": {
+        "heading": "ModuleEvaluator",
+        "lines": [
+          402,
+          402
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "A ModuleRunnerTransport has optional connect, disconnect, send, invoke and timeout; without invoke, send and connect are required and Vite builds invoke.",
+      "quote": "Transport object that communicates with the environment via an RPC or by directly calling the function. When invoke method is not implemented, the send method and connect method is required to be implemented. Vite will construct the invoke internally.",
+      "loc": {
+        "heading": "ModuleRunnerTransport",
+        "lines": [
+          509,
+          509
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "A HotChannel's on/off must handle vite:client:connect and vite:client:disconnect, with the same HotChannelClient reference per connection.",
+      "quote": "Make sure to implement the vite:client:connect / vite:client:disconnect events in the on / off methods when those methods exist. … The HotChannelClient object passed to the event handler must have the same reference for the same connection.",
+      "loc": {
+        "heading": "ModuleRunnerTransport",
+        "lines": [
+          614,
+          614
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S3",
+      "summary": "An invoke-only (HTTP) transport needs hmr: false; HMR requires the send and connect methods.",
+      "quote": "But note that for HMR support, send and connect methods are required.",
+      "loc": {
+        "heading": "ModuleRunnerTransport",
+        "lines": [
+          654,
+          654
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S3",
+      "summary": "For an SSR environment in the Vite server's Node.js process, createServerHotChannel is the ready-made HotChannel.",
+      "quote": "For an SSR environment running in the same Node.js process as the Vite server, Vite exports createServerHotChannel as a ready-made HotChannel:",
+      "loc": {
+        "heading": "ModuleRunnerTransport",
+        "lines": [
+          656,
+          663
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S3",
+      "summary": "ESModulesEvaluator adds a 2-line offset for inlined source maps; custom evaluators add no lines.",
+      "quote": "It uses new AsyncFunction to evaluate code, so if the code has inlined source map it should contain an offset of 2 lines to accommodate for new lines added. This is done automatically by the ESModulesEvaluator. Custom evaluators will not add additional lines.",
+      "loc": {
+        "heading": "ModuleEvaluator",
+        "lines": [
+          443,
+          443
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "ssr.external is string[] | true; by default every dependency except linked ones is externalized.",
+      "quote": "Type: string[] | true … By default, all dependencies are externalized except for linked dependencies (for HMR).",
+      "loc": {
+        "heading": "ssr.external",
+        "lines": [
+          125,
+          129
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S4",
+      "summary": "ssr.external: true externalizes all dependencies, linked ones included; names listed in ssr.external win over ssr.noExternal.",
+      "quote": "If true, all dependencies including linked dependencies are externalized. Note that the explicitly listed dependencies (using string[] type) will always take priority if they're also listed in ssr.noExternal (using any type).",
+      "loc": {
+        "heading": "ssr.external",
+        "lines": [
+          131,
+          133
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "ssr.noExternal is string | RegExp | (string | RegExp)[] | true; listed dependencies are not externalized and get bundled in build.",
+      "quote": "Type: string | RegExp | (string | RegExp)[] | true … Prevent listed dependencies from being externalized for SSR, which they will get bundled in build.",
+      "loc": {
+        "heading": "ssr.noExternal",
+        "lines": [
+          137,
+          141
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "ssr.noExternal: true externalizes nothing except names listed in ssr.external; with ssr.target 'node' the Node.js built-ins stay external by default.",
+      "quote": "If true, no dependencies are externalized. However, dependencies explicitly listed in ssr.external (using string[] type) can take priority and still be externalized. If ssr.target: 'node' is set, Node.js built-ins will also be externalized by default.",
+      "loc": {
+        "heading": "ssr.noExternal",
+        "lines": [
+          143,
+          143
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S4",
+      "summary": "When both ssr.noExternal and ssr.external are true, noExternal wins and nothing is externalized.",
+      "quote": "Note that if both ssr.noExternal: true and ssr.external: true are configured, ssr.noExternal takes priority and no dependencies are externalized.",
+      "loc": {
+        "heading": "ssr.noExternal",
+        "lines": [
+          145,
+          145
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "ssr.target is 'node' | 'webworker', default node.",
+      "quote": "Type: 'node' | 'webworker' Default: node Build target for the SSR server.",
+      "loc": {
+        "heading": "ssr.target",
+        "lines": [
+          149,
+          153
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S4",
+      "summary": "ssr.resolve.conditions defaults to ['module', 'node', 'development|production'], or the client defaults with 'browser' for webworker; it only affects non-externalized dependencies.",
+      "quote": "Default: ['module', 'node', 'development|production'] (defaultServerConditions) (['module', 'browser', 'development|production'] (defaultClientConditions) for ssr.target === 'webworker') … These conditions are used in the plugin pipeline, and only affect non-externalized dependencies during the SSR build.",
+      "loc": {
+        "heading": "ssr.resolve.conditions",
+        "lines": [
+          159,
+          163
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S4",
+      "summary": "ssr.resolve.externalConditions defaults to ['node', 'module-sync'] and applies to externalized direct dependencies, ssrLoadModule included.",
+      "quote": "Default: ['node', 'module-sync'] Conditions that are used during ssr import (including ssrLoadModule) of externalized direct dependencies (external dependencies imported by Vite).",
+      "loc": {
+        "heading": "ssr.resolve.externalConditions",
+        "lines": [
+          169,
+          171
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S4",
+      "summary": "When setting externalConditions, Node must run with the same --conditions values in dev and after build.",
+      "quote": "When using this option, make sure to run Node with --conditions flag with the same values in both dev and build to get a consistent behavior.",
+      "loc": {
+        "heading": "ssr.resolve.externalConditions",
+        "lines": [
+          175,
+          177
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S5",
+      "summary": "The implicit ssr environment and other non-client environments are RunnableDevEnvironment by default in dev; isRunnableDevEnvironment guards access to the runner.",
+      "quote": "The implicit ssr environment and other non-client environments use a RunnableDevEnvironment by default during dev. You can guard access to the runner with the isRunnableDevEnvironment function.",
+      "loc": {
+        "heading": "RunnableDevEnvironment",
+        "lines": [
+          183,
+          183
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S5",
+      "summary": "runner.import(url) fetches, transforms and evaluates a module with full HMR and is the modern replacement for server.ssrLoadModule.",
+      "quote": "You import modules through it with runner.import(url), which fetches, transforms, and evaluates a module from the Vite module graph (the url accepts a file path, server path, or id relative to the root) and returns the instantiated module with full HMR support. It is the modern replacement for server.ssrLoadModule",
+      "loc": {
+        "heading": "RunnableDevEnvironment",
+        "lines": [
+          185,
+          185
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S5",
+      "summary": "A RunnableDevEnvironment requires the runner to run in the same runtime as the Vite server.",
+      "quote": "As a result, using a RunnableDevEnvironment requires the runner's runtime to be the same as the one the Vite server is running in.",
+      "loc": {
+        "heading": "RunnableDevEnvironment",
+        "lines": [
+          189,
+          189
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S5",
+      "summary": "In this page's signature, ModuleRunner.import resolves to Record<string, any>, the same as ssrLoadModule.",
+      "quote": "Returns an instantiated module (same as in ssrLoadModule) … public async import(url: string): Promise<Record<string, any>>",
+      "loc": {
+        "heading": "RunnableDevEnvironment",
+        "lines": [
+          200,
+          202
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S5",
+      "summary": "The runner is created lazily on first access, and creating it enables source map support via process.setSourceMapsEnabled or Error.prepareStackTrace.",
+      "quote": "The runner is evaluated lazily only when it's accessed for the first time. Beware that Vite enables source map support when the runner is created by calling process.setSourceMapsEnabled or by overriding Error.prepareStackTrace if it's not available.",
+      "loc": {
+        "heading": "RunnableDevEnvironment",
+        "lines": [
+          214,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S5",
+      "summary": "Without import.meta.hot.accept() in the server entry, a server file change invalidates the whole server module graph.",
+      "quote": "you should add import.meta.hot.accept() in your server entry file for optimal behavior. Without this, server file changes will invalidate the entire server module graph:",
+      "loc": {
+        "heading": "RunnableDevEnvironment",
+        "lines": [
+          268,
+          268
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S5",
+      "summary": "The page recommends FetchableDevEnvironment over RunnableDevEnvironment, since the latter works only in a limited set of runtimes.",
+      "quote": "Since the RunnableDevEnvironment is only possible to implement in a limited set of runtimes, we recommend to use the FetchableDevEnvironment instead of the RunnableDevEnvironment.",
+      "loc": {
+        "heading": "FetchableDevEnvironment",
+        "lines": [
+          284,
+          284
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S5",
+      "summary": "dispatchFetch throws a TypeError unless given a global Request and returning a global Response.",
+      "quote": "the request must be an instance of the global Request class and the response must be the instance of the global Response class. Vite will throw a TypeError if this is not the case.",
+      "loc": {
+        "heading": "FetchableDevEnvironment",
+        "lines": [
+          324,
+          324
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S5",
+      "summary": "vite build and vite build --ssr still build only the client or only the ssr environment, for backward compatibility.",
+      "quote": "In the CLI, calling vite build and vite build --ssr will still build the client only and ssr only environments for backward compatibility.",
+      "loc": {
+        "heading": "Environments During Build",
+        "lines": [
+          464,
+          464
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S5",
+      "summary": "Setting the builder option (even {}, as vite build --app does) builds all environments in series via a ViteBuilder; this becomes the default in a future major.",
+      "quote": "When the builder option is set (even to an empty object {}, which is what vite build --app does), vite build opts in to building the entire app instead. This will become the default in a future major.",
+      "loc": {
+        "heading": "Environments During Build",
+        "lines": [
+          466,
+          466
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S5",
+      "summary": "createBuilder resolves the config and returns a ViteBuilder; buildApp builds every environment, and builder.build(environment) builds one.",
+      "quote": "createBuilder is the build-time equivalent of createServer: it resolves the config and returns a ViteBuilder, whose buildApp method builds every configured environment. You can also build a single environment with builder.build(environment).",
+      "loc": {
+        "heading": "Building programmatically with createBuilder",
+        "lines": [
+          526,
+          526
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S5",
+      "summary": "build cannot build arbitrary environments; builder.buildApp() is the programmatic form of vite build --app.",
+      "quote": "build still works as the simple entry point for the legacy client-only and ssr-only builds described above, but it cannot build arbitrary environments. Running builder.buildApp() is the programmatic equivalent of vite build --app.",
+      "loc": {
+        "heading": "Building programmatically with createBuilder",
+        "lines": [
+          536,
+          536
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S5",
+      "summary": "buildApp order: plugin hooks with order 'pre' or null, then builder.buildApp config, then 'post' hooks.",
+      "quote": "hooks with order 'pre' or null run first, then the configured builder.buildApp, then hooks with order 'post'.",
+      "loc": {
+        "heading": "The buildApp plugin hook",
+        "lines": [
+          496,
+          496
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S6",
+      "summary": "build.ssrManifest is boolean | string, default false; true writes .vite/ssr-manifest.json, a string sets the path relative to build.outDir.",
+      "quote": "Type: boolean | string Default: false … When the value is a string, it will be used as the manifest file path relative to build.outDir. When set to true, the path would be .vite/ssr-manifest.json.",
+      "loc": {
+        "heading": "build.ssrManifest",
+        "lines": [
+          478,
+          486
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S6",
+      "summary": "The SSR manifest is for determining style links and asset preload directives in production.",
+      "quote": "Whether to generate a SSR manifest file for determining style links and asset preload directives in production.",
+      "loc": {
+        "heading": "build.ssrManifest",
+        "lines": [
+          484,
+          484
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S6",
+      "summary": "build.ssr is boolean | string, default false; a string names the SSR entry, true needs the entry in input or build.rolldownOptions.input.",
+      "quote": "Type: boolean | string Default: false … The value can be a string to directly specify the SSR entry, or true, which requires specifying the SSR entry via input or build.rolldownOptions.input.",
+      "loc": {
+        "heading": "build.ssr",
+        "lines": [
+          490,
+          496
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S6",
+      "summary": "SSR builds do not emit static assets by default; build.ssrEmitAssets (default false) forces it and is to be replaced by build.emitAssets.",
+      "quote": "During the SSR build, static assets aren't emitted as it is assumed they would be emitted as part of the client build. … This option will be replaced by build.emitAssets once Environment API is stable.",
+      "loc": {
+        "heading": "build.ssrEmitAssets",
+        "lines": [
+          508,
+          512
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S6",
+      "summary": "build.minify defaults to 'oxc' for client builds and false for SSR builds.",
+      "quote": "Default: 'oxc' for client build, false for SSR build",
+      "loc": {
+        "heading": "build.minify",
+        "lines": [
+          518,
+          518
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S7",
+      "summary": "At v8.4.4, ModuleRunnerOptions also has createImportMeta(modulePath), defaulting to createDefaultImportMeta.",
+      "quote": "Create import.meta object for the module. @default createDefaultImportMeta … createImportMeta?: ( modulePath: string, ) => ModuleRunnerImportMeta | Promise<ModuleRunnerImportMeta>",
+      "loc": {
+        "heading": "export interface ModuleRunnerOptions {",
+        "lines": [
+          128,
+          134
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S7",
+      "summary": "At v8.4.4, ModuleRunnerOptions also has rolldownRuntime (default false): modules come as a Rolldown bundle with its own dev runtime, and HMR follows that runtime's graph.",
+      "quote": "The modules are served as a rolldown bundle that ships its own dev runtime, instead of one module at a time. HMR is then driven by the runtime's module graph rather than by the server's. @default false … rolldownRuntime?: boolean",
+      "loc": {
+        "heading": "export interface ModuleRunnerOptions {",
+        "lines": [
+          140,
+          146
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S7",
+      "summary": "transport is the only required ModuleRunnerOptions field; hmr is boolean | ModuleRunnerHmr with default true.",
+      "quote": "transport: ModuleRunnerTransport … hmr?: boolean | ModuleRunnerHmr",
+      "loc": {
+        "heading": "export interface ModuleRunnerOptions {",
+        "lines": [
+          110,
+          126
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S7",
+      "summary": "ModuleRunnerHmr has logger (false or an HMRLogger) and partialAccept (default false).",
+      "quote": "logger?: false | HMRLogger … Enable partial acceptance of exports in bundled mode. @default false … partialAccept?: boolean",
+      "loc": {
+        "heading": "export interface ModuleRunnerHmr {",
+        "lines": [
+          98,
+          103
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S7",
+      "summary": "At v8.4.4, ModuleEvaluator.runInlinedModule's third parameter is the module node, not a string id.",
+      "quote": "runInlinedModule( context: ModuleRunnerContext, code: string, module: Readonly<EvaluatedModuleNode>, ): Promise<any>",
+      "loc": {
+        "heading": "export interface ModuleEvaluator {",
+        "lines": [
+          71,
+          75
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S7",
+      "summary": "The runner's ImportMetaEnv types SSR as a boolean next to BASE_URL, MODE, DEV and PROD.",
+      "quote": "BASE_URL: string MODE: string DEV: boolean PROD: boolean SSR: boolean",
+      "loc": {
+        "heading": "export interface ImportMetaEnv {",
+        "lines": [
+          151,
+          155
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S8",
+      "summary": "createServerModuleRunner(environment, options = {}) is @experimental and returns a ModuleRunner with HMR support.",
+      "quote": "Create an instance of the Vite SSR runtime that support HMR. @experimental … export function createServerModuleRunner( environment: DevEnvironment, options: ServerModuleRunnerOptions = {}, ): ModuleRunner",
+      "loc": {
+        "heading": "export const createServerModuleRunnerTransport = (options: {",
+        "lines": [
+          150,
+          156
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S8",
+      "summary": "ServerModuleRunnerOptions omits transport and hmr from ModuleRunnerOptions, re-adds hmr as false or { logger }, and adds an evaluator.",
+      "quote": "export interface ServerModuleRunnerOptions extends Omit< ModuleRunnerOptions, 'root' | 'fetchModule' | 'hmr' | 'transport'",
+      "loc": {
+        "heading": "export interface ServerModuleRunnerOptions extends Omit<",
+        "lines": [
+          23,
+          25
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S8",
+      "summary": "The server runner always gets Vite's in-process transport and createNodeImportMeta; rolldownRuntime defaults to config.isBundled, and the caller's evaluator is passed through.",
+      "quote": "rolldownRuntime: environment.config.isBundled, ...options, transport: createServerModuleRunnerTransport({ channel: environment.hot as NormalizedServerHotChannel, }), hmr, createImportMeta: createNodeImportMeta, sourcemapInterceptor: resolveSourceMapOptions(options), }, options.evaluator,",
+      "loc": {
+        "heading": "export function createServerModuleRunner(",
+        "lines": [
+          160,
+          169
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S8",
+      "summary": "HMR is off in the server runner when server.hmr is false or options.hmr is false.",
+      "quote": "if (environment.config.server.hmr === false || options.hmr === false) { return false }",
+      "loc": {
+        "heading": "function createHMROptions(",
+        "lines": [
+          45,
+          47
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S8",
+      "summary": "Without a sourcemapInterceptor option, the server runner uses 'node' when process.setSourceMapsEnabled exists, else a prepareStackTrace interceptor.",
+      "quote": "if (typeof process !== 'undefined' && 'setSourceMapsEnabled' in process) { return 'node' } return prepareStackTrace",
+      "loc": {
+        "heading": "function resolveSourceMapOptions(options: ServerModuleRunnerOptions) {",
+        "lines": [
+          86,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S8",
+      "summary": "The in-process transport throws if a non-custom event is sent from the runner side to the server.",
+      "quote": "if (payload.type !== 'custom') { throw new Error( 'Cannot send non-custom events from the server to the client.', ) }",
+      "loc": {
+        "heading": "export const createServerModuleRunnerTransport = (options: {",
+        "lines": [
+          134,
+          139
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Which fields ModuleRunnerOptions has",
+      "facts": [
+        "F43",
+        "F77",
+        "F78"
+      ],
+      "note": "The runtimes guide lists transport, sourcemapInterceptor, hmr and evaluatedModules; the v8.4.4 source adds createImportMeta and rolldownRuntime, which the guide's interface omits (its own example still passes createImportMeta)."
+    },
+    {
+      "id": "X2",
+      "topic": "Third parameter of ModuleEvaluator.runInlinedModule",
+      "facts": [
+        "F44",
+        "F81"
+      ],
+      "note": "The runtimes guide says id: string; the v8.4.4 source has module: Readonly<EvaluatedModuleNode>."
+    },
+    {
+      "id": "X3",
+      "topic": "Return type of ModuleRunner.import",
+      "facts": [
+        "F40",
+        "F62"
+      ],
+      "note": "The runtimes guide shows import<T = any>(url): Promise<T>; the frameworks guide shows import(url): Promise<Record<string, any>>."
+    },
+    {
+      "id": "X4",
+      "topic": "Which DevEnvironment kind frameworks should target",
+      "facts": [
+        "F59",
+        "F65"
+      ],
+      "note": "ssr and non-client environments default to RunnableDevEnvironment in dev, yet the same page recommends FetchableDevEnvironment instead; not a contradiction of fact, a default versus a recommendation."
+    }
+  ]
+}

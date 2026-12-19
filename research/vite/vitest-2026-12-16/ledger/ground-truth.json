@@ -1,0 +1,1216 @@
+{
+ "profile": "ground-truth",
+ "question": "How does each part of Vitest 5 (current 5.1.2) work, with which defaults and rules? Config lookup and precedence, mergeConfig/defineConfig, what of the Vite config a test run uses; default pool and each pool; isolate, file parallelism, worker counts; environment choice and what each provides; vi.mock hoisting and factory rules; vi.fn, vi.spyOn, fake timers; coverage options and provider differences; browser mode providers and setup; watch mode re-running from the module graph.",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://vitest.dev/config/",
+   "cache": "cache/37f1801821bf.txt",
+   "fetched": "2026-12-16T09:26:39Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vitest official config reference, vitest.dev, v5.1.2)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://vitest.dev/guide/features",
+   "cache": "cache/51b3f9ea39dd.txt",
+   "fetched": "2026-12-16T09:31:01Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vitest official docs, vitest.dev, v5.1.2)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://vitest.dev/guide/environment",
+   "cache": "cache/b78b4171cc27.txt",
+   "fetched": "2026-12-16T09:31:02Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vitest official docs, vitest.dev, v5.1.2)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://vitest.dev/guide/mocking",
+   "cache": "cache/0d04dc7cd04a.txt",
+   "fetched": "2026-12-16T09:31:02Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vitest official docs, vitest.dev, v5.1.2)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://vitest.dev/guide/coverage",
+   "cache": "cache/7b60d1855068.txt",
+   "fetched": "2026-12-16T09:31:02Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vitest official docs, vitest.dev, v5.1.2)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://vitest.dev/guide/browser/",
+   "cache": "cache/801fc05f38e6.txt",
+   "fetched": "2026-12-16T09:31:02Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vitest official docs, vitest.dev, v5.1.2)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://vitest.dev/config/pool",
+   "cache": "cache/7feb0415577e.txt",
+   "fetched": "2026-12-16T09:32:33Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vitest official config reference, vitest.dev, v5.1.2)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S8",
+   "url": "https://vitest.dev/config/coverage",
+   "cache": "cache/da3b6b21ce23.txt",
+   "fetched": "2026-12-16T09:33:20Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vitest official config reference, vitest.dev, v5.1.2)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S9",
+   "url": "https://github.com/vitest-dev/vitest/blob/v5.1.2/docs/api/vi.md",
+   "cache": "cache/ec95def3c147.txt",
+   "fetched": "2026-12-16T09:32:33Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vitest repository docs source at tag v5.1.2, same page as vitest.dev/api/vi)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S10",
+   "url": "https://github.com/vitest-dev/vitest/blob/v5.1.2/docs/config/maxworkers.md",
+   "cache": "cache/1191df5287f4.txt",
+   "fetched": "2026-12-16T09:33:21Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vitest repository docs source at tag v5.1.2, same page as vitest.dev/config/maxworkers)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "When a project has a vite.config file, Vitest reads it so tests share the app's plugins and setup.",
+   "quote": "If you are using Vite and have a vite.config file, Vitest will read it to match with the plugins and setup as your Vite app.",
+   "loc": {
+    "heading": "Configuring Vitest",
+    "lines": [
+     271,
+     271
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "A vitest.config file takes priority over vite.config, and when it exists every option in vite.config is ignored; JSON config files are not supported.",
+   "quote": "Create vitest.config.ts, which will have the higher priority and will override the configuration from vite.config.ts (Vitest supports all conventional JS and TS extensions, but doesn't support json) - it means all options in your vite.config will be ignored",
+   "loc": {
+    "heading": "Configuring Vitest",
+    "lines": [
+     273,
+     273
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "Other ways to separate test config: the --config CLI option, or process.env.VITEST / the mode property (set to test unless --mode overrides it) inside vite.config.",
+   "quote": "Pass --config option to CLI, e.g. vitest --config ./path/to/vitest.config.ts … Use process.env.VITEST or mode property on defineConfig (will be set to test if not overridden with --mode) to conditionally apply different configuration in vite.config.ts.",
+   "loc": {
+    "heading": "Configuring Vitest",
+    "lines": [
+     275,
+     277
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "Without --config, Vitest looks in the project root for vitest.config.{ts,mts,cts,js,mjs,cjs} first, then vite.config with the same extensions, and runs with no config if neither exists.",
+   "quote": "When an explicit --config option is not provided, Vitest looks for vitest.config.{ts,mts,cts,js,mjs,cjs} first and vite.config.{ts,mts,cts,js,mjs,cjs} second in the project root. If no config file is found, Vitest will run without one.",
+   "loc": {
+    "heading": "Configuring Vitest",
+    "lines": [
+     279,
+     279
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "Vitest options go under the test property; importing defineConfig from vite needs a triple-slash reference to Vitest types, otherwise defineConfig is imported from vitest/config.",
+   "quote": "To configure vitest itself, add test property in your Vite config. You'll also need to add a reference to Vitest types using a triple slash command at the top of your config file, if you are importing defineConfig from vite itself. … If you are not using vite, add defineConfig imported from vitest/config to your config file:",
+   "loc": {
+    "heading": "Configuring Vitest",
+    "lines": [
+     281,
+     283
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "The type reference to add to an existing vite config is /// <reference types=\"vitest/config\" />.",
+   "quote": "If you have a vite config already, you can add /// <reference types=\"vitest/config\" /> to include the test types:",
+   "loc": {
+    "heading": "Configuring Vitest",
+    "lines": [
+     296,
+     296
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "A separate vitest.config can extend the Vite config with mergeConfig(viteConfig, defineConfig({...})), both imported from vitest/config.",
+   "quote": "When using a separate vitest.config.js, you can also extend Vite's options from another config file if needed: … import { defineConfig, mergeConfig } from 'vitest/config'",
+   "loc": {
+    "heading": "Configuring Vitest",
+    "lines": [
+     323,
+     331
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "Any Vite option (such as define or resolve.alias) can be used, and Vite options belong at the top level, not inside test.",
+   "quote": "Since Vitest uses Vite config, you can also use any configuration option from Vite. For example, define to define global variables, or resolve.alias to define aliases - these options should be defined on the top level, not within a test property.",
+   "loc": {
+    "heading": "Configuring Vitest",
+    "lines": [
+     354,
+     354
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "Some options cannot be set in a project config and only work in the root Vitest config (marked with an icon).",
+   "quote": "Configuration options that are not supported inside a project config have icon next to them. This means they can only be set in the root Vitest config.",
+   "loc": {
+    "heading": "Config Options",
+    "lines": [
+     362,
+     362
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S2",
+   "summary": "In watch mode, on a change to source or test files Vitest searches the module graph and reruns only the related tests.",
+   "quote": "When you modify your source code or the test files, Vitest smartly searches the module graph and only reruns the related tests, just like how HMR works in Vite!",
+   "loc": {
+    "heading": "Watch Mode",
+    "lines": [
+     276,
+     276
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S2",
+   "summary": "Vitest starts in watch mode in development and in run mode when process.env.CI is present; vitest watch and vitest run select a mode explicitly.",
+   "quote": "vitest starts in watch mode by default in development environment and run mode in CI environment (when process.env.CI presents) smartly. You can use vitest watch or vitest run to explicitly specify the desired mode.",
+   "loc": {
+    "heading": "Watch Mode",
+    "lines": [
+     278,
+     278
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S2",
+   "summary": "The --standalone flag keeps Vitest running without running tests until they change; a source change does not run a test until that test has been run once.",
+   "quote": "Start Vitest with the --standalone flag to keep it running in the background. It won't run any tests until they change. Vitest will not run tests if the source code is changed until the test that imports the source has been run",
+   "loc": {
+    "heading": "Watch Mode",
+    "lines": [
+     280,
+     280
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "By default test files run in multiple node:child_process processes; --pool=threads uses node:worker_threads, which some packages do not support.",
+   "quote": "By default Vitest runs test files in multiple processes using node:child_process, allowing tests to run simultaneously. If you want to speed up your test suite even further, consider enabling --pool=threads to run tests using node:worker_threads (beware that some packages might not work with this setup).",
+   "loc": {
+    "heading": "Threads",
+    "lines": [
+     288,
+     288
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "Each test file's environment is isolated; --no-isolate turns isolation off, trading correctness for speed.",
+   "quote": "Vitest also isolates each file's environment so env mutations in one file don't affect others. Isolation can be disabled by passing --no-isolate to the CLI (trading correctness for run performance).",
+   "loc": {
+    "heading": "Threads",
+    "lines": [
+     290,
+     290
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "Vitest autoloads from .env files only variables prefixed with VITE_; loadEnv from vite loads all of them.",
+   "quote": "Vitest exclusively autoloads environment variables prefixed with VITE_ from .env files to maintain compatibility with frontend-related tests, adhering to Vite's established convention.",
+   "loc": {
+    "heading": "Environment Variables",
+    "lines": [
+     496,
+     496
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S3",
+   "summary": "The environment option selects the runtime environment (tuned with environmentOptions); node is the default.",
+   "quote": "Vitest provides environment option to run code inside a specific environment. You can modify how environment behaves with environmentOptions option. … node is default environment",
+   "loc": {
+    "heading": "Test Environment",
+    "lines": [
+     221,
+     225
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S3",
+   "summary": "jsdom and happy-dom emulate a browser with Browser APIs (happy-dom faster but missing some APIs); edge-runtime emulates Vercel's edge-runtime via @edge-runtime/vm.",
+   "quote": "jsdom emulates browser environment by providing Browser API, uses jsdom package … happy-dom emulates browser environment by providing Browser API, and considered to be faster than jsdom, but lacks some API, uses happy-dom package … edge-runtime emulates Vercel's edge-runtime, uses @edge-runtime/vm package",
+   "loc": {
+    "heading": "Test Environment",
+    "lines": [
+     227,
+     231
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S3",
+   "summary": "Environments exist only for tests run in Node.js; browser is not an environment, and Browser Mode tests need their own test project.",
+   "quote": "\"Environments\" exist only when running tests in Node.js. … browser is not considered an environment in Vitest. If you wish to run part of your tests using Browser Mode, you can create a test project.",
+   "loc": {
+    "heading": "Test Environment",
+    "lines": [
+     241,
+     243
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S3",
+   "summary": "The config environment applies to every file in the project; a // @vitest-environment <name> control comment overrides it for one file.",
+   "quote": "When setting environment option in your config, it will apply to all the test files in your project. To have more fine-grained control, you can use control comments to specify environment for specific files. Control comments are comments that start with @vitest-environment and are followed by the environment name:",
+   "loc": {
+    "heading": "Environments for Specific Files",
+    "lines": [
+     247,
+     250
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S3",
+   "summary": "A custom environment is a package named vitest-environment-${name} or a JS/TS file path that exports an Environment object.",
+   "quote": "You can create your own package to extend Vitest environment. To do so, create package with the name vitest-environment-${name} or specify a path to a valid JS/TS file.",
+   "loc": {
+    "heading": "Custom Environment",
+    "lines": [
+     260,
+     260
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S3",
+   "summary": "An environment object needs viteEnvironment (defaults to the environment name), equal to ssr, client or a custom Vite environment; it decides how files are processed.",
+   "quote": "Vitest requires viteEnvironment option on environment object (fallbacks to the Vitest environment name by default). It should be equal to ssr, client or any custom Vite environment name. This value determines which environment is used to process file.",
+   "loc": {
+    "heading": "Custom Environment",
+    "lines": [
+     296,
+     296
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S4",
+   "summary": "Mocking utilities live on the vi helper, imported from vitest or used as a global when globals are enabled.",
+   "quote": "Vitest provides utility functions to help you out through its vi helper. You can import it from vitest or access it globally if global configuration is enabled.",
+   "loc": {
+    "heading": "Mocking",
+    "lines": [
+     225,
+     225
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S4",
+   "summary": "The guide warns to always clear or restore mocks before or after each test to undo mock state changes.",
+   "quote": "Always remember to clear or restore mocks before or after each test run to undo mock state changes between runs!",
+   "loc": {
+    "heading": "Mocking",
+    "lines": [
+     229,
+     229
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S4",
+   "summary": "A vi.mock call is hoisted to the top of the file and always runs before all imports.",
+   "quote": "Don't forget that a vi.mock call is hoisted to top of the file. It will always be executed before all imports.",
+   "loc": {
+    "heading": "Mock an exported function",
+    "lines": [
+     281,
+     281
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S4",
+   "summary": "Spying on module exports with vi.spyOn does not work in Browser Mode.",
+   "quote": "vi.spyOn example will not work in the Browser Mode. For a workaround, see Limitations.",
+   "loc": {
+    "heading": "Mock an exported function",
+    "lines": [
+     302,
+     304
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S4",
+   "summary": "A partial module mock only replaces external access: internal calls inside the original module still reach the original function.",
+   "quote": "Don't forget that this only mocks external access. In this example, if original calls mocked internally, it will always call the function defined in the module, not in the mock factory.",
+   "loc": {
+    "heading": "Mock part of a module",
+    "lines": [
+     398,
+     398
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S4",
+   "summary": "vi.setSystemTime mocks Date and Temporal time and is not reset between tests; vi.useFakeTimers also changes Date.",
+   "quote": "To mock Date and Temporal's time, you can use vi.setSystemTime helper function. This value will not automatically reset between different tests. … Beware that using vi.useFakeTimers also changes the Date's time.",
+   "loc": {
+    "heading": "Mock the current date",
+    "lines": [
+     402,
+     404
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S4",
+   "summary": "vi.stubGlobal is not reset between tests unless unstubGlobals is enabled or vi.unstubAllGlobals is called.",
+   "quote": "When using vi.stubGlobal, it will not automatically reset between different tests, unless you enable unstubGlobals config option or call vi.unstubAllGlobals.",
+   "loc": {
+    "heading": "Mock a global variable",
+    "lines": [
+     418,
+     418
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S5",
+   "summary": "Both providers are optional packages; v8 is the default, chosen through test.coverage.provider.",
+   "quote": "Both v8 and istanbul support are optional. By default, v8 will be used. … You can select the coverage tool by setting test.coverage.provider to v8 or istanbul:",
+   "loc": {
+    "heading": "Coverage Providers",
+    "lines": [
+     225,
+     227
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S5",
+   "summary": "Vitest prompts to install the provider package on start; manual packages are @vitest/coverage-v8 and @vitest/coverage-istanbul.",
+   "quote": "When you start the Vitest process, it will prompt you to install the corresponding support package automatically. … npm i -D @vitest/coverage-v8 … npm i -D @vitest/coverage-istanbul",
+   "loc": {
+    "heading": "Coverage Providers",
+    "lines": [
+     242,
+     252
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S5",
+   "summary": "Since Vitest v3.2.0 V8 coverage uses AST-based remapping that gives reports identical to Istanbul.",
+   "quote": "Since v3.2.0 Vitest has used AST based coverage remapping for V8 coverage, which produces identical coverage reports to Istanbul.",
+   "loc": {
+    "heading": "V8 Provider",
+    "lines": [
+     258,
+     258
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S5",
+   "summary": "The v8 provider needs a V8-based runtime and collects coverage at runtime through node:inspector or the Chrome DevTools Protocol, without pre-instrumenting sources.",
+   "quote": "This provider requires Javascript runtime that's implemented on top of V8 engine, such as NodeJS, Deno or any Chromium based browsers such as Google Chrome. … Coverage collection is performed during runtime by instructing V8 using node:inspector and Chrome DevTools Protocol in browsers. User's source files can be executed as-is without any pre-instrumentation steps.",
+   "loc": {
+    "heading": "V8 Provider",
+    "lines": [
+     262,
+     264
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S5",
+   "summary": "v8 can be slower when loading many modules, cannot limit collection to specific modules, and does not work on Firefox, Bun or runtimes without a V8 profiler such as Cloudflare Workers.",
+   "quote": "⚠️ In some cases can be slower than Istanbul, e.g. when loading lots of different modules. V8 does not support limiting coverage collection to specific modules. … ❌ Does not work on environments that don't use V8, such as Firefox or Bun. Or on environments that don't expose V8 coverage via profiler, such as Cloudflare Workers.",
+   "loc": {
+    "heading": "V8 Provider",
+    "lines": [
+     276,
+     280
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S5",
+   "summary": "The istanbul provider uses Vitest's fork @vitest/istanbuljs and works on any JavaScript runtime by transforming source code to add instrumentation.",
+   "quote": "Vitest uses its own @vitest/istanbuljs that is a fork of the original istanbuljs/istanbuljs project. This provider works on any JavaScript runtime as coverage tracking works by transforming your source code to add instrumentation logic.",
+   "loc": {
+    "heading": "Istanbul Provider",
+    "lines": [
+     286,
+     286
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S5",
+   "summary": "Istanbul can limit instrumentation to specific files but runs slower and uses more memory than V8.",
+   "quote": "✅ In some cases faster than V8. Coverage instrumentation can be limited to specific files, as opposed to V8 where all modules are instrumented. … ❌ Execution speed is slower than V8 due to instrumentation overhead … ❌ Memory usage is higher than V8",
+   "loc": {
+    "heading": "Istanbul Provider",
+    "lines": [
+     318,
+     324
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S5",
+   "summary": "Coverage is turned on with the --coverage flag or coverage.enabled.",
+   "quote": "To test with coverage enabled, you can pass the --coverage flag in CLI or set coverage.enabled in vitest.config.ts:",
+   "loc": {
+    "heading": "Coverage Setup",
+    "lines": [
+     334,
+     334
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S5",
+   "summary": "By default the report shows only files imported during the run; uncovered files appear only when coverage.include matches them.",
+   "quote": "By default Vitest will show only files that were imported during test run. To include uncovered files in the report, you'll need to configure coverage.include with a pattern that will pick your source files:",
+   "loc": {
+    "heading": "Including and Excluding Files from Coverage Report",
+    "lines": [
+     361,
+     361
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S5",
+   "summary": "With TypeScript, esbuild strips comments, so ignore hints need the @preserve keyword, which may also keep them in production builds.",
+   "quote": "When using TypeScript the source codes are transpiled using esbuild, which strips all comments from the source codes (esbuild#516). Comments which are considered as legal comments are preserved. … You can include a @preserve keyword in the ignore hint. Beware that these ignore hints may now be included in final production build as well.",
+   "loc": {
+    "heading": "Ignoring Code",
+    "lines": [
+     563,
+     565
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S6",
+   "summary": "Browser Mode always requires a provider: preview, playwright or webdriverio.",
+   "quote": "Vitest always requires a provider to be defined. You can chose either preview, playwright or webdriverio.",
+   "loc": {
+    "heading": "Manual Installation",
+    "lines": [
+     247,
+     247
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S6",
+   "summary": "CI needs playwright or webdriverio; the preview provider simulates events instead of using the Chrome DevTools Protocol, and Playwright is recommended for its parallel execution.",
+   "quote": "However, to run tests in CI you need to install either playwright or webdriverio. We also recommend switching to either one of them for testing locally instead of using the default preview provider since it relies on simulating events instead of using Chrome DevTools Protocol. … If you don't already use one of these tools, we recommend starting with Playwright because it supports parallel execution, which makes your tests run faster.",
+   "loc": {
+    "heading": "Manual Installation",
+    "lines": [
+     267,
+     269
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S6",
+   "summary": "Browser Mode is turned on with browser.enabled: true, with a provider such as playwright() from @vitest/browser-playwright and browser instances.",
+   "quote": "To activate browser mode in your Vitest configuration, set the browser.enabled field to true in your Vitest configuration file. … import { playwright } from '@vitest/browser-playwright'",
+   "loc": {
+    "heading": "Configuration",
+    "lines": [
+     291,
+     306
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S6",
+   "summary": "Browser Mode serves on port 23315 by default, changeable with the api option.",
+   "quote": "Vitest assigns port 23315 to avoid conflicts with the development server, allowing you to run both in parallel. You can change that with the api option.",
+   "loc": {
+    "heading": "Configuration",
+    "lines": [
+     314,
+     314
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S6",
+   "summary": "Supported browsers: webdriverio supports firefox, chrome, edge, safari; playwright supports firefox, webkit, chromium. --browser without a configured name fails.",
+   "quote": "Vitest will fail, if you pass --browser and don't specify its name in the config file. Available options: … webdriverio supports these browsers: … playwright supports these browsers:",
+   "loc": {
+    "heading": "Browser Option Types",
+    "lines": [
+     476,
+     494
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S6",
+   "summary": "When a browser name is given, Vitest runs it with preview by default unless browser.provider sets another provider.",
+   "quote": "When you specify a browser name in the browser option, Vitest will try to run the specified browser using preview by default, and then run the tests there. If you don't want to use preview, you can configure the custom browser provider by using browser.provider option.",
+   "loc": {
+    "heading": "Running Tests",
+    "lines": [
+     512,
+     512
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S6",
+   "summary": "Since Vitest 3.2, passing --browser without a browser option in the config makes Vitest fail.",
+   "quote": "Since Vitest 3.2, if you don't have the browser option in your config but specify the --browser flag, Vitest will fail because it can't assume that config is meant for the browser and not Node.js tests.",
+   "loc": {
+    "heading": "Running Tests",
+    "lines": [
+     526,
+     526
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S6",
+   "summary": "Headless mode needs the playwright or webdriverio provider.",
+   "quote": "Headless mode is not available by default. You need to use either playwright or webdriverio providers to enable this feature.",
+   "loc": {
+    "heading": "Headless",
+    "lines": [
+     565,
+     565
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S6",
+   "summary": "browser.headless defaults to true in CI; browser.ui defaults to true when headed and not in CI.",
+   "quote": "browser.headless defaults to true in CI, and browser.ui defaults to true when the browser is headed and Vitest is not running in CI.",
+   "loc": {
+    "heading": "Headless Mode and UI",
+    "lines": [
+     577,
+     577
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S6",
+   "summary": "In Browser Mode module namespaces are sealed so vi.spyOn on an import throws; vi.mock(path, { spy: true }) is the workaround.",
+   "quote": "The module namespace object is sealed and can't be reconfigured, unlike in Node.js tests where Vitest can patch the Module Runner. This means you can't call vi.spyOn on an imported object: … To bypass this limitation, Vitest supports { spy: true } option in vi.mock('./module.js').",
+   "loc": {
+    "heading": "Spying on Module Exports",
+    "lines": [
+     825,
+     833
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S7",
+   "summary": "pool accepts threads, forks, vmThreads or vmForks; the default is forks; CLI --pool.",
+   "quote": "Type: 'threads' | 'forks' | 'vmThreads' | 'vmForks' … Default: 'forks' … CLI: --pool=threads",
+   "loc": {
+    "heading": "pool",
+    "lines": [
+     271,
+     277
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S7",
+   "summary": "threads uses worker threads: process APIs like process.chdir() are unavailable, process.env.TZ changes do not apply, and native libraries such as Prisma, bcrypt and canvas may segfault, for which forks is advised.",
+   "quote": "When using threads you are unable to use process related APIs such as process.chdir(). Changing process.env.TZ does not affect the time zone in a worker thread. Some libraries written in native languages, such as Prisma, bcrypt and canvas, have problems when running in multiple threads and run into segfaults. In these cases it is advised to use forks pool instead.",
+   "loc": {
+    "heading": "threads",
+    "lines": [
+     281,
+     281
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S7",
+   "summary": "forks uses child_process, with slower communication than threads but with process APIs available.",
+   "quote": "Similar as threads pool but uses child_process instead of worker_threads. Communication between tests and main process is not as fast as with threads pool. Process related APIs such as process.chdir() are available in forks pool.",
+   "loc": {
+    "heading": "forks",
+    "lines": [
+     285,
+     285
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S7",
+   "summary": "vmThreads runs tests in a VM sandbox on threads: faster, but the VM module is unstable with ESM and leaks memory, so workers restart past vmMemoryLimit.",
+   "quote": "Run tests using VM context (inside a sandboxed environment) in a threads pool. … This makes tests run faster, but the VM module is unstable when running ESM code. Your tests will leak memory - to battle that, workers are restarted when they exceed vmMemoryLimit.",
+   "loc": {
+    "heading": "vmThreads",
+    "lines": [
+     289,
+     291
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S7",
+   "summary": "In vm pools, native-module errors use a different Error constructor, and objects from Node APIs have foreign prototypes so toStrictEqual fails against literals.",
+   "quote": "any error thrown by these native modules will reference a different Error constructor compared to the one used in your code: … Their prototype is not the Object.prototype or Array.prototype of your tests, so toStrictEqual does not consider them equal to the same literal",
+   "loc": {
+    "heading": "vmThreads",
+    "lines": [
+     305,
+     315
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S7",
+   "summary": "ES module caching in vm pools leaks memory with no Node API to clear it, and the Vitest team cannot fix these issues.",
+   "quote": "Importing ES modules caches them indefinitely which introduces memory leaks if you have a lot of contexts (test files). There is no API in Node.js that clears that cache. … Please, be aware of these issues when using this option. Vitest team cannot fix any of the issues on our side.",
+   "loc": {
+    "heading": "vmThreads",
+    "lines": [
+     327,
+     331
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S7",
+   "summary": "vmForks is vmThreads on child_process, with the same pitfalls; recycling a worker is cheaper, so large suites should prefer vmForks.",
+   "quote": "Similar as vmThreads pool but uses child_process instead of worker_threads. … Please be aware that this pool has the same pitfalls listed in vmThreads. … On large test suites that recycle workers regularly, prefer vmForks over vmThreads.",
+   "loc": {
+    "heading": "vmForks",
+    "lines": [
+     335,
+     337
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S8",
+   "summary": "With dot-notation coverage options on the CLI, --coverage.enabled must be given and a bare --coverage must not.",
+   "quote": "If you are using coverage options with dot notation, don't forget to specify --coverage.enabled. Do not provide a single --coverage option in that case.",
+   "loc": {
+    "heading": "coverage",
+    "lines": [
+     280,
+     280
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S8",
+   "summary": "coverage.provider is v8, istanbul or custom; default v8.",
+   "quote": "Type: 'v8' | 'istanbul' | 'custom' … Default: 'v8' … CLI: --coverage.provider=<provider>",
+   "loc": {
+    "heading": "coverage.provider",
+    "lines": [
+     284,
+     288
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S8",
+   "summary": "coverage.enabled defaults to false and can be overridden by --coverage.",
+   "quote": "Type: boolean … Default: false … Enables coverage collection. Can be overridden using --coverage CLI option.",
+   "loc": {
+    "heading": "coverage.enabled",
+    "lines": [
+     294,
+     302
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S8",
+   "summary": "coverage.include defaults to files imported during the run; patterns should carry extensions, match paths relative to the project root, and a pattern without a glob is treated as a directory.",
+   "quote": "Default: Files that were imported during test run … It is recommended to pass file extensions in the pattern. … Patterns are matched against each file's path relative to the project root. A pattern with no glob wildcard is treated as a directory and matches everything inside it",
+   "loc": {
+    "heading": "coverage.include",
+    "lines": [
+     308,
+     318
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S8",
+   "summary": "reportsDirectory defaults to ./coverage and is deleted before tests run when coverage.clean is on (the default).",
+   "quote": "Default: './coverage' … Vitest will delete this directory before running tests if coverage.clean is enabled (default value).",
+   "loc": {
+    "heading": "coverage.reportsDirectory",
+    "lines": [
+     364,
+     372
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S8",
+   "summary": "Default coverage reporters are text, html, clover and json.",
+   "quote": "Default: ['text', 'html', 'clover', 'json']",
+   "loc": {
+    "heading": "coverage.reporter",
+    "lines": [
+     378,
+     380
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S8",
+   "summary": "A positive threshold is a minimum coverage percentage; a negative threshold is the maximum number of uncovered items.",
+   "quote": "If a threshold is set to a positive number, it will be interpreted as the minimum percentage of coverage required. … If a threshold is set to a negative number, it will be treated as the maximum number of uncovered items allowed.",
+   "loc": {
+    "heading": "coverage.thresholds",
+    "lines": [
+     479,
+     481
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S8",
+   "summary": "thresholds.perFile defaults to false; true checks each file against the top-level thresholds, an object checks both aggregate and per-file minimums.",
+   "quote": "Default: false … When true, each file is checked against the top-level thresholds instead of the project-wide aggregate. When set to an object, both are checked: the aggregate against the top-level thresholds, and every file against these per-file minimums.",
+   "loc": {
+    "heading": "coverage.thresholds.perFile",
+    "lines": [
+     540,
+     546
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S8",
+   "summary": "Glob-pattern thresholds do not inherit the top-level perFile.",
+   "quote": "perFile can also be set on an individual glob-pattern threshold. Glob patterns do not inherit the top-level perFile; set it on each glob explicitly.",
+   "loc": {
+    "heading": "coverage.thresholds.perFile",
+    "lines": [
+     580,
+     580
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S9",
+   "summary": "Vitest cannot mock modules imported with require().",
+   "quote": "Beware that Vitest doesn't support mocking modules imported using `require()`.",
+   "loc": {
+    "heading": "Mock Modules",
+    "lines": [
+     19,
+     19
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S9",
+   "summary": "vi.mock is hoisted and runs before all imports; outer variables must come from vi.hoisted; it is recommended only in test files, and it is not hoisted when Vite's module runner is disabled.",
+   "quote": "The call to `vi.mock` is hoisted, so it doesn't matter where you call it. It will always be executed before all imports. If you need to reference some variables outside of its scope, you can define them inside [`vi.hoisted`](#vi-hoisted) and reference them inside `vi.mock`. … If Vite's [module runner](/config/experimental#experimental-vitemodulerunner) is disabled, they will not be hoisted.",
+   "loc": {
+    "heading": "vi.mock",
+    "lines": [
+     42,
+     44
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S9",
+   "summary": "Hoisting relies on static analysis, so vi must be imported directly from vitest (or globals enabled); modules imported in a setup file are not mocked because they are already cached.",
+   "quote": "In order to hoist `vi.mock`, Vitest statically analyzes your files. It indicates that `vi` that was not directly imported from the `vitest` package (for example, from some utility file) cannot be used. … Vitest will not mock modules that were imported inside a [setup file](/config/setupfiles) because they are cached by the time a test file is running.",
+   "loc": {
+    "heading": "vi.mock",
+    "lines": [
+     49,
+     51
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S9",
+   "summary": "The factory runs once and its result is cached until vi.unmock or vi.doUnmock; it may be async and can get the original module.",
+   "quote": "Vitest calls factory only once and caches results for all subsequent imports until [`vi.unmock`](#vi-unmock) or [`vi.doUnmock`](#vi-dounmock) is called. … Unlike in `jest`, the factory can be asynchronous.",
+   "loc": {
+    "heading": "vi.mock",
+    "lines": [
+     54,
+     56
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S9",
+   "summary": "Because vi.mock moves to the top of the file, its factory cannot use variables defined outside it; vi.doMock (not hoisted, affects later imports only) or vi.hoisted variables declared before vi.mock are the alternatives.",
+   "quote": "This also means that you cannot use any variables inside the factory that are defined outside the factory. … If you need to use variables inside the factory, try [`vi.doMock`](#vi-domock). It works the same way but isn't hoisted. Beware that it only mocks subsequent imports. … You can also reference variables defined by `vi.hoisted` method if it was declared before `vi.mock`:",
+   "loc": {
+    "heading": "vi.mock",
+    "lines": [
+     100,
+     106
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S9",
+   "summary": "Mocking a module with a default export needs a default key in the factory result.",
+   "quote": "If you are mocking a module with default export, you will need to provide a `default` key within the returned factory function object.",
+   "loc": {
+    "heading": "vi.mock",
+    "lines": [
+     132,
+     132
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S9",
+   "summary": "Without a factory, vi.mock uses a __mocks__ file: in the root __mocks__ folder for package names, or next to the file for local modules.",
+   "quote": "If the factory is not provided, Vitest looks for a file with the same name in a `__mocks__` folder and uses it instead of the original module:",
+   "loc": {
+    "heading": "vi.mock",
+    "lines": [
+     146,
+     149
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S9",
+   "summary": "Modules are not automocked unless vi.mock is called; with neither factory nor __mocks__ file, Vitest auto-mocks all exports of the original module.",
+   "quote": "Beware that if you don't call `vi.mock`, modules **are not** mocked automatically. … If there is no `__mocks__` folder or a factory provided, Vitest will import the original module and auto-mock all its exports.",
+   "loc": {
+    "heading": "vi.mock",
+    "lines": [
+     191,
+     194
+    ]
+   }
+  },
+  {
+   "id": "F73",
+   "source": "S9",
+   "summary": "vi.fn creates a spy that records call arguments, returns and instances; with no function given it returns undefined.",
+   "quote": "Creates a spy on a function, but can also be initiated without one. Every time a function is invoked, it stores its call arguments, returns, and instances. … If no function is given, mock will return `undefined` when invoked.",
+   "loc": {
+    "heading": "vi.fn",
+    "lines": [
+     474,
+     475
+    ]
+   }
+  },
+  {
+   "id": "F74",
+   "source": "S9",
+   "summary": "vi.restoreAllMocks restores originals only for vi.spyOn spies, not automocks, and does not clear history or reset implementations.",
+   "quote": "This restores all original implementations on spies created with [`vi.spyOn`](#vi-spyon). … This method also does not affect mocks created during [automocking](/guide/mocking/modules#mocking-a-module). … `vi.restoreAllMocks` will not clear mock history or reset the mock implementation",
+   "loc": {
+    "heading": "vi.restoreAllMocks",
+    "lines": [
+     582,
+     589
+    ]
+   }
+  },
+  {
+   "id": "F75",
+   "source": "S9",
+   "summary": "vi.spyOn spies on an object method or getter/setter and returns a mock function.",
+   "quote": "Creates a spy on a method or getter/setter of an object similar to [`vi.fn()`](#vi-fn). It returns a [mock function](/api/mock).",
+   "loc": {
+    "heading": "vi.spyOn",
+    "lines": [
+     602,
+     602
+    ]
+   }
+  },
+  {
+   "id": "F76",
+   "source": "S9",
+   "summary": "vi.useFakeTimers wraps setTimeout, setInterval, their clears, setImmediate, clearImmediate and Date until vi.useRealTimers; mocking nextTick is not supported under --pool=forks but is under --pool=threads.",
+   "quote": "It will wrap all further calls to timers (such as `setTimeout`, `setInterval`, `clearTimeout`, `clearInterval`, `setImmediate`, `clearImmediate`, and `Date`) until [`vi.useRealTimers()`](#vi-userealtimers) is called. … Mocking `nextTick` is not supported when running Vitest inside `node:child_process` by using `--pool=forks`.",
+   "loc": {
+    "heading": "vi.useFakeTimers",
+    "lines": [
+     1221,
+     1223
+    ]
+   }
+  },
+  {
+   "id": "F77",
+   "source": "S9",
+   "summary": "Fake timers are based on @sinonjs/fake-timers; process.nextTick and queueMicrotask are not faked unless listed in toFake; toFake and toNotFake cannot be combined.",
+   "quote": "The implementation is based internally on [`@sinonjs/fake-timers`](https://github.com/sinonjs/fake-timers). … `vi.useFakeTimers()` does not automatically mock `process.nextTick` and `queueMicrotask`. … Note that `toFake` and `toNotFake` cannot be specified together.",
+   "loc": {
+    "heading": "vi.useFakeTimers",
+    "lines": [
+     1227,
+     1234
+    ]
+   }
+  },
+  {
+   "id": "F78",
+   "source": "S9",
+   "summary": "vi.hoisted runs code before imports by converting static imports to dynamic ones with live bindings.",
+   "quote": "When running `vitest`, you can do this automatically by using `vi.hoisted` method. Under the hood, Vitest will convert static imports into dynamic ones with preserved live-bindings.",
+   "loc": {
+    "heading": "vi.hoisted {#vi-hoisted}",
+    "lines": [
+     1435,
+     1435
+    ]
+   }
+  },
+  {
+   "id": "F79",
+   "source": "S10",
+   "summary": "maxWorkers default: all available parallelism minus one when watch is off, half when watch is on, minimum 1 either way.",
+   "quote": "uses all available parallelism minus one core for the main thread (minimum 1) … uses half of all available parallelism (minimum 1)",
+   "loc": {
+    "heading": "maxWorkers",
+    "lines": [
+     12,
+     15
+    ]
+   }
+  },
+  {
+   "id": "F80",
+   "source": "S10",
+   "summary": "maxWorkers takes a number or a percentage string of available parallelism.",
+   "quote": "Defines the maximum concurrency for test workers. Accepts either a number or a percentage string.",
+   "loc": {
+    "heading": "maxWorkers",
+    "lines": [
+     17,
+     20
+    ]
+   }
+  },
+  {
+   "id": "F81",
+   "source": "S10",
+   "summary": "Available parallelism is read from os.availableParallelism.",
+   "quote": "Vitest uses [`os.availableParallelism`](https://nodejs.org/api/os.html#osavailableparallelism) to know the maximum amount of parallelism available.",
+   "loc": {
+    "heading": "maxWorkers",
+    "lines": [
+     64,
+     64
+    ]
+   }
+  },
+  {
+   "id": "F82",
+   "source": "S10",
+   "summary": "In Browser Mode each browser instance is a worker limited by maxWorkers; a headed browser or a provider without parallelism runs one file at a time.",
+   "quote": "In [Browser Mode](/guide/browser/), every browser instance (a [project](/guide/projects) with `browser.enabled`, or an entry in [`browser.instances`](/config/browser/instances)) is a worker, so at most `maxWorkers` instances run at the same time. … An instance runs a single test file at a time when the browser is not headless, or when the provider does not support parallelism.",
+   "loc": {
+    "heading": "Browser Mode",
+    "lines": [
+     68,
+     70
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "is vi.mock always hoisted?",
+   "facts": [
+    "F24",
+    "F66"
+   ],
+   "note": "mocking guide says always hoisted before imports; vi API adds the condition that it is not hoisted when the module runner is disabled"
+  },
+  {
+   "id": "X2",
+   "topic": "does Browser Mode default to the preview provider?",
+   "facts": [
+    "F39",
+    "F44",
+    "F40"
+   ],
+   "note": "same page says a provider must always be defined, yet also calls preview the default used when browser.provider is not set"
+  }
+ ]
+}

@@ -1,0 +1,1240 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    },
+    {
+      "heading": "## Related",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^perf]",
+      "url": "https://vite.dev/guide/performance",
+      "cache": "cache/61297ab8a004.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "tier B rule 2: the project's own docs site (vite.dev), claims are about Vite"
+    },
+    {
+      "ref": "[^trouble]",
+      "url": "https://vite.dev/guide/troubleshooting",
+      "cache": "cache/604ff8b1cde2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "tier B rule 2: the project's own docs site; its statement on Node.js require() behaviour (§6.10) is about Node.js, outside the scope"
+    },
+    {
+      "ref": "[^mig8]",
+      "url": "https://vite.dev/guide/migration",
+      "cache": "cache/b253417994f7.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "tier B rule 2: the project's own migration guide"
+    },
+    {
+      "ref": "[^mig7]",
+      "url": "https://v7.vite.dev/guide/migration",
+      "cache": "cache/b5249c2b264b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite (7.x docs)",
+      "rank_basis": "tier B rule 2: the project's own versioned docs"
+    },
+    {
+      "ref": "[^mig6]",
+      "url": "https://v6.vite.dev/guide/migration",
+      "cache": "cache/a43d30fb9d1f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite (6.x docs)",
+      "rank_basis": "tier B rule 2: the project's own versioned docs"
+    },
+    {
+      "ref": "[^releases]",
+      "url": "https://vite.dev/releases",
+      "cache": "cache/cdc230e2f655.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "tier B rule 2: the project's own release policy page"
+    },
+    {
+      "ref": "[^server]",
+      "url": "https://vite.dev/config/server-options",
+      "cache": "cache/ae9dd90908fc.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "tier B rule 2: the project's own config reference"
+    },
+    {
+      "ref": "[^pkg]",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/package.json",
+      "cache": "cache/ebb3fb4de06a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "tier B rule 2: the project's own repository, source at a tag"
+    },
+    {
+      "ref": "[^changelog]",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/CHANGELOG.md",
+      "cache": "cache/c3cabeafc5a9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "tier B rule 2: the project's own changelog at a tag"
+    },
+    {
+      "ref": "[^ann8]",
+      "url": "https://vite.dev/blog/announcing-vite8",
+      "cache": "cache/28d431e62c3b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "tier B rule 2: the project's own release announcement on vite.dev; for claims about Node.js (§6.10) the class rule gives Rank 4 (project blog)"
+    },
+    {
+      "ref": "[^ann7]",
+      "url": "https://vite.dev/blog/announcing-vite7",
+      "cache": "cache/bb3d1ce72bb8.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "tier B rule 2: the project's own release announcement; the Vitest-support claim (§5.5) is about Vitest, where the class rule gives Rank 4 (project blog), still allowed in role 5"
+    },
+    {
+      "ref": "[^rolldown7]",
+      "url": "https://v7.vite.dev/guide/rolldown",
+      "cache": "cache/ae101dbfddb9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite (7.x / rolldown-vite docs)",
+      "rank_basis": "tier B rule 2: the project's own versioned docs"
+    },
+    {
+      "ref": "[^issue22303]",
+      "url": "https://github.com/vitejs/vite/issues/22303",
+      "cache": "cache/99604327136c.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^disc22820]",
+      "url": "https://github.com/vitejs/vite/discussions/22820",
+      "cache": "cache/e84f6298f052.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^sveltekit]",
+      "url": "https://dev.to/rickcogley/migrating-8-sveltekit-sites-to-vite-8-in-a-day-what-we-learned-4le8",
+      "cache": "cache/239a813b7322.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: dev.to/ (reader comments from line 263 also Rank 6; no claim rests on them)"
+    },
+    {
+      "ref": "[^barrelcase]",
+      "url": "https://dev.to/thepassle/barrel-files-a-case-study-o5p",
+      "cache": "cache/0871e450cffe.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: dev.to/ (reader comments from line 169 also Rank 6; no claim rests on them)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 4,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 61,
+    "checked_roles_1_5": 61,
+    "claims_role_6": 19,
+    "checked_role_6": 19,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "Vite 8 uses Rolldown and Oxc based tools instead of esbuild and Rollup, and still accepts the old esbuild and optimizeDeps.esbuildOptions settings by converting them, but both are deprecated",
+      "source": "[^mig8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite still supports the esbuild option for backward compatibility by converting it to oxc automatically. esbuild is now deprecated and will be removed in the future",
+      "note": "esbuildOptions conversion and deprecation at line 199; Rolldown/Oxc line 181."
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "vite@8.4 gets regular patches, vite@7.3 and vite@8.3 important fixes and security patches, and vite@6.4 and vite@8.2 security patches only",
+      "source": "[^releases]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Regular patches are released for vite@8.4. Important fixes and security patches are backported to vite@7.3 and vite@8.3. Security patches are also backported to vite@6.4 and vite@8.2.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "performance issues can creep in as requirements grow; slow server starts, page loads, builds; dev server only transforms files as requested, which lets it start quickly",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Vite dev server only transforms files as requested by the browser, which allows it to start up quickly",
+      "note": "Opening paragraph lists the three slow cases."
+    },
+    {
+      "id": "C4",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Dev server transforms on request, can pre-transform files, can warm up chosen files (server.warmup) by transforming and caching in advance",
+      "source": "[^perf][^server]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Warm up files to transform and cache the results in advance.",
+      "note": "Pre-transform: perf line 242."
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The dev server caches pre-bundled dependencies hard and answers source files with fast 304 responses",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Vite dev server does hard caching of pre-bundled dependencies and implements fast 304 responses for source code.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "in Vite 8, Rolldown does the dependency optimization instead of esbuild",
+      "source": "[^mig8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Rolldown is now used for dependency optimization instead of esbuild.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "An update is either handled by Vite or a plugin, or the page fully reloads",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If HMR is not handled by Vite or a plugin, a full reload will happen as it's the only way to refresh the state.",
+      "note": "The circular-dependency case is covered in §3.4."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Vite 8 makes Vite the build tool, Rolldown the bundler and Oxc the compiler of one toolchain",
+      "source": "[^ann8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite becomes the entry point to an end-to-end toolchain with closely collaborating teams: the build tool (Vite), the bundler (Rolldown), and the compiler (Oxc).",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Supported ranges rule: Current Minor regular fixes; Previous Major (latest minor) and Previous Minor important fixes and security; Second-to-last Major and Minor security; older unsupported",
+      "source": "[^releases]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Previous Major (only for its latest minor) and Previous Minor receives important fixes and security patches.",
+      "note": "Lines 130-136 give all four rules."
+    },
+    {
+      "id": "C10",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Import relationships known only after transform; waterfall main.js -> BigComponent.vue -> big-utils.js -> large-data.json even with pre-transformation; server.warmup readies big-utils.js; --open/server.open warms entry or URL",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This causes an internal waterfall even with pre-transformation built-in.",
+      "note": "Warm-up line 250; --open line 275."
+    },
+    {
+      "id": "C11",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A barrel file re-exports other files' APIs; importing one API makes every file be fetched and transformed (may hold the API or side effects), so initial load fetches more files",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "all the files in that barrel file need to be fetched and transformed as they may contain the slash API and may also contain side-effects that run on initialization",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Optimizer hash from lock contents, dependency patches, Vite config options affecting node-module bundling; re-bundles after npm override; npm link does not invalidate",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite won't invalidate the dependencies when you use a feature like npm link.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Unhandled HMR means full reload; handled within a circular dependency also reloads to recover execution order",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If HMR is handled but it is within a circular dependency, a full reload will also happen to recover the execution order.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Vite 8 converts optimizeDeps.esbuildOptions to rolldownOptions and esbuild to oxc automatically; readable in configResolved as config.optimizeDeps.rolldownOptions and config.oxc",
+      "source": "[^mig8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can get the options set by the compatibility layer from the configResolved hook",
+      "note": "Code samples log config.optimizeDeps.rolldownOptions and config.oxc."
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "CJS default import is module.exports when importer .mjs/.mts, closest package.json type module, or importee __esModule not true; otherwise module.exports.default",
+      "source": "[^mig8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If it matches one of the following conditions, the default import is the module.exports value of the importee CJS module. Otherwise, the default import is the module.exports.default value",
+      "note": "Three conditions at lines 403-407 match."
+    },
+    {
+      "id": "C16",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "import './Component' for Component.jsx: checks ./Component, .mjs, .js, .mts, .ts, finds .jsx on the 6th check",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "As shown, a total of 6 filesystem checks is required to resolve an import path.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "vite --debug transform log 28.72ms /@vite/client, 62.95ms BigComponent.vue, 102.54ms big-utils.js; config lists the two source files under server.warmup.clientFiles",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "vite:transform 62.95ms /src/components/BigComponent.vue +1ms vite:transform 102.54ms /src/utils/big-utils.js +1ms",
+      "note": "Config block lines 262-271 matches."
+    },
+    {
+      "id": "C18",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "vite --profile --open (or vite build --profile), press p then q, upload vite-profile.cpuprofile (or <name>.cpuprofile) to speedscope.app via BROWSE",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Node.js inspector will generate vite-profile.cpuprofile in the root folder. You can pass --profile <name> (or --profile=<name>) to write <name>.cpuprofile instead.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "rolldown-vite users read only NRV sections and replace \"vite\": \"npm:rolldown-vite@7.2.2\" with \"vite\": \"^8.0.0\"",
+      "source": "[^mig8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you are migrating from rolldown-vite, the technical preview release for Rolldown integrated Vite for v6 & v7, only the sections with NRV in the title are applicable.",
+      "note": "Diff at lines 190-194."
+    },
+    {
+      "id": "C20",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "During preview and beta of rolldown-vite: Linear 46s to 6s, Ramp 57%, Mercedes-Benz.io up to 38%, Beehiiv 64%",
+      "source": "[^ann8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Linear: Production build times dropped from 46s to 6s Ramp: 57% build time reduction Mercedes-Benz.io: Up to 38% build time reduction Beehiiv: 64% build time reduction",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Support table: 8.4 regular; 7.3, 8.3 important+security; 6.4, 8.2 security; older unsupported, users should upgrade",
+      "source": "[^releases]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All versions before these are no longer supported. Users should upgrade to receive updates.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "8.4.4 on 2026-12-15, 8.0.0 on 2026-03-12, 7.0.0 on 2025-06-24, 6.0.0 on 2024-11-26",
+      "source": "[^changelog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[8.4.4](...) (2026-12-15) ... [8.0.0](...) (2026-03-12) ... [7.0.0](...) (2025-06-24) ... [6.0.0](...) (2024-11-26)",
+      "note": "Headings at lines 5, 1135, 1855, 2512."
+    },
+    {
+      "id": "C23",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "8.4.4 package engines node ^20.19.0 || >=22.12.0, same floor Vite 7 set when it dropped Node.js 18",
+      "source": "[^pkg][^mig7]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"node\": \"^20.19.0 || >=22.12.0\" | Vite no longer supports Node.js 18, which reached its EOL. Node.js 20.19+ / 22.12+ is now required.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Deprecated-in-minor keeps working with type or logged warning, removed in next major, listed in Migration Guide; TS definitions may change between minors; semver range locking minor",
+      "source": "[^releases]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Deprecated features will continue to work with a type or logged warning. They will be removed in the next major release after entering deprecated status.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Experimental features may change between minors, users must pin; pre-releases: do not use in production, always pin exact versions",
+      "source": "[^releases]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These features may change between Minors, so users must pin their Vite version when they rely on them.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "the guide recommends a dev-only browser profile without extensions, or incognito mode, and asks you to check that Disable Cache is not enabled",
+      "source": "[^perf]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "We recommend creating a dev-only profile without extensions, or switch to incognito mode, while using Vite's dev server in these cases.",
+      "note": "The recommendation is conditioned on 'these cases' (extensions interfering with requests in large apps, especially with dev tools); the claim states it unconditionally."
+    },
+    {
+      "id": "C27",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "buildStart, config, configResolved should not run long operations because startup awaits them; --debug plugin-transform or vite-plugin-inspect show transform time as a rough estimate",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The buildStart, config, and configResolved hooks should not run long and extensive operations. These hooks are awaited during dev server startup",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "explicit import paths usually better; narrowed resolve.extensions must still work for node_modules; this.resolve only when needed; TS moduleResolution bundler + allowImportingTsExtensions; avoid barrels if possible",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If possible, you should avoid barrel files and import the individual APIs directly, e.g. import { slash } from './utils/slash.js'.",
+      "note": "All parts at lines 217-238."
+    },
+    {
+      "id": "C29",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Warm up only frequently used files to not overload startup; clientFiles and ssrFiles accept file paths or tinyglobby patterns relative to root",
+      "source": "[^server]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "They accept an array of file paths or tinyglobby patterns relative to the root. Make sure to only add files that are frequently used to not overload the Vite dev server on startup.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "use CSS instead of Sass, Less or Stylus when possible; import SVGs as strings or URLs instead of UI framework components",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Don't transform SVGs into UI framework components (React, Vue, etc.). Import them as strings or URLs instead.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Cannot find module 'C:\\foo\\bar&baz...': & in path does not work with npm on Windows; switch package manager or remove &",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The path to your project folder may include &, which doesn't work with npm on Windows (npm/cmd-shim#45).",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ERR_REQUIRE_ESM for config: ESM-only package imported by require; page recommends converting config to ESM via type module or .mjs/.mts",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we still recommend converting your config to ESM by either: adding \"type\": \"module\" to the nearest package.json renaming vite.config.js/vite.config.ts to vite.config.mjs/vite.config.mts",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Requests stall forever (Linux): fd and inotify limits; raise ulimit -Sn 10000 and the three sysctl values, restart browser",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you are using Linux, file descriptor limits and inotify limits may be causing the issue.",
+      "note": "Values match lines 62-73. The Cause column reads as the documented likely cause."
+    },
+    {
+      "id": "C34",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ENOSPC: watcher limit around 8,192-10,000 by default; raise max_user_watches, server.watch.ignored, or usePolling (more CPU)",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Linux has a default limit of around 8,192-10,000 file watchers.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Network requests stop loading: self-signed cert makes Chrome ignore caching directives; use a trusted certificate",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When using a self-signed SSL certificate, Chrome ignores all caching directives and reloads the content. Vite relies on these caching directives.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "431: Node.js limits header size to mitigate CVE-2018-12121; reduce header (delete long cookie) or --max-http-header-size",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is because Node.js limits request header size to mitigate CVE-2018-12121.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Dev Container / VS Code port forwarding: no IPv6 support; set server.host to 127.0.0.1",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is because the port forwarding feature in VS Code does not support IPv6.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "EISDIR watch error: file system without file system events (VirtualBox shared folder); enable usePolling, high CPU",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To solve this, you can enable server.watch.usePolling. Note that usePolling leads to high CPU utilization.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Change detected but HMR not working: import with different letter case; fix the case",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You may be importing a file with a different case.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "WSL2: edits by Windows applications not reported; edit with WSL2 apps and move project off Windows FS (recommended), or usePolling at high CPU",
+      "source": "[^trouble][^server]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When running Vite on WSL2, file system watching does not work when a file is edited by Windows applications (non-WSL2 process).",
+      "note": "Recommendations at server-options lines 436-442."
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Full reload instead of HMR: unhandled, or handled in circular dependency; break the loop; vite --debug hmr logs the path",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To solve this, try breaking the loop. You can run vite --debug hmr to log the circular dependency path if a file change triggered it.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "CORS error opening built HTML via file://; access over http, most easily npx vite preview",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You will need to access the file with http protocol. The easiest way to achieve this is to run npx vite preview.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ENOENT / Module not found in build: developed case-insensitive, built case-sensitive; correct imports' case",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this often occurs when your project was developed on a case-insensitive filesystem (Windows / macOS) but built on a case-sensitive one (Linux).",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Failed to fetch dynamically imported module: version skew, poor network, extensions; fixes ... against extensions, rename chunks with build.rolldownOptions.output.chunkFileNames",
+      "source": "[^trouble]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "It might be possible to work around by selecting a different chunk name by build.rolldownOptions.output.chunkFileNames",
+      "note": "The page hedges the chunk-renaming workaround ('might be possible'); the Fix cell presents it as a fix. The page's own extension advice is also to try disabling extensions. Other causes and fixes match lines 201-229."
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Outdated deps after npm link: hash unchanged; vite --force on next start; page recommends overrides",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you'll need to force re-optimization on the next server start by using vite --force. We recommend using overrides instead",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Module fs externalized: no Node polyfills; avoid Node modules in browser code or polyfill by hand; report library",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is because Vite does not automatically polyfill Node.js modules.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "With statements / Cannot create property errors: sloppy-mode code, ESM always strict; patch dependencies with patch-package, yarn patch, pnpm patch",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If these codes are used inside dependencies, you could use patch-package (or yarn patch or pnpm patch) for an escape hatch.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Element type is invalid / foo is not a function: default import returns module.exports where module.exports.default expected",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The default import returns the module.exports object for CJS modules, while you may expect it to return the module.exports.default value.",
+      "note": "Conditions deferred to §3.6 (mig8)."
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Vite 6 project applies 6→7 guide first; default build.target moves Chrome 107→111, Edge 107→111, Firefox 104→114, Safari 16.0→16.4",
+      "source": "[^mig8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Chrome 107 → 111 Edge 107 → 111 Firefox 104 → 114 Safari 16.0 → 16.4",
+      "note": "Order: line 569."
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "esbuildOptions and esbuild deprecated; esbuild plugins partial; esbuild.supported unsupported; banner/footer to custom transform plugin; no native decorator lowering, Babel or SWC workaround",
+      "source": "[^mig8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The esbuild.supported option is not supported by Oxc.",
+      "note": "Plugins partial support line 223; decorators lines 283-287."
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "esbuild optional; transformWithEsbuild needs esbuild devDependency; Oxc Minifier; esbuild.drop → minify.compress.drop*; Lightning CSS default, build.cssMinify: 'esbuild' switches back, CSS might grow slightly",
+      "source": "[^mig8]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "You can use the build.cssMinify: 'esbuild' option to switch back to esbuild. Note that you need to install esbuild as a devDependency.",
+      "note": "The claim drops the condition that switching CSS minification back requires esbuild installed as a devDependency (esbuild is now optional). Other parts match."
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "CJS change may break code; legacy.inconsistentCjsInterop restores temporarily; format sniffing gone; externalized require stays require; import.meta.url becomes undefined in UMD and IIFE",
+      "source": "[^mig8]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "import.meta.url is no longer polyfilled in UMD / IIFE output formats. It will be replaced with undefined by default.",
+      "note": "The page limits the undefined replacement to 'by default' and gives a define + output.intro way back; the claim drops the qualifier. Other parts match lines 429-451."
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "build/worker.rollupOptions → rolldownOptions (deprecated names); commonjsOptions no-op; watch.chokidar → watch.watcher; object manualChunks removed, function form deprecated, codeSplitting",
+      "source": "[^mig8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The object form output.manualChunks option is not supported anymore. The function form output.manualChunks is deprecated. Rolldown has the more flexible codeSplitting option.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "build() throws BundleError with .errors; moduleType: 'js' may be needed; URL to import.meta.hot.accept unsupported; system/amd and ES5 via plugin-legacy unsupported; multiple versions of a browser in build.target errors",
+      "source": "[^mig8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Passing the same browser with multiple versions of it to build.target option now errors",
+      "note": "Other parts at lines 469, 486, 521, 545, 551-553."
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Vite 8 about 15 MB larger (10 MB lightningcss now normal dependency, 5 MB Rolldown binary); plugin-react v5 still works with Vite 8",
+      "source": "[^ann8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that v5 still works with Vite 8, so you can upgrade the plugin after upgrading Vite.",
+      "note": "Sizes at lines 210-214."
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Node 18 dropped, 20.19+/22.12+ required; target Chrome 87→107, Edge 88→107, Firefox 78→104, Safari 14.0→16.0; 'modules' replaced by 'baseline-widely-available'",
+      "source": "[^mig7]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In Vite 5, the default target was named 'modules', but this is no longer available. Instead, a new default target 'baseline-widely-available' is introduced.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Sass legacy API, splitVendorChunkPlugin, hook-level enforce/transform, legacy.proxySsrExternalModules removed; optimizeDeps.entries always globs; middlewares before configureServer, remove cors headers",
+      "source": "[^mig7]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that if you don't expect a certain route to apply the server.cors / preview.cors option, make sure to remove the related headers from the response.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Vite 7.0 is supported from Vitest 3.2",
+      "source": "[^ann7]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For Vitest users, Vite 7.0 is supported from Vitest 3.2.",
+      "note": "A claim about Vitest: outside the Vite scope, ann7 falls to Rank 4 (project blog) by class, still allowed in role 5."
+    },
+    {
+      "id": "C59",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Only users setting resolve.conditions / ssr.resolve.conditions / externalConditions affected; custom value must include no-longer-internal conditions, e.g. ['custom', ...defaultClientConditions]",
+      "source": "[^mig6]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you previously specified ['custom'] for resolve.conditions, you need to specify ['custom', ...defaultClientConditions] instead.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "json.stringify / namedExports and 'auto'; Sass modern by default; library-mode CSS file named after \"name\" in package.json (cssFileName: 'style' keeps style.css); PostCSS TS needs tsx or jiti, YAML yaml",
+      "source": "[^mig6]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "the default file name now uses \"name\" in package.json similar to the JS output files. If build.lib.fileName is set with a string, the value will also be used for the CSS output file name.",
+      "note": "The claim drops the exception: when build.lib.fileName is a string, the CSS file takes that name, not the package name. Other parts match."
+    },
+    {
+      "id": "C61",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "cssMinify on for SSR; terser min 5.16.0; strictRequires true; range/incremental braces gone; fs.cachedChecks removed; SSR-only module update no longer full-reloads client",
+      "source": "[^mig6]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Updates to an SSR-only module no longer triggers a full page reload in the client.",
+      "note": "Others at lines 246-274."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Vite 8 uses Rolldown and Oxc instead of esbuild and Rollup, build.rollupOptions only a deprecated name for build.rolldownOptions",
+      "source": "[^mig8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "build.rollupOptions: renamed to build.rolldownOptions",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In #22820 one reply claims builder: 'rollup'; others state no flag, env var or rollupOptions brings Rollup back; options are Vite 7 or fixing the break",
+      "source": "[^disc22820]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There's no flag, env var, or build command that swaps Rollup back in.",
+      "note": "builder: 'rollup' reply at line 464; Rank 6 loser labelled correctly against mig8."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "For larger or more complex projects the Vite team recommends first switching to rolldown-vite on Vite 7, then upgrading",
+      "source": "[^ann8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For larger or more complex projects, we recommend the gradual migration path: first switch from vite to the rolldown-vite package on Vite 7 to isolate any Rolldown-specific issues",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "One reply proposes \"vite7\": \"npm:vite@^7.1.0\" and vite7 build while dev stays on Vite 8",
+      "source": "[^disc22820]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Then run your production build through the v7 binary while keeping v8 for day-to-day dev",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A later reply says this is technically possible only if the two are isolated, and the two configurations should not be treated as interchangeable",
+      "source": "[^disc22820]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Using Vite 8 for development and a separate Vite 7 installation for production is technically possible if you isolate them ... but I would not treat the two configurations as interchangeable.",
+      "note": "'if' becomes 'only if' (a sufficient condition written as a necessary one), and the replier's personal 'I would not' becomes a general 'should not'."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Eight-site migration found the layer handles an empty drop array differently from Vite 7's esbuild; author passes undefined instead of [] outside production",
+      "source": "[^sveltekit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you pass an empty array [] for drop in non-production mode, change it to undefined — the compat layer doesn't handle empty arrays the same way Vite 7's esbuild did.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "CJS default-import change broke two projects at runtime; found only by build-and-smoke-test; types stay correct; don't ship inconsistentCjsInterop",
+      "source": "[^sveltekit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "But finding these required a full build-and-smoke-test cycle. Type checking won't catch this; the types are correct",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the announcement's '10-30x' is a benchmark of Rolldown against Rollup, while its company reports are 38-64% shorter builds, or 46s to 6s for Linear",
+      "source": "[^ann8]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Vite 8 ships with Rolldown as its single, unified, Rust-based bundler, delivering up to 10-30x faster builds while maintaining full plugin compatibility.",
+      "note": "The benchmark reading holds at line 134, but the announcement's opening also presents 10-30x as Vite 8 build speed. The doc lays the 'mix' only on the reader."
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Eight-site builds dropped mostly 10-15%; gains in bundling phase; PLUGIN_TIMINGS showed one plugin at 71%; plugin-dominated builds improve less",
+      "source": "[^sveltekit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "That's mostly 10-15%, with a couple dropping 40-50%. One caveat: Vite 8 gains are in the bundling phase of the build",
+      "note": "71% at line 192."
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Case study: unbundled scenarios incl. local development get no tree shaking; removing one library's barrels: 179 modules down to 45",
+      "source": "[^barrelcase]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These are all scenarios and examples of cases where we typically don't (or can't) bundle code, and we don't benefit from treeshaking.",
+      "note": "179 to 45 at line 157, after untangling MSW's module graph."
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "#22303 (Vite 8.0.9): lazy import reaching unseen subpath re-runs optimizer, 504, dynamic import fails; optimizeDeps.include workaround error-prone; #14284 --force race listed",
+      "source": "[^issue22303]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Today the workaround is to manually enumerate every subpath in optimizeDeps.include. For libraries like react-aria-components that publish ~40 per-component subpaths, this is error-prone",
+      "note": "Issue status Open (line 193); vite 8.0.9 at line 291."
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Vite 7 replaced 'modules' with 'baseline-widely-available'; Vite 8 raised it to browsers all released about two and a half years ago",
+      "source": "[^mig7][^mig8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In other words, they were all released about two and a half years ago.",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "a reply in #22820 advises checking browser targets explicitly",
+      "source": "[^disc22820]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "build.target defaults have changed, worth double checking your browser targets explicitly",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Vite 8 guide names codeSplitting; Vite 7 Rolldown guide names advancedChunks; #22820 reply repeats advancedChunks for Vite 8",
+      "source": "[^mig8][^rolldown7][^disc22820]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Instead of it, Rolldown offers a more fine-grained setting via the advancedChunks option",
+      "note": "codeSplitting at mig8 line 463; discussion line 431."
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The troubleshooting page says that in Node.js <=22 ESM files cannot be loaded by require by default",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In Node.js <=22, ESM files cannot be loaded by require by default.",
+      "note": "Labelled Rank 1, but a statement about Node.js falls outside the Vite scope of this source (see violations)."
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The Vite 8 announcement says 20.19+ and 22.12+ ensure Node.js supports require(esm) without a flag",
+      "source": "[^ann8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These ranges ensure Node.js supports require(esm) without a flag, allowing Vite to be distributed as ESM only.",
+      "note": "Labelled Rank 1; for a Node.js fact the project blog is Rank 4 by class."
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Performance guide suggests trying 'the experimental support for LightningCSS'; 7→8 guide makes Lightning CSS the default CSS minifier and warns CSS might grow slightly",
+      "source": "[^perf][^mig8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Try out the experimental support for LightningCSS | Lightning CSS is now used for CSS minification by default.",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Troubleshooting page says default import returns module.exports for CJS; 7→8 guide gives the conditions",
+      "source": "[^trouble][^mig8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The default import returns the module.exports object for CJS modules",
+      "note": ""
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Vitest 3.x does not support Vite 8's Rolldown bundler; author recommends Vitest 4.x on Vite 7 first, as a separate step",
+      "source": "[^sveltekit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vitest 3.x does not support Vite 8's Rolldown bundler1. We'd recommend upgrading vitest to 4.x first on Vite 7",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Whether Vite 8 can build with Rollup (builder: 'rollup')",
+      "winner": "[^mig8] rank 1",
+      "loser": "[^disc22820] rank 6 (one reply)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.1)",
+      "ok": true
+    },
+    {
+      "topic": "manualChunks replacement in Vite 8: codeSplitting vs advancedChunks",
+      "winner": "[^mig8] rank 1 (Vite 8)",
+      "loser": "[^rolldown7] rank 1 for Vite 7 only; [^disc22820] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.9)",
+      "ok": true
+    },
+    {
+      "topic": "Node.js require(esm) by default in 20.19+/22.12+",
+      "winner": "none: open conflict",
+      "loser": "[^trouble] vs [^ann8], both outside their Vite scope for a Node.js fact",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.10), marked open conflict",
+      "ok": true
+    },
+    {
+      "topic": "Running Vite 7 for the build under Vite 8 dev",
+      "winner": "none: open conflict between two Rank 6 replies",
+      "loser": "[^disc22820] rank 6 both sides",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.2), marked open conflict",
+      "ok": true
+    },
+    {
+      "topic": "Lightning CSS experimental (perf guide) vs default minifier (7→8 guide)",
+      "winner": "[^mig8] rank 1 for minification",
+      "loser": "[^perf] rank 1, a different job",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.11)",
+      "ok": true
+    },
+    {
+      "topic": "CJS default import unconditioned (troubleshooting) vs conditioned (7→8 guide)",
+      "winner": "[^mig8] rank 1 gives the rule (§3.6)",
+      "loser": "[^trouble] rank 1 read as symptom",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.12); §5.3 row points to §3.6",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C26 (§5.2 Browser): the guide recommends a profile without extensions or incognito 'in these cases' (extensions interfering); the claim drops the condition."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C44 (§5.3 Failed to fetch row): the page says renaming chunks via chunkFileNames 'might be possible' as a workaround; the Fix cell states it as a fix."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C51 (§5.4 esbuild and minifiers): build.cssMinify: 'esbuild' needs esbuild installed as a devDependency per [^mig8]; the condition is dropped."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C52 (§5.4 CJS and output): import.meta.url is replaced with undefined 'by default' in UMD/IIFE; the qualifier is dropped."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C60 (§5.6 JSON, Sass, library CSS): the library CSS file takes build.lib.fileName when that is a string; the claim says it is always named after package.json \"name\"."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C66 (§6.2): 'technically possible if you isolate them' written as 'only if'; 'I would not treat' written as 'should not be treated'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C69 (§6.5): the announcement's lead says Vite 8 delivers 'up to 10-30x faster builds'; the doc presents 10-30x only as a Rolldown-vs-Rollup benchmark."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "KB-17",
+      "evidence": "§6.10 labels both sides '(Rank 1)', but both statements are about Node.js behaviour, outside the Vite scope of [^trouble] and [^ann8]; the outcome (open conflict, unsettled) is still right."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "§4.3 is a procedure without a run's output and §4.5 repeats reported figures; no example is a first-hand run with inputs and outputs."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "§5.2 Browser bullet: add the condition, e.g. 'when browser extensions slow requests in a large app (especially with dev tools open), the guide recommends a dev-only profile without extensions, or incognito mode' [^perf]."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "§5.3 'Failed to fetch dynamically imported module' row, Fix cell: write 'against extensions, try disabling them; renaming chunks with build.rolldownOptions.output.chunkFileNames might work around it' [^trouble]."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "§5.4 esbuild and minifiers bullet: after 'build.cssMinify: 'esbuild' switches back' add 'with esbuild installed as a devDependency' [^mig8]."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "§5.4 CJS and output bullet: write 'import.meta.url is replaced with undefined by default in UMD and IIFE output (define with build.rolldownOptions.output.intro restores it)' [^mig8]."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "§5.6 JSON/Sass bullet: write 'the library-mode CSS file is named after \"name\" in package.json by default, or after build.lib.fileName when that is a string' [^mig6]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "§6.2: replace 'technically possible only if the two are isolated' with 'technically possible if the two are isolated', and 'should not be treated' with 'the replier would not treat ... as interchangeable' [^disc22820]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "§6.5: note that the announcement's opening itself says Vite 8 delivers 'up to 10-30x faster builds', while its benchmark section measures Rolldown against Rollup [^ann8]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "§6.10: drop the '(Rank 1)' labels or say that both are Vite pages speaking about Node.js, so neither is authoritative for Node.js; keep the open-conflict mark."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: add one real run (for example a `vite --debug transform` log or a resolve trace from a lab project, with version and date) so §4 holds a first-hand input/output example."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

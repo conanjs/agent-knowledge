@@ -69,6 +69,11 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: research/threejs/research-plan.md section 10 lists the proposed Rank 1 rules (threejs.org docs and manual, mrdoob/three.js source, Khronos glTF registry, gltf-transform.dev, pmndrs R3F/postprocessing/drei, three-types); V decides which to add to source-ranks.json
 - from: 2026-12-16
 - closed: 2026-12-19
+### T-216 Vite KB: add source-rank rules for Vite and Vitest sites
+- status: done
+- next: V decides: vite.dev/, github.com/vitejs/ and raw.githubusercontent.com/vitejs/ (issues and pulls stay 6), rolldown.rs/, v6/v7.vite.dev/guide/, vitest.dev/, github.com/vitest-dev/vitest/ -> Rank 1; voidzero.dev/posts/, offsec.com/blog/, mercedes-benz.io/blog/ -> Rank 4; the judges ranked these by hand in research/vite/*/verdicts/
+- from: 2026-12-16
+- closed: 2026-12-19 · rank rules committed in de7fd1a
 
 ### T-215 Validator: stripFences misses indented code fences
 - status: done

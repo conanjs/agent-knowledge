@@ -1,0 +1,1165 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3,
+      "note": "Envelope; its two ✅ claims summarize §3 (config then env loading) and §4.2/§5.3/§6.1 (VITE_ exposure, NODE_ENV vs mode), so they take the strictest role among those (3/5, ranks 1-4)."
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works (### 3.1-3.4)",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples (### 4.1-4.7)",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants (### 5.1-5.5)",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions (### 6.1-6.3)",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cfg]",
+      "url": "https://vite.dev/config/",
+      "cache": "cache/dc64724ef2e3.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "Step 2 rule 2: the project's own docs site (footer: 'VoidZero Inc. and Vite contributors'), claims are about Vite."
+    },
+    {
+      "ref": "[^shared]",
+      "url": "https://vite.dev/config/shared-options",
+      "cache": "cache/76e2d731f324.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "Step 2 rule 2: Vite's own docs site, claims are about Vite."
+    },
+    {
+      "ref": "[^env]",
+      "url": "https://vite.dev/guide/env-and-mode",
+      "cache": "cache/3fc0892e0f58.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "Step 2 rule 2: Vite's own docs site, claims are about Vite."
+    },
+    {
+      "ref": "[^feat]",
+      "url": "https://vite.dev/guide/features",
+      "cache": "cache/917215d85816.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "Step 2 rule 2: Vite's own docs site, claims are about Vite."
+    },
+    {
+      "ref": "[^deploy]",
+      "url": "https://vite.dev/guide/static-deploy",
+      "cache": "cache/161520fd7e42.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "Step 2 rule 2: Vite's own docs site, claim is about Vite's base option."
+    },
+    {
+      "ref": "[^trouble]",
+      "url": "https://vite.dev/guide/troubleshooting",
+      "cache": "cache/604ff8b1cde2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "Step 2 rule 2: Vite's own docs site, claims are about Vite."
+    },
+    {
+      "ref": "[^api]",
+      "url": "https://raw.githubusercontent.com/vitejs/vite/v8.4.4/docs/guide/api-javascript.md",
+      "cache": "cache/ee6908f7dc3a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "Step 2 rule 2: docs source in the project's own repository at tag v8.4.4."
+    },
+    {
+      "ref": "[^configts]",
+      "url": "https://raw.githubusercontent.com/vitejs/vite/v8.4.4/packages/vite/src/node/config.ts",
+      "cache": "cache/cd8af33bbf8c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "Step 2 rule 2: source code in the project's own repository at tag v8.4.4."
+    },
+    {
+      "ref": "[^envts]",
+      "url": "https://raw.githubusercontent.com/vitejs/vite/v8.4.4/packages/vite/src/node/env.ts",
+      "cache": "cache/60c16024ffe9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "Step 2 rule 2: source code in the project's own repository at tag v8.4.4."
+    },
+    {
+      "ref": "[^consts]",
+      "url": "https://raw.githubusercontent.com/vitejs/vite/v8.4.4/packages/vite/src/node/constants.ts",
+      "cache": "cache/8867e898b445.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "Step 2 rule 2: source code in the project's own repository at tag v8.4.4."
+    },
+    {
+      "ref": "[^tpl]",
+      "url": "https://raw.githubusercontent.com/vitejs/vite/v8.4.4/packages/create-vite/template-vue-ts/package.json",
+      "cache": "cache/4466cabdf0cd.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite / create-vite",
+      "rank_basis": "Step 2 rule 2: create-vite template file in the project's own repository at tag v8.4.4."
+    },
+    {
+      "ref": "[^i14372]",
+      "url": "https://github.com/vitejs/vite/issues/14372",
+      "cache": "cache/938f7ef2c309.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^i21592]",
+      "url": "https://github.com/vitejs/vite/issues/21592",
+      "cache": "cache/ae9f79b5ec80.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^gist]",
+      "url": "https://gist.github.com/NickTomlin/0c824179c26e81735986759562596f68",
+      "cache": "cache/20e0685c565a.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: gist.github.com/"
+    },
+    {
+      "ref": "[^devto]",
+      "url": "https://dev.to/r9v/the-two-reacts-bug-when-packages-arent-singletons-492h",
+      "cache": "cache/93133279c762.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: dev.to/ (reader comments from line 141 are also Rank 6; the cited passage, lines 82-116, is in the article)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 4,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 57,
+    "checked_roles_1_5": 57,
+    "claims_role_6": 23,
+    "checked_role_6": 23,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Vite resolves the config first and loads the .env* files only afterwards, so their variables are not in process.env while vite.config.* runs",
+      "source": "[^cfg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite deliberately defers loading any .env* files until after the user config has been resolved ... are not automatically injected into process.env while your vite.config.* is running.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Only variables whose name starts with VITE_ (the default envPrefix) reach client code, always as strings, and the mode and NODE_ENV are two different concepts",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite exposes env variables under the import.meta.env object as strings automatically. Variables prefixed with VITE_ will be exposed in client-side source code after Vite bundling.",
+      "note": "Page also: 'If you want to customize the env variables prefix, see the envPrefix option' (VITE_ is the default) and 'NODE_ENV ... and modes are two different concepts'."
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Vite deliberately defers loading .env* files until after the user config has been resolved, because which files to load depends on root, envDir and the final mode",
+      "source": "[^cfg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "because the set of files to load depends on config options like root and envDir, and also on the final mode.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The values that reach the app are not read at run time: import.meta.env constants are defined as globals during dev and statically replaced at build time",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These constants are defined as global variables during dev and statically replaced at build time to make tree-shaking effective.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "defineConfig is a type helper that accepts a UserConfig object or a function that receives a ConfigEnv object; ConfigEnv is { command: 'build' | 'serve', mode: string, isSsrBuild?: boolean, isPreview?: boolean }",
+      "source": "[^configts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Type helper to make it easier to use vite.config.ts accepts a direct {@link UserConfig} object, or a function that returns it. The function receives a {@link ConfigEnv} object.",
+      "note": "ConfigEnv interface at lines 162-171 matches exactly."
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "InlineConfig extends UserConfig with configFile (false disables auto-resolving); ResolvedConfig has the same properties as UserConfig, most resolved and non-undefined; command is serve in dev and preview, build in build",
+      "source": "[^api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The `command` value is `serve` in dev and preview, and `build` in build.",
+      "note": "Lines 78-84 give the InlineConfig/configFile and ResolvedConfig wording."
+    },
+    {
+      "id": "C7",
+      "section": "### 3.1 Before the config file",
+      "role": 3,
+      "claim": "resolveConfig takes defaultMode/defaultNodeEnv = 'development'; if NODE_ENV is unset Vite asks Vite Task (getEnv), else sets defaultNodeEnv before loading the config because @vue/compiler-* rely on it; isSsrBuild true only when command is build and build.ssr is set",
+      "source": "[^configts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "some dependencies e.g. @vue/compiler-* relies on NODE_ENV for getting // production-specific behavior, so set it early on ... isSsrBuild: command === 'build' && !!config.build?.ssr,",
+      "note": "Lines 1488-1529."
+    },
+    {
+      "id": "C8",
+      "section": "### 3.2 Finding and loading the config file",
+      "role": 3,
+      "claim": "--config path resolved relative to cwd; otherwise DEFAULT_CONFIG_FILES tried in order in the inline root (or cwd), first existing file taken, no file config when none exists",
+      "source": "[^cfg][^configts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "explicit config path is always resolved from cwd ... implicit config file loaded from inline root (if present) // otherwise from cwd",
+      "note": "cfg: '--config CLI option (resolved relative to cwd)'; configts returns null when no file is found and resolveConfig continues."
+    },
+    {
+      "id": "C9",
+      "section": "### 3.2 Finding and loading the config file",
+      "role": 3,
+      "claim": "The order is vite.config.js, .mjs, .ts, .cjs, .mts, .cts",
+      "source": "[^consts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "'vite.config.js', 'vite.config.mjs', 'vite.config.ts', 'vite.config.cjs', 'vite.config.mts', 'vite.config.cts',",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "### 3.2 Finding and loading the config file",
+      "role": 3,
+      "claim": "Any configLoader other than bundle, runner or native throws, and runner logs a warning that it will be removed in Vite 9",
+      "source": "[^configts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The `runner` config loader is deprecated and will be removed in Vite 9. Use `bundle` or `native` instead.",
+      "note": "Unsupported values throw at lines 2443-2450."
+    },
+    {
+      "id": "C11",
+      "section": "### 3.2 Finding and loading the config file",
+      "role": 3,
+      "claim": "bundle (the default): Vite uses Rolldown to bundle the config into a temporary file, written with an inline source map to node_modules/.vite-temp, and loads it",
+      "source": "[^cfg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite generates an inline source map and writes the bundled config to node_modules/.vite-temp before loading it.",
+      "note": "Line 143: 'By default, Vite uses Rolldown to bundle the config into a temporary file and load it.'"
+    },
+    {
+      "id": "C12",
+      "section": "### 3.2 Finding and loading the config file",
+      "role": 3,
+      "claim": "native imports the config directly (fresh import, or import() with ?t= timestamp); deprecated runner loads it through runnerImport",
+      "source": "[^configts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const module = await import( pathToFileURL(resolvedPath).href + '?t=' + Date.now() )",
+      "note": "freshImport first, runnerImportConfigFile uses runnerImport (lines 2518-2547)."
+    },
+    {
+      "id": "C13",
+      "section": "### 3.2 Finding and loading the config file",
+      "role": 3,
+      "claim": "A function export is called with ConfigEnv and awaited; a non-object throws 'config must export or return an object.'; the file's config is passed to mergeConfig as defaults with the inline config as overrides",
+      "source": "[^configts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "throw new Error(`config must export or return an object.`) ... config = mergeConfig(loadResult.config, config)",
+      "note": "First-argument-as-defaults also shown in the same file at line 1694 ('merge ssr into environments.ssr.config as defaults')."
+    },
+    {
+      "id": "C14",
+      "section": "### 3.3 Mode and env files",
+      "role": 3,
+      "claim": "Inline/--mode wins, then config file mode, then default; envDir resolved against root, root when unset, false stays false",
+      "source": "[^configts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "mode = inlineConfig.mode || config.mode || mode ... ? normalizePath(path.resolve(resolvedRoot, config.envDir)) : resolvedRoot",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "### 3.3 Mode and env files",
+      "role": 3,
+      "claim": "With envDir not false the files are .env, .env.local, .env.<mode>, .env.<mode>.local inside envDir; with false, no file is read",
+      "source": "[^envts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (envDir !== false) { return [ /** default file */ `.env`, /** local file */ `.env.local`, ... } return []",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "### 3.3 Mode and env files",
+      "role": 3,
+      "claim": "A mode-specific file takes precedence over a generic one, and variables defined only in .env or .env.local stay available",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Variables declared in mode-specific files will take precedence over those in generic files, but variables defined only in .env or .env.local will still be available",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "### 3.3 Mode and env files",
+      "role": 3,
+      "claim": "Each file that exists as a regular file or FIFO is parsed with parseEnv from node:util; a NODE_ENV in a file is stored as process.env.VITE_USER_NODE_ENV when that is unset",
+      "source": "[^envts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (parsed.NODE_ENV && process.env.VITE_USER_NODE_ENV === undefined) { process.env.VITE_USER_NODE_ENV = parsed.NODE_ENV",
+      "note": "isFile/isFIFO check and parseEnv at lines 59-63."
+    },
+    {
+      "id": "C18",
+      "section": "### 3.3 Mode and env files",
+      "role": 3,
+      "claim": "Values expanded with dotenv-expand against a copy of process.env; only prefixed keys kept; prefixed variables already in process.env copied in last so they win",
+      "source": "[^envts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "make a copy of `process.env` so that `dotenv-expand` doesn't re-assign the expanded values to the global `process.env`.",
+      "note": "Prefix filter at 87-92; process.env loop is the last step (102-106). The Vite Task getEnvs step in between is omitted but not contradicted."
+    },
+    {
+      "id": "C19",
+      "section": "### 3.3 Mode and env files",
+      "role": 3,
+      "claim": "If NODE_ENV was not set in the process, NODE_ENV=development from a file sets NODE_ENV to development; any other value only logs a warning",
+      "source": "[^configts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (!isNodeEnvSet && userNodeEnv) { if (userNodeEnv === 'development') { process.env.NODE_ENV = 'development' } else {",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "### 3.4 Base and cache",
+      "role": 3,
+      "claim": "base '' or './' becomes '/' in dev and SSR builds, './' in client builds; unset cacheDir: nearest package.json dir's node_modules/.vite, else root/node_modules/.vite if node_modules exists, else root/.vite",
+      "source": "[^configts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "pkgDir may be an ancestor directory (findNearestPackageData walks up).",
+      "note": "Lines 1882-1909 implement both rules as described."
+    },
+    {
+      "id": "C21",
+      "section": "### 4.1",
+      "role": 4,
+      "claim": "Staging build with vite build --mode staging and .env.staging; MODE is 'staging'; the guide's NODE_ENV/mode table for four commands",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "vite build --mode development | \"production\" | \"development\" |",
+      "note": "All four rows and '--mode staging | \"staging\"' match lines 349-375."
+    },
+    {
+      "id": "C22",
+      "section": "### 4.2",
+      "role": 4,
+      "claim": "VITE_SOME_KEY=123 logs \"123\", DB_PASSWORD logs undefined",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "console.log(import.meta.env.VITE_SOME_KEY) // \"123\" console.log(import.meta.env.DB_PASSWORD) // undefined",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "### 4.3",
+      "role": 4,
+      "claim": "Expansion results test / test$foo / test123; a literal $ must be escaped with \\",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you want to use $ inside your environment value, you have to escape it with \\.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "### 4.4",
+      "role": 4,
+      "claim": "loadEnv(mode, process.cwd(), '') loads all variables regardless of VITE_ and feeds a define constant and server.port with a 5173 fallback",
+      "source": "[^cfg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Set the third parameter to '' to load all env regardless of the // `VITE_` prefix.",
+      "note": "Code example lines 245-329 matches."
+    },
+    {
+      "id": "C25",
+      "section": "### 4.5",
+      "role": 4,
+      "claim": "Augmenting ImportMetaEnv in src/vite-env.d.ts gives IntelliSense for custom VITE_ variables; strictImportMetaEnv in ViteTypeOptions disallows unknown keys",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By adding this line, you can make the type of ImportMetaEnv strict // to disallow unknown keys.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "### 4.5",
+      "role": 4,
+      "claim": "Client types come from vite/client in compilerOptions.types or a /// <reference types=\"vite/client\" /> line in a .d.ts",
+      "source": "[^feat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can add vite/client to compilerOptions.types inside tsconfig.json",
+      "note": "Triple-slash alternative at lines 303-310."
+    },
+    {
+      "id": "C27",
+      "section": "### 4.6",
+      "role": 4,
+      "claim": "The vue-ts starter at v8.4.4 has build script vue-tsc -b && vite build",
+      "source": "[^tpl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"build\": \"vue-tsc -b && vite build\",",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "### 4.7",
+      "role": 4,
+      "claim": "Project site at <USERNAME>.github.io/<REPO>/ sets base '/<REPO>/'; user site or custom domain uses '/' or leaves base out",
+      "source": "[^deploy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you are deploying to https://<USERNAME>.github.io/<REPO>/ ... then set base to '/<REPO>/'.",
+      "note": "Line 224 covers '/' or removing base."
+    },
+    {
+      "id": "C29",
+      "section": "### 5.1 Shared options",
+      "role": 5,
+      "claim": "root: string, default process.cwd(), the project root where index.html is; may be absolute",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Project root directory (where index.html is located). Can be an absolute path, or a path relative to the current working directory.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "### 5.1 Shared options",
+      "role": 5,
+      "claim": "base: string, default /; valid values are absolute URL pathname, full URL (origin unused in dev), or '' / ./ for embedded deployment",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Valid values include: Absolute URL pathname, e.g. /foo/ ... Full URL ... Empty string or ./ (for embedded deployment)",
+      "note": "Page says 'include'; the exhaustive reading is backed by the same cell's [^configts] warning 'The value can only be an absolute URL, \"./\", or an empty string.'"
+    },
+    {
+      "id": "C31",
+      "section": "### 5.1 Shared options",
+      "role": 5,
+      "claim": "A base starting with . other than ./ makes Vite warn and use /; a non-URL value not starting with / logs a warning",
+      "source": "[^configts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "(!) invalid \"base\" option ... return '/' ... (!) \"base\" option should start with a slash.",
+      "note": "resolveBaseUrl is only reached when base is not '' or './'."
+    },
+    {
+      "id": "C32",
+      "section": "### 5.1 Shared options",
+      "role": 5,
+      "claim": "mode default development for serve, production for build; config overrides default, --mode overrides config",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Specifying this in config will override the default mode for both serve and build. This value can also be overridden via the command line --mode option.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "### 5.1 Shared options",
+      "role": 5,
+      "claim": "input type and default role for build.rolldownOptions.input, build.lib.entry, build.ssr (if true), optimizeDeps.entries",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This works as the default value for build.rolldownOptions.input, build.lib.entry, build.ssr (if true), and optimizeDeps.entries when those are not set explicitly.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "### 5.1 Shared options",
+      "role": 5,
+      "claim": "publicDir string|false, default public; served at / in dev, copied as-is to outDir root in build; false disables",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Files in this directory are served at / during dev and copied to the root of outDir during build, and are always served or copied as-is without transform.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "### 5.1 Shared options",
+      "role": 5,
+      "claim": "cacheDir string, default node_modules/.vite, absolute or relative to root; --force or deleting regenerates",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can use --force flag or manually delete the directory to regenerate the cache files.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "### 5.1 Shared options",
+      "role": 5,
+      "claim": "logLevel 'info'|'warn'|'error'|'silent', default 'info'",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Type: 'info' | 'warn' | 'error' | 'silent' Adjust console output verbosity. Default is 'info'.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "### 5.1 Shared options",
+      "role": 5,
+      "claim": "envDir string|false, default root; absolute or relative to root; false disables .env loading",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Can be an absolute path, or a path relative to the project root. false will disable the .env file loading.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "### 5.1 Shared options",
+      "role": 5,
+      "claim": "envPrefix string|string[], default VITE_; should not be '' which exposes all; Vite throws on ''",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "envPrefix should not be set as '', which will expose all your env variables ... Vite will throw an error when detecting ''.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "### 5.1 Shared options",
+      "role": 5,
+      "claim": "define via Oxc: value must be a string with a JSON-serializable value or single identifier; non-strings JSON.stringify'd; TS users should declare in vite-env.d.ts",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "value expressions must be a string that contains a JSON-serializable value ... or a single identifier. For non-string values, Vite will automatically convert it to a string with JSON.stringify.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "### 5.1 Shared options",
+      "role": 5,
+      "claim": "tsconfig: path to one TS config, relative resolved from root; unset, closest matching tsconfig per file; setting it discouraged",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Setting this option is discouraged because it overrides Vite's per-file tsconfig discovery",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "### 5.1 Shared options",
+      "role": 5,
+      "claim": "configLoader 'bundle'|'runner'|'native', default bundle; runner deprecated; CLI --configLoader native uses the native runtime",
+      "source": "[^configts][^cfg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "`runner` is deprecated and will be removed in the next major version. * * @default 'bundle'",
+      "note": "cfg: 'you can specify --configLoader native to use the environment's native runtime to load the config file.'"
+    },
+    {
+      "id": "C42",
+      "section": "### 5.2 resolve.*",
+      "role": 5,
+      "claim": "resolve.alias object or array of {find, replacement}; first rules apply first; RegExp find allows $1",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The order of the entries is important, in that the first defined rules are applied first.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "### 5.2 resolve.*",
+      "role": 5,
+      "claim": "resolve.dedupe string[]; forces listed deps to the same copy, from project root",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "force Vite to always resolve listed dependencies to the same copy (from project root).",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "### 5.2 resolve.*",
+      "role": 5,
+      "claim": "resolve.conditions default and development|production replacement rule",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is replaced with production when process.env.NODE_ENV === 'production' and development otherwise.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "### 5.2 resolve.*",
+      "role": 5,
+      "claim": "resolve.mainFields default, lower precedence than exports",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Default: ['browser', 'module', 'jsnext:main', 'jsnext'] (defaultClientMainFields)",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "### 5.2 resolve.*",
+      "role": 5,
+      "claim": "resolve.extensions default; omitting extensions for custom import types not recommended",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note it is NOT recommended to omit extensions for custom import types (e.g. .vue)",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "### 5.2 resolve.*",
+      "role": 5,
+      "claim": "resolve.preserveSymlinks false; true makes file identity the original path",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "determine file identity by the original file path (i.e. the path without following symlinks) instead of the real file path",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "### 5.2 resolve.*",
+      "role": 5,
+      "claim": "resolve.tsconfigPaths false; true uses tsconfig paths only for files matched by files/include, never in .less",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "paths only applies to a file matched by a tsconfig.json through its files or include. ... resolve.tsconfigPaths does not apply inside .less files.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "### 5.3 import.meta.env built-ins",
+      "role": 5,
+      "claim": "MODE, BASE_URL from base, PROD true with NODE_ENV='production', DEV always opposite, SSR whether in server",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "import.meta.env.DEV: {boolean} whether the app is running in development (always the opposite of import.meta.env.PROD)",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "### 5.4 TypeScript compiler options",
+      "role": 5,
+      "claim": "Closest matching parent tsconfig per file; Vite config wins; target ignored (oxc.target esnext, build.target wins); useDefineForClassFields default; emitDecoratorMetadata partial; list of other options",
+      "source": "[^feat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When the options are set in both the Vite config and the tsconfig.json, the value in the Vite config takes precedence.",
+      "note": "Lines 214-284 cover every part as written."
+    },
+    {
+      "id": "C51",
+      "section": "### 5.5 Rules",
+      "role": 5,
+      "claim": "You must set isolatedModules: true ...; and use import type / export type to avoid type-only imports being incorrectly bundled",
+      "source": "[^feat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You must set \"isolatedModules\": true in your tsconfig.json under compilerOptions, so that TS will warn you against the features that do not work with isolated transpilation.",
+      "note": "Page also has 'Should be set to true' (line 224) but states MUST at line 228; the import-type clause is an unhedged imperative on the page ('Use the Type-Only Imports and Export syntax')."
+    },
+    {
+      "id": "C52",
+      "section": "### 5.5 Rules",
+      "role": 5,
+      "claim": "When aliasing to file system paths, always use absolute paths",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When aliasing to file system paths, always use absolute paths. Relative alias values will be used as-is and will not be resolved into file system paths.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "### 5.5 Rules",
+      "role": 5,
+      "claim": "VITE_* variables should not contain sensitive information",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "VITE_* variables should not contain sensitive information such as API keys. The values of these variables are bundled into your source code at build time.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "### 5.5 Rules",
+      "role": 5,
+      "claim": "You should add *.local to .gitignore; restart the server after changing a .env file",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You should add *.local to your .gitignore to avoid them being checked into git.",
+      "note": "Line 233: '.env files are loaded at the start of Vite. Restart the server after making changes.'"
+    },
+    {
+      "id": "C55",
+      "section": "### 5.5 Rules",
+      "role": 5,
+      "claim": "Make sure vite-env.d.ts has no import statements, or the augmentation does not work",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the ImportMetaEnv augmentation does not work, make sure you do not have any import statements in vite-env.d.ts.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "### 5.5 Rules",
+      "role": 5,
+      "claim": "Compare isSsrBuild and isPreview explicitly against true and false (recommended); some tools pass undefined",
+      "source": "[^cfg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Some tools that load the Vite config may not support these flags and will pass undefined instead. Hence, it's recommended to use explicit comparison against true and false.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "### 5.5 Rules",
+      "role": 5,
+      "claim": "'local' cannot be a mode name: loadEnv throws",
+      "source": "[^envts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"local\" cannot be used as a mode name because it conflicts with the .local postfix for .env files.",
+      "note": ""
+    },
+    {
+      "id": "R1",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "A 2026 issue reported the docs' older wording read as if VITE_ prevented variables from appearing on the client, when 'the exact opposite is true'",
+      "source": "[^i21592]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it's as though VITE_ will prevent env variables appearing on the client. Of course, the exact opposite is true",
+      "note": "Opened Feb 8, 2026. Rank 6 in role 6: allowed."
+    },
+    {
+      "id": "R2",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "VITE_ variables are exposed in client-side code after bundling, values bundled at build time; consider a backend server or serverless/edge functions",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For production deployments, consider a backend server or serverless/edge functions to properly secure secrets.",
+      "note": ""
+    },
+    {
+      "id": "R3",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "envPrefix '' would expose all and Vite throws; use define to expose one unprefixed variable",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you would like to expose an unprefixed variable, you can use define to expose it:",
+      "note": ""
+    },
+    {
+      "id": "R4",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": ".env* variables are not injected into process.env while the config runs; use loadEnv when they must influence the config",
+      "source": "[^cfg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can load them manually using the exported loadEnv helper.",
+      "note": ""
+    },
+    {
+      "id": "R5",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "vite build --mode development sets mode development but NODE_ENV stays production, so PROD true and DEV false",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "NODE_ENV=production | true | false |",
+      "note": "Combined with the row 'vite build --mode development | \"production\" | \"development\"'."
+    },
+    {
+      "id": "R6",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Set NODE_ENV=development as well, on the command line or in the .env file of a different mode (.env.testing)",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "run a development build by using a different mode and .env file configuration: .env.testing NODE_ENV=development",
+      "note": ""
+    },
+    {
+      "id": "R7",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Any other NODE_ENV value from a file only logs that it is not supported, because NODE_ENV=production could break HMR for Vue; the warning says to set process.env.NODE_ENV in the Vite config",
+      "source": "[^configts]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "if (!isNodeEnvSet && userNodeEnv) { ... // NODE_ENV=production is not supported as it could break HMR in dev for frameworks like Vue",
+      "note": "The warning is logged only when NODE_ENV was not already set in the process (isNodeEnvSet false); the claim drops that condition. When the command sets NODE_ENV, the file value is ignored silently."
+    },
+    {
+      "id": "R8",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Vite only transpiles .ts and does not type-check; tsc --noEmit for builds, tsc --noEmit --watch or vite-plugin-checker in dev",
+      "source": "[^feat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite only performs transpilation on .ts files and does NOT perform type checking. It assumes type checking is taken care of by your IDE and build process.",
+      "note": ""
+    },
+    {
+      "id": "R9",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "resolve.tsconfigPaths: true tells Vite to use paths; performance cost; discouraged by the TypeScript team",
+      "source": "[^feat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that this feature has a performance cost and is discouraged by the TypeScript team",
+      "note": ""
+    },
+    {
+      "id": "R10",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Remap with resolve.alias or package.json imports/exports, preferred over pointing tsconfig at a file only for paths",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "prefer resolve.alias or the imports and exports fields in package.json instead of selecting a tsconfig solely for compilerOptions.paths.",
+      "note": ""
+    },
+    {
+      "id": "R11",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Relative alias values are used as-is; always use absolute paths",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Relative alias values will be used as-is and will not be resolved into file system paths.",
+      "note": ""
+    },
+    {
+      "id": "R12",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "2023 report: destructured define of import.meta.env.FRAME_SOURCE worked in dev but kept extra quotes in prod; fixed by reading the full path with ?? \"foo\"",
+      "source": "[^gist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This worked fine in development, but failed in prod. FRAME_SOURCE had become \"'./src/frame.html'\" instead of \"./src/frame.html\" (extra quotes).",
+      "note": "Gist dated April 22, 2023. Rank 6 in role 6: allowed; doc flags it as not re-checked on Vite 8."
+    },
+    {
+      "id": "R13",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "npm link with library's own react: bundler follows symlink to library's react, first render throws invalid hook call; check with npm ls / pnpm why / yarn why; fix with resolve.dedupe ['react','react-dom']",
+      "source": "[^devto]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "when the app's bundler follows the symlink it resolves the library's import React by walking up from the file's real location on disk, straight into the library's own copy.",
+      "note": "Article text lines 82-116, above the comments line 141. Rank 6 in role 6: allowed."
+    },
+    {
+      "id": "R14",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "npm link does not invalidate optimized deps; start once with vite --force; docs recommend overrides",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite won't invalidate the dependencies when you use a feature like npm link. ... force re-optimization on the next server start by using vite --force. We recommend using overrides instead",
+      "note": ""
+    },
+    {
+      "id": "R15",
+      "section": "### 6.2 Other pitfalls and edge cases",
+      "role": 6,
+      "claim": "CJS config requiring ESM-only package fails with ERR_REQUIRE_ESM on Node <=22 by default; may work with --experimental-require-module or Node >22; convert config to ESM",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "While it may work using --experimental-require-module, or Node.js >22, or in other runtimes, we still recommend converting your config to ESM",
+      "note": ""
+    },
+    {
+      "id": "R16",
+      "section": "### 6.2 Other pitfalls and edge cases",
+      "role": 6,
+      "claim": "%NON_EXISTENT% left unreplaced in HTML vs undefined in JS; reverse-order expansion works but docs recommend not relying on it and may warn",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To avoid interop issues, it is recommended to avoid relying on this behavior. Vite may start emitting warnings for this behavior in the future.",
+      "note": ""
+    },
+    {
+      "id": "R17",
+      "section": "### 6.2 Other pitfalls and edge cases",
+      "role": 6,
+      "claim": "native loader runs the original file so breakpoints map to source; requires runtime supporting the syntax, e.g. Node.js 22.18+ for TS",
+      "source": "[^cfg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It requires a runtime that supports the syntax used by your config file, such as Node.js 22.18+ for TypeScript files.",
+      "note": ""
+    },
+    {
+      "id": "R18",
+      "section": "### 6.3 Where the docs and the source disagree",
+      "role": 6,
+      "claim": "The guide says Vite uses dotenv to load the files",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite uses dotenv to load additional environment variables from the following files in your environment directory:",
+      "note": "Records a docs-vs-source disagreement; source side matches env.ts (parseEnv, dotenv-expand)."
+    },
+    {
+      "id": "R19",
+      "section": "### 6.3 Where the docs and the source disagree",
+      "role": 6,
+      "claim": "The guide says NODE_ENV may be set in a .env.[mode] file so the mode controls it",
+      "source": "[^env]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If NODE_ENV is specified in a .env.[mode] file, the mode can be used to control its value.",
+      "note": ""
+    },
+    {
+      "id": "R20",
+      "section": "### 6.3 Where the docs and the source disagree",
+      "role": 6,
+      "claim": "A 2023 issue (Vite 4.4.9) reported a production build despite NODE_ENV=development in .env; a maintainer answered a different mode and its .env file are needed",
+      "source": "[^i14372]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You need a different mode and .env file. The example you showed is only a different env variable.",
+      "note": "Environment block shows 'vite: ^4.4.5 => 4.4.9'; answerer bluwy carries the 'Member' badge of the vitejs organization."
+    },
+    {
+      "id": "R21",
+      "section": "### 6.3 Where the docs and the source disagree",
+      "role": 6,
+      "claim": "The docs say the cacheDir default becomes .vite when no package.json is detected",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Default to .vite when no package.json is detected.",
+      "note": "configts doc comment (line 410) already reads 'neither a package.json nor a node_modules directory', consistent with the doc's arbitration."
+    },
+    {
+      "id": "R22",
+      "section": "### 6.3 Where the docs and the source disagree",
+      "role": 6,
+      "claim": "Shared Options says a relative root is relative to the current working directory",
+      "source": "[^shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Can be an absolute path, or a path relative to the current working directory.",
+      "note": ""
+    },
+    {
+      "id": "R23",
+      "section": "### 6.3 Where the docs and the source disagree",
+      "role": 6,
+      "claim": "The root doc comment in config.ts says relative to the location of the config file itself",
+      "source": "[^configts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Project root directory. Can be an absolute path, or a path relative from the location of the config file itself.",
+      "note": "Accurate quote of the comment, but the same file's code settles the conflict (see conflicts)."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": ".env parsing: dotenv (guide) vs node:util parseEnv + dotenv-expand (env.ts v8.4.4)",
+      "winner": "[^envts] rank 1 (running code at v8.4.4)",
+      "loser": "[^env] rank 1 (guide wording)",
+      "where_loser_is": "### 6.3 Where the docs and the source disagree",
+      "ok": true
+    },
+    {
+      "topic": "NODE_ENV set in a .env.[mode] file",
+      "winner": "[^configts] rank 1 (only development applied, else warning)",
+      "loser": "[^env] rank 1 (mode controls NODE_ENV)",
+      "where_loser_is": "### 6.3 Where the docs and the source disagree",
+      "ok": true
+    },
+    {
+      "topic": "cacheDir fallback when no package.json",
+      "winner": "[^configts] rank 1 (node_modules/.vite when node_modules exists)",
+      "loser": "[^shared] rank 1 ('.vite when no package.json')",
+      "where_loser_is": "### 6.3 Where the docs and the source disagree",
+      "ok": true
+    },
+    {
+      "topic": "--configLoader values (bundle/native in docs; runner also accepted in source)",
+      "winner": "[^configts] rank 1",
+      "loser": "[^cfg] rank 1 (incomplete, not contradictory)",
+      "where_loser_is": "### 6.3 Where the docs and the source disagree",
+      "ok": true
+    },
+    {
+      "topic": "What a relative root is resolved against: cwd (Shared Options) vs config file location (config.ts doc comment)",
+      "winner": "left as ⚖️ open conflict by the doc; the cached config.ts code settles it for cwd: 'let nonNormalizedResolvedRoot = config.root ? path.resolve(config.root) : process.cwd()' (lines 1660-1662), so [^shared] rank 1 is right",
+      "loser": "[^configts] doc comment rank 1",
+      "where_loser_is": "### 6.3 Where the docs and the source disagree",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "### 6.1 Misconceptions",
+      "rule": "grounding",
+      "evidence": "R7: 'Any other value only logs that it is not supported' drops the condition in config.ts lines 1865-1876 ('if (!isNodeEnvSet && userNodeEnv)'): the warning appears only when NODE_ENV was not set in the process."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "### 6.3 Where the docs and the source disagree",
+      "rule": "KB-17",
+      "evidence": "The relative-root conflict is left as '⚖️ open conflict' with 'Neither saved page settles it', but the cached config.ts code resolves root with path.resolve(config.root) (lines 1660-1662), i.e. against cwd, which settles it for v8.4.4 the same way the doc settles the other three docs-vs-source ties."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "Role 4 restates the docs' own examples (4.1 table, 4.6 template script, 4.7 base rule) rather than real runs with observed inputs and outputs; no probe backs any example. Role 6 has no decision table. Both lower diataxis_rigor to 4."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "### 6.1 Misconceptions",
+      "action": "In the '\"NODE_ENV=production in a .env file makes a production build\"' paragraph, change 'Any other value only logs that it is not supported' to 'When the process has no NODE_ENV, any other value only logs that it is not supported (if the command already set NODE_ENV, the file value is ignored without a warning)', citing [^configts] (config.ts lines 1865-1876, 'if (!isNodeEnvSet && userNodeEnv)')."
+    },
+    {
+      "section": "### 6.3 Where the docs and the source disagree",
+      "action": "Replace the '⚖️ open conflict — what a relative root is resolved against' bullet with an arbitrated one: the v8.4.4 code resolves root with 'config.root ? path.resolve(config.root) : process.cwd()' [^configts] (lines 1660-1662), so a relative root is resolved against the current working directory as Shared Options says [^shared]; the config.ts doc comment ('relative from the location of the config file itself') is the losing side. Then the §5.1 `root` row can state 'or a path relative to the current working directory ✅[^shared]'."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: add at least one real run (for example a probe that runs `vite build --mode staging` on a fixture with `.env.staging` and prints the built `import.meta.env.MODE` and `VITE_APP_TITLE`, with the Vite version), and add a decision table to §6 (define vs envPrefix variable vs loadEnv) to strengthen the Diátaxis roles."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -1,0 +1,1228 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 1
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^env-api]",
+      "url": "https://vite.dev/guide/api-environment",
+      "cache": "cache/bf627ac4ff16.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: Vite's own docs site (vite.dev, page navigation shows v8.4.2), claims are about Vite"
+    },
+    {
+      "ref": "[^env-frameworks]",
+      "url": "https://vite.dev/guide/api-environment-frameworks",
+      "cache": "cache/7c8e5c238942.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: Vite's own docs site"
+    },
+    {
+      "ref": "[^env-plugins]",
+      "url": "https://vite.dev/guide/api-environment-plugins",
+      "cache": "cache/3b79fb279312.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: Vite's own docs site"
+    },
+    {
+      "ref": "[^env-runtimes]",
+      "url": "https://vite.dev/guide/api-environment-runtimes",
+      "cache": "cache/398d5c09934b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: Vite's own docs site"
+    },
+    {
+      "ref": "[^env-runtimes-src]",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/docs/guide/api-environment-runtimes.md",
+      "cache": "cache/c5888f21bee1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: Vite's own repository at tag v8.4.4 (docs source)"
+    },
+    {
+      "ref": "[^src-runner-types]",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/module-runner/types.ts",
+      "cache": "cache/619ad6bed766.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: Vite's own source code at tag v8.4.4"
+    },
+    {
+      "ref": "[^src-server-runner]",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/node/ssr/runtime/serverModuleRunner.ts",
+      "cache": "cache/658219fba23c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: Vite's own source code at tag v8.4.4"
+    },
+    {
+      "ref": "[^ssr-guide]",
+      "url": "https://vite.dev/guide/ssr",
+      "cache": "cache/ba6dbfdd7590.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: Vite's own docs site"
+    },
+    {
+      "ref": "[^js-api]",
+      "url": "https://vite.dev/guide/api-javascript",
+      "cache": "cache/0436f2d0d4a9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: Vite's own docs site"
+    },
+    {
+      "ref": "[^ssr-options]",
+      "url": "https://vite.dev/config/ssr-options",
+      "cache": "cache/464175f97e57.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: Vite's own docs site"
+    },
+    {
+      "ref": "[^build-options]",
+      "url": "https://vite.dev/config/build-options",
+      "cache": "cache/7c70a12e43ed.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: Vite's own docs site"
+    },
+    {
+      "ref": "[^backend]",
+      "url": "https://vite.dev/guide/backend-integration",
+      "cache": "cache/816090bd4caa.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: Vite's own docs site"
+    },
+    {
+      "ref": "[^changes-ssr-runner]",
+      "url": "https://vite.dev/changes/ssr-using-modulerunner",
+      "cache": "cache/826e68029039.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: Vite's own docs site (breaking-changes section)"
+    },
+    {
+      "ref": "[^changes]",
+      "url": "https://vite.dev/changes/",
+      "cache": "cache/05b751cd93ff.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: Vite's own docs site (breaking-changes index)"
+    },
+    {
+      "ref": "[^plugin-react]",
+      "url": "https://github.com/vitejs/vite-plugin-react/blob/plugin-react@6.3.0/packages/plugin-react/README.md",
+      "cache": "cache/82c598e311d8.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "@vitejs/plugin-react",
+      "rank_basis": "rule 2: the plugin's own repository README at tag plugin-react@6.3.0; the cited claim is about this plugin"
+    },
+    {
+      "ref": "[^cf-envs]",
+      "url": "https://developers.cloudflare.com/workers/vite-plugin/reference/vite-environments/",
+      "cache": "cache/aad9d550773b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Cloudflare Vite plugin",
+      "rank_basis": "rule 2: Cloudflare's own docs for its Vite plugin; the cited claim (§4.5) is about that plugin. For claims about Vite itself it would fall to class rank 4 (vendor docs about another project)"
+    },
+    {
+      "ref": "[^cf-blog]",
+      "url": "https://blog.cloudflare.com/introducing-the-cloudflare-vite-plugin",
+      "cache": "cache/ace56dad9a8c.txt",
+      "tier": "A",
+      "rank": 4,
+      "rank_basis": "tier A: blog.cloudflare.com/"
+    },
+    {
+      "ref": "[^astro-pr]",
+      "url": "https://github.com/withastro/astro/pull/16757",
+      "cache": "cache/b5e3fcf36138.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/pull/"
+    },
+    {
+      "ref": "[^solid-pr]",
+      "url": "https://github.com/solidjs/solid-vite-plugin/pull/442",
+      "cache": "cache/d77a32a1ce9c.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/pull/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 53,
+    "checked_roles_1_5": 53,
+    "claims_role_6": 26,
+    "checked_role_6": 26,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "Vite 8 runs code for targets other than the browser through environments: on top of one shared HTTP server, middlewares, resolved config and plugin pipeline, the dev server holds a set of independent dev environments",
+      "source": "[^env-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "On top of the shared HTTP server, middlewares, resolved config, and plugins pipeline, the Vite dev server now has a set of independent dev environments.",
+      "note": "Page is the v8.4.2 docs."
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "Server code is loaded through a module runner, whose runner.import(url) is the modern replacement for server.ssrLoadModule",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is the modern replacement for server.ssrLoadModule, so frameworks can migrate to it to enable HMR for their SSR dev story.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "The Environment API is generally in the release candidate phase, and some specific APIs are still experimental",
+      "source": "[^env-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Environment API is generally in the release candidate phase. ... However, note that some specific APIs are still considered experimental.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Until Vite 5 there were two implicit environments (client, optionally ssr), and Vite 5 did not allow apps in more environments to be properly represented",
+      "source": "[^env-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Until Vite 5, there were two implicit Environments (client, and optionally ssr). ... Vite 5 didn't allow these environments to be properly represented.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Before the Environment API, the Vite dev server always ran server code in Node.js, even for apps deployed to Cloudflare Workers",
+      "source": "[^cf-blog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Previously, the Vite dev server would always run your server code in Node.js, even if you were deploying to Cloudflare Workers.",
+      "note": "Rank 4 allowed in role 1."
+    },
+    {
+      "id": "C6",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Vite 6 formalized environments; users and framework authors can create as many as needed; each dev environment matches production as closely as possible and is connected to a dev runtime",
+      "source": "[^env-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each of them is configured to match the production environment as closely as possible, and is connected to a dev runtime where the code is executed",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "For SPA/MPA no new environment APIs are exposed and Vite applies options to a client environment internally; RC phase, stability between majors, some APIs experimental, stabilization with potential breaking changes in a future major",
+      "source": "[^env-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We plan to stabilize these new APIs (with potential breaking changes) in a future major release once downstream projects have had time to experiment",
+      "note": "SPA/MPA part at line 183 of the cache also checked."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "In a typical SSR app, client runs in the browser and ssr runs in Node (or other server runtimes) to render pages before sending them",
+      "source": "[^env-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ssr: runs the app in node (or other server runtimes) which renders pages before sending them to the browser.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "client and ssr always present during dev; during build ssr only when explicitly configured (environments.ssr or build.ssr); the SSR environment need not be named ssr",
+      "source": "[^env-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the ssr environment is only present if it is explicitly configured (using environments.ssr or for backward compatibility build.ssr). An app doesn't need to use the ssr name",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Environments configured with the environments option; inherit top-level options unless documented; optimizeDeps only applies to client; top-level ssr property will be deprecated once stable",
+      "source": "[^env-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that the ssr top-level property is going to be deprecated once the Environment API is stable.",
+      "note": "Inheritance and optimizeDeps at cache line 231 also checked."
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Three communication levels: RunnableDevEnvironment, FetchableDevEnvironment, and a raw DevEnvironment set up manually",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the Environment API provides three kinds of communication levels.",
+      "note": "Raw DevEnvironment section at cache line 330 confirms manual setup."
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "RunnableDevEnvironment communicates arbitrary JS values (real, live exports); ssr and other non-client environments use it by default in dev; requires runner's runtime to be the Vite server's",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The implicit ssr environment and other non-client environments use a RunnableDevEnvironment by default during dev.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "FetchableDevEnvironment communicates only through serialized Request/Response over the Fetch API, suiting runtimes that cannot run Vite such as Cloudflare Workers",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a framework that wants to support a runtime that can't run Vite directly (e.g. Cloudflare Workers).",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Module runner instantiated in the target runtime from lightweight vite/module-runner; client runner is /@vite/client; ESModulesEvaluator uses new AsyncFunction; ModuleRunnerTransport via RPC or direct calls coupled with HotChannel",
+      "source": "[^env-runtimes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Transport object that communicates with the environment via an RPC or by directly calling the function.",
+      "note": "All parts found at cache lines 237, 276, 307, 509-511."
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Global hooks called a single time; per-environment hooks once per environment exposing this.environment; all Rolldown hooks per-environment",
+      "source": "[^env-plugins]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Per-environment hooks are called once for each environment, and expose the current environment through this.environment in their context. All Rolldown hooks are per-environment",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "In the app build, Vite creates a ViteBuilder instance, the build-time equivalent of a ViteDevServer",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite creates a ViteBuilder instance (the build-time equivalent of a ViteDevServer)",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "middlewareMode + appType custom disables Vite's HTML serving; vite.middlewares is a Connect instance and stays the same reference across restarts",
+      "source": "[^ssr-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "`vite.middlewares` is still going to be the same reference ... The following is valid even after restarts.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "transformIndexHtml(url, template) injects the Vite HMR client and applies plugin HTML transforms such as plugin-react preambles",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This injects the Vite HMR client, and also applies HTML transforms from Vite plugins, e.g. global preambles from @vitejs/plugin-react",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "runner.import fetches, transforms, evaluates and returns the instantiated module with full HMR; runner created lazily; enables source maps via process.setSourceMapsEnabled or Error.prepareStackTrace; render output replaces <!--ssr-outlet-->",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite enables source map support when the runner is created by calling process.setSourceMapsEnabled or by overriding Error.prepareStackTrace if it's not available.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "HMR runs for each environment in series in server.environments order, so hotUpdate is called multiple times",
+      "source": "[^env-plugins]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the HMR algorithm is run for each environment in series according to the order in server.environments, so the hotUpdate hook will be called multiple times.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Module runner decoupled from server unlike ssrLoadModule; without invoke, send and connect are required and Vite constructs invoke; HMR requires send and connect",
+      "source": "[^env-runtimes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When invoke method is not implemented, the send method and connect method is required to be implemented. Vite will construct the invoke internally.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "createServerModuleRunner is @experimental at v8.4.4; transport from hot channel, createNodeImportMeta, rolldownRuntime = isBundled unless overridden; HMR off when server.hmr or options.hmr false; sourcemap 'node' else prepareStackTrace",
+      "source": "[^src-server-runner]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (environment.config.server.hmr === false || options.hmr === false) { return false }",
+      "note": "Spread order (rolldownRuntime before ...options, transport/createImportMeta after) matches the claim."
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "vite build and --ssr build only client or ssr; builder set (even {}, as --app) builds the entire app, future default, in series by environments record order",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When the builder option is set (even to an empty object {}, which is what vite build --app does), vite build opts in to building the entire app instead.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "buildApp order pre/null, then builder.buildApp, then post; environment.isBuilt avoids double build; environment.manifest populated regardless of build.manifest",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The manifest is populated regardless of the build.manifest option, which only controls whether the manifest file is written to disk.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "By default a new ResolvedConfig per environment during build; opt in with builder.sharedConfigBuild: true and plugin sharedDuringBuild: true",
+      "source": "[^env-plugins]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we need to create a new ResolvedConfig per-environment by default. A project can opt-in into sharing the full config and plugins pipeline setting builder.sharedConfigBuild to true.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "SSR guide scripts, --ssr marks SSR build and should specify entry; production uses dist/client/index.html and import('./dist/server/entry-server.js'), dev server behind dev-only branches",
+      "source": "[^ssr-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note the --ssr flag which indicates this is an SSR build. It should also specify the SSR entry.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "--ssrManifest writes dist/client/.vite/ssr-manifest.json mapping module IDs to chunks/assets; frameworks must collect module IDs; preload directives or 103 Early Hints; import.meta.env.SSR statically replaced for tree-shaking",
+      "source": "[^ssr-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To leverage the manifest, frameworks need to provide a way to collect the module IDs of the components that were used during a server render call.",
+      "note": "'must' matches 'need to' within the manifest context."
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Dev: backend template loads /@vite/client and the entry as module scripts; for assets proxy to Vite or set server.origin",
+      "source": "[^backend]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Set server.origin so that generated asset URLs will be resolved using the back-end server URL instead of a relative path",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Manifest is Record<name, chunk> of ManifestChunk whose only required field is file; entry/dynamic entry keyed by src, non-entry by _ base name, worker chunks by _worker_ prefix",
+      "source": "[^backend]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Worker chunks: ... Their keys use the generated file name prefixed with _worker_.",
+      "note": "ManifestChunk interface: only `file` lacks `?`."
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Guide's tags for views/foo.js and views/bar.js; importedChunks is illustrative and not provided by Vite",
+      "source": "[^backend]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The importedChunks function is for illustration and isn't provided by Vite.",
+      "note": "Manifest excerpt and both tag lists match the saved page."
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Frameworks guide example, shortened; TypeScript may need a cast to RunnableDevEnvironment or an isRunnableDevEnvironment guard",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You might need to cast this to RunnableDevEnvironment in TypeScript or use isRunnableDevEnvironment to guard the access to the runner",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Worker-thread runner: parentPort transport (connect registers onMessage/onDisconnection, send posts), new ModuleRunner with createNodeImportMeta and ESModulesEvaluator; server registers environments.worker.dev.createEnvironment",
+      "source": "[^env-runtimes-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "connect({ onMessage, onDisconnection }) { parentPort.on('message', onMessage) parentPort.on('close', onDisconnection) }",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "HTTP-only runner implements only invoke with fetch, sets hmr: false because HMR requires transport.connect; server uses customEnvironment.hot.handleInvoke(payload)",
+      "source": "[^env-runtimes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "hmr: false, // disable HMR as HMR requires transport.connect",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Cloudflare plugin creates an environment named after the Worker with dashes to underscores (my_worker); with TanStack Start or React Router v8 assign to ssr via viteEnvironment.name, merging with framework SSR config",
+      "source": "[^cf-envs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Its name is derived from the Worker name, with any dashes replaced with underscores.",
+      "note": "In rank scope (Cloudflare Vite plugin). TanStack/React Router v8 text at cache lines 95-108."
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "createBuilder resolves config and returns ViteBuilder; buildApp builds every environment, equivalent of vite build --app; builder.build(environment) builds one",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Running builder.buildApp() is the programmatic equivalent of vite build --app.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ssr.external: string[] | true; default externalizes all but linked deps; true externalizes all; listed names take priority over ssr.noExternal",
+      "source": "[^ssr-options]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the explicitly listed dependencies (using string[] type) will always take priority if they're also listed in ssr.noExternal",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ssr.noExternal: listed deps bundled; `true` externalizes none except names listed in ssr.external; both true -> noExternal wins",
+      "source": "[^ssr-options]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "can take priority and still be externalized. If ssr.target: 'node' is set, Node.js built-ins will also be externalized by default.",
+      "note": "The row drops the page's second exception (Node.js built-ins are externalized by default with ssr.target 'node', which is the default target), and states 'can take priority' as a plain rule. Dropped condition, not a MUST-level modal."
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ssr.target default node; ssr.resolve.conditions defaults and scope; externalConditions default ['node','module-sync'] for SSR import of externalized direct deps",
+      "source": "[^ssr-options]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Default: ['module', 'node', 'development|production'] (defaultServerConditions) (['module', 'browser', 'development|production'] (defaultClientConditions) for ssr.target === 'webworker')",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "build.ssr, build.ssrManifest, build.ssrEmitAssets, build.minify types, defaults and behaviour",
+      "source": "[^build-options]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This option will be replaced by build.emitAssets once Environment API is stable.",
+      "note": "Types, defaults ('oxc' client, false SSR) and ssrManifest path all match."
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "createServer, build, preview signatures",
+      "source": "[^js-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "): Promise<RolldownOutput | RolldownOutput[] | RolldownWatcher>",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "resolveConfig and mergeConfig signatures; command serve in dev and preview; isRoot false when merging two build options",
+      "source": "[^js-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The command value is serve in dev and preview, and build in build.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "loadEnv signature and VITE_ default; searchForWorkspaceRoot signature, workspaces/lerna.json/pnpm-workspace.yaml, fallback to root",
+      "source": "[^js-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, only env variables prefixed with VITE_ are loaded, unless prefixes is changed.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "transformWithOxc / transformWithEsbuild (deprecated) / loadConfigFromFile signatures and returns",
+      "source": "[^js-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Deprecated: Use transformWithOxc instead.",
+      "note": "Same parameter list (code, filename, options?, inMap?); loadConfigFromFile loads with Rolldown."
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "transformIndexHtml and ssrLoadModule signatures; InlineConfig configFile false disables auto resolution; httpServer null in middleware mode",
+      "source": "[^js-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Native Node http server instance. Will be null in middleware mode.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ModuleRunnerOptions transport (required), sourcemapInterceptor, hmr types and defaults at v8.4.4",
+      "source": "[^src-runner-types]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Prefers `node` if `process.setSourceMapsEnabled` is available. Otherwise it will use `prepareStackTrace` by default",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "createImportMeta, evaluatedModules, rolldownRuntime types and defaults at v8.4.4",
+      "source": "[^src-runner-types]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "HMR is then driven by the runtime's module graph rather than by the server's. @default false",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "createServer and build in same process: set NODE_ENV or mode to development or spawn a child; WebSocket proxy needs parent server in middlewareMode; mergeConfig object form only, skips null/undefined",
+      "source": "[^js-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "set process.env.NODE_ENV or the mode of the two APIs to development. Otherwise, you can spawn a child process to run the APIs separately.",
+      "note": "'should be provided' kept as 'should'."
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "When setting ssr.resolve.externalConditions, run Node with the same --conditions values in dev and build",
+      "source": "[^ssr-options]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "make sure to run Node with --conditions flag with the same values in both dev and build to get a consistent behavior.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "dispatchFetch requires global Request in and Response out, otherwise TypeError",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the request must be an instance of the global Request class and the response must be the instance of the global Response class. Vite will throw a TypeError",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "HotChannel transports have server.fs restrictions; non-network transport can set skipFsCheck; on/off must implement vite:client:connect/disconnect; same HotChannelClient reference per connection",
+      "source": "[^env-runtimes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The HotChannelClient object passed to the event handler must have the same reference for the same connection.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "With HMR-capable environments you should add import.meta.hot.accept() in the server entry; otherwise changes invalidate the whole server module graph",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you should add import.meta.hot.accept() in your server entry file for optimal behavior. Without this, server file changes will invalidate the entire server module graph",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "With plugin-react behind a backend, add the React refresh preamble before the dev scripts since the plugin cannot modify the backend's HTML",
+      "source": "[^backend]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you'll also need to add this before the above scripts, since the plugin is not able to modify the HTML you are serving",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Production tag order recommended for performance; with experimental build.chunkImportMap inject importmap.json before module scripts and modulepreload links",
+      "source": "[^backend]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Make sure to inject the <script type=\"importmap\"> tag before any <script type=\"module\"> tags or <link rel=\"modulepreload\"> tags.",
+      "note": "'recommended' wording kept."
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "ssrLoadModule replaced by module runner; deprecation planned; only ssr environment and same process",
+      "source": "[^changes-ssr-runner]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The server.ssrLoadModule(url) only allows importing modules in the ssr environment and can only execute the modules in the same process as the Vite dev server.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Use moduleRunner.import, future.removeSsrLoadModule: 'warn'; ssrFixStacktrace/ssrRewriteStacktrace not needed unless sourcemapInterceptor false",
+      "source": "[^changes-ssr-runner]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The stack traces will be updated unless sourcemapInterceptor is set to false.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "vite build builds only client or ssr; standalone build cannot build arbitrary environments; use builder / --app / createBuilder",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "build still works as the simple entry point for the legacy client-only and ssr-only builds described above, but it cannot build arbitrary environments.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "ssr boolean was enough only with two environments; use this.environment and environment-scoped APIs such as environment.moduleGraph.getModuleByUrl(url)",
+      "source": "[^env-plugins]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "APIs that previously expected a ssr boolean are now scoped to the proper environment (for example environment.moduleGraph.getModuleByUrl(url)).",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "FetchableDevEnvironment class is an implementation detail that might change, so use createFetchableDevEnvironment/isFetchableDevEnvironment rather than the class",
+      "source": "[^env-frameworks]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "although the FetchableDevEnvironment is implemented as a class, it is considered an implementation detail by the Vite team and might change at any moment.",
+      "note": "The page states the class is an implementation detail and its example uses the factory and guard, but it does not itself advise avoiding the class; that advice is the doc's inference."
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Changes listed under Considering are often experimental APIs that Vite does not recommend switching to yet",
+      "source": "[^changes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These changes are being considered and are often experimental APIs ... We don't recommend switching to these APIs yet.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Rank 6 PR: with ssr.target webworker Vite gives SSR the client conditions; browser build of solid-js bundled, isServer false, renderToString threw; fix adds worker condition on Vite 6+",
+      "source": "[^solid-pr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "With ssr.target: 'webworker', Vite gives the SSR environment the client resolve conditions.",
+      "note": "Rank 6 in role 6: allowed; labelled as Rank 6 in the text."
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "On full-reload the runner re-executes affected modules and overrides the exports object; call import again or read evaluatedModules",
+      "source": "[^env-runtimes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Module Runner doesn't update exports object when this happens (it overrides it), you would need to run import or get the module from evaluatedModules again",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "SSR-only module updates do not reload the browser by default; frameworks usually handle it; low-level setups can add a reload plugin",
+      "source": "[^ssr-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, updating a module that is only imported by the SSR environment does not reload the page in the browser.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "SSR app without transformIndexHtml can import @vitejs/plugin-react/preamble, otherwise the can't-detect-preamble error",
+      "source": "[^plugin-react]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Uncaught Error: @vitejs/plugin-react can't detect preamble. Something is wrong.",
+      "note": "In rank scope (plugin-react)."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The SSR guide still uses vite.ssrLoadModule in its dev example",
+      "source": "[^ssr-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ssrLoadModule ('/src/entry-server.js')",
+      "note": "Dev example at cache lines 591-603."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Runtimes guide's ModuleRunnerOptions lists four fields while its own example passes createImportMeta",
+      "source": "[^env-runtimes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "createImportMeta: createNodeImportMeta, // if the module runner runs in Node.js",
+      "note": "Interface at cache lines 334-383 lists transport, sourcemapInterceptor, hmr, evaluatedModules."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Astro changelog: returning [] from hotUpdate left the runner cache stale; returning SSR-only modules fixes it",
+      "source": "[^astro-pr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The runner's evaluated module cache stayed stale, so subsequent requests continued returning old content.",
+      "note": "Changelog entry v6.3.5 at cache line 1794."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Astro commit: returning modules triggers heavy full reload clearing the cache, broke E2E; instead invalidate evaluatedModules, return [], send full-reload for workerd",
+      "source": "[^astro-pr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "triggers a heavy full-reload on the module runner that clears the entire evaluation cache. This caused E2E test failures",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Release-candidate banner: Vite will maintain stability between major releases",
+      "source": "[^env-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We'll maintain stability in the APIs between major releases to allow the ecosystem to experiment and build upon them.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Backward Compatibility section: \"We don't recommend switching to Environment API yet\"",
+      "source": "[^env-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We don't recommend switching to Environment API yet.",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Frameworks guide recommends FetchableDevEnvironment over RunnableDevEnvironment, limited set of runtimes",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we recommend to use the FetchableDevEnvironment instead of the RunnableDevEnvironment.",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "It is looking for feedback on the FetchableDevEnvironment proposal",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We are looking for feedback on the FetchableDevEnvironment proposal.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Runtimes guide signature import<T = any>(url: string): Promise<T>",
+      "source": "[^env-runtimes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "public async import<T = any>(url: string): Promise<T>",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Frameworks guide signature import(url: string): Promise<Record<string, any>>",
+      "source": "[^env-frameworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "public async import(url: string): Promise<Record<string, any>>",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Runtimes guide documents runInlinedModule's third parameter as id, the ID used to fetch the module",
+      "source": "[^env-runtimes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@param id ID that was used to fetch the module",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "v8.4.4 source declares module: Readonly<EvaluatedModuleNode>",
+      "source": "[^src-runner-types]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "module: Readonly<EvaluatedModuleNode>,",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "SSR guide: ssr.noExternal: true throws an error if any Node.js built-ins are imported",
+      "source": "[^ssr-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Throw an error if any Node.js built-ins are imported",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "SSR options: with ssr.target 'node', Node.js built-ins are also externalized by default",
+      "source": "[^ssr-options]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If ssr.target: 'node' is set, Node.js built-ins will also be externalized by default.",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "SSR guide: package entry resolution uses resolve.conditions for the SSR build by default",
+      "source": "[^ssr-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default package entry resolution will use the conditions set in resolve.conditions for the SSR build.",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Rank 6 PR: since Vite 6 top-level resolve.conditions no longer reaches SSR, reproduced on Vite 6 to 8 with the issue's config",
+      "source": "[^solid-pr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Reproduced on Vite 5 to 8 with no user conditions, and on Vite 6 to 8 with the config from the issue.",
+      "note": "Rank 6 in role 6, below the Rank 1 side."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Adopt the Environment API now (RC stability vs 'don't recommend switching yet')",
+      "winner": "none: [^env-api] rank 1 vs [^env-api] rank 1, left open",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.3, marked open conflict); §1 points to it",
+      "ok": true
+    },
+    {
+      "topic": "FetchableDevEnvironment recommended vs still a feedback-seeking proposal",
+      "winner": "none: [^env-frameworks] rank 1 both sides, left open",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.3)",
+      "ok": true
+    },
+    {
+      "topic": "runner.import return type",
+      "winner": "none: [^env-runtimes] rank 1 vs [^env-frameworks] rank 1, left open",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.3)",
+      "ok": true
+    },
+    {
+      "topic": "runInlinedModule third parameter (id vs module node)",
+      "winner": "none: [^env-runtimes] rank 1 vs [^src-runner-types] rank 1, left open",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.3)",
+      "ok": true
+    },
+    {
+      "topic": "ssr.noExternal: true and Node.js built-ins",
+      "winner": "none: [^ssr-guide] rank 1 vs [^ssr-options] rank 1, left open",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.3)",
+      "ok": true
+    },
+    {
+      "topic": "Whether top-level resolve.conditions reaches the SSR environment",
+      "winner": "[^ssr-guide] rank 1",
+      "loser": "[^solid-pr] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.3)",
+      "ok": true
+    },
+    {
+      "topic": "hotUpdate return value and the SSR runner cache",
+      "winner": "none: [^astro-pr] rank 6 vs [^astro-pr] rank 6, left open",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.2)",
+      "ok": true
+    },
+    {
+      "topic": "ModuleRunnerOptions field list (runtimes guide vs v8.4.4 source)",
+      "winner": "[^src-runner-types] rank 1 (source at tag), used in §5.3",
+      "loser": "[^env-runtimes] rank 1 (incomplete list)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.2)",
+      "ok": true
+    },
+    {
+      "topic": "SSR guide dev example uses ssrLoadModule vs changes page saying the module runner replaced it",
+      "winner": "[^changes-ssr-runner] rank 1 and [^env-frameworks] rank 1, used in §3.1",
+      "loser": "[^ssr-guide] rank 1 (older path)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.2)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C37 (§5.1 ssr.noExternal row): 'true externalizes none except names listed in ssr.external' drops the page's exception 'If ssr.target: 'node' is set, Node.js built-ins will also be externalized by default' and writes 'can take priority' as a plain rule."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C58 (§6.1): the advice to use createFetchableDevEnvironment/isFetchableDevEnvironment rather than the class is the doc's inference; the page only says the class is an implementation detail that might change."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 3. How it works",
+      "rule": "citation",
+      "evidence": "§3.5 'Setup.' bullet (build.manifest, server.cors.origin, vite/modulepreload-polyfill) carries no status mark and no citation, although [^backend] supports it."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "§4.2-§4.6 restate the guides' code samples or describe them in prose; only §4.1 shows a real input with its output. No example was run (harness.json has no probes)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In the §5.1 ssr.noExternal row, replace '`true` externalizes none except names listed in `ssr.external`' with '`true` externalizes no dependency, though names listed in `ssr.external` (string[]) can take priority and still be externalized, and with `ssr.target: 'node'` Node.js built-ins are also externalized by default' ✅[^ssr-options]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In §6.1 'A release-candidate API is a stable API', reword 'so use createFetchableDevEnvironment and isFetchableDevEnvironment, as the guide's example does, rather than the class' to 'the guide's own example uses `createFetchableDevEnvironment` and `isFetchableDevEnvironment` instead of the class' ✅[^env-frameworks], or mark the advice as the doc's inference."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "End the §3.5 'Setup.' bullet with ✅[^backend]; the backend-integration page shows `build.manifest: true` generating `.vite/manifest.json` in outDir, `server.cors.origin`, and the `vite/modulepreload-polyfill` import."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: add a run with its output for at least one of §4.2-§4.6 (for example the createBuilder build, showing the emitted files), or label those subsections as guide samples rather than runs."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 79,
+    "claims": 79,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

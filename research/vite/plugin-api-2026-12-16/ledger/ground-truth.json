@@ -1,0 +1,1001 @@
+{
+  "profile": "ground-truth",
+  "question": "The exact rules of the Vite 8 plugin API (Vite 8.x, latest 8.4.4, rolldown ~1.5.0): Rolldown hooks Vite calls in dev and those it never calls; every Vite-specific hook with signature, kind and timing; resolved plugin order and hook-level order/sequential; apply; hook filters and their versions and reason; virtual modules and the \\0 prefix; client-server communication and CustomEventMap; Rolldown/Rollup plugin compatibility on Vite 8.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vite.dev/guide/api-plugin",
+      "cache": "cache/f6054fc2a3c6.txt",
+      "fetched": "2026-12-16T08:26:47Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official docs, Plugin API page)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://rolldown.rs/apis/plugin-api/hook-filters",
+      "cache": "cache/a7300f526b2e.txt",
+      "fetched": "2026-12-16T08:38:29Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Rolldown official docs, facts about Rolldown hook filters)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://rolldown.rs/reference/TypeAlias.ObjectHook",
+      "cache": "cache/afe8083ee1ce.txt",
+      "fetched": "2026-12-16T08:38:29Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Rolldown official API reference, ObjectHook type)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/node/plugin.ts",
+      "cache": "cache/e40657b80b3c.txt",
+      "fetched": "2026-12-16T08:38:30Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vitejs/vite source at release tag v8.4.4)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/node/plugins/index.ts",
+      "cache": "cache/9268c65314cd.txt",
+      "fetched": "2026-12-16T08:38:30Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vitejs/vite source at release tag v8.4.4)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "In dev, the Vite dev server's plugin container calls Rolldown build hooks the way Rolldown does; the docs state all Rolldown hooks are per-environment.",
+      "quote": "During dev, the Vite dev server creates a plugin container that invokes Rolldown Build Hooks the same way Rolldown does it. All rolldown hooks are per-environment hooks.",
+      "loc": {
+        "heading": "Rolldown Hooks ​",
+        "lines": [
+          309,
+          311
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "options and buildStart are called once when the dev server starts.",
+      "quote": "The following hooks are called once on server start: options buildStart",
+      "loc": {
+        "heading": "Rolldown Hooks ​",
+        "lines": [
+          313,
+          317
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "resolveId, load and transform are called on each incoming module request, with an extended options parameter carrying Vite-specific properties.",
+      "quote": "The following hooks are called on each incoming module request: resolveId load transform These hooks also have an extended options parameter with additional Vite-specific properties.",
+      "loc": {
+        "heading": "Rolldown Hooks ​",
+        "lines": [
+          319,
+          327
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "In dev, resolveId's importer may be an absolute path to a generic root index.html because the real importer cannot always be derived.",
+      "quote": "Some resolveId calls' importer value may be an absolute path for a generic index.html at root as it's not always possible to derive the actual importer due to Vite's unbundled dev server pattern.",
+      "loc": {
+        "heading": "Rolldown Hooks ​",
+        "lines": [
+          329,
+          329
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "buildEnd and closeBundle are called when the dev server closes.",
+      "quote": "The following hooks are called when the server is closed: buildEnd closeBundle",
+      "loc": {
+        "heading": "Rolldown Hooks ​",
+        "lines": [
+          331,
+          335
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "moduleParsed is never called in dev because Vite avoids full AST parses; output generation hooks other than closeBundle are not called in dev.",
+      "quote": "Note that the moduleParsed hook is not called during dev, because Vite avoids full AST parses for better performance. Output Generation Hooks (except closeBundle) are not called during dev.",
+      "loc": {
+        "heading": "Rolldown Hooks ​",
+        "lines": [
+          337,
+          339
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Vite-specific hooks are ignored by Rollup.",
+      "quote": "Vite plugins can also provide hooks that serve Vite-specific purposes. These hooks are ignored by Rollup.",
+      "loc": {
+        "heading": "Vite Specific Hooks ​",
+        "lines": [
+          343,
+          343
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "config: signature (config: UserConfig, env) returning a partial UserConfig or nothing; kind async, sequential; scope global; the partial is deep-merged, or the config can be mutated.",
+      "quote": "Type: (config: UserConfig, env: { mode: 'build' | 'serve', command: string, isSsrBuild?: boolean, isPreview?: boolean }) => UserConfig | null | void Kind: async, sequential Scope: Global",
+      "loc": {
+        "heading": "config ​",
+        "lines": [
+          347,
+          351
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "config runs after user plugins are resolved, so adding plugins inside the config hook has no effect.",
+      "quote": "User plugins are resolved before running this hook so injecting other plugins inside the config hook will have no effect.",
+      "loc": {
+        "heading": "config ​",
+        "lines": [
+          382,
+          382
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "configResolved: (config: ResolvedConfig) => void | Promise<void>; kind async, parallel; called after the config is resolved, to read and store it.",
+      "quote": "Type: (config: ResolvedConfig) => void | Promise<void> Kind: async, parallel Scope: Global Called after the Vite config is resolved.",
+      "loc": {
+        "heading": "configResolved ​",
+        "lines": [
+          386,
+          392
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "configureServer: (server: ViteDevServer) returning optionally a function; kind async, sequential; scope global.",
+      "quote": "Type: (server: ViteDevServer) => (() => void) | void | Promise<(() => void) | void> Kind: async, sequential",
+      "loc": {
+        "heading": "configureServer ​",
+        "lines": [
+          423,
+          425
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "configureServer runs before Vite's internal middlewares are installed; a function returned from it is called after they are installed, to add post middleware.",
+      "quote": "The configureServer hook is called before internal middlewares are installed, so the custom middlewares will run before internal middlewares by default. If you want to inject a middleware after internal middlewares, you can return a function from configureServer, which will be called after internal middlewares are installed",
+      "loc": {
+        "heading": "configureServer ​",
+        "lines": [
+          445,
+          445
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "configureServer is not called during the production build, so other hooks must guard against the server being absent.",
+      "quote": "Note configureServer is not called when running the production build so your other hooks need to guard against its absence.",
+      "loc": {
+        "heading": "configureServer ​",
+        "lines": [
+          481,
+          481
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "configurePreviewServer has the same shape as configureServer for the preview server (async, sequential) and also supports returning a post-middleware function.",
+      "quote": "Type: (server: PreviewServer) => (() => void) | void | Promise<(() => void) | void> Kind: async, sequential",
+      "loc": {
+        "heading": "configurePreviewServer ​",
+        "lines": [
+          485,
+          487
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "closeServer (async, parallel) runs after the dev server is torn down on restart or close, with context.reason 'restart' or 'close'.",
+      "quote": "Type: (context: { reason: 'restart' | 'close' }) => void | Promise<void> Kind: async, parallel Scope: Global Called when the dev server is restarted or closed, after the server has been torn down.",
+      "loc": {
+        "heading": "closeServer ​",
+        "lines": [
+          511,
+          517
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "transformIndexHtml accepts a function or an object { order?: 'pre' | 'post', handler }; kind async, sequential; scope per-environment.",
+      "quote": "Type: IndexHtmlTransformHook | { order?: 'pre' | 'post', handler: IndexHtmlTransformHook } Kind: async, sequential Scope: Per-environment",
+      "loc": {
+        "heading": "transformIndexHtml ​",
+        "lines": [
+          567,
+          571
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "transformIndexHtml can return a transformed HTML string, an array of tag descriptors { tag, attrs, children } (default injection: prepend to head), or { html, tags }.",
+      "quote": "Transformed HTML string An array of tag descriptor objects ({ tag, attrs, children }) to inject to the existing HTML. Each tag can also specify where it should be injected to (default is prepending to <head>) An object containing both as { html, tags }",
+      "loc": {
+        "heading": "transformIndexHtml ​",
+        "lines": [
+          577,
+          581
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "Without order the HTML hook runs after the HTML is transformed; order 'pre' runs before HTML processing (so injected scripts go through the plugin pipeline); 'post' runs after all hooks with undefined order.",
+      "quote": "By default order is undefined, with this hook applied after the HTML has been transformed. In order to inject a script that should go through the Vite plugins pipeline, order: 'pre' will apply the hook before processing the HTML. order: 'post' applies the hook after all hooks with order undefined are applied.",
+      "loc": {
+        "heading": "transformIndexHtml ​",
+        "lines": [
+          583,
+          583
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "HtmlTagDescriptor.injectTo accepts head, body, head-prepend or body-prepend (the type comment gives head-prepend as default).",
+      "quote": "injectTo?: 'head' | 'body' | 'head-prepend' | 'body-prepend'",
+      "loc": {
+        "heading": "transformIndexHtml ​",
+        "lines": [
+          636,
+          636
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "handleHotUpdate: (ctx: HmrContext) returning ModuleNode[] or void; kind async, sequential; scope per-environment.",
+      "quote": "Type: (ctx: HmrContext) => Array<ModuleNode> | void | Promise<Array<ModuleNode> | void> Kind: async, sequential",
+      "loc": {
+        "heading": "handleHotUpdate ​",
+        "lines": [
+          645,
+          647
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "handleHotUpdate can return an empty array and send a custom event with server.ws.send; the client listens with import.meta.hot.on.",
+      "quote": "Return an empty array and perform complete custom HMR handling by sending custom events to the client:",
+      "loc": {
+        "heading": "handleHotUpdate ​",
+        "lines": [
+          690,
+          690
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "Resolved plugin order: Alias, user enforce 'pre', Vite core, user plugins without enforce, Vite build plugins, user enforce 'post', Vite post build plugins (minify, manifest, reporting).",
+      "quote": "The resolved plugins will be in the following order: Alias User plugins with enforce: 'pre' Vite core plugins User plugins without enforce value Vite build plugins User plugins with enforce: 'post' Vite post build plugins (minify, manifest, reporting)",
+      "loc": {
+        "heading": "Plugin Ordering ​",
+        "lines": [
+          804,
+          818
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "enforce ordering is separate from hook ordering, which still follows each hook's order attribute as for Rolldown hooks.",
+      "quote": "Note that this is separate from hooks ordering, those are still separately subject to their order attribute as usual for Rolldown hooks.",
+      "loc": {
+        "heading": "Plugin Ordering ​",
+        "lines": [
+          820,
+          820
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "Plugins run in both serve and build by default; apply: 'build' or 'serve' restricts them; a function apply(config, { command }) returning a boolean gives finer control.",
+      "quote": "By default plugins are invoked for both serve and build. In cases where a plugin needs to be conditionally applied only during serve or build, use the apply property to only invoke them during 'build' or 'serve'",
+      "loc": {
+        "heading": "Conditional Application ​",
+        "lines": [
+          824,
+          824
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S1",
+      "summary": "Example of apply as a function: apply only on build but not for SSR.",
+      "quote": "apply(config, { command }) { apply only on build but not for SSR return command === 'build' && !config.build.ssr }",
+      "loc": {
+        "heading": "Conditional Application ​",
+        "lines": [
+          837,
+          840
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S1",
+      "summary": "Many Rolldown/Rollup plugins work as Vite plugins, but not all, since some hooks make no sense in an unbundled dev server.",
+      "quote": "A fair number of Rolldown / Rollup plugins will work directly as a Vite plugin (e.g. @rollup/plugin-alias or @rollup/plugin-json), but not all of them, since some plugin hooks do not make sense in an unbundled dev server context.",
+      "loc": {
+        "heading": "Rolldown Plugin Compatibility ​",
+        "lines": [
+          844,
+          844
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S1",
+      "summary": "A Rolldown/Rollup plugin should work in Vite if it does not use moduleParsed, does not rely on Rolldown-specific options like transform.inject, and has no strong coupling between bundle-phase and output-phase hooks.",
+      "quote": "It doesn't use the moduleParsed hook. It doesn't rely on the Rolldown specific options like transform.inject It doesn't have strong coupling between bundle-phase hooks and output-phase hooks.",
+      "loc": {
+        "heading": "Rolldown Plugin Compatibility ​",
+        "lines": [
+          848,
+          852
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S1",
+      "summary": "A build-only Rolldown/Rollup plugin can go in build.rolldownOptions.plugins, which behaves like a Vite plugin with enforce 'post' and apply 'build'.",
+      "quote": "If a Rolldown / Rollup plugin only makes sense for the build phase, then it can be specified under build.rolldownOptions.plugins instead. It will work the same as a Vite plugin with enforce: 'post' and apply: 'build'.",
+      "loc": {
+        "heading": "Rolldown Plugin Compatibility ​",
+        "lines": [
+          854,
+          854
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S1",
+      "summary": "Rolldown introduced hook filters to reduce Rust-JavaScript communication overhead by letting plugins declare when hooks should be called.",
+      "quote": "Rolldown introduced a hook filter feature to reduce the communication overhead between the Rust and JavaScript runtimes. This feature allows plugins to specify patterns that determine when hooks should be called, improving performance by avoiding unnecessary hook invocations.",
+      "loc": {
+        "heading": "Hook Filters ​",
+        "lines": [
+          892,
+          892
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S1",
+      "summary": "Hook filters are supported by Rollup 4.38.0+ and Vite 6.3.0+; for older versions the plugin should also run the filter inside the handler.",
+      "quote": "This is also supported by Rollup 4.38.0+ and Vite 6.3.0+. To make your plugin backward compatible with older versions, make sure to also run the filter inside the hook handlers.",
+      "loc": {
+        "heading": "Hook Filters ​",
+        "lines": [
+          894,
+          894
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S1",
+      "summary": "The virtual module example uses the user-facing id 'virtual:my-module' and resolves it to '\\0' + that id, with exactRegex filters on resolveId and load.",
+      "quote": "const virtualModuleId = 'virtual:my-module' const resolvedVirtualModuleId = '\\0' + virtualModuleId",
+      "loc": {
+        "heading": "Importing a Virtual File ​",
+        "lines": [
+          278,
+          279
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S1",
+      "summary": "In dev, a \\0{id} virtual id is encoded as /@id/__x00__{id} in browser URLs because \\0 is not allowed in import URLs; it is decoded before plugin hooks see it.",
+      "quote": "In Vite, since \\0 is not a permitted char in import URLs, a \\0{id} virtual id ends up encoded as /@id/__x00__{id} during dev in the browser. The id is decoded back before entering the plugins pipeline, so this is not seen by plugin hooks code.",
+      "loc": {
+        "heading": "Importing a Virtual File ​",
+        "lines": [
+          305,
+          305
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S1",
+      "summary": "Server-to-client: a plugin broadcasts events with server.ws.send; the docs recommend prefixing event names to avoid collisions.",
+      "quote": "On the plugin side, we could use server.ws.send to broadcast events to the client",
+      "loc": {
+        "heading": "Server to Client ​",
+        "lines": [
+          965,
+          965
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S1",
+      "summary": "Event names should always be prefixed to avoid collisions with other plugins.",
+      "quote": "We recommend always prefixing your event names to avoid collisions with other plugins.",
+      "loc": {
+        "heading": "Server to Client ​",
+        "lines": [
+          985,
+          985
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S1",
+      "summary": "Client-to-server: the client sends with import.meta.hot.send and the server listens with server.ws.on, which also receives a client object to reply to.",
+      "quote": "To send events from the client to the server, we can use hot.send:",
+      "loc": {
+        "heading": "Client to Server ​",
+        "lines": [
+          1020,
+          1020
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S1",
+      "summary": "Custom event payload types come from the CustomEventMap interface, extended by module augmentation of 'vite/types/customEvent.d.ts'; InferCustomEventPayload<T> reads it.",
+      "quote": "Internally, vite infers the type of a payload from the CustomEventMap interface, it is possible to type custom events by extending the interface",
+      "loc": {
+        "heading": "TypeScript for Custom Events ​",
+        "lines": [
+          1050,
+          1050
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S1",
+      "summary": "The augmentation must name the module with the .d.ts extension, otherwise TypeScript may not know which file is extended.",
+      "quote": "Make sure to include the .d.ts extension when specifying TypeScript declaration files. Otherwise, TypeScript may not know which file the module is trying to extend.",
+      "loc": {
+        "heading": "TypeScript for Custom Events ​",
+        "lines": [
+          1054,
+          1054
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S2",
+      "summary": "Hook filters let Rolldown evaluate conditions on the Rust side and skip unnecessary Rust-to-JS calls, improving performance and parallelization.",
+      "quote": "Hook filters allow Rolldown to skip unnecessary Rust-to-JS calls by evaluating filter conditions on the Rust side before invoking your plugin. This improves performance and enables better parallelization.",
+      "loc": {
+        "heading": "Plugin Hook Filters ​",
+        "lines": [
+          47,
+          47
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S2",
+      "summary": "The filter goes in the object hook form next to handler; Rolldown calls the handler only when the filter matches.",
+      "quote": "Rolldown evaluates the filter on the Rust side and only calls your handler when the filter matches.",
+      "loc": {
+        "heading": "Basic Usage ​",
+        "lines": [
+          86,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S2",
+      "summary": "Matching rules: several include values match if any matches; exclude wins over include; several properties must all match.",
+      "quote": "If multiple values are passed to include, the filter matches if any of them match. If a filter has both include and exclude, exclude takes precedence. If multiple filter properties are specified, the filter matches when all of the specified properties match.",
+      "loc": {
+        "heading": "Filter Properties ​",
+        "lines": [
+          96,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S2",
+      "summary": "Supported filter properties per hook: resolveId id; load id; transform id, moduleType, code; renderChunk code.",
+      "quote": "The following properties are supported by each hook: resolveId hook: id load hook: id transform hook: id, moduleType, code renderChunk hook: code",
+      "loc": {
+        "heading": "Filter Properties ​",
+        "lines": [
+          113,
+          121
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S2",
+      "summary": "A string id is a glob and a RegExp is a regular expression; in resolveId the id filter must be a RegExp because the id there is the raw import text, not an absolute path.",
+      "quote": "id is treated as a glob pattern when you pass a string, and treated as a regular expression when you pass a RegExp. In the resolve hook, id must be a RegExp. strings are not allowed.",
+      "loc": {
+        "heading": "Filter Properties ​",
+        "lines": [
+          127,
+          127
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S2",
+      "summary": "Composable filter expressions from @rolldown/pluginutils are not supported in Vite or unplugin, only in Rolldown plugins.",
+      "quote": "Composable filters are not yet supported in Vite or unplugin. They can be used in Rolldown plugins only.",
+      "loc": {
+        "heading": "Composable Filters ​",
+        "lines": [
+          139,
+          139
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S2",
+      "summary": "Hook filters are supported in Rollup 4.38.0+, Vite 6.3.0+ and all Rolldown versions.",
+      "quote": "Plugin hook filters are supported in Rollup 4.38.0+, Vite 6.3.0+, and all versions of Rolldown.",
+      "loc": {
+        "heading": "Interoperability ​",
+        "lines": [
+          181,
+          181
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S2",
+      "summary": "The moduleType filter is ignored by Rollup and by Vite 7 and below, which have no module type concept.",
+      "quote": "The Module Type concept does not exist in Rollup / Vite 7 and below. For that reason, the moduleType filter is not supported by those tools and will be ignored.",
+      "loc": {
+        "heading": "moduleType Filter ​",
+        "lines": [
+          224,
+          224
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "ObjectHook type: either the function, or an object with handler, optional order, plus hook-specific properties.",
+      "quote": "Type: T | { handler: T; } & { order?: PluginOrder; } & O",
+      "loc": {
+        "heading": "Type Alias: ObjectHook<T, O> ​",
+        "lines": [
+          527,
+          527
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S3",
+      "summary": "Hook-level order 'pre' runs the plugin's hook first, 'post' last, none/null at the user-specified position; ties keep user order; usable on all hooks.",
+      "quote": "If there are several plugins implementing this hook, either run this plugin first (\"pre\"), last (\"post\"), or in the user-specified position (no value or null). If several plugins use \"pre\" or \"post\", Rolldown runs them in the user-specified order. This option can be used for all plugin hooks.",
+      "loc": {
+        "heading": "order ​",
+        "lines": [
+          553,
+          555
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S3",
+      "summary": "The filter property exists only on resolveId, load, transform and renderChunk.",
+      "quote": "Run this plugin hook only when the specified filter returns true. This property is only available for resolveId, load, transform, and renderChunk hooks.",
+      "loc": {
+        "heading": "filter ​",
+        "lines": [
+          579,
+          579
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S3",
+      "summary": "The sequential option is deprecated in Rolldown and kept only for Rollup compatibility; hooks always behave as sequential: true.",
+      "quote": "This option is only for Rollup plugin compatibility. Hooks always work as sequential: true.",
+      "loc": {
+        "heading": "sequential ​",
+        "lines": [
+          638,
+          640
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "Source comment at v8.4.4: in serve the plugin runs only non-output hooks, like calling rollup.rollup() but never bundle.generate().",
+      "quote": "When a plugin is applied during serve, it will only run **non output plugin hooks** (see rollup type definition of {@link rollup#PluginHooks}). You can think of the dev server as only running `const bundle = rollup.rollup()` but never calling `bundle.generate()`.",
+      "loc": {
+        "heading": "import type {",
+        "lines": [
+          56,
+          60
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S4",
+      "summary": "this.environment is available in all non-global hooks but not in config, configResolved, configureServer and similar.",
+      "quote": "The current environment can be accessed from the context for the all non-global hooks (it is not available in config, configResolved, configureServer, etc).",
+      "loc": {
+        "heading": "import type {",
+        "lines": [
+          68,
+          69
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "hotUpdate type: an ObjectHook whose this has a DevEnvironment, taking HotUpdateOptions and returning EnvironmentModuleNode[] or void (or a promise of those).",
+      "quote": "hotUpdate?: ObjectHook< ( this: MinimalPluginContext & { environment: DevEnvironment }, options: HotUpdateOptions, ) => | Array<EnvironmentModuleNode> | void | Promise<Array<EnvironmentModuleNode> | void>",
+      "loc": {
+        "heading": "export interface Plugin<A = any> extends RolldownPlugin<A> {",
+        "lines": [
+          129,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "hotUpdate may return a filtered module list, or an empty array and send a custom payload via environment.hot.send(); returning nothing runs the normal HMR update.",
+      "quote": "The hook can also return an empty array and then perform custom updates by sending a custom hmr payload via environment.hot.send(). - If the hook doesn't return a value, the hmr update will be performed as normal.",
+      "loc": {
+        "heading": "export interface Plugin<A = any> extends RolldownPlugin<A> {",
+        "lines": [
+          123,
+          127
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S4",
+      "summary": "Vite's types restrict the resolveId filter to id as a RegExp-only StringFilter; transform's filter takes id, code and moduleType.",
+      "quote": "{ filter?: { id?: StringFilter<RegExp> } }",
+      "loc": {
+        "heading": "export interface Plugin<A = any> extends RolldownPlugin<A> {",
+        "lines": [
+          157,
+          157
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "The transform hook filter type in Vite accepts id, code and moduleType.",
+      "quote": "filter?: { id?: StringFilter code?: StringFilter moduleType?: ModuleTypeFilter }",
+      "loc": {
+        "heading": "export interface Plugin<A = any> extends RolldownPlugin<A> {",
+        "lines": [
+          193,
+          197
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S4",
+      "summary": "For backward compatibility, buildStart and buildEnd run only once during dev, for the client environment, unless the plugin opts in with the experimental perEnvironmentStartEndDuringDev.",
+      "quote": "Opt-in this plugin into per-environment buildStart and buildEnd during dev. For backward-compatibility, the buildStart hook is called only once during dev, for the client environment.",
+      "loc": {
+        "heading": "export interface Plugin<A = any> extends RolldownPlugin<A> {",
+        "lines": [
+          210,
+          212
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S4",
+      "summary": "The enforce JSDoc repeats the invocation order and says hook ordering still follows the hook object's order property.",
+      "quote": "Enforce plugin invocation tier similar to webpack loaders. Hooks ordering is still subject to the `order` property in the hook object.",
+      "loc": {
+        "heading": "export interface Plugin<A = any> extends RolldownPlugin<A> {",
+        "lines": [
+          226,
+          227
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S4",
+      "summary": "apply is 'serve', 'build', or a function (config: UserConfig, env: ConfigEnv) => boolean.",
+      "quote": "apply?: | 'serve' | 'build' | ((this: void, config: UserConfig, env: ConfigEnv) => boolean)",
+      "loc": {
+        "heading": "export interface Plugin<A = any> extends RolldownPlugin<A> {",
+        "lines": [
+          242,
+          245
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S4",
+      "summary": "The config hook's return type omits the plugins key from UserConfig.",
+      "quote": "| Omit<UserConfig, 'plugins'> | null | void | Promise<Omit<UserConfig, 'plugins'> | null | void>",
+      "loc": {
+        "heading": "export interface Plugin<A = any> extends RolldownPlugin<A> {",
+        "lines": [
+          268,
+          271
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S4",
+      "summary": "configureServer hooks run before internal middlewares, may return a post hook run after them, and are called in series.",
+      "quote": "The hooks will be called before internal middlewares are applied. A hook can return a post hook that will be called after internal middlewares are applied. Hook can be async functions and will be called in series.",
+      "loc": {
+        "heading": "export interface Plugin<A = any> extends RolldownPlugin<A> {",
+        "lines": [
+          315,
+          317
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S4",
+      "summary": "transformIndexHtml runs after Vite's internal HTML transform by default; { order: 'pre', handler } runs it before.",
+      "quote": "By default the transform is applied **after** vite's internal html transform. If you need to apply the transform before vite, use an object: `{ order: 'pre', handler: hook }`",
+      "loc": {
+        "heading": "export interface Plugin<A = any> extends RolldownPlugin<A> {",
+        "lines": [
+          360,
+          362
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S4",
+      "summary": "shouldTransformCachedModule is declared for compatibility but is a no-op because Rolldown does not support it yet.",
+      "quote": "This hook is not supported by Rolldown yet. But the type is declared for compatibility.",
+      "loc": {
+        "heading": "export interface Plugin<A = any> extends RolldownPlugin<A> {",
+        "lines": [
+          394,
+          394
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S4",
+      "summary": "The file's header comment still says Vite plugins extend the Rollup plugin interface, while the interface itself extends RolldownPlugin.",
+      "quote": "Vite plugins extends the Rollup plugin interface with a few extra vite-specific options. A valid vite plugin is also a valid Rollup plugin.",
+      "loc": {
+        "heading": "import type {",
+        "lines": [
+          48,
+          49
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S5",
+      "summary": "resolvePlugins at v8.4.4 places Vite's pre-alias and alias plugins, then the user's pre plugins, ahead of Vite's core plugins.",
+      "quote": "preAliasPlugin(config), { ...aliasPlugin({",
+      "loc": {
+        "heading": "export async function resolvePlugins(",
+        "lines": [
+          67,
+          69
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S5",
+      "summary": "After normal plugins come define/css-post/html and build pre plugins, then user post plugins, then build post plugins, and finally internal server-only plugins (clientInjections, cssAnalysis, importAnalysis) after everything.",
+      "quote": "...postPlugins, ...buildPlugins.post, internal server-only plugins are always applied after everything else clientInjectionsPlugin(config), cssAnalysisPlugin(config), importAnalysisPlugin(config),",
+      "loc": {
+        "heading": "export async function resolvePlugins(",
+        "lines": [
+          153,
+          160
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S5",
+      "summary": "Vite's build plugins are included only when building or when any environment is bundled.",
+      "quote": "const buildPlugins = anyEnvBundled ? resolveBuildPlugins(config) : { pre: [], post: [] }",
+      "loc": {
+        "heading": "export async function resolvePlugins(",
+        "lines": [
+          59,
+          61
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S5",
+      "summary": "Per hook, Vite re-sorts the enforce-ordered plugin list: object hooks with order 'pre' go first, 'post' last, others keep their position.",
+      "quote": "if (typeof hook === 'object') { if (hook.order === 'pre') { sortedPlugins.splice(pre++, 0, plugin) continue } if (hook.order === 'post') { sortedPlugins.splice(pre + normal + post++, 0, plugin) continue } } sortedPlugins.splice(pre + normal++, 0, plugin)",
+      "loc": {
+        "heading": "export function getSortedPluginsByHook<K extends keyof Plugin>(",
+        "lines": [
+          204,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S1",
+      "summary": "Vite plugins extend Rolldown's plugin interface with Vite-specific options, so one plugin works for both dev and build.",
+      "quote": "Vite plugins extends Rolldown's plugin interface with a few extra Vite-specific options. As a result, you can write a Vite plugin once and have it work for both dev and build.",
+      "loc": {
+        "heading": "Plugin API ​",
+        "lines": [
+          163,
+          163
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "are buildStart/buildEnd called per environment in dev?",
+      "facts": [
+        "F1",
+        "F56"
+      ],
+      "note": "docs say all Rolldown hooks are per-environment; v8.4.4 source says buildStart runs once in dev for the client environment unless perEnvironmentStartEndDuringDev is set"
+    },
+    {
+      "id": "X2",
+      "topic": "hook filter support in Vite",
+      "facts": [
+        "F30",
+        "F43",
+        "F45"
+      ],
+      "note": "Vite docs give Vite 6.3.0+ with no condition; Rolldown says composable filters are not supported in Vite and moduleType is ignored in Vite 7 and below"
+    },
+    {
+      "id": "X3",
+      "topic": "what runs after the Vite post build plugins",
+      "facts": [
+        "F22",
+        "F65"
+      ],
+      "note": "docs end the order with Vite post build plugins; source appends internal server-only plugins after everything else"
+    },
+    {
+      "id": "X5",
+      "topic": "config hook return type",
+      "facts": [
+        "F8",
+        "F59"
+      ],
+      "note": "docs say it returns UserConfig; source type omits the plugins key"
+    },
+    {
+      "id": "X6",
+      "topic": "which plugin interface Vite extends",
+      "facts": [
+        "F63",
+        "F68"
+      ],
+      "note": "plugin.ts header comment says the Rollup plugin interface; the docs say Rolldown's"
+    }
+  ]
+}

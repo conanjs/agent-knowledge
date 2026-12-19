@@ -1,0 +1,883 @@
+{
+ "profile": "practitioner",
+ "question": "How a Vite 8 production build is run, checked (vite preview) and deployed (base, static hosts), library mode in practice, browser support (build.target, @vitejs/plugin-legacy), and measured numbers from a team moving to Rolldown.",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://vite.dev/guide/static-deploy",
+   "cache": "cache/161520fd7e42.txt",
+   "fetched": "2026-12-16T08:35:07Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vite official guide)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://vite.dev/guide/cli",
+   "cache": "cache/16927b810cff.txt",
+   "fetched": "2026-12-16T08:35:07Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vite official guide)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://vite.dev/guide/build",
+   "cache": "cache/9882a34de7fc.txt",
+   "fetched": "2026-12-16T08:26:44Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vite official guide)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://github.com/vitejs/vite/blob/plugin-legacy@8.0.1/packages/plugin-legacy/README.md",
+   "cache": "cache/031e4b8e825c.txt",
+   "fetched": "2026-12-16T08:37:38Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (plugin-legacy README in the vitejs/vite repo at tag plugin-legacy@8.0.1)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://www.mercedes-benz.io/blog/2025-05-16-how-can-modern-tooling-save-mercedes-benz-io-engineering-time",
+   "cache": "cache/73c1ac0a4fb7.txt",
+   "fetched": "2026-12-16T08:38:40Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (company engineering blog)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "The deploy guides assume the default output folder dist, which build.outDir can change.",
+   "quote": "You are using the default build output location (dist). This location can be changed using build.outDir",
+   "loc": {
+    "heading": "Deploying a Static Site ​",
+    "lines": [
+     165,
+     165
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "The guide sets up two npm scripts: \"build\" runs vite build and \"preview\" runs vite preview.",
+   "quote": "\"build\": \"vite build\", \"preview\": \"vite preview\"",
+   "loc": {
+    "heading": "Deploying a Static Site ​",
+    "lines": [
+     176,
+     177
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "vite preview is for previewing the build locally and is not a production server.",
+   "quote": "It is important to note that vite preview is intended for previewing the build locally and not meant as a production server.",
+   "loc": {
+    "heading": "Deploying a Static Site ​",
+    "lines": [
+     181,
+     181
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "The build output goes to dist by default, and that folder can be deployed to any platform.",
+   "quote": "By default, the build output will be placed at dist. You may deploy this dist folder to any of your preferred platforms.",
+   "loc": {
+    "heading": "Building the App ​",
+    "lines": [
+     194,
+     194
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "vite preview boots a local static web server serving dist at http://localhost:4173, as a local check of the production build.",
+   "quote": "The vite preview command will boot up a local static web server that serves the files from dist at http://localhost:4173. It's an easy way to check if the production build looks OK in your local environment.",
+   "loc": {
+    "heading": "Testing the App Locally ​",
+    "lines": [
+     203,
+     203
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "The preview port is changed with --port; the example \"vite preview --port 8080\" serves at localhost:8080.",
+   "quote": "\"preview\": \"vite preview --port 8080\"",
+   "loc": {
+    "heading": "Testing the App Locally ​",
+    "lines": [
+     212,
+     212
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "For GitHub Pages at the user root or a custom domain, base is '/' (the default); for a project page at /<REPO>/, base must be '/<REPO>/'.",
+   "quote": "If you are deploying to https://<USERNAME>.github.io/<REPO>/ (eg. your repository is at https://github.com/<USERNAME>/<REPO>), then set base to '/<REPO>/'.",
+   "loc": {
+    "heading": "GitHub Pages ​",
+    "lines": [
+     226,
+     226
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "GitHub Pages must deploy through a GitHub Actions workflow because Vite needs a build step.",
+   "quote": "GitHub will now deploy your site using a GitHub Actions workflow, which is necessary since Vite requires a build step for deployment.",
+   "loc": {
+    "heading": "GitHub Pages ​",
+    "lines": [
+     232,
+     232
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "The sample workflow runs npm ci, npm run build, then uploads ./dist as the Pages artifact.",
+   "quote": "run: npm ci - name: Build run: npm run build",
+   "loc": {
+    "heading": "GitHub Pages ​",
+    "lines": [
+     281,
+     283
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "The sample workflow uploads the dist folder as the Pages artifact.",
+   "quote": "# Upload dist folder path: './dist'",
+   "loc": {
+    "heading": "GitHub Pages ​",
+    "lines": [
+     289,
+     290
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "For GitLab Pages under /<REPO>/, base must be set to '/<REPO>/'.",
+   "quote": "If you are deploying to https://<USERNAME or GROUP>.gitlab.io/<REPO>/, for example your repository is at https://gitlab.com/<USERNAME>/<REPO>, then set base to '/<REPO>/'.",
+   "loc": {
+    "heading": "GitLab Pages and GitLab CI ​",
+    "lines": [
+     301,
+     301
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "Netlify CLI deploys give a preview URL first; production deploy uses --prod.",
+   "quote": "The Netlify CLI will share with you a preview URL to inspect. When you are ready to go into production, use the prod flag: netlify deploy --prod.",
+   "loc": {
+    "heading": "Netlify CLI ​",
+    "lines": [
+     338,
+     338
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "vite preview serves the build directory (dist by default) locally, must not be used as a production server, and needs a fresh vite build first.",
+   "quote": "Locally preview the production build. Do not use this as a production server as it's not designed for it.",
+   "loc": {
+    "heading": "vite preview ​",
+    "lines": [
+     320,
+     320
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "vite preview starts a server in the build directory; run vite build first so it is up to date; its middleware depends on appType.",
+   "quote": "This command starts a server in the build directory (by default dist). Run vite build beforehand to ensure that the build directory is up-to-date. Depending on the project's configured appType, it makes use of certain middleware.",
+   "loc": {
+    "heading": "vite preview ​",
+    "lines": [
+     322,
+     322
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "vite preview takes --port, --strictPort, --outDir (default dist) and --base flags.",
+   "quote": "--outDir <dir> | Output directory (default: dist) (string) |",
+   "loc": {
+    "heading": "vite preview ​",
+    "lines": [
+     341,
+     341
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S2",
+   "summary": "vite build --target defaults to \"baseline-widely-available\".",
+   "quote": "--target <target> | Transpile target (default: \"baseline-widely-available\") (string) |",
+   "loc": {
+    "heading": "vite build ​",
+    "lines": [
+     235,
+     235
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S2",
+   "summary": "vite build --minify defaults to \"oxc\"; terser and esbuild are other choices.",
+   "quote": "--minify [minifier] | Enable/disable minification, or specify minifier to use (default: \"oxc\") (boolean | \"oxc\" | \"terser\" | \"esbuild\") |",
+   "loc": {
+    "heading": "vite build ​",
+    "lines": [
+     247,
+     247
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S2",
+   "summary": "vite build --base sets the public base path, default /.",
+   "quote": "--base <path> | Public base path (default: /) (string) |",
+   "loc": {
+    "heading": "vite build ​",
+    "lines": [
+     261,
+     261
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S2",
+   "summary": "vite build, vite and vite preview take a lock in cacheDir; a second identical process exits unless --bypass-lock is passed.",
+   "quote": "If a lock belongs to another running process with the same command, project root, config file, and mode, Vite exits. To run another instance, pass --bypass-lock.",
+   "loc": {
+    "heading": "Process locks ​",
+    "lines": [
+     165,
+     165
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S2",
+   "summary": "vite build --manifest emits a build manifest JSON, and --sourcemap defaults to false.",
+   "quote": "--sourcemap [output] | Output source maps for build (default: false) (boolean | \"inline\" | \"hidden\") |",
+   "loc": {
+    "heading": "vite build ​",
+    "lines": [
+     245,
+     245
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S3",
+   "summary": "vite build uses <root>/index.html as entry and outputs a bundle for static hosting.",
+   "quote": "By default, it uses <root>/index.html as the build entry point, and produces an application bundle that is suitable to be served over a static hosting service.",
+   "loc": {
+    "heading": "Building for Production ​",
+    "lines": [
+     163,
+     163
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S3",
+   "summary": "The default target is Baseline Widely Available as of a date fixed per major; for Vite 8 that is Chrome/Edge >=111, Firefox >=114, Safari >=16.4.",
+   "quote": "By default, the production bundle targets the minimum browser versions compatible with Baseline Widely Available as of a date fixed for each major release. The default browser support range for this major is: … Chrome >=111 … Edge >=111 … Firefox >=114 … Safari >=16.4",
+   "loc": {
+    "heading": "Browser Compatibility ​",
+    "lines": [
+     169,
+     177
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S3",
+   "summary": "build.target can go as low as es2015, but Vite still needs native ESM dynamic import and import.meta (Chrome >=64, Firefox >=67, Safari >=11.1, Edge >=79).",
+   "quote": "You can specify custom targets via the build.target config option, where the lowest target is es2015. If a lower target is set, Vite will still require these minimum browser support ranges as it relies on native ESM dynamic import, and import.meta:",
+   "loc": {
+    "heading": "Browser Compatibility ​",
+    "lines": [
+     179,
+     179
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S3",
+   "summary": "By default Vite only transforms syntax and adds no polyfills.",
+   "quote": "Note that by default, Vite only handles syntax transforms and does not cover polyfills.",
+   "loc": {
+    "heading": "Browser Compatibility ​",
+    "lines": [
+     189,
+     189
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S3",
+   "summary": "@vitejs/plugin-legacy generates legacy chunks plus ES feature polyfills, loaded only in browsers without native ESM support.",
+   "quote": "Legacy browsers can be supported via @vitejs/plugin-legacy, which will automatically generate legacy chunks and corresponding ES language feature polyfills. The legacy chunks are conditionally loaded only in browsers that do not have native ESM support.",
+   "loc": {
+    "heading": "Browser Compatibility ​",
+    "lines": [
+     191,
+     191
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S3",
+   "summary": "For a nested public path, set base (or vite build --base=...); asset paths are rewritten accordingly.",
+   "quote": "If you are deploying your project under a nested public path, simply specify the base config option and all asset paths will be rewritten accordingly. This option can also be specified as a command line flag, e.g. vite build --base=/my/public/path/.",
+   "loc": {
+    "heading": "Public Base Path ​",
+    "lines": [
+     197,
+     197
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S3",
+   "summary": "URLs built at runtime must use import.meta.env.BASE_URL, written exactly as-is because it is replaced statically.",
+   "quote": "In this case, you can use the globally injected import.meta.env.BASE_URL variable which will be the public base path. Note this variable is statically replaced during build so it must appear exactly as-is (i.e. import.meta.env['BASE_URL'] won't work).",
+   "loc": {
+    "heading": "Public Base Path ​",
+    "lines": [
+     201,
+     201
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S3",
+   "summary": "When the base path is not known in advance, \"./\" or \"\" makes generated URLs relative to each file; this needs import.meta support (else the legacy plugin).",
+   "quote": "If you don't know the base path in advance, you may set a relative base path with \"base\": \"./\" or \"base\": \"\". This will make all generated URLs to be relative to each file.",
+   "loc": {
+    "heading": "Relative base ​",
+    "lines": [
+     207,
+     207
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S3",
+   "summary": "Relative bases require import.meta; for browsers lacking it, the guide points to the legacy plugin.",
+   "quote": "import.meta support is required for relative bases. If you need to support browsers that do not support import.meta, you can use the legacy plugin.",
+   "loc": {
+    "heading": "Relative base ​",
+    "lines": [
+     211,
+     211
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S3",
+   "summary": "After a new deploy deletes old assets, returning users can hit import errors; vite:preloadError can handle it, and the HTML must be served with Cache-Control: no-cache.",
+   "quote": "When a new deployment occurs, the hosting service may delete the assets from previous deployments. As a result, a user who visited your site before the new deployment might encounter an import error. … In this case, make sure to set Cache-Control: no-cache on the HTML file, otherwise the old assets will be still referenced.",
+   "loc": {
+    "heading": "Load Error Handling ​",
+    "lines": [
+     265,
+     265
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S3",
+   "summary": "Library builds use build.lib, and dependencies that should not be bundled (e.g. vue, react) must be externalized.",
+   "quote": "When it is time to bundle your library for distribution, use the build.lib config option. Make sure to also externalize any dependencies that you do not want to bundle into your library, e.g. vue or react:",
+   "loc": {
+    "heading": "Library Mode ​",
+    "lines": [
+     351,
+     351
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S3",
+   "summary": "The single-entry example sets lib.entry, name \"MyLib\", fileName \"my-lib\", and rolldownOptions.external ['vue'] with output.globals for UMD.",
+   "quote": "make sure to externalize deps that shouldn't be bundled",
+   "loc": {
+    "heading": "Library Mode ​",
+    "lines": [
+     401,
+     401
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S3",
+   "summary": "By default library mode outputs es and umd for a single entry, es and cjs for multiple entries; build.lib.formats changes this.",
+   "quote": "es and umd (for single entry) … es and cjs (for multiple entries) … The formats can be configured with the build.lib.formats option.",
+   "loc": {
+    "heading": "Library Mode ​",
+    "lines": [
+     517,
+     521
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S3",
+   "summary": "The guide text says library mode uses a \"Rollup preset\", even though Vite 8 builds with Rolldown.",
+   "quote": "Running vite build with this config uses a Rollup preset that is oriented towards shipping libraries and produces two bundle formats:",
+   "loc": {
+    "heading": "Library Mode ​",
+    "lines": [
+     515,
+     515
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S3",
+   "summary": "Example output of a library build: dist/my-lib.js and dist/my-lib.umd.cjs.",
+   "quote": "dist/my-lib.js 0.08 kB / gzip: 0.07 kB dist/my-lib.umd.cjs 0.30 kB / gzip: 0.16 kB",
+   "loc": {
+    "heading": "Library Mode ​",
+    "lines": [
+     525,
+     526
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S3",
+   "summary": "Recommended package.json for a single-entry lib: type module, files [dist], main/module, and exports \".\" with import and require conditions.",
+   "quote": "\"exports\": { \".\": { \"import\": \"./dist/my-lib.js\", \"require\": \"./dist/my-lib.umd.cjs\" } }",
+   "loc": {
+    "heading": "Library Mode ​",
+    "lines": [
+     539,
+     544
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S3",
+   "summary": "A library's imported CSS is bundled into one CSS file named after build.lib.fileName, renamable with build.lib.cssFileName.",
+   "quote": "If your library imports any CSS, it will be bundled as a single CSS file besides the built JS files, e.g. dist/my-lib.css. The name defaults to build.lib.fileName, but can also be changed with build.lib.cssFileName.",
+   "loc": {
+    "heading": "CSS support ​",
+    "lines": [
+     568,
+     568
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S3",
+   "summary": "The CSS file can be exported in package.json, e.g. \"./style.css\": \"./dist/my-lib.css\".",
+   "quote": "\"./style.css\": \"./dist/my-lib.css\"",
+   "loc": {
+    "heading": "CSS support ​",
+    "lines": [
+     584,
+     584
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S3",
+   "summary": "Without \"type\": \"module\" in package.json, Vite emits .mjs for ES and .js for CJS.",
+   "quote": "If the package.json does not contain \"type\": \"module\", Vite will generate different file extensions for Node.js compatibility. .js will become .mjs and .cjs will become .js.",
+   "loc": {
+    "heading": "CSS support ​",
+    "lines": [
+     590,
+     590
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S3",
+   "summary": "In library mode import.meta.env.* is statically replaced but process.env.* is not, unless define is used.",
+   "quote": "In library mode, all import.meta.env.* usage are statically replaced when building for production. However, process.env.* usage are not, so that consumers of your library can dynamically change it.",
+   "loc": {
+    "heading": "CSS support ​",
+    "lines": [
+     594,
+     594
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S3",
+   "summary": "For non-browser libraries or advanced flows the guide points to tsdown or Rolldown directly.",
+   "quote": "If you are building non-browser libraries, or require advanced build flows, you can use tsdown or Rolldown directly.",
+   "loc": {
+    "heading": "CSS support ​",
+    "lines": [
+     598,
+     598
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S4",
+   "summary": "plugin-legacy targets browsers lacking native ESM dynamic import or import.meta, for production builds.",
+   "quote": "This plugin provides support for legacy browsers that do not support those features when building for production.",
+   "loc": {
+    "heading": "# @vitejs/plugin-legacy [![npm](https://img.shields.io/npm/v/@vitejs/plugin-legacy.svg)](https://npmjs.com/package/@vitejs/plugin-legacy)",
+    "lines": [
+     7,
+     7
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S4",
+   "summary": "It emits a legacy chunk for every chunk, transformed with @babel/preset-env and output as SystemJS modules.",
+   "quote": "Generate a corresponding legacy chunk for every chunk in the final bundle, transformed with [@babel/preset-env](https://babeljs.io/docs/en/babel-preset-env) and emitted as [SystemJS modules](https://github.com/systemjs/systemjs) (code splitting is still supported!).",
+   "loc": {
+    "heading": "# @vitejs/plugin-legacy [![npm](https://img.shields.io/npm/v/@vitejs/plugin-legacy.svg)](https://npmjs.com/package/@vitejs/plugin-legacy)",
+    "lines": [
+     11,
+     11
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S4",
+   "summary": "It emits a polyfill chunk with the SystemJS runtime and the polyfills that the targets and actual usage need.",
+   "quote": "Generate a polyfill chunk including SystemJS runtime, and any necessary polyfills determined by specified browser targets and **actual usage** in the bundle.",
+   "loc": {
+    "heading": "# @vitejs/plugin-legacy [![npm](https://img.shields.io/npm/v/@vitejs/plugin-legacy.svg)](https://npmjs.com/package/@vitejs/plugin-legacy)",
+    "lines": [
+     13,
+     13
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S4",
+   "summary": "It injects <script nomodule> tags so polyfills and legacy bundle load only in browsers without widely-available features.",
+   "quote": "Inject `<script nomodule>` tags into generated HTML to conditionally load the polyfills and legacy bundle only in browsers without widely-available features support.",
+   "loc": {
+    "heading": "# @vitejs/plugin-legacy [![npm](https://img.shields.io/npm/v/@vitejs/plugin-legacy.svg)](https://npmjs.com/package/@vitejs/plugin-legacy)",
+    "lines": [
+     15,
+     15
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S4",
+   "summary": "It injects import.meta.env.LEGACY, true only in the legacy production build.",
+   "quote": "Inject the `import.meta.env.LEGACY` env variable, which will only be `true` in the legacy production build, and `false` in all other cases.",
+   "loc": {
+    "heading": "# @vitejs/plugin-legacy [![npm](https://img.shields.io/npm/v/@vitejs/plugin-legacy.svg)](https://npmjs.com/package/@vitejs/plugin-legacy)",
+    "lines": [
+     17,
+     17
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S4",
+   "summary": "Usage example: legacy({ targets: ['defaults', 'not IE 11'] }); terser must be installed as a dev dependency.",
+   "quote": "Terser must be installed because plugin-legacy uses Terser for minification.",
+   "loc": {
+    "heading": "## Usage",
+    "lines": [
+     34,
+     34
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S4",
+   "summary": "targets default is 'last 2 versions and not dead, > 0.3%, Firefox ESR', passed to @babel/preset-env for legacy chunks; browserslist config is read if unset.",
+   "quote": "- **Default:** [`'last 2 versions and not dead, > 0.3%, Firefox ESR'`]",
+   "loc": {
+    "heading": "### `targets`",
+    "lines": [
+     45,
+     45
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S4",
+   "summary": "modernTargets default is edge>=105, firefox>=106, chrome>=105, safari>=16.4, and it overrides build.target; it should be set only when renderLegacyChunks is false.",
+   "quote": "The value set here will override the `build.target` option.",
+   "loc": {
+    "heading": "### `modernTargets`",
+    "lines": [
+     58,
+     58
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S4",
+   "summary": "modernTargets should not be set unless renderLegacyChunks is false.",
+   "quote": "Note that this options should not be set unless `renderLegacyChunks` is set to `false`.",
+   "loc": {
+    "heading": "### `modernTargets`",
+    "lines": [
+     64,
+     64
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S4",
+   "summary": "Usage-based polyfill detection covers only ES language features; DOM API polyfills must be added via additionalLegacyPolyfills.",
+   "quote": "Since the usage-based polyfill detection only covers ES language features, it may be necessary to manually specify additional DOM API polyfills using this option.",
+   "loc": {
+    "heading": "### `additionalLegacyPolyfills`",
+    "lines": [
+     81,
+     81
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S4",
+   "summary": "modernPolyfills: true without modernTargets is not recommended because core-js@3 injects about 15kb of polyfills even for native-ESM targets.",
+   "quote": "If `modernTargets` is not set, it is **not recommended** to use the `true` value (which uses auto-detection) because `core-js@3` is very aggressive in polyfill inclusions due to all the bleeding edge features it supports. Even when targeting native ESM support, it injects 15kb of polyfills!",
+   "loc": {
+    "heading": "### `modernPolyfills`",
+    "lines": [
+     98,
+     98
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S4",
+   "summary": "renderModernChunks: false outputs only legacy bundles, which also helps when opening the build via file: (module scripts hit CORS).",
+   "quote": "Set to `false` to only output the legacy bundles that support all target browsers.",
+   "loc": {
+    "heading": "### `renderModernChunks`",
+    "lines": [
+     136,
+     136
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S4",
+   "summary": "For ESM browsers lacking widely-available features, a runtime check loads the legacy bundle; drawbacks: the modern bundle is downloaded by all ESM browsers and throws in unsupported ones.",
+   "quote": "- Modern bundle is downloaded in all ESM browsers - Modern bundle throws an error in browsers without those features support",
+   "loc": {
+    "heading": "## Browsers that supports ESM but does not support widely-available features",
+    "lines": [
+     144,
+     145
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S4",
+   "summary": "The plugin needs inline scripts; under a strict CSP, the cspHashes export must be added to script-src, and hashes can change between minors.",
+   "quote": "If you have a strict CSP policy requirement, you will need to [add the corresponding hashes to your `script-src` list]",
+   "loc": {
+    "heading": "## Content Security Policy",
+    "lines": [
+     178,
+     178
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S4",
+   "summary": "The README recommends generating the CSP header from cspHashes, or pinning the minor version with ~ if copying values.",
+   "quote": "Note that these values could change between minor versions. Thus, we recommend generating the CSP header from the exported `cspHashes` variable. If you copy the values manually, then you should pin the minor version using `~`.",
+   "loc": {
+    "heading": "## Content Security Policy",
+    "lines": [
+     197,
+     197
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S5",
+   "summary": "Mercedes-Benz.io could not measure a full build because of micro-frontends, so the author tested several team codebases.",
+   "quote": "At Mercedes-Benz.io, our frontend nature is micro-frontends, so we can't just test the full build and see how much it has improved.",
+   "loc": {
+    "heading": "How is it affecting us?",
+    "lines": [
+     62,
+     62
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S5",
+   "summary": "The tests were drop-in Rolldown, Rolldown + Sass-Embedded, Rolldown + Sass-Embedded + Lightning CSS, and Oxlint instead of ESLint.",
+   "quote": "Drop-in replacement with Rolldown … Drop-in replacement with Rolldown with SASS-Embedded … Drop-in replacement with Rolldown with SASS-Embedded + Lightning CSS",
+   "loc": {
+    "heading": "How is it affecting us?",
+    "lines": [
+     66,
+     70
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S5",
+   "summary": "Measured average build-time cuts: Rolldown only 23% (up to 33%), with Sass-Embedded 25% (up to 33%), with Lightning CSS too 34% (up to 38%).",
+   "quote": "Only Rolldown: 23% reduction of build time, reaching up to 33%. … Rolldown + Sass-Embedded: 25% reduction, reaching up to 33%. … Rolldown + Sass-Embedded + Lightning CSS: 34% reduction, reaching up to 38%.",
+   "loc": {
+    "heading": "Let’s go to the numbers",
+    "lines": [
+     84,
+     88
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S5",
+   "summary": "The author estimates a 64% cut for a CI pipeline doing only build and lint, about 500 hours a year across ~100 projects.",
+   "quote": "We are talking about drop-in replacements that could give us a 64% reduction in a CI pipeline (referring to only build + linting).",
+   "loc": {
+    "heading": "Let’s go to the numbers",
+    "lines": [
+     94,
+     94
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S5",
+   "summary": "The post (May 2025) says Rolldown was still in development at the time.",
+   "quote": "Rolldown is still in development, but is already being heavily tested by the community, and Oxlint is in beta right now.",
+   "loc": {
+    "heading": "Let’s go to the numbers",
+    "lines": [
+     92,
+     92
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "which browsers load the plugin-legacy legacy chunks",
+   "facts": [
+    "F25",
+    "F45",
+    "F54"
+   ],
+   "note": "build guide says only browsers without native ESM; README adds ESM browsers lacking widely-available features via a runtime check"
+  },
+  {
+   "id": "X2",
+   "topic": "modern browser baseline",
+   "facts": [
+    "F22",
+    "F49"
+   ],
+   "note": "build guide default Chrome/Edge >=111, Firefox >=114; plugin-legacy modernTargets default chrome/edge>=105, firefox>=106 and overrides build.target"
+  }
+ ]
+}

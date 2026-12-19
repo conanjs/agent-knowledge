@@ -1,0 +1,13 @@
+# Report: environments-and-ssr-2026-12-16
+
+Saved by the topic session from the orchestrator's step-10 reply, 2026-12-16.
+
+- **Verdict:** round 1 PASS (judge version af565c2); 79 of 79 claims checkable (100%); citation 5, rank 5, grounding 4, structure 4, overall 4.5; 77 fully supported, 2 overstate. No patch round. Validator and all 4 ledgers passed; no probes. Quote check: 2 found, 0 missing.
+- **Tokens:** taxonomy 69,052; ground-truth 103,662; practitioner 80,420; pitfall 66,771; judge 167,423; total of agents started 487,328.
+- **Tier B sources:** vite.dev pages and vitejs/vite files at v8.4.4 Rank 1; plugin-react 6.3.0 README Rank 1; Cloudflare developer docs Rank 1 only for the Cloudflare Vite plugin. Proposed rules (none added): `vite.dev/` → 1; `github.com/vitejs/` → 1 (issues and pulls stay 6).
+- **Terms:** all 32 taxonomy terms kept.
+- **Open conflicts (§6.2, §6.3):** Environment API page promises stability (release-candidate banner) yet says "We don't recommend switching to Environment API yet"; `FetchableDevEnvironment` recommended yet called a proposal; two return types for `runner.import`; guide vs v8.4.4 source on `runInlinedModule`'s third parameter; `ssr.noExternal: true` with Node.js built-ins (SSR guide: throws; SSR options page: built-ins stay external with `ssr.target: 'node'`); an Astro PR (Rank 6) disagreeing with itself on `hotUpdate` returns for SSR-only changes.
+- **Decided:** v8.4.4 `ModuleRunnerOptions` list over the guide's shorter list; the changes page: the module runner replaced `ssrLoadModule`, deprecation only planned; SSR guide over a Solid PR on `resolve.conditions` reaching SSR; preamble inline vs import and two builds vs `--app` are different setups.
+- **Remaining WARNs (not patched after PASS):** §5.1 `ssr.noExternal` row drops the built-ins exception (present in §6.3); §6.1 advice to use `createFetchableDevEnvironment` is the writer's inference; §3.5 "Setup." bullet lost its ✅ in a merge (supported by the backend-integration page); §4.2–§4.6 restate guide examples.
+- **Left out for want of a source:** backend manifest pitfalls dev vs build; CommonJS dependencies with `ssr.noExternal`; the JSON shape of `ssr-manifest.json`; the formal type of `server.middlewareMode` and all `appType` values; `createBuilder`'s signature; whether plugin-react 6.3.0 pairs with Vite 8.4.4.
+- **Notes:** vite.dev showed v8.4.2. `fetch-source` reads `sources.json` at start and writes it at the end, so parallel writers overwrite each other; workers restored entries with `--refresh` (page text identical) — the tool needs a fix. Stage 1: 19 of 20 URLs saved; the missing one is likely the placeholder `http://my-vite-server/invoke`.

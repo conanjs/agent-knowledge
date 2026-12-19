@@ -100,4 +100,22 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-219 Research tooling: lock sources.json in fetch-source.mjs and per-profile ledger caps
 - status: open
 - next: fetch-source.mjs rewrites sources.json without a lock, so parallel research workers erased each other's entries (Three.js R8, 2026-12-16); the ledger check takes one --cap for all profiles, so ground-truth runs with cap 6 fail at the default 4: add a file lock and read each profile's cap from plan.md
+### T-217 Vite KB: settle the open conflicts the research left
+- status: open
+- next: Each is marked in its doc: default build.target Baseline date (2026-01-01 vs 2025-05-01), optimizeDeps.entries default, handleHotUpdate per environment, whether the Environment API is recommended, runner.import return type, runInlinedModule, Node require(esm) on <=22, the Vitest browser provider; re-read the pages after the next Vite/Vitest minor or run a small lab probe
+- from: 2026-12-16
+
+### T-218 Vite lab: find why the dev-mode SSR script printed nothing
+- status: open
+- next: research/vite/lab-2026-12-16/ssr/dev.mjs (createServer middleware mode, ssrLoadModule and createServerModuleRunner) printed nothing in 90 s on vite 8.4.4; rerun with DEBUG=vite:* and a timeout, then add a dev-mode SSR claim to knowledge/vite/environments-and-ssr/server-side-rendering.md
+- from: 2026-12-16
+
+### T-219 research tools: fetch-source overwrites sources.json when workers run in parallel
+- status: open
+- next: Seen in the Vite runs of 2026-12-16 (parallel research workers in one run folder); make fetch-source merge into sources.json under a lock or per-worker files, and add a scenario under frameworks/knowledge/tools/*/tests/
+- from: 2026-12-16
+
+### T-220 Vite/Vitest KB: cover what the research left out
+- status: open
+- next: Not covered: CVE-2026-39364, Preview and Worker options pages, Getting Started scaffolding; Vitest 5.0 -> 5.1.2 changes, mockReset/restoreMocks defaults, browser provider pages, the CLI flag list; lab probes suggested: vitest.config without mergeConfig drops define, nested vi.mock error, DEBUG=vitest:projects shared vs own server
 - from: 2026-12-16
