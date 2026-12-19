@@ -145,10 +145,36 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-4h8yd2 KB doc: driving the Antigravity agent from another agent (agentapi CLI, permission grants)
 - status: open
-- next: Write a knowledge-doc/v1 how-to under knowledge/ai-agents/ from the 2026-12-19 runs: agentapi lives in %LOCALAPPDATA%/Programs/Antigravity/resources/bin/language_server.exe (agentapi subcommand; needs ANTIGRAVITY_LS_ADDRESS=127.0.0.1:<httpPort> and ANTIGRAVITY_CSRF_TOKEN from ~/.gemini/antigravity/daemon/hub_*.json of the live pid); new-conversation sets no workspace (metadata workspaces: []), so every file and command asked for approval although the global preset was TURBO; adding allow grants command(*), read_url(*), read_file(<dir>), write_file(<dir>) to ~/.gemini/config/config.json userSettings.globalPermissionGrants took effect without restarting (probe conversation 147ca1ff finished unattended); transcript via POST /exa.language_server_pb.LanguageServerService/ConvertTrajectoryToMarkdown with header x-codeium-csrf-token. Check Antigravity's official docs before writing; Antigravity language server 2.32.1.
+- next: Write a knowledge-doc/v1 how-to under knowledge/ai-agents/ from the 2026-12-19 runs: agentapi lives in %LOCALAPPDATA%/Programs/Antigravity/resources/bin/language_server.exe (agentapi subcommand; needs ANTIGRAVITY_LS_ADDRESS=127.0.0.1:<httpPort> and ANTIGRAVITY_CSRF_TOKEN from ~/.gemini/antigravity/daemon/hub_*.json of the live pid); new-conversation sets no workspace (metadata workspaces: []), so every file and command asked for approval although the global preset was TURBO; adding allow grants command(*), read_url(*), read_file(<dir>), write_file(<dir>) to ~/.gemini/config/config.json userSettings.globalPermissionGrants took effect without restarting (probe conversation 147ca1ff finished unattended); transcript via POST /exa.language_server_pb.LanguageServerService/ConvertTrajectoryToMarkdown with header x-codeium-csrf-token. Check Antigravity's official docs before writing; Antigravity language server 2.32.1. Also from the 2026-12-19 afternoon runs: the hub's GetAvailableModels endpoint (same POST + CSRF header) lists model ids, quota fraction and reset time (Claude Opus 5.5 High/Medium/Low, Claude Sonnet 5.5, Gemini models); new-conversation --model=claude-opus-5-5-high ran on that model (get-conversation-metadata planModel MODEL_PLACEHOLDER_M402); send-message --as-user is refused outside a sidecar ('--as-user can only be used by a sidecar'), and a plain send-message to a conversation id returned OK but did not show in the transcript; after an app restart the hub file and port change (hub_62324.json, Antigravity 2.39.0).
 - from: 2026-12-19
+- updated: 2026-12-19
 
 ### T-6pambr Settle where updateTag may be called (two Rank 1 Next.js pages disagree)
 - status: open
 - next: Read the next.js v16.5.2 source for updateTag's caller check (packages/next/src), and run one lab on next 16.5.2 calling it from a Route Handler and from a Server Function that is not a Server Action; then settle the ⚖️ entries in nextjs/data-and-caching/caching-and-revalidation-reference.md (Pitfalls) and revalidation.md (Edge cases). Split from T-0az0t0, which the 2026-12-19 source read closed for its two other conflicts
+- from: 2026-12-19
+
+### T-gxdnq6 KB doc: reclaiming WSL 2 and Docker Desktop disk space on Windows
+- status: open
+- next: Write a knowledge-doc/v1 how-to (check the WSL and Docker Desktop docs first) from the 2026-12-19 run: WSL 3.0.5.0 'wsl --manage Ubuntu-24.04 --compact' ran without admin rights after 'wsl --terminate' and shrank ext4.vhdx from 27.53 GB to 4.18 GB (df showed 3.6 GB used); Docker Desktop's %LOCALAPPDATA%/Docker/wsl/disk/docker_data.vhdx (15.3 GB, ~11 GB of images, volumes and build cache per 'docker system df') is not sparse (fsutil sparse queryflag) and is not a WSL distribution, so it needs Optimize-VHD or diskpart 'compact vdisk' from an elevated shell with Docker Desktop stopped; that step was not run
+- from: 2026-12-19
+
+### T-10v392 Code harness: runtimes for app-level probes (next build, TypeORM with PostgreSQL, pnpm)
+- status: open
+- next: 8 app/lab claims stay not_checkable (research/judge-leftovers-2026-12-19/app-labs-claude/README.md, on branch claude/leftovers-labs-2026-12-19): run-code-harness only has node:24.22.1-alpine, linlab:1 and tsc images, runs with no network on a read-only disk, rebuilds probes/ from the doc's code blocks and gives each probe 10 s. Add pinned images with the packages built in (next 16.5.2 + react 19.3.1, typeorm 1.1.4 + pg with a PostgreSQL service, pnpm 12.21.0, the auth package), a longer timeout for next build, then write one probe per claim (D1-C2, D3-C3, D3-C6, D2-P2, S2, S3, S5, S10) and re-judge
+- from: 2026-12-19
+
+### T-0g5ds0 research-orchestrator: allow the new harness runtimes (next16, typeorm1, pnpm12, nestauth1)
+- status: open
+- next: frameworks/knowledge/agents/research-orchestrator/body.md still lists only node24, python3, c and tsc as probe runtimes; the harness gained next16, typeorm1, pnpm12 and nestauth1 on branch claude/harness-app-runtimes-2026-12-19 (commit db35827f). Read knowledge/ai-agents/instruction-wording-findings.md first, then add them with when to use each and the image build step (docker build -t <image> - < <runtime>.Dockerfile)
+- from: 2026-12-19
+
+### T-s8sf27 Code harness: browser probes for cookie and Proxy claims (D3-C6)
+- status: open
+- next: D3-C6 in knowledge/nestjs/security-and-observability/authentication-and-authorization.md (the web-side Proxy check must accept the cookie name in use) still rests on the app report: it needs a browser, which run-code-harness design section 3.6 leaves out of v1. Decide whether a headless-browser runtime is worth adding; if so, add it with a scenario, probe D3-C6 and re-judge
+- from: 2026-12-19
+
+### T-1zg5az knowledge-judge: map 'Lookup notes' (and other knowledge-doc headings) to roles from the schema's section map
+- status: open
+- next: Judges mapped '## Lookup notes' to role 5 (reference) although frameworks/knowledge/schemas/_system.md section map puts it in role 6 (Pitfalls, ranks 1-6): Antigravity's phase-2 D1-P1 and Claude's phase-3 re-judge (r-nextjs-2, r-react-2 on 2026-12-19, research/judge-leftovers-2026-12-19/rejudge-claude/) raised CRITICAL_FAIL/WARN on Rank 6 and KB-17 findings that are allowed in role 6. body.md's role table lists only the research headings and says 'map each heading by what its content does'. Read knowledge/ai-agents/instruction-wording-findings.md, then make body.md take the knowledge-doc heading map from the schema (or put it into the judge input), add a calibration case, and re-run r-nextjs-2 and r-react-2
 - from: 2026-12-19
