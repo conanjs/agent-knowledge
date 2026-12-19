@@ -13,7 +13,7 @@ ranked-sources: true
 # Approving dependency build scripts in pnpm with `allowBuilds`
 
 ## Summary
-**TL;DR:** pnpm 12 runs a dependency's build script (`preinstall`, `install`, `postinstall`) only when the package is approved: normally by `true` in `allowBuilds` in `pnpm-workspace.yaml`; also by `build: true` in a `permissions` entry (since v12.11.0) or by `dangerouslyAllowAllBuilds` ✅[^pnpm-build]. For npm dependencies not covered by a `build` entry in `permissions` or by `dangerouslyAllowAllBuilds`, a package not listed in `allowBuilds` is treated as unreviewed, and because `strictDepBuilds` defaults to `true`, `pnpm install` prints an error and exits non-zero (since v12.29.0, unapproved `crate:` dev dependencies fail with `ERR_PNPM_CRATE_BUILD_NOT_APPROVED` whatever `strictDepBuilds` says) ✅[^pnpm-build]; in the app run, `ERR_PNPM_IGNORED_BUILDS` occurred even though every package was linked ✅[^app]. The fix is a decision per package: `true` to run its build, `false` to skip it.
+**TL;DR:** pnpm 12 runs a dependency's build script (`preinstall`, `install`, `postinstall`) only when the package is approved: normally by `true` in `allowBuilds` in `pnpm-workspace.yaml`; also by `build: true` in a `permissions` entry (since v12.11.0) or by `dangerouslyAllowAllBuilds` ✅[^pnpm-build]. For npm dependencies not covered by a `build` entry in `permissions` or by `dangerouslyAllowAllBuilds`, a package not listed in `allowBuilds` is treated as unreviewed, and because `strictDepBuilds` defaults to `true`, `pnpm install` prints an error and exits non-zero (since v12.29.0, unapproved `crate:` dev dependencies fail with `ERR_PNPM_CRATE_BUILD_NOT_APPROVED` whatever `strictDepBuilds` says, and their keys are not added to `allowBuilds` for you) ✅[^pnpm-build]; in the app run, `ERR_PNPM_IGNORED_BUILDS` occurred even though every package was linked ✅[^app]. The fix is a decision per package: `true` to run its build, `false` to skip it.
 **Use this when:** `pnpm install` fails with `ERR_PNPM_IGNORED_BUILDS`; a guide tells you to add `onlyBuiltDependencies`; or `pnpm-workspace.yaml` gained `allowBuilds` entries that nobody wrote.
 **Not this doc:** how typing `pnpm` reaches an executable on Windows (nvm, corepack) → `nodejs/node-nvm-corepack-pnpm-yarn-architecture.md`.
 
@@ -27,7 +27,7 @@ ranked-sources: true
 
 ## Steps
 1. Run `pnpm install` and note each package the error names. Example from an app on pnpm 12.21.0: the install exited with code 1 and `ERR_PNPM_IGNORED_BUILDS` for `esbuild`, which came in through vite's optional `tsx` peer, while every package was linked and worked ✅[^app].
-2. Open `pnpm-workspace.yaml`. During install, pnpm automatically adds dependencies with ignored builds that are not yet listed in `allowBuilds`, with a placeholder value for you to set to `true` or `false` (except `crate:` dev dependencies since v12.29.0, which are not added to `allowBuilds` for you) ✅[^pnpm-build]. Exception: if the file already has a `permissions` setting, pnpm writes build decisions there (`<package>: { build: true }`), and a package's `permissions` entry outranks its `allowBuilds` entry ✅[^pnpm-build].
+2. Open `pnpm-workspace.yaml`. During install, pnpm automatically adds dependencies with ignored builds that are not yet listed in `allowBuilds`, with a placeholder value for you to set to `true` or `false` (see the `crate:` exception in Summary) ✅[^pnpm-build]. Exception: if the file already has a `permissions` setting, pnpm writes build decisions there (`<package>: { build: true }`), and a package's `permissions` entry outranks its `allowBuilds` entry ✅[^pnpm-build].
 3. Set each entry. `true` allows the build script to run; `false` disallows it ✅[^pnpm-build]. Packages not listed in `allowBuilds` are disallowed by default and treated as unreviewed; replace any placeholder value with `true` or `false` ✅[^pnpm-build]. The app approved `esbuild`:
    ```yaml
    allowBuilds:
@@ -38,7 +38,7 @@ ranked-sources: true
 5. Commit `pnpm-workspace.yaml` with the lockfile, so every clone and the CI (continuous integration) server make the same decisions.
 
 ## Verify
-- Run `pnpm install`, then `echo $LASTEXITCODE` in PowerShell (`echo $?` in a POSIX shell). Expected: `0`, and no `ERR_PNPM_IGNORED_BUILDS` line. Under `strictDepBuilds: true` (default), `pnpm install` exits non-zero if any dependencies have unreviewed build scripts (other failures, such as `ERR_PNPM_CRATE_BUILD_NOT_APPROVED`, also fail the install) ✅[^pnpm-build].
+- Run `pnpm install`, then `echo $LASTEXITCODE` in PowerShell (`echo $?` in a POSIX shell). Expected: `0`, and no `ERR_PNPM_IGNORED_BUILDS` line. Under `strictDepBuilds: true` (default), `pnpm install` exits non-zero if any dependencies have unreviewed build scripts ✅[^pnpm-build], so listing every such package in `allowBuilds` clears that failure and yields `0` unless another error occurs (for example, the `crate:` exception in Summary).
 - Read `allowBuilds` in `pnpm-workspace.yaml`. Expected: no placeholder value is left; each key is `true` or `false`.
 
 ## Troubleshooting

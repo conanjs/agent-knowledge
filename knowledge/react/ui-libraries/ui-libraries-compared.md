@@ -57,8 +57,8 @@ Radix Primitives, Base UI, React Aria Components, Headless UI, shadcn/ui, Materi
 | Radix Primitives | WAI-ARIA (Web Accessibility Initiative, Accessible Rich Internet Applications) design patterns "where possible" ✅[^radix-intro] | The single `radix-ui` package is recommended as the way to prevent version conflicts or duplication and to manage updates easily ✅[^radix-intro] |
 | Base UI | ARIA and role attributes, pointer interactions, keyboard navigation, focus management; the visible focus indicator is the developer's responsibility ✅[^baseui-a11y] | Not shown |
 | React Aria Components | Focus contained within overlays and restored on close; focus rings only when the keyboard is used ✅[^react-aria] | Not shown |
-| shadcn/ui | Not stated directly for shadcn/ui on the saved pages; new projects default to Base UI and Radix stays fully supported ✅[^shadcn-baseui] (their own rows are above) | You own the code. A move from Radix to Base UI is optional, and shadcn/ui built an agent skill for it (`pnpm dlx skills add shadcn/ui`) ✅[^shadcn-baseui] |
-| Material UI | v9 updates keyboard navigation, focus management and DOM structure of core components ✅[^mui-v9] | An upgrade guide (v7 to v9) with codemods for removed APIs ✅[^mui-v9] |
+| shadcn/ui | Not shown | You own the code. A move from Radix to Base UI is optional, and shadcn/ui built an agent skill for it (`pnpm dlx skills add shadcn/ui`) ✅[^shadcn-baseui] |
+| Material UI | v9 updates keyboard navigation, focus management and DOM structure of core components ✅[^mui-v9] | An upgrade guide (v7 to v9) with codemods for some removed APIs (others require manual replacements) ✅[^mui-v9] |
 | Mantine | Not shown | Not shown |
 | Chakra UI | Not shown | Not shown |
 | Tailwind CSS | Not its layer | An upgrade tool, `npx @tailwindcss/upgrade` ✅[^tw-upgrade] |
@@ -113,7 +113,7 @@ Radix Primitives, Base UI, React Aria Components, Headless UI, shadcn/ui, Materi
 - In a component styled with Tailwind, offer props for variations instead of accepting arbitrary extra classes. [rule-candidate]
 
 ## Verification status
-- Verified: 86 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 85 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `react/ui-libraries/ui-libraries-deep-dive.md` — the deep dive this doc was distilled from (research run of 2026-12-16; its saved source pages are under `research/react/ui-libraries-2026-12-16/cache/`).

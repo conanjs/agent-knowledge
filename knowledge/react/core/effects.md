@@ -105,7 +105,7 @@ The `async` function is declared inside the setup, and the Effect still returns 
 - Before writing an Effect, name the external system it synchronizes with. If there is none, calculate during rendering or act in the event handler. [rule-candidate]
 - Every setup that starts something returns a cleanup that stops or undoes it. [rule-candidate]
 - Keep the dependency list equal to what the code reads; never silence the linter to change when an Effect runs. [rule-candidate]
-- Depend on primitive values: create objects and functions inside the Effect rather than listing them as dependencies.
+- Create objects and functions inside the Effect rather than listing them as dependencies, so that the Effect depends only on the values it reads inside (in react.dev's example, the `roomId` string).
 - A fetch in an Effect needs a cleanup that discards stale responses.
 
 ## Verification status
