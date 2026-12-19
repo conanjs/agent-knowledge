@@ -1,0 +1,211 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Scope",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] Catalog",
+      "role": 5
+    },
+    {
+      "heading": "## [D1] Lookup notes",
+      "role": 6
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-lab-gaps]",
+      "url": "research/nextjs/lab-gaps-2026-12-16/README.md",
+      "cache": null,
+      "tier": "local",
+      "rank": "local",
+      "rank_basis": "local artifact (lab run file, not a probe in probes/)"
+    },
+    {
+      "ref": "[^D1-blog-19]",
+      "url": "https://react.dev/blog/2024/12/05/react-19",
+      "cache": "cache/97bbfe53cc07.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-common]",
+      "url": "https://react.dev/reference/react-dom/components/common",
+      "cache": "cache/fa183dea181b.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-domrefs]",
+      "url": "https://react.dev/learn/manipulating-the-dom-with-refs",
+      "cache": "cache/2472a2b152e1.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-hydrate]",
+      "url": "https://react.dev/reference/react-dom/client/hydrateRoot",
+      "cache": "cache/f814c0e28d2b.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-react-use-client]",
+      "url": "https://react.dev/reference/rsc/use-client",
+      "cache": "cache/710e8089a449.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-rac-index]",
+      "url": "https://unpkg.com/react-aria-components@1.23.0/dist/exports/index.mjs",
+      "cache": "cache/572f9a930159.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/react-aria-components@"
+    },
+    {
+      "ref": "[^D1-tkdodo-practical]",
+      "url": "https://tkdodo.eu/blog/practical-react-query",
+      "cache": "cache/82307b318792.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: tkdodo.eu/blog/"
+    },
+    {
+      "ref": "[^D1-devto-tw]",
+      "url": "https://dev.to/utk09/solved-tailwind-properties-missing-in-production-1ghc",
+      "cache": "cache/b231e08d2542.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: dev.to/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 7,
+    "checked_roles_1_5": 0,
+    "claims_role_6": 6,
+    "checked_role_6": 6,
+    "no_cache": 0,
+    "not_checkable": 4
+  },
+  "claim_checks": [
+    {
+      "id": "D1-P1",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "In a lab run on React 19.3.1 (development build, no Strict Mode), a callback without cleanup was called with `null` on unmount and one with a cleanup was not: an observation on that version ✅[^D1-lab-gaps]",
+      "source": "[^D1-lab-gaps]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found (local artifact research/nextjs/lab-gaps-2026-12-16/README.md is not in sources.json, cache/, or probes/)",
+      "note": "Cites only a local lab file rather than a probe in probes/ or a cached page, so it is not_checkable. It is properly moved out of Catalog (role 5) into Lookup notes (role 6) and framed as a version-specific observation on React 19.3.1."
+    },
+    {
+      "id": "D1-P2",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "In a lab run on React 19.3.1 (development build), a text mismatch reached the page as an uncaught error when `hydrateRoot` had no options, and reached only `onRecoverableError` when it was passed together with `onUncaughtError` and `onCaughtError`: an observation on that version ✅[^D1-lab-gaps]",
+      "source": "[^D1-lab-gaps]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found (local artifact research/nextjs/lab-gaps-2026-12-16/README.md is not in sources.json, cache/, or probes/)",
+      "note": "Cites only a local lab file rather than a probe in probes/ or a cached page, so it is not_checkable. Properly moved out of Catalog (role 5) into Lookup notes (role 6) and scoped as an observation on React 19.3.1."
+    },
+    {
+      "id": "D1-P3",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "In a lab run on Next.js 16.5.2, the root entries of all four libraries had no `'use client'` while the Radix, Base UI and Headless UI component files it read did; a page importing `react-aria-components` 1.23.0 failed `next build` with exit code 1, and pages rendering `Dialog.Root` and `Dialog.Trigger` from `radix-ui` 1.8.4 and `@base-ui/react` 1.9.0, and `Menu` with `MenuButton` from `@headlessui/react` 2.2.10, built and rendered: an observation on those versions ✅[^D1-lab-gaps]",
+      "source": "[^D1-lab-gaps]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found (local artifact research/nextjs/lab-gaps-2026-12-16/README.md is not in sources.json, cache/, or probes/)",
+      "note": "Cites only a local lab file rather than a probe in probes/ or a cached page, so it is not_checkable. Properly moved out of Catalog (role 5) into Lookup notes (role 6) and scoped as an observation on those versions."
+    },
+    {
+      "id": "D1-P4",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "In the same lab run, an async Server Component as the `asChild` child of a Radix trigger built and rendered with the trigger's `aria-haspopup` and `aria-expanded` attributes, and one click on it in a headless browser set `aria-expanded` to `true`: an observation on those versions ✅[^D1-lab-gaps]",
+      "source": "[^D1-lab-gaps]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found (local artifact research/nextjs/lab-gaps-2026-12-16/README.md is not in sources.json, cache/, or probes/)",
+      "note": "Cites only a local lab file rather than a probe in probes/ or a cached page, so it is not_checkable. Properly moved out of Catalog (role 5) into Lookup notes (role 6) and scoped as an observation on those versions."
+    },
+    {
+      "id": "D1-P5",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "TkDodo's blog compares the query key to an Effect's dependency array: when a parameter passed to the query function changes, the author says a refetch is almost always wanted and recalls no query-function variable they left out of the key ✅[^D1-tkdodo-practical]",
+      "source": "[^D1-tkdodo-practical]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I don’t think I have ever passed a variable to the queryFn that was not part of the queryKey, too.",
+      "note": "Supported by cache/82307b318792.txt: line 9 reads \"TkDodo's blog\", line 242 reads \"Treat the query key like a dependency array\" (referring to useEffect at lines 244-245 and 327), lines 250-251 state React Query triggers a refetch whenever the query key changes and \"we almost always want to fetch data when that value changes.\", and line 328 matches the hedged recall. No later passage contradicts this. Rank 6 is allowed in Lookup notes (role 6)."
+    },
+    {
+      "id": "D1-P6",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "One developer reported in 2024 that interpolated Tailwind class names were missing from a production build, leaving a transparent background ✅[^D1-devto-tw]",
+      "source": "[^D1-devto-tw]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Dynamically injected values are not compiled and hence are lost in production.",
+      "note": "Supported strictly above comments_from_line 119 in cache/b231e08d2542.txt: line 51 names Utkarsh Tiwari, line 53 reads \"Posted on Mar 3, 2024\", line 96 shows template-literal interpolation className={`bg-${skill.bgColor} text-sm font-medium justify-center w-16`}, lines 105-107 say Tailwind removes them during the production build, and lines 64 and 115 report a transparent background. Rank 6 is allowed in Lookup notes (role 6)."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## References",
+      "rule": "citation",
+      "evidence": "Line 48 attributes [^D1-tkdodo-practical] to \"Dominik Dorfmeister (TkDodo)\", but cache/82307b318792.txt only identifies \"TkDodo's blog\" (lines 9, 591) and does not contain \"Dominik\" or \"Dorfmeister\". Neither doc.md nor the saved page identifies the author as a maintainer, and Rank 6 matches stage1.json (tier A: tkdodo.eu/blog/)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## References",
+      "action": "In the [^D1-tkdodo-practical] entry (line 48), change \"Dominik Dorfmeister (TkDodo)\" to \"TkDodo's blog\" to match cache/82307b318792.txt, or cite a saved source that names Dominik Dorfmeister."
+    }
+  ],
+  "final": {
+    "verdict": "INCONCLUSIVE",
+    "checkable": 2,
+    "claims": 6,
+    "share": 0.33,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

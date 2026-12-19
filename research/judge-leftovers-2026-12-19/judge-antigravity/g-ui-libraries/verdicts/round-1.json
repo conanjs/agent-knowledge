@@ -1,0 +1,247 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D2] How it works",
+      "role": 3
+    },
+    {
+      "heading": "### Source walkthrough: Material UI integration",
+      "role": 3
+    },
+    {
+      "heading": "## [D2] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## [D2] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D2] Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## [D2] Takeaways",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-ra-ssrprovider]",
+      "url": "https://react-spectrum.adobe.com/react-aria/SSRProvider.html",
+      "cache": "cache/f0f984a2e894.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react-spectrum.adobe.com/react-aria/"
+    },
+    {
+      "ref": "[^D2-lab]",
+      "url": "research/nextjs/lab-conflicts-2026-12-16/",
+      "cache": null,
+      "tier": null,
+      "rank": "local",
+      "rank_basis": "local artifact (lab run directory, not in cache/ or probes/)"
+    },
+    {
+      "ref": "[^D2-mui-nextjs]",
+      "url": "https://mui.com/material-ui/integrations/nextjs/",
+      "cache": "cache/e6b4d66bbc1f.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: mui.com/material-ui/"
+    },
+    {
+      "ref": "[^D2-mui-sc]",
+      "url": "https://mui.com/material-ui/integrations/styled-components/",
+      "cache": "cache/ec517230af42.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: mui.com/material-ui/"
+    },
+    {
+      "ref": "[^D2-mui-pigment]",
+      "url": "https://mui.com/blog/introducing-pigment-css/",
+      "cache": "cache/7d6c71773ef5.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: mui.com/blog/"
+    },
+    {
+      "ref": "[^D2-next-cssinjs]",
+      "url": "https://nextjs.org/docs/app/guides/css-in-js",
+      "cache": "cache/6178ef34e04c.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D2-chakra-v3]",
+      "url": "https://chakra-ui.com/blog/announcing-v3",
+      "cache": "cache/f92653103173.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: chakra-ui.com/blog/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 4,
+    "checked_roles_1_5": 3,
+    "claims_role_6": 8,
+    "checked_role_6": 5,
+    "no_cache": 0,
+    "not_checkable": 2
+  },
+  "claim_checks": [
+    {
+      "id": "D1-P1",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "React Aria documents its own rule: `SSRProvider` is required for server rendering with React 16 or 17, and unnecessary with React 18 or newer ✅[^D1-ra-ssrprovider]",
+      "source": "[^D1-ra-ssrprovider]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When using SSR with React Aria in React 16 or 17, applications must be wrapped in an SSRProvider. ... React 18 or newer, SSRProvider is not necessary",
+      "note": ""
+    },
+    {
+      "id": "D2-P1",
+      "section": "## [D2] How it works",
+      "role": 3,
+      "claim": "A walkthrough of the integration page: Material UI 9.6.0 in a Next.js App Router project, following Material UI's Next.js integration page ✅[^D2-mui-nextjs]",
+      "source": "[^D2-mui-nextjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Material UIv9.6.0 ... This section walks through the Material UI integration with the Next.js App Router",
+      "note": ""
+    },
+    {
+      "id": "D2-P2",
+      "section": "## [D2] Worked example",
+      "role": 4,
+      "claim": "In the lab run (next 16.5.2 with Turbopack, react 19.3.1, `@mui/material` 9.6.0 with `AppRouterCacheProvider`, `@mantine/core` 9.9.1 with `MantineProvider`), each library's `<Button component={Link} href=...>` sat in a page file without `'use client'`, with `Link` imported from `next/link`. `next build` failed with exit code 1 for both, while prerendering the page: \"Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\"\", pointing at `component: function i` ✅[^D2-lab]",
+      "source": "[^D2-lab]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found (local artifact research/nextjs/lab-conflicts-2026-12-16/ is not in INPUT)",
+      "note": "Cites only local lab directory [^D2-lab], not a probe in probes/; raw outputs are outside INPUT so the claim cannot be verified here."
+    },
+    {
+      "id": "D2-P3",
+      "section": "## [D2] Worked example",
+      "role": 4,
+      "claim": "With `Link` imported instead from a `'use client'` module that re-exports it (Material UI's fix), both builds passed, both pages returned HTTP 200 with the button rendered as `<a ... href=\"/...-target\">`, and a click in headless Edge navigated to the target without a full page load ✅[^D2-lab]",
+      "source": "[^D2-lab]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found (local artifact research/nextjs/lab-conflicts-2026-12-16/ is not in INPUT)",
+      "note": "Cites only local lab directory [^D2-lab], not a probe in probes/; raw outputs are outside INPUT so the claim cannot be verified here."
+    },
+    {
+      "id": "D2-P4",
+      "section": "## [D2] Trade-offs",
+      "role": 6,
+      "claim": "Next.js describes an opt-in style registry wrapping the root layout’s children ✅[^D2-next-cssinjs]",
+      "source": "[^D2-next-cssinjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Configuring CSS-in-JS is a three-step opt-in process ... A style registry to collect all CSS rules ... Wrap the children of the root layout with the style registry component:",
+      "note": ""
+    },
+    {
+      "id": "D2-P5",
+      "section": "## [D2] Trade-offs",
+      "role": 6,
+      "claim": "Material UI recommends its `AppRouterCacheProvider`, but does not require it ✅[^D2-mui-nextjs]",
+      "source": "[^D2-mui-nextjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "While it's not required to use the AppRouterCacheProvider component, it's recommended to use it to ensure that the styles are appended to the <head>",
+      "note": ""
+    },
+    {
+      "id": "D2-P6",
+      "section": "## [D2] Trade-offs",
+      "role": 6,
+      "claim": "Early alpha in the 2024 announcement, which planned incremental opt-in after upgrading to v6 ✅[^D2-mui-pigment]",
+      "source": "[^D2-mui-pigment]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "May 16, 2024 ... early alpha stage of development ... the plan is ... opt in to Pigment CSS incrementally after upgrading to v6",
+      "note": ""
+    },
+    {
+      "id": "D2-P7",
+      "section": "## [D2] Trade-offs",
+      "role": 6,
+      "claim": "Material UI’s current saved docs name Emotion as the default ✅[^D2-mui-sc]",
+      "source": "[^D2-mui-sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Material UIv9.6.0 ... By default, Material UI uses Emotion to generate CSS styles.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Passing next/link to a component prop (Material UI vs Mantine docs; un-run cases vs Server Component lab run on next 16.5.2)",
+      "winner": "[^D2-lab] rank local (for Server Component file on next 16.5.2 only; opposing library pages omitted in excerpt)",
+      "loser": "omitted in excerpt (⚖️ open conflict for un-run cases)",
+      "where_loser_is": "## [D2] Edge cases",
+      "ok": true
+    },
+    {
+      "topic": "Pigment CSS 2024 incremental opt-in plan vs Emotion as current Material UI default",
+      "winner": "[^D2-mui-sc] rank 1 (Material UI v9.6.0 saved docs)",
+      "loser": "[^D2-mui-pigment] rank 1 (May 2024 preview/announcement, dated explicitly)",
+      "where_loser_is": "## [D2] Trade-offs",
+      "ok": true
+    },
+    {
+      "topic": "Next.js CSS-in-JS guide lists @mui/material and chakra-ui as supported in Client Components while listing standalone emotion under working on support",
+      "winner": "[^D2-next-cssinjs] rank 1 (lists @mui/material and chakra-ui as supported; doc does not claim Next.js lists standalone emotion as supported)",
+      "loser": "[^D2-next-cssinjs] rank 1 (working on support: emotion; nuance inside role 6 Trade-offs row)",
+      "where_loser_is": "## [D2] Trade-offs",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 6,
+    "claims": 8,
+    "share": 0.75,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

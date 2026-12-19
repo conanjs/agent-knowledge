@@ -1,0 +1,107 @@
+{
+ "sampled": true,
+ "note": "Phase 2 judge check of commit 55a0f674: every claim added, changed, or moved by commit 55a0f674 in the passages shown. earlier_finding names the prior judge finding it addresses, or null for an additional changed passage. doc_line is the line in the doc; line is the line in this doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "earlier_group": "react/g-core-r3-2",
+   "claims": 2,
+   "lines_kept": 1
+  },
+  "D2": {
+   "doc": "knowledge/react/core/react-compiler.md",
+   "earlier_group": "react/g-core-r3-2",
+   "claims": 4,
+   "lines_kept": 8
+  },
+  "D3": {
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "earlier_group": "react/g-core-r3-1",
+   "claims": 2,
+   "lines_kept": 4
+  }
+ },
+ "sample_size": 8,
+ "claims": [
+  {
+   "id": "D1-P1",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 89,
+   "line": 10,
+   "heading": "## [D1] Lookup notes",
+   "earlier_finding": "D2-S10",
+   "claim": "**`use` is the exception to \"never in a condition\".** It may be called conditionally ✅[^D1-blog-19]",
+   "context": "- **`use` is the exception to \"never in a condition\".** It may be called conditionally ✅[^D1-blog-19], and it is listed under APIs, not Hooks ✅[^D1-ref-index]. 19.3.0 nevertheless warns in development about a component that appears to have been unblocked by a conditional `use()` call; the release notes do not describe the pattern further."
+  },
+  {
+   "id": "D1-P2",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 89,
+   "line": 10,
+   "heading": "## [D1] Lookup notes",
+   "earlier_finding": "D2-S10",
+   "claim": "and it is listed under APIs, not Hooks ✅[^D1-ref-index]",
+   "context": "- **`use` is the exception to \"never in a condition\".** It may be called conditionally ✅[^D1-blog-19], and it is listed under APIs, not Hooks ✅[^D1-ref-index]. 19.3.0 nevertheless warns in development about a component that appears to have been unblocked by a conditional `use()` call; the release notes do not describe the pattern further."
+  },
+  {
+   "id": "D2-P1",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 81,
+   "line": 19,
+   "heading": "## [D2] Edge cases",
+   "earlier_finding": "D1-S7",
+   "claim": "That component or Hook is not optimized; the compiler continues optimizing other parts of the codebase ✅[^D2-compiler-install]",
+   "context": "| The lint rule reports an error in a component | That component or Hook is not optimized; the compiler continues optimizing other parts of the codebase ✅[^D2-compiler-install] | Skipping is the compiler's safe default (How it works 4) |"
+  },
+  {
+   "id": "D2-P2",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 90,
+   "line": 24,
+   "heading": "## [D2] Trade-offs",
+   "earlier_finding": "D1-S12",
+   "claim": "Addressing Rules of React violations the compiler might find across the entire codebase at once, rather than systematically as coverage expands ✅[^D2-compiler-incr]",
+   "context": "| Enable for the whole codebase | Nothing to annotate; the compiler is designed to optimize an entire codebase automatically ✅[^D2-compiler-incr] | Addressing Rules of React violations the compiler might find across the entire codebase at once, rather than systematically as coverage expands ✅[^D2-compiler-incr] |"
+  },
+  {
+   "id": "D2-P3",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 92,
+   "line": 26,
+   "heading": "## [D2] Trade-offs",
+   "earlier_finding": "D1-S14",
+   "claim": "A directive in every component you want optimized and every custom Hook; remember to add it to new components ✅[^D2-compiler-incr]",
+   "context": "| `\"use memo\"` annotation mode | Maximum control over single components and Hooks ✅[^D2-compiler-incr] | A directive in every component you want optimized and every custom Hook; remember to add it to new components ✅[^D2-compiler-incr] |"
+  },
+  {
+   "id": "D2-P4",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 93,
+   "line": 27,
+   "heading": "## [D2] Trade-offs",
+   "earlier_finding": "D1-S16",
+   "claim": "Controls compilation with feature flags so you can run A/B tests to measure real-world impact ✅[^D2-compiler-incr]",
+   "context": "| Runtime gating | Controls compilation with feature flags so you can run A/B tests to measure real-world impact ✅[^D2-compiler-incr] | The optimized code sits behind a runtime check, and you write and maintain the gating function ✅[^D2-compiler-incr] |"
+  },
+  {
+   "id": "D3-P1",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 87,
+   "line": 36,
+   "heading": "## [D3] Edge cases",
+   "earlier_finding": "D2-S7",
+   "claim": "The previous content stays visible while the next loads, unless a different `key` on the boundary or a component above it resets the boundary ✅[^D3-suspense]",
+   "context": "| Navigating to different content of the same kind (another user's profile) inside a Transition | The previous content stays visible while the next loads, unless a different `key` on the boundary or a component above it resets the boundary ✅[^D3-suspense] | With a different key React treats it as different content and resets the boundary, so the fallback shows ✅[^D3-suspense] |"
+  },
+  {
+   "id": "D3-P2",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 94,
+   "line": 38,
+   "heading": "## [D3] Edge cases",
+   "earlier_finding": "D2-S14",
+   "claim": "Pass a Promise from a Suspense-powered library or framework that supports caching Promises ✅[^D3-blog-19]",
+   "context": "| A Promise is created during render and passed to `use` | React warns that the component was suspended by an uncached promise ✅[^D3-blog-19] | Pass a Promise from a Suspense-powered library or framework that supports caching Promises ✅[^D3-blog-19] |"
+  }
+ ]
+}
