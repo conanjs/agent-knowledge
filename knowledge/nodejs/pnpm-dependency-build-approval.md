@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: how-to
 topic: nodejs
 status: verified
-applies-to: ["pnpm 12 (the living build settings page, read 2026-12-19 at docs repo commit e19bdde); `allowBuilds` replaced the older build settings in v11", "pnpm 12.21.0 in an app, 2026-12-16 (the `ERR_PNPM_IGNORED_BUILDS` case)"]
+applies-to: ["pnpm 12 (the living build settings page, read 2026-12-19 at docs repo commit e19bdde); `allowBuilds` replaced the older build settings in v11", "pnpm 12.21.0 in an app, 2026-12-16, and in one harness probe on Node.js 24.22.1, 2026-12-19 (the `ERR_PNPM_IGNORED_BUILDS` case)"]
 last-verified: 2026-12-19
 last-updated: 2026-12-19
 tags: [pnpm, install, build-scripts, postinstall, allowBuilds, strictDepBuilds, ERR_PNPM_IGNORED_BUILDS, onlyBuiltDependencies, supply-chain, pnpm-workspace-yaml]
@@ -26,7 +26,7 @@ ranked-sources: true
 - A decision on each package: does it need its build to work? A build script runs code from the package on your machine at install time, so approving it means trusting the package.
 
 ## Steps
-1. Run `pnpm install` and note each package the error names. Example from an app on pnpm 12.21.0: the install exited with code 1 and `ERR_PNPM_IGNORED_BUILDS` for `esbuild`, which came in through vite's optional `tsx` peer, while every package was linked and worked ✅[^app].
+1. Run `pnpm install` and note each package the error names. Example from an app on pnpm 12.21.0: the install exited with code 1 and `ERR_PNPM_IGNORED_BUILDS` for `esbuild`, which came in through vite's optional `tsx` peer, while every package was linked and worked ✅[^app]. In a probe on pnpm 12.21.0 with default settings, a project with no `pnpm-workspace.yaml` whose only dependency was a local tarball package with a `postinstall` script gave the same: `pnpm install` exited with code 1 and printed `ERR_PNPM_IGNORED_BUILDS` with the package's name under "Ignored build scripts", and the package was still linked into `node_modules` and loaded, with its script not run ✅[^probe-02].
 2. Open `pnpm-workspace.yaml`. During install, pnpm automatically adds dependencies with ignored builds that are not yet listed in `allowBuilds`, with a placeholder value for you to set to `true` or `false` (see the `crate:` exception in Summary) ✅[^pnpm-build]. Exception: if the file already has a `permissions` setting, pnpm writes build decisions there (`<package>: { build: true }`), and a package's `permissions` entry outranks its `allowBuilds` entry ✅[^pnpm-build].
 3. Set each entry. `true` allows the build script to run; `false` disallows it ✅[^pnpm-build]. Packages not listed in `allowBuilds` are disallowed by default and treated as unreviewed; replace any placeholder value with `true` or `false` ✅[^pnpm-build]. The app approved `esbuild`:
    ```yaml
@@ -59,11 +59,12 @@ Remove the package's key from `allowBuilds`, or set it to `false`, and run `pnpm
 - Commit `pnpm-workspace.yaml`: pnpm itself writes entries there during install.
 
 ## Verification status
-- Verified: 23 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-19
+- Verified: 24 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-19
 
 ## References
 - [Build Settings](https://pnpm.io/settings/build) — pnpm, living (read 2026-12-19; source `docs/settings/build.md` at commit e19bdde of the pnpm.io repository). Rank 1. Backs: `strictDepBuilds`, `allowBuilds` and its key forms, placeholders written during install, `pnpm approve-builds` and `--allow-build`, the settings removed in v11, `dangerouslyAllowAllBuilds`. [^pnpm-build]
 - [`research/social-network-app-2026-12-16/`](../../research/social-network-app-2026-12-16/README.md) — findings from building an app with pnpm 12.21.0 (entry E3). [^app]
+- [`research/judge-leftovers-2026-12-19/harness-probes/probes/probe-02.js`](../../research/judge-leftovers-2026-12-19/harness-probes/probes/probe-02.js) — the `probe-02` block of `research/judge-leftovers-2026-12-19/harness-probes/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-pnpm12:12.21.0` (pnpm 12.21.0 on Node.js 24.22.1, no network; the dependency is the image's tarball `kb-build-fixture` 1.0.0, whose `postinstall` writes a marker file); printed exit 1, the `ERR_PNPM_IGNORED_BUILDS` error, the loaded package and no marker; the harness result is in `research/judge-leftovers-2026-12-19/harness-probes/verdicts/round-1.harness.json`. [^probe-02]
 
 ## Related
 - `nodejs/node-nvm-corepack-pnpm-yarn-architecture.md` — how `pnpm` itself is installed and found on Windows.

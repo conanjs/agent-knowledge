@@ -882,7 +882,7 @@ Feature: Knowledge validator
     Then it exits with 1 and prints:
       """
       FAIL (2)
-        DD-6  demo/deep-dive.md: line 24: runtime "deno" is not one of node24, python3, c, tsc, tsc7
+        DD-6  demo/deep-dive.md: line 24: runtime "deno" is not one of node24, python3, c, tsc, tsc7, next16, typeorm1, pnpm12, nestauth1
         DD-6  demo/deep-dive.md: line 28: expect "" is not exit:<n>, throws:<Name> or stdout:<text>
       """
 

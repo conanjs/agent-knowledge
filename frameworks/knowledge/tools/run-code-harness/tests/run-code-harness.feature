@@ -25,6 +25,35 @@ Feature: Code-probe harness
     And the file "run/probes/probe-04.js" has a line containing "const greet"
     And the file "run/verdicts/round-1.harness.json" has a line containing '"block_sha":'
     And the file "run/verdicts/round-1.harness.json" has a line containing '"kernel": "'
+    And the file "run/verdicts/round-1.harness.json" has a line containing '"timeout": 10,'
+
+  Scenario Outline: An app runtime has its own image with the packages built in, and raises the sandbox's time limit
+    Given the base fixture tree of "run-code-harness"
+    And in "run/doc.md", `c verify id=probe-05 runtime=c` becomes `js verify id=probe-05 runtime=<runtime>`
+    When the tool runs with arguments:
+      """
+      run
+      {root}/run
+      1
+      """
+    Then it exits with 1 and prints:
+      """
+      probe-01 | node24 | verify stdout:{} | pass (exit 0)
+      probe-02 | node24 | verify throws:TypeError | fail (exit 0)
+      probe-03 | node24 | syntax-only | pass (exit 0)
+      probe-04 | node24 | verify stdout:hi there | pass (exit 0)
+      probe-05 | <runtime> | verify exit:0 | not_run
+      probes: 5 | pass 3 | fail 1 | mixed 0 | not_run 1
+      """
+    And the file "run/verdicts/round-1.harness.json" has a line containing '"image": "<image>",'
+    And the file "run/verdicts/round-1.harness.json" has a line containing '"timeout": <timeout>,'
+
+    Examples:
+      | runtime   | image                          | timeout |
+      | next16    | kb-probe-next16:16.5.2         | 180     |
+      | typeorm1  | kb-probe-typeorm1:1.1.4-pg18.7 | 30      |
+      | pnpm12    | kb-probe-pnpm12:12.21.0        | 60      |
+      | nestauth1 | kb-probe-nestauth1:1.0.0       | 120     |
 
   Scenario: Without Docker every probe is not_run and the harness exits with 3
     Given the base fixture tree of "run-code-harness-no-docker"
