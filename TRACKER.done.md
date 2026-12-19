@@ -79,6 +79,11 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: V reads the proposed rules in research/tensorflow/*/report.md and approves or rejects each; none was added
 - from: 2026-12-16
 - closed: 2026-12-19 · rank rules committed in 978d5fa
+### T-219 Vue: decide source-rank rules for Vue sites
+- status: done
+- next: V decides whether to add vuejs.org, blog.vuejs.org, router.vuejs.org, pinia.vuejs.org, nuxt.com/docs, volarjs.dev and github.com/vuejs as Rank 1 (svelte.dev/blog Rank 4) in source-ranks.json
+- from: 2026-12-16
+- closed: 2026-12-19 · rank rules committed in dad51cb
 
 ### T-215 Validator: stripFences misses indented code fences
 - status: done

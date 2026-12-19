@@ -1,0 +1,9 @@
+# node v24.22.1 | 2026-12-16T09:27:04Z | node src/router.mjs
+vue 3.5.47
+1 / -> /users/2: global.beforeEach > route.beforeEnter > User.beforeRouteEnter > global.beforeResolve > global.afterEach > User.mounted
+2 /users/2 -> /users/3: global.beforeEach > User.beforeRouteUpdate > global.beforeResolve > global.afterEach
+3 return false: failure = true | current = /users/3 | User.beforeRouteLeave > global.beforeEach > global.afterEach
+4 return "/": current = / | User.beforeRouteLeave > global.beforeEach > User.beforeRouteLeave > global.beforeEach > global.beforeResolve > global.afterEach
+5 throw: push rejected with = boom | global.beforeEach > onError: boom
+6 guard declares next but returns true: rejected: Invalid navigation guard | current = / | warnings: ["[VUE_ROUTER_R0023] The \"next\" callback was never called inside of \"beforeEnter\":"]
+exit=0

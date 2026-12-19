@@ -1,0 +1,45 @@
+# node v24.22.1 | 2026-12-16T09:19:54Z | node src/ssr.mjs
+vue 3.5.47 | NODE_ENV = (unset)
+1 bound class and attr differ
+  server: <div class="srv" data-v="srv">x</div>
+  client DOM: <div class="srv" data-v="srv">x</div>
+  same root node kept: true
+  warnings (1): ["[Vue warn]: Hydration class mismatch on [object HTMLDivElement] "]
+  errors (1): ["Hydration completed but contains mismatches."]
+2 allow-mismatch children on grandparent
+  server: <div data-allow-mismatch="children"><section><p>server</p></section></div>
+  client DOM: <div data-allow-mismatch="children"><section><p>client</p></section></div>
+  same root node kept: true
+  warnings (0): []
+  errors (0): []
+2b allow-mismatch children on parent
+  server: <div><section data-allow-mismatch="children"><p>server</p></section></div>
+  client DOM: <div><section data-allow-mismatch="children"><p>client</p></section></div>
+  same root node kept: true
+  warnings (0): []
+  errors (0): []
+3 allow-mismatch="text,class"
+  server: <p data-allow-mismatch="text,class" class="a">server</p>
+  client DOM: <p data-allow-mismatch="text,class" class="a">client</p>
+  same root node kept: true
+  warnings (0): []
+  errors (0): []
+4 three text mismatches
+  server: <div><p>s1</p><p>s2</p><p>s3</p></div>
+  client DOM: <div><p>c1</p><p>c2</p><p>c3</p></div>
+  same root node kept: true
+  warnings (3): ["[Vue warn]: Hydration text content mismatch on [object HTMLParagraphElement] ","[Vue warn]: Hydration text content mismatch on [object HTMLParagraphElement] ","[Vue warn]: Hydration text content mismatch on [object HTMLParagraphElement] "]
+  errors (0): []
+5 useId
+  server: <div><label for="v-0">v-0</label><input id="v-0"><span>v-1</span></div>
+  client DOM: <div><label for="v-0">v-0</label><input id="v-0"><span>v-1</span></div>
+  same root node kept: true
+  warnings (0): []
+  errors (0): []
+6 identical innerHTML
+  server: <div><p>same</p></div>
+  client DOM: <div><p>same</p></div>
+  same root node kept: true
+  warnings (0): []
+  errors (0): []
+exit=0

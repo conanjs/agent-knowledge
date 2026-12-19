@@ -1,0 +1,1304 @@
+{
+  "profile": "taxonomy",
+  "question": "What are Vue's own names for the parts of its reactivity system (Vue 3.5.47 stable; 3.6.0-rc.19 release candidate), what does each name mean, and what is each one not?",
+  "terms": [
+    "ref",
+    "ref object",
+    ".value",
+    "reactive proxy",
+    "raw (original) object",
+    "toRaw",
+    "markRaw",
+    "shallowRef",
+    "triggerRef",
+    "shallowReactive",
+    "shallowReadonly",
+    "readonly proxy",
+    "computed ref (readonly / writable)",
+    "effect (side effect)",
+    "reactive effect",
+    "ReactiveEffect",
+    "dependency",
+    "subscriber",
+    "track",
+    "trigger",
+    "Dep",
+    "Link",
+    "targetMap",
+    "globalVersion",
+    "watcher",
+    "watch source (WatchSource)",
+    "watchEffect",
+    "deep watcher",
+    "flush timing (pre / post / sync)",
+    "watchPostEffect",
+    "watchSyncEffect",
+    "onWatcherCleanup",
+    "onCleanup",
+    "effect scope (effectScope)",
+    "onScopeDispose",
+    "nextTick",
+    "deep reactivity",
+    "ref unwrapping",
+    "signals",
+    "alien-signals",
+    "ReactiveNode",
+    "ReactiveFlags",
+    "propagate",
+    "batch (startBatch / endBatch)",
+    "Vapor Mode"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/guide/essentials/reactivity-fundamentals.html",
+      "cache": "cache/3b5e9f057d32.txt",
+      "fetched": "2026-12-16T08:24:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vuejs.org/guide/extras/reactivity-in-depth.html",
+      "cache": "cache/a739f10cfc1f.txt",
+      "fetched": "2026-12-16T08:24:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vuejs.org/api/reactivity-core.html",
+      "cache": "cache/efd887c8196d.txt",
+      "fetched": "2026-12-16T08:24:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference on vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://vuejs.org/api/reactivity-advanced.html",
+      "cache": "cache/b83716844644.txt",
+      "fetched": "2026-12-16T08:25:47Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference on vuejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://vuejs.org/guide/essentials/watchers.html",
+      "cache": "cache/a9fef6e9ac7b.txt",
+      "fetched": "2026-12-16T08:25:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/dep.ts",
+      "cache": "cache/9ad7085b7302.txt",
+      "fetched": "2026-12-16T08:25:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/packages/reactivity/src/system.ts",
+      "cache": "cache/d954da79d596.txt",
+      "fetched": "2026-12-16T08:25:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.6.0-rc.19)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "A ref wraps its argument in a ref object exposing a .value property.",
+      "quote": "ref() takes the argument and returns it wrapped within a ref object with a .value property",
+      "loc": {
+        "heading": "ref()",
+        "lines": [
+          323,
+          323
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Vue's reactivity is dependency-tracking based: rendering tracks the refs used, and mutating a ref triggers re-render of components tracking it.",
+      "quote": "This is made possible with a dependency-tracking based reactivity system. When a component is rendered for the first time, Vue tracks every ref that was used during the render. Later on, when a ref is mutated, it will trigger a re-render for components that are tracking it.",
+      "loc": {
+        "heading": "Why Refs?",
+        "lines": [
+          431,
+          431
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "A ref tracks in the getter of .value and triggers in its setter; the page's object-with-getter/setter model is labelled pseudo code, not the implementation.",
+      "quote": "Under the hood, Vue performs the tracking in its getter, and performs triggering in its setter. Conceptually, you can think of a ref as an object that looks like this: … // pseudo code, not actual implementation",
+      "loc": {
+        "heading": "Why Refs?",
+        "lines": [
+          435,
+          438
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "State is deeply reactive by default; a ref makes its value deeply reactive by turning non-primitive values into reactive proxies via reactive().",
+      "quote": "In Vue, state is deeply reactive by default. This means you can expect changes to be detected even when you mutate nested objects or arrays",
+      "loc": {
+        "heading": "Deep Reactivity",
+        "lines": [
+          501,
+          501
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Non-primitive ref values become reactive proxies through reactive().",
+      "quote": "A ref will make its value deeply reactive. … Non-primitive values are turned into reactive proxies via reactive(), which is discussed below.",
+      "loc": {
+        "heading": "Deep Reactivity",
+        "lines": [
+          524,
+          540
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Shallow refs opt out of deep reactivity: only .value access is tracked.",
+      "quote": "It is also possible to opt-out of deep reactivity with shallow refs. For shallow refs, only .value access is tracked for reactivity.",
+      "loc": {
+        "heading": "Deep Reactivity",
+        "lines": [
+          542,
+          542
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "DOM updates are not synchronous: Vue buffers them until the next tick so each component updates once; nextTick() waits for that update.",
+      "quote": "the DOM updates are not applied synchronously. Instead, Vue buffers them until the \"next tick\" in the update cycle to ensure that each component updates only once no matter how many state changes you have made.",
+      "loc": {
+        "heading": "DOM Update Timing",
+        "lines": [
+          552,
+          552
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "nextTick() is the global API to wait for the DOM update after a state change.",
+      "quote": "To wait for the DOM update to complete after a state change, you can use the nextTick() global API",
+      "loc": {
+        "heading": "DOM Update Timing",
+        "lines": [
+          554,
+          554
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "reactive() differs from ref: it makes the object itself reactive rather than wrapping the value in a special object.",
+      "quote": "Unlike a ref which wraps the inner value in a special object, reactive() makes an object itself reactive",
+      "loc": {
+        "heading": "reactive()",
+        "lines": [
+          580,
+          580
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Reactive objects are JavaScript Proxies; Vue intercepts property access and mutation for tracking and triggering.",
+      "quote": "Reactive objects are JavaScript Proxies and behave just like normal objects. The difference is that Vue is able to intercept the access and mutation of all properties of a reactive object for reactivity tracking and triggering.",
+      "loc": {
+        "heading": "reactive()",
+        "lines": [
+          596,
+          596
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "reactive() converts deeply, wrapping nested objects lazily on access; ref() calls it internally for object values; shallowReactive() opts out.",
+      "quote": "reactive() converts the object deeply: nested objects are also wrapped with reactive() when accessed. It is also called by ref() internally when the ref value is an object.",
+      "loc": {
+        "heading": "reactive()",
+        "lines": [
+          598,
+          598
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "The proxy returned by reactive() is not the original (raw) object; only the proxy is reactive, so mutating the original does not trigger updates.",
+      "quote": "the returned value from reactive() is a Proxy of the original object, which is not equal to the original object … Only the proxy is reactive - mutating the original object will not trigger updates.",
+      "loc": {
+        "heading": "Reactive Proxy vs. Original",
+        "lines": [
+          602,
+          611
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "reactive() on the same object, or on an existing proxy, returns the same proxy.",
+      "quote": "calling reactive() on the same object always returns the same proxy, and calling reactive() on an existing proxy also returns that same proxy",
+      "loc": {
+        "heading": "Reactive Proxy vs. Original",
+        "lines": [
+          613,
+          613
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "reactive() only works on object types (objects, arrays, Map, Set), not primitives.",
+      "quote": "Limited value types: it only works for object types (objects, arrays, and collection types such as Map and Set). It cannot hold primitive types such as string, number or boolean.",
+      "loc": {
+        "heading": "Limitations of reactive()",
+        "lines": [
+          636,
+          636
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "Ref unwrapping: a ref is unwrapped automatically when accessed or mutated as a property of a reactive object.",
+      "quote": "A ref is automatically unwrapped when accessed or mutated as a property of a reactive object. In other words, it behaves like a normal property",
+      "loc": {
+        "heading": "As Reactive Object Property",
+        "lines": [
+          668,
+          668
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "Ref unwrapping happens only inside deep reactive objects, not on shallow reactive objects.",
+      "quote": "Ref unwrapping only happens when nested inside a deep reactive object. It does not apply when it is accessed as a property of a shallow reactive object.",
+      "loc": {
+        "heading": "As Reactive Object Property",
+        "lines": [
+          691,
+          691
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "No unwrapping occurs for refs that are elements of a reactive array or native collection such as Map.",
+      "quote": "Unlike reactive objects, there is no unwrapping performed when the ref is accessed as an element of a reactive array or a native collection type like Map",
+      "loc": {
+        "heading": "Caveat in Arrays and Collections",
+        "lines": [
+          695,
+          695
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "Template ref unwrapping applies only to top-level properties of the template render context.",
+      "quote": "Ref unwrapping in templates only applies if the ref is a top-level property in the template render context.",
+      "loc": {
+        "heading": "Caveat when Unwrapping in Templates",
+        "lines": [
+          708,
+          708
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "Vue's guide defines an effect (side effect) as a function that modifies program state.",
+      "quote": "The update() function produces a side effect, or effect for short, because it modifies the state of the program.",
+      "loc": {
+        "heading": "What is Reactivity?",
+        "lines": [
+          308,
+          308
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "Values an effect reads are its dependencies; the effect is a subscriber to them.",
+      "quote": "A0 and A1 are considered dependencies of the effect, as their values are used to perform the effect. The effect is said to be a subscriber to its dependencies.",
+      "loc": {
+        "heading": "What is Reactivity?",
+        "lines": [
+          310,
+          310
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "Vue 3 uses Proxies for reactive objects and getter/setters for refs (Vue 2 used getter/setters only).",
+      "quote": "Vue 2 used getter / setters exclusively due to browser support limitations. In Vue 3, Proxies are used for reactive objects and getter / setters are used for refs.",
+      "loc": {
+        "heading": "How Reactivity Works in Vue",
+        "lines": [
+          329,
+          329
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "Destructuring a reactive property to a local variable breaks reactivity for that binding only; the proxy also has a different identity from the original.",
+      "quote": "When you assign or destructure a reactive object's property to a local variable, accessing or assigning to that variable is non-reactive because it no longer triggers the get / set proxy traps on the source object.",
+      "loc": {
+        "heading": "How Reactivity Works in Vue",
+        "lines": [
+          365,
+          365
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "The guide's simplified model stores effect subscriptions in a global WeakMap<target, Map<key, Set<effect>>>.",
+      "quote": "Effect subscriptions are stored in a global WeakMap<target, Map<key, Set<effect>>> data structure.",
+      "loc": {
+        "heading": "How Reactivity Works in Vue",
+        "lines": [
+          383,
+          383
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "An effect that tracks its dependencies automatically and re-runs when they change is named a Reactive Effect; watchEffect() creates one.",
+      "quote": "At this point, we have created an effect that automatically tracks its dependencies, and re-runs whenever a dependency changes. We call this a Reactive Effect.",
+      "loc": {
+        "heading": "How Reactivity Works in Vue",
+        "lines": [
+          407,
+          407
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "computed manages invalidation and re-computation with a reactive effect internally.",
+      "quote": "Internally, computed manages its invalidation and re-computation using a reactive effect.",
+      "loc": {
+        "heading": "How Reactivity Works in Vue",
+        "lines": [
+          437,
+          437
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "Each component instance creates a reactive effect to render and update the DOM.",
+      "quote": "each component instance creates a reactive effect to render and update the DOM",
+      "loc": {
+        "heading": "How Reactivity Works in Vue",
+        "lines": [
+          453,
+          453
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "Vue reactivity is runtime-based (tracking and triggering happen while code runs), unlike compile-time reactivity such as Svelte's.",
+      "quote": "Vue's reactivity system is primarily runtime-based: the tracking and triggering are all performed while the code is running directly in the browser.",
+      "loc": {
+        "heading": "Runtime vs. Compile-time Reactivity",
+        "lines": [
+          459,
+          459
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "Debugger events name the effect type ReactiveEffect and list track op types (get/has/iterate) and trigger op types (set/add/delete/clear).",
+      "quote": "effect: ReactiveEffect",
+      "loc": {
+        "heading": "Component Debugging Hooks",
+        "lines": [
+          502,
+          506
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "Vue's guide says signals are the same kind of reactivity primitive as Vue refs.",
+      "quote": "Fundamentally, signals are the same kind of reactivity primitive as Vue refs. It's a value container that provides dependency tracking on access, and side-effect triggering on mutation.",
+      "loc": {
+        "heading": "Connection to Signals",
+        "lines": [
+          663,
+          663
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "Vapor Mode is named as a Solid-inspired compilation strategy without Virtual DOM.",
+      "quote": "we are also exploring a new Solid-inspired compilation strategy, called Vapor Mode, that does not rely on Virtual DOM and takes more advantage of Vue's built-in reactivity system.",
+      "loc": {
+        "heading": "Connection to Signals",
+        "lines": [
+          665,
+          665
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "Preact and Qwik signals are said to resemble Vue's shallowRef (mutable .value).",
+      "quote": "The design of Preact and Qwik's signals are very similar to Vue's shallowRef: all three provide a mutable interface via the .value property.",
+      "loc": {
+        "heading": "API Design Trade-Offs",
+        "lines": [
+          669,
+          669
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "ref() returns a reactive, mutable ref object with a single .value property.",
+      "quote": "Takes an inner value and returns a reactive and mutable ref object, which has a single property .value that points to the inner value.",
+      "loc": {
+        "heading": "ref()",
+        "lines": [
+          195,
+          195
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "Reads of .value are tracked and writes trigger associated effects.",
+      "quote": "It is also reactive - i.e. any read operations to .value are tracked, and write operations will trigger associated effects.",
+      "loc": {
+        "heading": "ref()",
+        "lines": [
+          208,
+          208
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "An object assigned to a ref is made deeply reactive with reactive() and nested refs are deeply unwrapped; shallowRef() avoids this.",
+      "quote": "If an object is assigned as a ref's value, the object is made deeply reactive with reactive(). This also means if the object contains nested refs, they will be deeply unwrapped. … To avoid the deep conversion, use shallowRef() instead.",
+      "loc": {
+        "heading": "ref()",
+        "lines": [
+          210,
+          212
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "computed() takes a getter and returns a readonly reactive ref; with get/set it returns a writable ref.",
+      "quote": "Takes a getter function and returns a readonly reactive ref object for the returned value from the getter. It can also take an object with get and set functions to create a writable ref object.",
+      "loc": {
+        "heading": "computed()",
+        "lines": [
+          231,
+          231
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "reactive() returns a reactive proxy, and the conversion is deep, unwrapping ref properties.",
+      "quote": "Returns a reactive proxy of the object. … The reactive conversion is \"deep\": it affects all nested properties. A reactive object also deeply unwraps any properties that are refs while maintaining reactivity.",
+      "loc": {
+        "heading": "reactive()",
+        "lines": [
+          302,
+          311
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "The returned object and nested objects are ES Proxies not equal to the originals; work with the proxy, not the original.",
+      "quote": "The returned object and its nested objects are wrapped with ES Proxy and not equal to the original objects. It is recommended to work exclusively with the reactive proxy and avoid relying on the original object.",
+      "loc": {
+        "heading": "reactive()",
+        "lines": [
+          317,
+          317
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "readonly() returns a readonly proxy to the original (reactive or plain object, or a ref).",
+      "quote": "Takes an object (reactive or plain) or a ref and returns a readonly proxy to the original.",
+      "loc": {
+        "heading": "readonly()",
+        "lines": [
+          376,
+          376
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "A readonly proxy is deep and unwraps refs like reactive(), making unwrapped values readonly too; shallowReadonly() avoids deep conversion.",
+      "quote": "A readonly proxy is deep: any nested property accessed will be readonly as well. It also has the same ref-unwrapping behavior as reactive(), except the unwrapped values will also be made readonly.",
+      "loc": {
+        "heading": "readonly()",
+        "lines": [
+          387,
+          387
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "Mutating the original behind a readonly proxy still works and triggers watchers on the copy; mutating the readonly copy fails with a warning (not an exception or freeze of the original).",
+      "quote": "// mutating original will trigger watchers relying on the copy … // mutating the copy will fail and result in a warning",
+      "loc": {
+        "heading": "readonly()",
+        "lines": [
+          403,
+          406
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "watchEffect() runs a function immediately, tracks its dependencies reactively, and re-runs it on change.",
+      "quote": "Runs a function immediately while reactively tracking its dependencies and re-runs it whenever the dependencies are changed.",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          411,
+          411
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "Default flush runs watchers just before component rendering; 'post' defers until after rendering; 'sync' fires immediately and should be used with caution.",
+      "quote": "By default, watchers will run just prior to component rendering. Setting flush: 'post' will defer the watcher until after component rendering. … This can be achieved using flush: 'sync'. However, this setting should be used with caution",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          442,
+          442
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "watchPostEffect() and watchSyncEffect() are aliases of watchEffect() with flush 'post' and 'sync'.",
+      "quote": "Alias of watchEffect() with flush: 'post' option. … Alias of watchEffect() with flush: 'sync' option.",
+      "loc": {
+        "heading": "watchPostEffect()",
+        "lines": [
+          524,
+          528
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "WatchSource type is a ref, a getter, or a reactive object.",
+      "quote": "type WatchSource<T> = | Ref<T> // ref | (() => T) // getter | (T extends object ? T : never) // reactive object",
+      "loc": {
+        "heading": "watch()",
+        "lines": [
+          557,
+          560
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "Watch option flush accepts 'pre' | 'post' | 'sync' with default 'pre'; deep may be boolean or number, default false.",
+      "quote": "deep?: boolean | number // default: false flush?: 'pre' | 'post' | 'sync' // default: 'pre'",
+      "loc": {
+        "heading": "watch()",
+        "lines": [
+          564,
+          565
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "watch() is lazy by default: the callback runs only when the source changes.",
+      "quote": "watch() is lazy by default - i.e. the callback is only called when the watched source has changed.",
+      "loc": {
+        "heading": "watch()",
+        "lines": [
+          582,
+          582
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S3",
+      "summary": "deep forces deep traversal of an object source; in 3.5+ it can be a number giving max traversal depth.",
+      "quote": "deep: force deep traversal of the source if it is an object, so that the callback fires on deep mutations. In 3.5+, this can also be a number indicating the max traversal depth.",
+      "loc": {
+        "heading": "watch()",
+        "lines": [
+          602,
+          602
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S3",
+      "summary": "onWatcherCleanup() registers cleanup before the current watcher re-runs and can only be called synchronously (not after await).",
+      "quote": "Register a cleanup function to be executed when the current watcher is about to re-run. Can only be called during the synchronous execution of a watchEffect effect function or watch callback function (i.e. it cannot be called after an await statement in an async function.)",
+      "loc": {
+        "heading": "onWatcherCleanup()",
+        "lines": [
+          731,
+          731
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "shallowRef stores the inner value as-is, not deeply reactive; only .value access is reactive.",
+      "quote": "Unlike ref(), the inner value of a shallow ref is stored and exposed as-is, and will not be made deeply reactive. Only the .value access is reactive.",
+      "loc": {
+        "heading": "shallowRef()",
+        "lines": [
+          202,
+          202
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "triggerRef() force-triggers effects depending on a shallow ref, typically after deep mutation of its inner value.",
+      "quote": "Force trigger effects that depend on a shallow ref. This is typically used after making deep mutations to the inner value of a shallow ref.",
+      "loc": {
+        "heading": "triggerRef()",
+        "lines": [
+          225,
+          225
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S4",
+      "summary": "shallowReactive makes only root-level properties reactive and does not unwrap ref values.",
+      "quote": "Unlike reactive(), there is no deep conversion: only root-level properties are reactive for a shallow reactive object. Property values are stored and exposed as-is - this also means properties with ref values will not be automatically unwrapped.",
+      "loc": {
+        "heading": "shallowReactive()",
+        "lines": [
+          332,
+          332
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "Shallow structures should only be used for root-level component state, not nested inside deep reactive objects.",
+      "quote": "Shallow data structures should only be used for root level state in a component. Avoid nesting it inside a deep reactive object as it creates a tree with inconsistent reactivity behavior",
+      "loc": {
+        "heading": "shallowReactive()",
+        "lines": [
+          336,
+          336
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "shallowReadonly makes only root-level properties readonly and does not unwrap refs.",
+      "quote": "Unlike readonly(), there is no deep conversion: only root-level properties are made readonly. Property values are stored and exposed as-is - this also means properties with ref values will not be automatically unwrapped.",
+      "loc": {
+        "heading": "shallowReadonly()",
+        "lines": [
+          368,
+          368
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S4",
+      "summary": "toRaw() returns the raw original object behind proxies made by reactive, readonly, shallowReactive or shallowReadonly.",
+      "quote": "Returns the raw, original object of a Vue-created proxy. … toRaw() can return the original object from proxies created by reactive(), readonly(), shallowReactive() or shallowReadonly().",
+      "loc": {
+        "heading": "toRaw()",
+        "lines": [
+          395,
+          404
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "toRaw is an escape hatch to read without tracking or write without triggering; holding a persistent reference to the raw object is not recommended.",
+      "quote": "This is an escape hatch that can be used to temporarily read without incurring proxy access / tracking overhead or write without triggering changes. It is not recommended to hold a persistent reference to the original object.",
+      "loc": {
+        "heading": "toRaw()",
+        "lines": [
+          406,
+          406
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S4",
+      "summary": "markRaw() marks an object so it is never converted to a proxy.",
+      "quote": "Marks an object so that it will never be converted to a proxy. Returns the object itself.",
+      "loc": {
+        "heading": "markRaw()",
+        "lines": [
+          418,
+          418
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S4",
+      "summary": "An effect scope captures reactive effects (computed and watchers) created in it so they can be disposed together.",
+      "quote": "Creates an effect scope object which can capture the reactive effects (i.e. computed and watchers) created within it so that these effects can be disposed together.",
+      "loc": {
+        "heading": "effectScope()",
+        "lines": [
+          461,
+          461
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S4",
+      "summary": "Each component's setup() runs in an effect scope; onScopeDispose registers a callback run when the scope stops.",
+      "quote": "Registers a dispose callback on the current active effect scope. The callback will be invoked when the associated effect scope is stopped. … since each Vue component's setup() function is also invoked in an effect scope.",
+      "loc": {
+        "heading": "onScopeDispose()",
+        "lines": [
+          500,
+          502
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S5",
+      "summary": "Watchers are for side effects in reaction to state changes, as opposed to computed properties which declaratively compute derived values.",
+      "quote": "Computed properties allow us to declaratively compute derived values. However, there are cases where we need to perform \"side effects\" in reaction to state changes",
+      "loc": {
+        "heading": "Basic Example",
+        "lines": [
+          243,
+          243
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S5",
+      "summary": "A watch source can be a ref (including computed refs), a reactive object, a getter function, or an array of these.",
+      "quote": "it can be a ref (including computed refs), a reactive object, a getter function, or an array of multiple sources",
+      "loc": {
+        "heading": "Watch Source Types",
+        "lines": [
+          340,
+          340
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S5",
+      "summary": "watch is shallow by default: it fires on reassignment, not nested changes, unless it is a deep watcher.",
+      "quote": "watch is shallow by default: the callback will only trigger when the watched property has been assigned a new value - it won't trigger on nested property changes.",
+      "loc": {
+        "heading": "Deep Watchers",
+        "lines": [
+          387,
+          387
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S5",
+      "summary": "Calling watch() directly on a reactive object implicitly creates a deep watcher.",
+      "quote": "When you call watch() directly on a reactive object, it will implicitly create a deep watcher - the callback will be triggered on all nested mutations",
+      "loc": {
+        "heading": "Deep Watchers",
+        "lines": [
+          403,
+          403
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S5",
+      "summary": "watchEffect only tracks dependencies during synchronous execution; with async callbacks only accesses before the first await are tracked.",
+      "quote": "watchEffect only tracks dependencies during its synchronous execution. When using it with an async callback, only properties accessed before the first await tick will be tracked.",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          544,
+          544
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S5",
+      "summary": "watch tracks only the explicit source and separates tracking from the side effect; watchEffect merges both into one phase.",
+      "quote": "watch only tracks the explicitly watched source. It won't track anything accessed inside the callback. … watchEffect, on the other hand, combines dependency tracking and side effect into one phase.",
+      "loc": {
+        "heading": "watch vs. watchEffect",
+        "lines": [
+          550,
+          552
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S5",
+      "summary": "onWatcherCleanup needs Vue 3.5+ and synchronous calling; the onCleanup argument is bound to the watcher instance and not subject to that constraint.",
+      "quote": "onWatcherCleanup is only supported in Vue 3.5+ and must be called during the synchronous execution of a watchEffect effect function or watch callback function",
+      "loc": {
+        "heading": "Side Effect Cleanup",
+        "lines": [
+          616,
+          616
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S5",
+      "summary": "onCleanup passed as a function argument is bound to the watcher and is not subject to onWatcherCleanup's synchronous constraint.",
+      "quote": "onCleanup passed via function argument is bound to the watcher instance so it is not subject to the synchronous constraint of onWatcherCleanup.",
+      "loc": {
+        "heading": "Side Effect Cleanup",
+        "lines": [
+          647,
+          647
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S5",
+      "summary": "User watcher callbacks are batched like component updates to avoid duplicate invocations.",
+      "quote": "Similar to component updates, user-created watcher callbacks are batched to avoid duplicate invocations.",
+      "loc": {
+        "heading": "Callback Flush Timing",
+        "lines": [
+          653,
+          653
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S5",
+      "summary": "By default a watcher callback runs after parent component updates (if any) and before the owner component's DOM updates.",
+      "quote": "By default, a watcher's callback is called after parent component updates (if any), and before the owner component's DOM updates.",
+      "loc": {
+        "heading": "Callback Flush Timing",
+        "lines": [
+          655,
+          655
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S5",
+      "summary": "flush: 'post' lets a watcher see the owner component's DOM after Vue updated it.",
+      "quote": "If you want to access the owner component's DOM in a watcher callback after Vue has updated it, you need to specify the flush: 'post' option",
+      "loc": {
+        "heading": "Post Watchers",
+        "lines": [
+          659,
+          659
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S5",
+      "summary": "Sync watchers fire synchronously before Vue-managed updates and have no batching.",
+      "quote": "Sync watchers do not have batching and triggers every time a reactive mutation is detected.",
+      "loc": {
+        "heading": "Sync Watchers",
+        "lines": [
+          725,
+          725
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S5",
+      "summary": "Watchers created synchronously in setup are bound to the owner component and auto-stopped on unmount; ones created in async callbacks must be stopped manually.",
+      "quote": "Watchers declared synchronously inside setup() or <script setup> are bound to the owner component instance, and will be automatically stopped when the owner component is unmounted.",
+      "loc": {
+        "heading": "Stopping a Watcher",
+        "lines": [
+          754,
+          754
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S6",
+      "summary": "In 3.5.47 source, a Link connects a source (Dep) to a subscriber (Effect or Computed); deps and subs are many-to-many.",
+      "quote": "Represents a link between a source (Dep) and a subscriber (Effect or Computed). Deps and subs have a many-to-many relationship - each link between a dep and a sub is represented by a Link instance.",
+      "loc": {
+        "heading": "SOURCE: https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/dep.ts",
+        "lines": [
+          26,
+          28
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S6",
+      "summary": "A Link is a node in two doubly-linked lists: the sub's deps and the dep's subs.",
+      "quote": "A Link is also a node in two doubly-linked lists - one for the associated sub to track all its deps, and one for the associated dep to track all its subs.",
+      "loc": {
+        "heading": "SOURCE: https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/dep.ts",
+        "lines": [
+          30,
+          32
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S6",
+      "summary": "Link versions are reset to -1 before each effect run, synced on access, and unused links are cleaned up after the run.",
+      "quote": "Before each effect run, all previous dep links' version are reset to -1 … During the run, a link's version is synced with the source dep on access … After the run, links with version -1 (that were never used) are cleaned up",
+      "loc": {
+        "heading": "SOURCE: https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/dep.ts",
+        "lines": [
+          38,
+          41
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S6",
+      "summary": "globalVersion increments on every reactive change and gives computed a fast path to skip re-computation.",
+      "quote": "Incremented every time a reactive change happens This is used to give computed a fast path to avoid re-compute when nothing has changed.",
+      "loc": {
+        "heading": "SOURCE: https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/dep.ts",
+        "lines": [
+          19,
+          23
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S6",
+      "summary": "Dep.trigger() increments the dep version and globalVersion, then notifies subscribers.",
+      "quote": "trigger(debugInfo?: DebuggerEventExtraInfo): void { this.version++ globalVersion++ this.notify(debugInfo)",
+      "loc": {
+        "heading": "export class Dep {",
+        "lines": [
+          171,
+          174
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S6",
+      "summary": "When a subscriber's notify() returns true it is a computed, and its own dep is notified in turn.",
+      "quote": "if notify() returns `true`, this is a computed. Also call notify … on its dep - it's called here instead of inside computed's notify",
+      "loc": {
+        "heading": "export class Dep {",
+        "lines": [
+          199,
+          200
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S6",
+      "summary": "targetMap is a WeakMap of target -> key -> Dep; conceptually a Dep holds a set of subscribers, stored as raw Maps.",
+      "quote": "The main WeakMap that stores {target -> key -> dep} connections. … Conceptually, it's easier to think of a dependency as a Dep class … which maintains a Set of subscribers, but we simply store them as … raw Maps to reduce memory overhead.",
+      "loc": {
+        "heading": "SOURCE: https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/dep.ts",
+        "lines": [
+          238,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S6",
+      "summary": "track() records the running effect as a dependent of the accessed reactive property.",
+      "quote": "Tracks access to a reactive property. … This will check which effect is running at the moment and record it as dep … which records all effects that depend on the reactive property.",
+      "loc": {
+        "heading": "SOURCE: https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/dep.ts",
+        "lines": [
+          257,
+          260
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S6",
+      "summary": "trigger() finds the deps for a target (or one property) and triggers their effects.",
+      "quote": "Finds all deps associated with the target (or a specific property) and … triggers the effects stored within.",
+      "loc": {
+        "heading": "SOURCE: https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/dep.ts",
+        "lines": [
+          291,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S7",
+      "summary": "In 3.6.0-rc.19, the reactivity core file system.ts states it is ported from alien-signals.",
+      "quote": "// Ported from alien-signals. Diff against upstream main:",
+      "loc": {
+        "heading": "SOURCE: https://github.com/vuejs/core/blob/v3.6.0-rc.19/packages/reactivity/src/system.ts",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S7",
+      "summary": "3.6 defines a ReactiveNode with deps/subs linked lists and flags.",
+      "quote": "export interface ReactiveNode { deps?: Link depsTail?: Link subs?: Link subsTail?: Link flags: ReactiveFlags",
+      "loc": {
+        "heading": "export interface ReactiveNode {",
+        "lines": [
+          12,
+          17
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S7",
+      "summary": "In 3.6 a Link's dep and sub can each be a ReactiveNode, Computed, Effect or EffectScope.",
+      "quote": "dep: ReactiveNode | Computed | Effect | EffectScope sub: ReactiveNode | Computed | Effect | EffectScope",
+      "loc": {
+        "heading": "export interface Link {",
+        "lines": [
+          22,
+          23
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S7",
+      "summary": "3.6 ReactiveFlags: None, Mutable, Watching, RecursedCheck, Recursed, Dirty, Pending.",
+      "quote": "None = 0, Mutable = 1 << 0, Watching = 1 << 1, RecursedCheck = 1 << 2, Recursed = 1 << 3, Dirty = 1 << 4, Pending = 1 << 5,",
+      "loc": {
+        "heading": "export const enum ReactiveFlags {",
+        "lines": [
+          36,
+          42
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S7",
+      "summary": "Batching: endBatch flushes queued notifications when batch depth returns to zero.",
+      "quote": "export function endBatch(): void { if (!--batchDepth && notifyBufferLength) { flush()",
+      "loc": {
+        "heading": "export function endBatch(): void {",
+        "lines": [
+          71,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S7",
+      "summary": "An unwatched computed releases its deps; an effect or scope keeps them until it stops.",
+      "quote": "an unwatched computed releases its deps. An effect or a scope keeps … them until it stops",
+      "loc": {
+        "heading": "export function unlink(",
+        "lines": [
+          156,
+          157
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S7",
+      "summary": "propagate() queues Watching subscribers into the notify buffer and walks further down Mutable (computed) subscribers.",
+      "quote": "if (flags & ReactiveFlags.Watching) { notifyBuffer[notifyBufferLength++] = sub as Effect }",
+      "loc": {
+        "heading": "export function propagate(link: Link): void {",
+        "lines": [
+          211,
+          213
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S7",
+      "summary": "flush() keeps notifying the rest of the batch when a subscriber throws, then rethrows the first error.",
+      "quote": "a throwing subscriber must not abort the batch: keep notifying the rest, … reset the queue, then rethrow the first error once the batch is drained.",
+      "loc": {
+        "heading": "export function flush(): void {",
+        "lines": [
+          287,
+          288
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "how subscribers of a dependency are stored",
+      "facts": [
+        "F23",
+        "F78",
+        "F73"
+      ],
+      "note": "the guide's simplified model is WeakMap<target, Map<key, Set<effect>>>; 3.5.47 source keeps a Dep per key whose subscribers are doubly-linked Link lists"
+    },
+    {
+      "id": "X2",
+      "topic": "default (pre) watcher flush timing",
+      "facts": [
+        "F42",
+        "F68"
+      ],
+      "note": "API page says 'just prior to component rendering'; guide adds the condition 'after parent component updates (if any)'"
+    }
+  ]
+}

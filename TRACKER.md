@@ -131,4 +131,17 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-219 TensorFlow KB: settle the open conflicts and unsourced points
 - status: open
 - next: Work through the open conflicts in each doc's pitfalls section (map parallelism default, tf.lite.Interpreter removal version, ai-edge-litert minimum Python, reset_states vs reset_state, REST regress result key) and the gaps in research/tensorflow/*/report.md
+### T-216 Vue: run the lab probes left open
+- status: open
+- next: Add probes in research/vue/lab-2026-12-16 for Nuxt swr route rules, Vapor .delegate with stopPropagation, getCurrentInstance under Vapor, v-memo issues 4262 and 12708, array params on catch-all routes, devalue escaping; record each result in its vue/ doc
+- from: 2026-12-16
+
+### T-217 Vue: re-judge the TypeScript deep dive (draft, 3 unverified claims)
+- status: open
+- next: Run a knowledge-judge round on knowledge/vue/typescript/typescript-deep-dive.md with the lab results in out/vue-tsc-*.txt and out/sfc-types.txt; mark it verified if it passes
+- from: 2026-12-16
+
+### T-218 Vue: cover the 18 guide pages not yet covered
+- status: open
+- next: Pick from the map in knowledge/vue/learning-path.md (Template Syntax, Event Handling, Forms, Custom Directives, Plugins, Testing, Security, Web Components...) and run a research run per group
 - from: 2026-12-16

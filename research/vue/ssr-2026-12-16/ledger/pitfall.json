@@ -1,0 +1,851 @@
+{
+ "profile": "pitfall",
+ "question": "What goes wrong with Vue 3.5 SSR and hydration (Vue 3.5.47 stable; Nuxt 4.7.1), why, and what should be done instead? Cross-request state pollution; hydration mismatch causes and fixes; platform-specific APIs in universal code; uncleaned side effects in setup; custom directives without getSSRProps; misconceptions (SSR always faster, data-allow-mismatch fixes a mismatch, lazy hydration outside SSR); vuejs/core hydration and lazy-hydration issues with their fixes; Nuxt 4.x pitfalls ($fetch in setup, useFetch/useAsyncData keys, composables outside Nuxt context, useAsyncData for side effects, route rules not a security boundary).",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://vuejs.org/guide/scaling-up/ssr.html",
+   "cache": "cache/c74ec4384298.txt",
+   "fetched": "2026-12-16T08:35:04Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vue official guide)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://vuejs.org/api/ssr.html",
+   "cache": "cache/14c6d0f894f8.txt",
+   "fetched": "2026-12-16T08:35:04Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vue official API reference)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://vuejs.org/guide/components/async.html",
+   "cache": "cache/e6007dc4a56d.txt",
+   "fetched": "2026-12-16T08:37:38Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vue official guide)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://nuxt.com/docs/4.x/getting-started/data-fetching",
+   "cache": "cache/5997010a93f1.txt",
+   "fetched": "2026-12-16T08:37:40Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Nuxt 4.x official docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://nuxt.com/docs/4.x/guide/concepts/rendering",
+   "cache": "cache/7cbfe645b5b9.txt",
+   "fetched": "2026-12-16T08:35:05Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Nuxt 4.x official docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://vuejs.org/api/composition-api-helpers.html",
+   "cache": "cache/017b9ef62c10.txt",
+   "fetched": "2026-12-16T08:45:20Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vue official API reference)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://github.com/vuejs/core/issues/15091",
+   "cache": "cache/9d2132fa4706.txt",
+   "fetched": "2026-12-16T08:47:43Z",
+   "tier": "A",
+   "rank": 6,
+   "rule": "github.com/*/*/issues/",
+   "rank_basis": "tier A: github.com/*/*/issues/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S8",
+   "url": "https://github.com/vuejs/core/issues/16583",
+   "cache": "cache/954b1e01d85a.txt",
+   "fetched": "2026-12-16T08:47:55Z",
+   "tier": "A",
+   "rank": 6,
+   "rule": "github.com/*/*/issues/",
+   "rank_basis": "tier A: github.com/*/*/issues/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S9",
+   "url": "https://mokkapps.de/vue-tips/how-to-fix-nuxt-instance-unavailable-error-in-nuxt",
+   "cache": "cache/e28629b28e44.txt",
+   "fetched": "2026-12-16T08:49:19Z",
+   "tier": "B",
+   "rank": 6,
+   "rule": null,
+   "rank_basis": "tier B: class (personal blog of a freelance developer, not the Nuxt project)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S10",
+   "url": "https://dev.to/parsajiravand/useasyncdata-keys-in-nuxt-caching-dedupe-the-sharing-bug-el1",
+   "cache": "cache/d3e06f95a41a.txt",
+   "fetched": "2026-12-16T08:52:04Z",
+   "tier": "A",
+   "rank": 6,
+   "rule": "dev.to/",
+   "rank_basis": "tier A: dev.to/",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "The Vue guide lists development constraints as an SSR trade-off: browser-specific code only runs in certain lifecycle hooks and some libraries need special treatment.",
+   "quote": "Development constraints. Browser-specific code can only be used inside certain lifecycle hooks; some external libraries may need special treatment to be able to run in a server-rendered app.",
+   "loc": {
+    "heading": "Why SSR?",
+    "lines": [
+     279,
+     281
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "SSR needs a Node.js server environment, unlike a static SPA, and adds CPU load; the guide says to plan for server load and use caching under high traffic.",
+   "quote": "More server-side load. Rendering a full app in Node.js is going to be more CPU-intensive than just serving static files, so if you expect high traffic, be prepared for corresponding server load and wisely employ caching strategies.",
+   "loc": {
+    "heading": "Why SSR?",
+    "lines": [
+     283,
+     285
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "The guide says to first ask whether SSR is needed at all; for an internal dashboard where a few hundred milliseconds on initial load do not matter, SSR is overkill.",
+   "quote": "Before using SSR for your app, the first question you should ask is whether you actually need it. It mostly depends on how important time-to-content is for your app. For example, if you are building an internal dashboard where an extra few hundred milliseconds on initial load doesn't matter that much, SSR would be an overkill.",
+   "loc": {
+    "heading": "Why SSR?",
+    "lines": [
+     287,
+     287
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "For SEO on a handful of marketing pages, the guide points to SSG rather than SSR; SSG only fits data known at build time and needs a redeploy when data changes.",
+   "quote": "If you're only investigating SSR to improve the SEO of a handful of marketing pages (e.g. /, /about, /contact, etc.), then you probably want SSG instead of SSR.",
+   "loc": {
+    "heading": "SSR vs. SSG",
+    "lines": [
+     293,
+     295
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "Code in setup()/beforeCreate/created runs on the server, but unmount hooks never run there, so side effects such as setInterval timers stay around forever; move them into onMounted.",
+   "quote": "You should avoid code that produces side effects that need cleanup in beforeCreate and createdsetup() or the root scope of <script setup>. An example of such side effects is setting up timers with setInterval. … However, because the unmount hooks will never be called during SSR, the timers will stay around forever. To avoid this, move your side-effect code into mountedonMounted instead.",
+   "loc": {
+    "heading": "Component Lifecycle Hooks",
+    "lines": [
+     483,
+     485
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "Universal code that uses browser-only globals like window or document throws errors when run in Node.js (and vice versa).",
+   "quote": "Universal code cannot assume access to platform-specific APIs, so if your code directly uses browser-only globals like window or document, they will throw errors when executed in Node.js, and vice-versa.",
+   "loc": {
+    "heading": "Access to Platform-Specific APIs",
+    "lines": [
+     489,
+     489
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "The recommended fix: wrap platform-specific code in a universal API (or a library that does so), and access browser-only APIs lazily in client-only hooks like onMounted; mocking globals for non-universal libraries is called hacky.",
+   "quote": "For browser-only APIs, the common approach is to lazily access them inside client-only lifecycle hooks such as mountedonMounted.",
+   "loc": {
+    "heading": "Access to Platform-Specific APIs",
+    "lines": [
+     491,
+     495
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "Module-root shared state is a singleton; on the server modules are initialized once and reused across requests, so user-specific data written to it can leak to another user's request (cross-request state pollution).",
+   "quote": "The same module instances will be reused across multiple server requests, and so will our singleton state objects. If we mutate the shared singleton state with data specific to one user, it can be accidentally leaked to a request from another user. We call this cross-request state pollution.",
+   "loc": {
+    "heading": "Cross-Request State Pollution",
+    "lines": [
+     501,
+     503
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "Re-initializing all modules per request is possible but costly for server performance; the recommended fix is a new app instance, router and global stores per request, provided at app level.",
+   "quote": "The recommended solution is to create a new instance of the entire application - including the router and global stores - on each request. Then, instead of directly importing it in our components, we provide the shared state using app-level provide and inject it in components that need it:",
+   "loc": {
+    "heading": "Cross-Request State Pollution",
+    "lines": [
+     505,
+     507
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "Invalid HTML nesting, such as a div inside a p, is rewritten by the browser's parser, so the DOM no longer matches what the client app expects.",
+   "quote": "The template contains invalid HTML nesting structure, and the rendered HTML got \"corrected\" by the browser's native HTML parsing behavior. For example, a common gotcha is that <div> cannot be placed inside <p>:",
+   "loc": {
+    "heading": "Hydration Mismatch",
+    "lines": [
+     531,
+     533
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "Random values differ between the server and client runs; the fixes are rendering that part client-only (v-if + onMounted, or a ClientOnly component) or a seeded generator with the seed shared via serialized state.",
+   "quote": "the random values are not guaranteed to be the same between the two runs. There are two ways to avoid random-value-induced mismatches: … Use v-if + onMounted to render the part that depends on random values only on the client.",
+   "loc": {
+    "heading": "Hydration Mismatch",
+    "lines": [
+     545,
+     549
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "Server and client time zones can differ and the user's time zone may be unknown on the server, so local-time conversion should be done client-only.",
+   "quote": "the timezone during the server run and the timezone during the client run are not always the same, and we may not reliably know the user's timezone during the server run. In such cases, the local time conversion should also be performed as a client-only operation.",
+   "loc": {
+    "heading": "Hydration Mismatch",
+    "lines": [
+     551,
+     551
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S1",
+   "summary": "On a mismatch Vue tries to recover by adjusting the DOM, at a rendering performance cost (nodes discarded and remounted); the guide still says to eliminate mismatches during development.",
+   "quote": "When Vue encounters a hydration mismatch, it will attempt to automatically recover and adjust the pre-rendered DOM to match the client-side state. This will lead to some rendering performance loss due to incorrect nodes being discarded and new nodes being mounted, but in most cases, the app should continue to work as expected. That said, it is still best to eliminate hydration mismatches during development.",
+   "loc": {
+    "heading": "Hydration Mismatch",
+    "lines": [
+     553,
+     553
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S1",
+   "summary": "Since Vue 3.5, data-allow-mismatch can selectively suppress inevitable hydration mismatches.",
+   "quote": "In Vue 3.5+, it is possible to selectively suppress inevitable hydration mismatches by using the data-allow-mismatch attribute.",
+   "loc": {
+    "heading": "Suppressing Hydration Mismatches",
+    "lines": [
+     557,
+     557
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S1",
+   "summary": "Most custom directives are ignored during SSR; to make a directive add attributes to the server-rendered element, define the getSSRProps hook, which receives only the binding.",
+   "quote": "Since most custom directives involve direct DOM manipulation, they are ignored during SSR. However, if you want to specify how a custom directive should be rendered (i.e. what attributes it should add to the rendered element), you can use the getSSRProps directive hook:",
+   "loc": {
+    "heading": "Custom Directives",
+    "lines": [
+     561,
+     573
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S2",
+   "summary": "The API reference describes data-allow-mismatch as suppressing hydration mismatch warnings; with no value, all mismatch types are allowed.",
+   "quote": "A special attribute that can be used to suppress hydration mismatch warnings.",
+   "loc": {
+    "heading": "data-allow-mismatch",
+    "lines": [
+     389,
+     391
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S2",
+   "summary": "data-allow-mismatch accepts text, children (direct children only), class, style or attribute to limit which mismatch type is allowed; omitting the value allows all types.",
+   "quote": "The value can limit the allowed mismatch to a specific type. Allowed values are: text children (only allows mismatch for direct children) class style attribute If no value is provided, all types of mismatches will be allowed.",
+   "loc": {
+    "heading": "data-allow-mismatch",
+    "lines": [
+     398,
+     410
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S2",
+   "summary": "The useSSRContext example guards the call with import.meta.env.SSR, saying to call it only during SSR.",
+   "quote": "// make sure to only call it during SSR … if (import.meta.env.SSR) {",
+   "loc": {
+    "heading": "useSSRContext()",
+    "lines": [
+     381,
+     384
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S3",
+   "summary": "Lazy hydration only applies when using SSR; from Vue 3.5 async components can take a hydration strategy.",
+   "quote": "This section only applies if you are using Server-Side Rendering. In Vue 3.5+, async components can control when they are hydrated by providing a hydration strategy.",
+   "loc": {
+    "heading": "Lazy Hydration",
+    "lines": [
+     325,
+     329
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S3",
+   "summary": "Built-in hydration strategies must be imported individually so unused ones can be tree-shaken.",
+   "quote": "These built-in strategies need to be individually imported so they can be tree-shaken if not used.",
+   "loc": {
+    "heading": "Lazy Hydration",
+    "lines": [
+     331,
+     331
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S4",
+   "summary": "Calling $fetch in a component's setup may fetch twice (server then client during hydration), which can cause hydration issues, slower time to interactivity and unpredictable behavior.",
+   "quote": "If the $fetch function is used to perform data fetching in the setup function of a Vue component, this may cause data to be fetched twice, once on the server (to render the HTML) and once again on the client (when the HTML is hydrated). This can cause hydration issues, increase the time to interactivity and cause unpredictable behavior.",
+   "loc": {
+    "heading": "The Need for useFetch and useAsyncData",
+    "lines": [
+     106,
+     106
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S4",
+   "summary": "useFetch and useAsyncData avoid the double fetch by forwarding server data to the client in the payload.",
+   "quote": "The useFetch and useAsyncData composables solve this problem by ensuring that if an API call is made on the server, the data is forwarded to the client in the payload.",
+   "loc": {
+    "heading": "The Need for useFetch and useAsyncData",
+    "lines": [
+     108,
+     110
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S4",
+   "summary": "Awaiting a lazy fetch does not wait on client-side navigation: data stays at its default after the await and loading must be handled via status.",
+   "quote": "If you await a lazy call (for example await useLazyFetch(...) or await useFetch(..., { lazy: true })), it still blocks server rendering as usual, but on client-side navigation the await resolves immediately without waiting for the request. data will still be at its default value right after the await, and you must handle the loading state via status.",
+   "loc": {
+    "heading": "A note on await",
+    "lines": [
+     164,
+     164
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S4",
+   "summary": "The auto-generated useAsyncData key only reflects where it is called, so the docs recommend always passing your own key, notably in custom composables that wrap useAsyncData.",
+   "quote": "Since the autogenerated key only takes into account the location where useAsyncData is invoked, it is recommended to always create your own key to avoid unwanted behavior, like when you are creating your own custom composable wrapping useAsyncData.",
+   "loc": {
+    "heading": "useAsyncData",
+    "lines": [
+     277,
+     279
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S4",
+   "summary": "useAsyncData is for fetching and caching, not for side effects like Pinia actions, which can run repeatedly with nullish values; use callOnce for side effects.",
+   "quote": "useAsyncData is for fetching and caching data, not triggering side effects like calling Pinia actions, as this can cause unintended behavior such as repeated executions with nullish values. If you need to trigger side effects, use the callOnce utility to do so.",
+   "loc": {
+    "heading": "useAsyncData",
+    "lines": [
+     308,
+     308
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S4",
+   "summary": "With server: false, data is not fetched until hydration completes, so even an awaited useFetch leaves data undefined inside script setup.",
+   "quote": "If you have not fetched data on the server (for example, with server: false), then the data will not be fetched until hydration completes. This means even if you await useFetch on client-side, data will remain undefined within <script setup>.",
+   "loc": {
+    "heading": "Return Values",
+    "lines": [
+     337,
+     337
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S4",
+   "summary": "useFetch belongs in setup or at the top level of a lifecycle-hook function; elsewhere, use $fetch.",
+   "quote": "The useFetch composable is meant to be invoked in setup method or called directly at the top level of a function in lifecycle hooks, otherwise you should use $fetch method.",
+   "loc": {
+    "heading": "Client-only fetching",
+    "lines": [
+     394,
+     394
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S4",
+   "summary": "useFetch's key includes the URL, fetch options and call location, so two useFetch calls to the same URL in different components make separate requests unless given the same explicit key.",
+   "quote": "useFetch generates a key from the URL, the fetch options and the location of the call in your source code. This means two useFetch calls with the same URL in different components have different keys and will each perform their own request. To share the same data between multiple components, provide the same explicit key in the options object passed as a last argument.",
+   "loc": {
+    "heading": "Keys",
+    "lines": [
+     430,
+     430
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S4",
+   "summary": "Calls sharing a key share data, error and status refs; handler, deep, transform, pick, getCachedData and default must match, and a mismatch triggers a development warning.",
+   "quote": "When multiple components use the same key with useAsyncData or useFetch, they will share the same data, error and status refs. This ensures consistency across components but requires some options to be consistent. The following options must be consistent across all calls with the same key:",
+   "loc": {
+    "heading": "Shared State and Option Consistency",
+    "lines": [
+     440,
+     456
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S4",
+   "summary": "server, lazy, immediate, dedupe and watch may differ between calls with the same key; for independent instances use different keys.",
+   "quote": "The following options can safely differ without triggering warnings: server lazy immediate dedupe watch",
+   "loc": {
+    "heading": "Shared State and Option Consistency",
+    "lines": [
+     460,
+     470
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S5",
+   "summary": "Nuxt lists development constraints (different server and browser APIs) and the cost of a running server as downsides of server-side rendering.",
+   "quote": "Development constraints: Server and browser environments don't provide the same APIs, and it can be tricky to write code that can run on both sides seamlessly.",
+   "loc": {
+    "heading": "Universal Rendering",
+    "lines": [
+     197,
+     201
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S5",
+   "summary": "A library relying on browser APIs with side effects must only be imported from client-only components, because bundlers do not tree-shake imports of side-effecting modules.",
+   "quote": "When importing a library that relies on browser APIs and has side effects, make sure the component importing it is only called client-side. Bundlers do not treeshake imports of modules containing side effects.",
+   "loc": {
+    "heading": "Universal Rendering",
+    "lines": [
+     207,
+     207
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S5",
+   "summary": "Route rules are not a security measure: redirect and proxy rules run before server middleware and may be handled by the host without reaching the server, so they must not guard endpoints needing authorization.",
+   "quote": "Route rules are not intended as a security measure, and applying middleware there is a convenience and not a security boundary. For example, redirect and proxy rules are applied before server middleware and may be handled by your hosting platform without reaching your server, so do not use them for endpoints that require authorization.",
+   "loc": {
+    "heading": "Route Rules",
+    "lines": [
+     414,
+     414
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S6",
+   "summary": "useId() produces IDs stable across server and client renders, so they do not cause hydration mismatches; multiple apps on one page should set app.config.idPrefix.",
+   "quote": "IDs generated by useId() are also guaranteed to be stable across the server and client renders, so they can be used in SSR applications without leading to hydration mismatches.",
+   "loc": {
+    "heading": "useId()",
+    "lines": [
+     301,
+     303
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S6",
+   "summary": "useId() must not be called inside computed(), since that may cause instance conflicts.",
+   "quote": "useId() should not be called inside a computed() property as it may cause instance conflicts.",
+   "loc": {
+    "heading": "useId()",
+    "lines": [
+     305,
+     307
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S7",
+   "summary": "Issue reported on Vue 3.5.33: with hydrateOnVisible, if the SSR node is detached before the IntersectionObserver callback runs, hydration throws a TypeError on a null parent.",
+   "quote": "For a detached node parentNode(node) is null, so getContainerType(null) throws TypeError: Cannot read properties of null (reading 'nodeType').",
+   "loc": {
+    "heading": "Description",
+    "lines": [
+     256,
+     256
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S7",
+   "summary": "The reporter says the throw surfaces as an unhandledrejection that app-level try/catch cannot catch, and saw about 43k occurrences across about 12.8k users, mostly on Android WebView.",
+   "quote": "Because the strategy runs inside load().then(...), the throw surfaces as an unhandledrejection, so app-level try/catch around the component can't catch it.",
+   "loc": {
+    "heading": "Description",
+    "lines": [
+     266,
+     276
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S7",
+   "summary": "The issue was closed on Jul 16, 2026 by PR #15092, which skips lazy hydration for detached roots; the page does not name the release that shipped it.",
+   "quote": "fix(runtime-core): skip lazy hydration for detached roots (#15092)",
+   "loc": {
+    "heading": "Activity",
+    "lines": [
+     299,
+     305
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S8",
+   "summary": "Issue against Vue 3.5.47 (regression since 3.5.39): hydration re-assigns innerHTML of a dynamic v-html element, replacing all server-rendered children even when the content is identical.",
+   "quote": "server-rendered <p>: replaced by hydration. Hydration assigns innerHTML again, so every child the server rendered is replaced.",
+   "loc": {
+    "heading": "Description",
+    "lines": [
+     233,
+     237
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S8",
+   "summary": "The reporter traces it to hydrateElement force-patching every dynamic prop (#9083), so a dynamic v-html always rebuilds its subtree; a static const prop does not show it.",
+   "quote": "hydrateElement force-patches every key in dynamicProps (#9083). A dynamic v-html compiles to a dynamic innerHTML prop, and patchDOMProp assigns innerHTML unconditionally, so even an identical value rebuilds the subtree.",
+   "loc": {
+    "heading": "Description",
+    "lines": [
+     239,
+     239
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S8",
+   "summary": "Stated harm: on prerendered sites each v-html block is re-parsed on cold load, losing node references (listeners, measured layout, focus, selection) and costing about 10 ms for 33 blocks at 4x throttling; the workaround is rendering with h().",
+   "quote": "Any reference to a node inside it is lost: listeners attached before hydration, layout measured during load, focus, and selection.",
+   "loc": {
+    "heading": "Description",
+    "lines": [
+     247,
+     249
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S8",
+   "summary": "Closed on Dec 8, 2026 by PR #16584 (skip re-assigning unchanged innerHTML / textContent); the page does not name a release containing the fix.",
+   "quote": "fix(hydration): skip re-assigning unchanged innerHTML / textContent (v…",
+   "loc": {
+    "heading": "Activity",
+    "lines": [
+     260,
+     266
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S9",
+   "summary": "The author (writing about Nuxt 3, 2023) says the Nuxt instance unavailable error comes from losing the Nuxt context, e.g. after await inside try/catch in middleware or plugins, since unctx restores context imperfectly there.",
+   "quote": "The error happens because the compiler lost the Nuxt context in the try/catch block. Nuxt 3 internally uses unjs/unctx to enable composables like navigateTo() to work without directly passing nuxtApp to them.",
+   "loc": {
+    "heading": "What is the \"Nuxt Instance Unavailable\" error?",
+    "lines": [
+     66,
+     68
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S9",
+   "summary": "The author calls the unctx context restoration buggy with try/catch around await, a known issue in Nuxt 3.7.",
+   "quote": "Unfortunately, the unjs/unctx transformation to automatically restore context is buggy with try/catch statements containing await. It is a known issue in Nuxt 3.7 and will hopefully be fixed in future updates.",
+   "loc": {
+    "heading": "What is the \"Nuxt Instance Unavailable\" error?",
+    "lines": [
+     70,
+     70
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S9",
+   "summary": "Suggested fix: call the composable through nuxtApp.runWithContext, and report a reproduction to the Nuxt team if you need it.",
+   "quote": "return nuxtApp.runWithContext(() => navigateTo('/login'))",
+   "loc": {
+    "heading": "How to fix the error?",
+    "lines": [
+     86,
+     92
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S10",
+   "summary": "Article (Nuxt 4.5.x): a wrapper composable calling useAsyncData without a key makes every caller share one auto-key, so two cards with different IDs both show the first product, with no error.",
+   "quote": "Both <ProductCard>s show the same product. There's no thrown error, because nothing went wrong at the network level — both requests may even have fired correctly. The bug is upstream of the network: Nuxt handed both calls the same cache entry",
+   "loc": {
+    "heading": "The problem: two products, one row of data",
+    "lines": [
+     166,
+     168
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S10",
+   "summary": "The article says the auto-key comes from the file and line of the useAsyncData call, which inside a wrapper is the same for all callers.",
+   "quote": "the compiler sees the call site inside useProduct.ts, not inside your page. useProduct('sku-101') and useProduct('sku-204') both resolve to a call to useAsyncData() on the same line of the same file",
+   "loc": {
+    "heading": "The mental model: a key is the fetch's identity, not a label",
+    "lines": [
+     176,
+     178
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S10",
+   "summary": "Its fix: pass an explicit key built from the wrapper's arguments whenever useAsyncData is wrapped in a function called with different inputs.",
+   "quote": "the moment a useAsyncData call is wrapped in a function that more than one place will call with different inputs, that key must be explicit and must include those inputs.",
+   "loc": {
+    "heading": "Stage 2: what happens when you don't pass a key",
+    "lines": [
+     219,
+     219
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S10",
+   "summary": "The article says the collision also happens on the server, so the payload only carries the first response and the wrong data is shipped to the browser.",
+   "quote": "The bug isn't purely a client-side rendering glitch — the wrong data was fetched once, on the server, and faithfully shipped to the browser.",
+   "loc": {
+    "heading": "Stage 4: how the key connects server and client",
+    "lines": [
+     250,
+     250
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S10",
+   "summary": "A static key on a dynamic [id] page reuses one cache entry across product routes, giving stale data on client-side navigation; fold the param into the key.",
+   "quote": "useAsyncData('product', ...) on a dynamic [id].vue page reuses one cache entry across every product route the user navigates to client-side — the classic \"stale data flashes for a moment on navigation\" bug. Always fold the param into the key.",
+   "loc": {
+    "heading": "Edge cases and gotchas",
+    "lines": [
+     282,
+     282
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S10",
+   "summary": "A key computed from client-only state (e.g. window) differs between server and client, so the client refetches instead of using the payload.",
+   "quote": "If your key computation depends on something only available client-side (e.g., window-derived state), the server and client will disagree on the key, and the client will refetch instead of hydrating from the payload",
+   "loc": {
+    "heading": "Edge cases and gotchas",
+    "lines": [
+     290,
+     290
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S10",
+   "summary": "The article says useFetch's default key incorporates method, URL and reactive options, so a reactive URL gives a different key per resource; it does not mention call location.",
+   "quote": "Less often, because useFetch's default key already incorporates the request's method, URL, and reactive options",
+   "loc": {
+    "heading": "Does useFetch have the same auto-key problem as useAsyncData?",
+    "lines": [
+     310,
+     312
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S7",
+   "summary": "The hydrateOnVisible detached-node crash was reported against vue and @vue/server-renderer 3.5.33, in production SSR on Android Chrome WebView.",
+   "quote": "vue: 3.5.33 @vue/server-renderer: 3.5.33 Environment where it triggers: Android WebView (Chrome), production SSR + client hydration",
+   "loc": {
+    "heading": "Description",
+    "lines": [
+     268,
+     272
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S8",
+   "summary": "The v-html hydration issue names Vue 3.5.47 as affected, with the behavior present since 3.5.39.",
+   "quote": "Vue version 3.5.47 (since 3.5.39)",
+   "loc": {
+    "heading": "Description",
+    "lines": [
+     217,
+     219
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "what makes up useFetch's auto-generated key",
+   "facts": [
+    "F28",
+    "F52"
+   ],
+   "note": "Nuxt 4.x docs say URL, fetch options and call location (same URL in two components = two keys); the dev.to article lists method, URL and reactive options and drops the location part"
+  },
+  {
+   "id": "X2",
+   "topic": "does data-allow-mismatch fix or only silence a mismatch",
+   "facts": [
+    "F14",
+    "F16"
+   ],
+   "note": "the guide says it suppresses 'inevitable hydration mismatches'; the API reference says it suppresses 'hydration mismatch warnings' (F13 says Vue still patches the DOM on a mismatch)"
+  }
+ ]
+}

@@ -1,0 +1,2098 @@
+{
+  "profile": "ground-truth",
+  "question": "What is the exact behaviour and mechanism of Vue 3.5.47's reactivity APIs (current stable), from the vuejs.org API reference and the vuejs/core source at tag v3.5.47, and what does the source at tag v3.6.0-rc.19 (a release candidate) change?",
+  "terms": [
+    "ref",
+    "reactive proxy",
+    "shallowRef",
+    "triggerRef",
+    "customRef",
+    "shallowReactive",
+    "shallowReadonly",
+    "readonly proxy",
+    "toRaw",
+    "markRaw",
+    "computed ref",
+    "watch",
+    "watchEffect",
+    "WatchSource",
+    "WatchHandle",
+    "flush timing (pre / post / sync)",
+    "onWatcherCleanup",
+    "effectScope",
+    "onScopeDispose",
+    "nextTick",
+    "Dep",
+    "Link",
+    "targetMap",
+    "globalVersion",
+    "ReactiveEffect",
+    "EffectFlags",
+    "startBatch / endBatch",
+    "SchedulerJob",
+    "alien-signals",
+    "ReactiveNode",
+    "ReactiveFlags",
+    "propagate",
+    "checkDirty"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/api/reactivity-core.html",
+      "cache": "cache/efd887c8196d.txt",
+      "fetched": "2026-12-16T08:24:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vuejs.org/api/reactivity-advanced.html",
+      "cache": "cache/b83716844644.txt",
+      "fetched": "2026-12-16T08:25:47Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vuejs.org/api/general.html#nexttick",
+      "cache": "cache/74478c02bbdc.txt",
+      "fetched": "2026-12-16T08:34:58Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/dep.ts",
+      "cache": "cache/9ad7085b7302.txt",
+      "fetched": "2026-12-16T08:25:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/effect.ts",
+      "cache": "cache/9441aac5ea07.txt",
+      "fetched": "2026-12-16T08:34:58Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/computed.ts",
+      "cache": "cache/60cf6e091a16.txt",
+      "fetched": "2026-12-16T08:34:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/runtime-core/src/scheduler.ts",
+      "cache": "cache/4c59480def5d.txt",
+      "fetched": "2026-12-16T08:34:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/packages/reactivity/src/system.ts",
+      "cache": "cache/d954da79d596.txt",
+      "fetched": "2026-12-16T08:25:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.6.0-rc.19)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S9",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/baseHandlers.ts",
+      "cache": "cache/d28806c1c54f.txt",
+      "fetched": "2026-12-16T08:35:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S10",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/watch.ts",
+      "cache": "cache/bcdf45a6b48d.txt",
+      "fetched": "2026-12-16T08:35:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S11",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/collectionHandlers.ts",
+      "cache": "cache/8d9c538f87d7.txt",
+      "fetched": "2026-12-16T08:40:44Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S12",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/CHANGELOG.md",
+      "cache": "cache/0c3c0d3c8cab.txt",
+      "fetched": "2026-12-16T08:35:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core release notes at tag v3.6.0-rc.19)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S13",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/packages/reactivity/src/computed.ts",
+      "cache": "cache/195b2bf08d6e.txt",
+      "fetched": "2026-12-16T08:35:01Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.6.0-rc.19)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S14",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/packages/reactivity/src/effect.ts",
+      "cache": "cache/83c7af938d3b.txt",
+      "fetched": "2026-12-16T08:40:45Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.6.0-rc.19)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "ref() wraps an inner value in a mutable, reactive ref object exposing it through a single .value property.",
+      "quote": "Takes an inner value and returns a reactive and mutable ref object, which has a single property .value that points to the inner value.",
+      "loc": {
+        "heading": "ref()",
+        "lines": [
+          195,
+          195
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Reads of a ref's .value are tracked and writes trigger the associated effects.",
+      "quote": "It is also reactive - i.e. any read operations to .value are tracked, and write operations will trigger associated effects.",
+      "loc": {
+        "heading": "ref()",
+        "lines": [
+          208,
+          208
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "An object assigned to a ref is made deeply reactive with reactive() and its nested refs deeply unwrapped; shallowRef() avoids that.",
+      "quote": "If an object is assigned as a ref's value, the object is made deeply reactive with reactive(). This also means if the object contains nested refs, they will be deeply unwrapped. To avoid the deep conversion, use shallowRef() instead.",
+      "loc": {
+        "heading": "ref()",
+        "lines": [
+          210,
+          212
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "computed() takes a getter and returns a readonly ref, or takes { get, set } and returns a writable ref.",
+      "quote": "Takes a getter function and returns a readonly reactive ref object for the returned value from the getter. It can also take an object with get and set functions to create a writable ref object.",
+      "loc": {
+        "heading": "computed()",
+        "lines": [
+          231,
+          231
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The computed getter's documented type receives the previous value (undefined on the first run) as its argument.",
+      "quote": "getter: (oldValue: T | undefined) => T",
+      "loc": {
+        "heading": "computed()",
+        "lines": [
+          238,
+          238
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "reactive() is deep and unwraps nested refs, except refs read as elements of a reactive array or a native collection like Map.",
+      "quote": "The reactive conversion is \"deep\": it affects all nested properties. A reactive object also deeply unwraps any properties that are refs while maintaining reactivity. It should also be noted that there is no ref unwrapping performed when the ref is accessed as an element of a reactive array or a native collection type like Map.",
+      "loc": {
+        "heading": "reactive()",
+        "lines": [
+          311,
+          313
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "The proxy returned by reactive() is not equal to the original object; the docs recommend working only with the proxy.",
+      "quote": "The returned object and its nested objects are wrapped with ES Proxy and not equal to the original objects. It is recommended to work exclusively with the reactive proxy and avoid relying on the original object.",
+      "loc": {
+        "heading": "reactive()",
+        "lines": [
+          317,
+          317
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "readonly() is deep and unwraps refs like reactive(), with unwrapped values also made readonly.",
+      "quote": "A readonly proxy is deep: any nested property accessed will be readonly as well. It also has the same ref-unwrapping behavior as reactive(), except the unwrapped values will also be made readonly.",
+      "loc": {
+        "heading": "readonly()",
+        "lines": [
+          387,
+          387
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "watchEffect() runs its function immediately, tracking dependencies, and re-runs it when they change.",
+      "quote": "Runs a function immediately while reactively tracking its dependencies and re-runs it whenever the dependencies are changed.",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          411,
+          411
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "The flush option accepts 'pre', 'post' or 'sync' and defaults to 'pre'.",
+      "quote": "flush?: 'pre' | 'post' | 'sync' // default: 'pre'",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          424,
+          424
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The returned WatchHandle is callable (same as stop) and has pause, resume and stop methods.",
+      "quote": "interface WatchHandle { (): void // callable, same as `stop` pause: () => void resume: () => void stop: () => void }",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          429,
+          434
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "A cleanup registered through the onCleanup argument runs right before the effect's next re-run.",
+      "quote": "The cleanup callback will be called right before the next time the effect is re-run, and can be used to clean up invalidated side effects",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          438,
+          438
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "By default watchers run just before component rendering; flush: 'post' defers them until after rendering.",
+      "quote": "By default, watchers will run just prior to component rendering. Setting flush: 'post' will defer the watcher until after component rendering.",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          442,
+          442
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "flush: 'sync' fires the watcher immediately on each change, and the docs say it should be used with caution because of performance and consistency problems when several properties change at once.",
+      "quote": "This can be achieved using flush: 'sync'. However, this setting should be used with caution, as it can lead to problems with performance and data consistency if multiple properties are being updated at the same time.",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          442,
+          442
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "watchPostEffect() is watchEffect() with flush: 'post'.",
+      "quote": "Alias of watchEffect() with flush: 'post' option.",
+      "loc": {
+        "heading": "watchPostEffect()",
+        "lines": [
+          524,
+          524
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "watchSyncEffect() is watchEffect() with flush: 'sync'.",
+      "quote": "Alias of watchEffect() with flush: 'sync' option.",
+      "loc": {
+        "heading": "watchSyncEffect()",
+        "lines": [
+          528,
+          528
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "watch() options and documented defaults: immediate false, deep false (boolean or number), flush 'pre', once false (3.4+), plus onTrack/onTrigger.",
+      "quote": "immediate?: boolean // default: false deep?: boolean | number // default: false flush?: 'pre' | 'post' | 'sync' // default: 'pre' onTrack?: (event: DebuggerEvent) => void onTrigger?: (event: DebuggerEvent) => void once?: boolean // default: false (3.4+)",
+      "loc": {
+        "heading": "watch()",
+        "lines": [
+          563,
+          568
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "watch() is lazy: the callback runs only when the source changes.",
+      "quote": "watch() is lazy by default - i.e. the callback is only called when the watched source has changed.",
+      "loc": {
+        "heading": "watch()",
+        "lines": [
+          582,
+          582
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "A watch source can be a getter, a ref, a reactive object, or an array of these.",
+      "quote": "The source can be one of the following: A getter function that returns a value A ref A reactive object ...or an array of the above.",
+      "loc": {
+        "heading": "watch()",
+        "lines": [
+          584,
+          592
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "immediate runs the callback on creation with an undefined old value on that first call.",
+      "quote": "immediate: trigger the callback immediately on watcher creation. Old value will be undefined on the first call.",
+      "loc": {
+        "heading": "watch()",
+        "lines": [
+          600,
+          600
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "deep forces deep traversal of an object source; since 3.5 it can be a number giving the maximum traversal depth.",
+      "quote": "deep: force deep traversal of the source if it is an object, so that the callback fires on deep mutations. In 3.5+, this can also be a number indicating the max traversal depth.",
+      "loc": {
+        "heading": "watch()",
+        "lines": [
+          602,
+          602
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "once (3.4+) runs the callback a single time, then the watcher stops itself.",
+      "quote": "once: (3.4+) run the callback only once. The watcher is automatically stopped after the first callback run.",
+      "loc": {
+        "heading": "watch()",
+        "lines": [
+          608,
+          608
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "A getter source fires only when its return value changes; deep: true is needed for deep mutations, and then new and old value are the same object.",
+      "quote": "When using a getter source, the watcher only fires if the getter's return value has changed. If you want the callback to fire even on deep mutations, you need to explicitly force the watcher into deep mode with { deep: true }. Note in deep mode, the new value and the old will be the same object if the callback was triggered by a deep mutation",
+      "loc": {
+        "heading": "watch()",
+        "lines": [
+          646,
+          646
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "Watching a reactive object directly makes the watcher deep automatically.",
+      "quote": "When directly watching a reactive object, the watcher is automatically in deep mode",
+      "loc": {
+        "heading": "watch()",
+        "lines": [
+          658,
+          658
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S1",
+      "summary": "onWatcherCleanup() registers a cleanup for the current watcher's next re-run and can only be called synchronously (not after an await).",
+      "quote": "Register a cleanup function to be executed when the current watcher is about to re-run. Can only be called during the synchronous execution of a watchEffect effect function or watch callback function (i.e. it cannot be called after an await statement in an async function.)",
+      "loc": {
+        "heading": "onWatcherCleanup()",
+        "lines": [
+          731,
+          731
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S1",
+      "summary": "onWatcherCleanup() signature takes the cleanup function and an optional failSilently flag.",
+      "quote": "function onWatcherCleanup( cleanupFn: () => void, failSilently?: boolean ): void",
+      "loc": {
+        "heading": "onWatcherCleanup()",
+        "lines": [
+          736,
+          739
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "shallowRef() stores its inner value as-is, not deeply reactive; only .value access is reactive.",
+      "quote": "Unlike ref(), the inner value of a shallow ref is stored and exposed as-is, and will not be made deeply reactive. Only the .value access is reactive.",
+      "loc": {
+        "heading": "shallowRef()",
+        "lines": [
+          202,
+          202
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "triggerRef() forces the effects that depend on a shallow ref to run, typically after deep mutation of its inner value.",
+      "quote": "Force trigger effects that depend on a shallow ref. This is typically used after making deep mutations to the inner value of a shallow ref.",
+      "loc": {
+        "heading": "triggerRef()",
+        "lines": [
+          225,
+          225
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "customRef() takes a factory receiving track and trigger that should return get/set; track() should generally be called in get() and trigger() in set(), but the caller has full control.",
+      "quote": "customRef() expects a factory function, which receives track and trigger functions as arguments and should return an object with get and set methods. In general, track() should be called inside get(), and trigger() should be called inside set(). However, you have full control over when they should be called, or whether they should be called at all.",
+      "loc": {
+        "heading": "customRef()",
+        "lines": [
+          269,
+          271
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "The docs warn about a customRef getter that returns a new object each time it runs.",
+      "quote": "we should be cautious about the return value of its getter, particularly when generating new object datatypes each time the getter is run.",
+      "loc": {
+        "heading": "Use with caution",
+        "lines": [
+          315,
+          315
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "shallowReactive() makes only root-level properties reactive and does not unwrap ref values.",
+      "quote": "Unlike reactive(), there is no deep conversion: only root-level properties are reactive for a shallow reactive object. Property values are stored and exposed as-is - this also means properties with ref values will not be automatically unwrapped.",
+      "loc": {
+        "heading": "shallowReactive()",
+        "lines": [
+          332,
+          332
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "Shallow structures should only be used for a component's root-level state, not nested in deep reactive objects.",
+      "quote": "Shallow data structures should only be used for root level state in a component. Avoid nesting it inside a deep reactive object as it creates a tree with inconsistent reactivity behavior which can be difficult to understand and debug.",
+      "loc": {
+        "heading": "Use with Caution",
+        "lines": [
+          336,
+          336
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S2",
+      "summary": "shallowReadonly() makes only root-level properties readonly.",
+      "quote": "Unlike readonly(), there is no deep conversion: only root-level properties are made readonly.",
+      "loc": {
+        "heading": "shallowReadonly()",
+        "lines": [
+          368,
+          368
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S2",
+      "summary": "toRaw() returns the original object behind reactive/readonly/shallow proxies; it is an escape hatch and holding a persistent reference to the raw object is not recommended.",
+      "quote": "toRaw() can return the original object from proxies created by reactive(), readonly(), shallowReactive() or shallowReadonly(). This is an escape hatch that can be used to temporarily read without incurring proxy access / tracking overhead or write without triggering changes. It is not recommended to hold a persistent reference to the original object.",
+      "loc": {
+        "heading": "toRaw()",
+        "lines": [
+          404,
+          406
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S2",
+      "summary": "markRaw() marks an object so it is never converted to a proxy, and returns the same object.",
+      "quote": "Marks an object so that it will never be converted to a proxy. Returns the object itself.",
+      "loc": {
+        "heading": "markRaw()",
+        "lines": [
+          418,
+          418
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S2",
+      "summary": "markRaw's opt-out is root-level only: nested unmarked objects come back proxied, which can cause identity hazards.",
+      "quote": "the raw opt-out is only at the root level, so if you set a nested, non-marked raw object into a reactive object and then access it again, you get the proxied version back. This can lead to identity hazards",
+      "loc": {
+        "heading": "Use with Caution",
+        "lines": [
+          443,
+          443
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S2",
+      "summary": "effectScope() captures computeds and watchers created inside it so they can be disposed together.",
+      "quote": "Creates an effect scope object which can capture the reactive effects (i.e. computed and watchers) created within it so that these effects can be disposed together.",
+      "loc": {
+        "heading": "effectScope()",
+        "lines": [
+          461,
+          461
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S2",
+      "summary": "effectScope takes an optional detached flag; scope.run() returns undefined when the scope is inactive; scope.stop() disposes it.",
+      "quote": "function effectScope(detached?: boolean): EffectScope interface EffectScope { run<T>(fn: () => T): T | undefined // undefined if scope is inactive stop(): void",
+      "loc": {
+        "heading": "effectScope()",
+        "lines": [
+          466,
+          470
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S2",
+      "summary": "getCurrentScope() returns the active effect scope, if any.",
+      "quote": "Returns the current active effect scope if there is one.",
+      "loc": {
+        "heading": "getCurrentScope()",
+        "lines": [
+          491,
+          491
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S2",
+      "summary": "onScopeDispose() registers a callback run when the current active scope stops.",
+      "quote": "Registers a dispose callback on the current active effect scope. The callback will be invoked when the associated effect scope is stopped.",
+      "loc": {
+        "heading": "onScopeDispose()",
+        "lines": [
+          500,
+          500
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S2",
+      "summary": "onScopeDispose() can replace onUnmounted in composables; called without an active scope it warns, which since 3.5 can be silenced by passing true as the second argument.",
+      "quote": "This method can be used as a non-component-coupled replacement of onUnmounted in reusable composition functions … A warning will be thrown if this function is called without an active effect scope. In 3.5+, this warning can be suppressed by passing true as the second argument.",
+      "loc": {
+        "heading": "onScopeDispose()",
+        "lines": [
+          502,
+          504
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "nextTick() waits for the next DOM update flush.",
+      "quote": "A utility for waiting for the next DOM update flush.",
+      "loc": {
+        "heading": "nextTick()",
+        "lines": [
+          190,
+          190
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "nextTick takes an optional callback and returns a Promise<void>.",
+      "quote": "function nextTick(callback?: () => void): Promise<void>",
+      "loc": {
+        "heading": "nextTick()",
+        "lines": [
+          195,
+          195
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "DOM updates after state changes are buffered until the next tick so each component updates once.",
+      "quote": "When you mutate reactive state in Vue, the resulting DOM updates are not applied synchronously. Instead, Vue buffers them until the \"next tick\" to ensure that each component updates only once no matter how many state changes you have made.",
+      "loc": {
+        "heading": "nextTick()",
+        "lines": [
+          199,
+          199
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "nextTick() is used right after a state change, with a callback or by awaiting the returned Promise.",
+      "quote": "nextTick() can be used immediately after a state change to wait for the DOM updates to complete. You can either pass a callback as an argument, or await the returned Promise.",
+      "loc": {
+        "heading": "nextTick()",
+        "lines": [
+          201,
+          201
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "In 3.5 globalVersion is a module counter incremented on every reactive change, giving computed a fast path to skip re-computation.",
+      "quote": "Incremented every time a reactive change happens … export let globalVersion = 0",
+      "loc": {
+        "heading": "} from './effect'",
+        "lines": [
+          19,
+          23
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "A Link joins one Dep and one subscriber (effect or computed); deps and subs are many-to-many, one Link per pair.",
+      "quote": "Represents a link between a source (Dep) and a subscriber (Effect or Computed). Deps and subs have a many-to-many relationship - each link between a dep and a sub is represented by a Link instance.",
+      "loc": {
+        "heading": "export let globalVersion",
+        "lines": [
+          26,
+          28
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "Before each effect run its links' versions are set to -1, synced on access during the run, and links still at -1 afterwards are removed.",
+      "quote": "Before each effect run, all previous dep links' version are reset to -1 … After the run, links with version -1 (that were never used) are cleaned",
+      "loc": {
+        "heading": "export class Link",
+        "lines": [
+          38,
+          41
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "Dep.track() records nothing when there is no active subscriber, tracking is paused, or the subscriber is the dep's own computed.",
+      "quote": "if (!activeSub || !shouldTrack || activeSub === this.computed) { return }",
+      "loc": {
+        "heading": "export class Dep",
+        "lines": [
+          113,
+          115
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "Dep.trigger() bumps the dep's version and globalVersion, then notifies subscribers.",
+      "quote": "trigger(debugInfo?: DebuggerEventExtraInfo): void { this.version++ globalVersion++ this.notify(debugInfo) }",
+      "loc": {
+        "heading": "export class Dep",
+        "lines": [
+          171,
+          175
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S4",
+      "summary": "In 3.5, Dep.notify() walks subscribers inside startBatch/endBatch in reverse order; they run in original order when the batch ends.",
+      "quote": "subs are notified and batched in reverse-order and then invoked in … original order at the end of the batch",
+      "loc": {
+        "heading": "export class Dep",
+        "lines": [
+          181,
+          182
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "When a computed gets its first subscriber, it switches on tracking and lazily subscribes to all its own deps.",
+      "quote": "computed getting its first subscriber enable tracking + lazily subscribe to all its deps",
+      "loc": {
+        "heading": "function addSub",
+        "lines": [
+          215,
+          216
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "targetMap is a WeakMap from target object to a Map of key to Dep.",
+      "quote": "The main WeakMap that stores {target -> key -> dep} connections. … export const targetMap: WeakMap<object, KeyToDepMap> = new WeakMap()",
+      "loc": {
+        "heading": "function addSub",
+        "lines": [
+          238,
+          244
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S4",
+      "summary": "trigger() on a never-tracked target only bumps globalVersion and returns.",
+      "quote": "const depsMap = targetMap.get(target) if (!depsMap) { never been tracked globalVersion++ return }",
+      "loc": {
+        "heading": "export function trigger(",
+        "lines": [
+          306,
+          311
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "Setting an array's length triggers the length dep, the array-iterate dep, and deps of indices at or above the new length.",
+      "quote": "if (targetIsArray && key === 'length') { const newLength = Number(newValue) depsMap.forEach((dep, key) => { if ( key === 'length' || key === ARRAY_ITERATE_KEY || (!isSymbol(key) && key >= newLength)",
+      "loc": {
+        "heading": "export function trigger(",
+        "lines": [
+          340,
+          346
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S4",
+      "summary": "ADD, DELETE and Map SET also trigger the iteration key deps.",
+      "quote": "// also run for iteration key on ADD | DELETE | Map.SET",
+      "loc": {
+        "heading": "export function trigger(",
+        "lines": [
+          362,
+          362
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S5",
+      "summary": "3.5 EffectFlags bit values: ACTIVE, RUNNING, TRACKING, NOTIFIED, DIRTY, ALLOW_RECURSE, PAUSED, EVALUATED.",
+      "quote": "ACTIVE = 1 << 0, RUNNING = 1 << 1, TRACKING = 1 << 2, NOTIFIED = 1 << 3, DIRTY = 1 << 4, ALLOW_RECURSE = 1 << 5, PAUSED = 1 << 6, EVALUATED = 1 << 7,",
+      "loc": {
+        "heading": "export enum EffectFlags",
+        "lines": [
+          49,
+          56
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S5",
+      "summary": "In 3.5 ReactiveEffectOptions has scheduler, allowRecurse and onStop.",
+      "quote": "export interface ReactiveEffectOptions extends DebuggerOptions { scheduler?: EffectScheduler allowRecurse?: boolean onStop?: () => void }",
+      "loc": {
+        "heading": "export interface DebuggerOptions",
+        "lines": [
+          32,
+          36
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S5",
+      "summary": "pause() sets PAUSED; a trigger while paused is remembered, and resume() runs that pending trigger once.",
+      "quote": "pause(): void { this.flags |= EffectFlags.PAUSED } … if (pausedQueueEffects.has(this)) { pausedQueueEffects.delete(this) this.trigger() }",
+      "loc": {
+        "heading": "export class ReactiveEffect",
+        "lines": [
+          137,
+          147
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S5",
+      "summary": "A running effect ignores notifications unless ALLOW_RECURSE is set; otherwise it is batched once (NOTIFIED).",
+      "quote": "if ( this.flags & EffectFlags.RUNNING && !(this.flags & EffectFlags.ALLOW_RECURSE) ) { return } if (!(this.flags & EffectFlags.NOTIFIED)) { batch(this) }",
+      "loc": {
+        "heading": "export class ReactiveEffect",
+        "lines": [
+          155,
+          163
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S5",
+      "summary": "When triggered, an effect is queued if paused, else calls its scheduler, else re-runs only if dirty.",
+      "quote": "trigger(): void { if (this.flags & EffectFlags.PAUSED) { pausedQueueEffects.add(this) } else if (this.scheduler) { this.scheduler() } else { this.runIfDirty() } }",
+      "loc": {
+        "heading": "export class ReactiveEffect",
+        "lines": [
+          210,
+          218
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S5",
+      "summary": "batch() flags a subscriber NOTIFIED and pushes it onto a linked list (computeds on a separate list).",
+      "quote": "export function batch(sub: Subscriber, isComputed = false): void { sub.flags |= EffectFlags.NOTIFIED",
+      "loc": {
+        "heading": "let batchDepth = 0",
+        "lines": [
+          255,
+          256
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S5",
+      "summary": "endBatch() does nothing until the outermost batch ends (batchDepth back to 0).",
+      "quote": "Run batched effects when all batches have ended … if (--batchDepth > 0) { return }",
+      "loc": {
+        "heading": "export function startBatch",
+        "lines": [
+          274,
+          280
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S5",
+      "summary": "endBatch() triggers each still-active batched effect, keeps going if one throws, and rethrows the first error at the end.",
+      "quote": "if (e.flags & EffectFlags.ACTIVE) { try { ACTIVE flag is effect-only ;(e as ReactiveEffect).trigger() } catch (err) { if (!error) error = err } } … if (error) throw error",
+      "loc": {
+        "heading": "export function endBatch",
+        "lines": [
+          301,
+          313
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S5",
+      "summary": "A subscriber is dirty when a dep's version differs from its link's version, refreshing computed deps first to compare.",
+      "quote": "link.dep.version !== link.version || (link.dep.computed && (refreshComputed(link.dep.computed) || link.dep.version !== link.version))",
+      "loc": {
+        "heading": "function isDirty",
+        "lines": [
+          360,
+          363
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S5",
+      "summary": "refreshComputed returns early for a tracking computed that is not DIRTY.",
+      "quote": "if ( computed.flags & EffectFlags.TRACKING && !(computed.flags & EffectFlags.DIRTY) ) { return }",
+      "loc": {
+        "heading": "export function refreshComputed",
+        "lines": [
+          381,
+          386
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S5",
+      "summary": "If globalVersion has not changed since the computed's last refresh, it skips re-evaluation.",
+      "quote": "Global version fast path when no reactive changes has happened since last refresh. if (computed.globalVersion === globalVersion) { return } computed.globalVersion = globalVersion",
+      "loc": {
+        "heading": "export function refreshComputed",
+        "lines": [
+          389,
+          394
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S5",
+      "summary": "In SSR a computed has no subscriber, so it always re-evaluates and relies only on the globalVersion fast path for caching.",
+      "quote": "In SSR there will be no render effect, so the computed has no subscriber … computed always re-evaluate and relies on the globalVersion",
+      "loc": {
+        "heading": "export function refreshComputed",
+        "lines": [
+          396,
+          398
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S5",
+      "summary": "The getter is called with the previous value; the dep version is bumped only on first evaluation or when hasChanged reports a new value.",
+      "quote": "const value = computed.fn(computed._value) if (dep.version === 0 || hasChanged(value, computed._value)) { computed.flags |= EffectFlags.EVALUATED computed._value = value dep.version++ }",
+      "loc": {
+        "heading": "export function refreshComputed",
+        "lines": [
+          419,
+          424
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S5",
+      "summary": "If the 3.5 computed getter throws, the dep version is bumped and the error rethrown.",
+      "quote": "} catch (err) { dep.version++ throw err",
+      "loc": {
+        "heading": "export function refreshComputed",
+        "lines": [
+          425,
+          427
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S6",
+      "summary": "A new 3.5 computed starts DIRTY with globalVersion one behind the global counter.",
+      "quote": "flags: EffectFlags = EffectFlags.DIRTY … globalVersion: number = globalVersion - 1",
+      "loc": {
+        "heading": "export class ComputedRefImpl",
+        "lines": [
+          82,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S6",
+      "summary": "On notification a computed marks itself DIRTY, batches itself as a computed and returns true so its own dep gets notified.",
+      "quote": "notify(): true | void { this.flags |= EffectFlags.DIRTY if ( !(this.flags & EffectFlags.NOTIFIED) && avoid infinite self recursion activeSub !== this ) { batch(this, true) return true",
+      "loc": {
+        "heading": "export class ComputedRefImpl",
+        "lines": [
+          121,
+          129
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S6",
+      "summary": "Reading computed.value tracks its dep, refreshes it lazily, then syncs the link version.",
+      "quote": "refreshComputed(this) sync version after evaluation if (link) { link.version = this.dep.version } return this._value",
+      "loc": {
+        "heading": "get value(): T",
+        "lines": [
+          143,
+          148
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S6",
+      "summary": "Writing a computed calls its setter; with no setter it warns in dev that the value is readonly.",
+      "quote": "set value(newValue) { if (this.setter) { this.setter(newValue) } else if (__DEV__) { warn('Write operation failed: computed value is readonly') }",
+      "loc": {
+        "heading": "export class ComputedRefImpl",
+        "lines": [
+          151,
+          156
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S6",
+      "summary": "computed's onTrack/onTrigger debug options are only attached in dev builds and not in SSR.",
+      "quote": "if (__DEV__ && debugOptions && !isSSR) { cRef.onTrack = debugOptions.onTrack cRef.onTrigger = debugOptions.onTrigger }",
+      "loc": {
+        "heading": "export function computed<T>(",
+        "lines": [
+          219,
+          222
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S7",
+      "summary": "nextTick returns the current flush promise (or a resolved promise) and chains the callback on it.",
+      "quote": "const p = currentFlushPromise || resolvedPromise return fn ? p.then(this ? fn.bind(this) : fn) : p",
+      "loc": {
+        "heading": "export function nextTick",
+        "lines": [
+          80,
+          81
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S7",
+      "summary": "queueFlush schedules flushJobs once as a microtask on a resolved promise.",
+      "quote": "function queueFlush() { if (!currentFlushPromise) { currentFlushPromise = resolvedPromise.then(flushJobs) } }",
+      "loc": {
+        "heading": "export function queueJob",
+        "lines": [
+          134,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S7",
+      "summary": "The job queue is kept sorted by increasing job id so components update parent before child.",
+      "quote": "to be sorted in increasing order of the job ids. This ensures that: 1. Components are updated from parent to child.",
+      "loc": {
+        "heading": "export function nextTick",
+        "lines": [
+          85,
+          87
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S7",
+      "summary": "A pre watcher shares its component's update job id and is inserted just before that update job.",
+      "quote": "A pre watcher will have the same id as its component's update job. The watcher should be inserted immediately before the update job.",
+      "loc": {
+        "heading": "export function nextTick",
+        "lines": [
+          90,
+          91
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S7",
+      "summary": "A job without an id sorts as -1 if it is a PRE job, otherwise as Infinity.",
+      "quote": "job.id == null ? (job.flags! & SchedulerJobFlags.PRE ? -1 : Infinity) : job.id",
+      "loc": {
+        "heading": "export function flushOnAppMount",
+        "lines": [
+          284,
+          285
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S7",
+      "summary": "After the main queue, flushJobs runs post-flush callbacks, clears the flush promise, and loops while either queue has new jobs.",
+      "quote": "flushIndex = -1 queue.length = 0 flushPostFlushCbs(seen) currentFlushPromise = null If new jobs have been added to either queue, keep flushing if (queue.length || pendingPostFlushCbs.length) { flushJobs(seen) }",
+      "loc": {
+        "heading": "function flushJobs",
+        "lines": [
+          330,
+          339
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S7",
+      "summary": "Post-flush callbacks are de-duplicated and sorted by id before they run.",
+      "quote": "const deduped = [...new Set(cbs)].sort((a, b) => getId(a) - getId(b))",
+      "loc": {
+        "heading": "export function flushPostFlushCbs",
+        "lines": [
+          222,
+          222
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S7",
+      "summary": "The dev-mode recursive-update check limit is 100 runs of one job per flush.",
+      "quote": "const RECURSION_LIMIT = 100",
+      "loc": {
+        "heading": "const queue: SchedulerJob[] = []",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S7",
+      "summary": "By default a scheduler job cannot trigger itself; component update functions and watch callbacks are the allowed exceptions.",
+      "quote": "By default, a job cannot trigger itself because some built-in method calls, … The allowed cases are component update functions and watch callbacks.",
+      "loc": {
+        "heading": "export enum SchedulerJobFlags",
+        "lines": [
+          16,
+          19
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S8",
+      "summary": "The 3.6 RC system.ts states it is ported from alien-signals.",
+      "quote": "// Ported from alien-signals. Diff against upstream main:",
+      "loc": {
+        "heading": "SOURCE:",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S8",
+      "summary": "In 3.6 every node (signal, computed, effect, scope) is a ReactiveNode with deps/subs linked lists and flags.",
+      "quote": "export interface ReactiveNode { deps?: Link depsTail?: Link subs?: Link subsTail?: Link flags: ReactiveFlags }",
+      "loc": {
+        "heading": "import { warn }",
+        "lines": [
+          12,
+          18
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S8",
+      "summary": "3.6 system ReactiveFlags: None, Mutable, Watching, RecursedCheck, Recursed, Dirty, Pending.",
+      "quote": "None = 0, Mutable = 1 << 0, Watching = 1 << 1, RecursedCheck = 1 << 2, Recursed = 1 << 3, Dirty = 1 << 4, Pending = 1 << 5,",
+      "loc": {
+        "heading": "export const enum ReactiveFlags",
+        "lines": [
+          36,
+          42
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S8",
+      "summary": "In 3.6 startBatch/endBatch keep a depth counter, and the outermost endBatch flushes the notify buffer.",
+      "quote": "export function startBatch(): void { ++batchDepth } export function endBatch(): void { if (!--batchDepth && notifyBufferLength) { flush() }",
+      "loc": {
+        "heading": "export function setActiveSub",
+        "lines": [
+          67,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F89",
+      "source": "S8",
+      "summary": "propagate() marks a subscriber Pending when none of the recursion or pending flags are set.",
+      "quote": "sub.flags = flags | ReactiveFlags.Pending",
+      "loc": {
+        "heading": "export function propagate",
+        "lines": [
+          188,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F90",
+      "source": "S8",
+      "summary": "propagate() appends Watching subscribers (effects) to an array buffer and descends into a Mutable subscriber's (computed's) own subscribers.",
+      "quote": "if (flags & ReactiveFlags.Watching) { notifyBuffer[notifyBufferLength++] = sub as Effect } if (flags & ReactiveFlags.Mutable) { const subSubs = sub.subs",
+      "loc": {
+        "heading": "export function propagate",
+        "lines": [
+          211,
+          216
+        ]
+      }
+    },
+    {
+      "id": "F91",
+      "source": "S8",
+      "summary": "Links in 3.6 carry the globalVersion of the run that touched them; a re-read dep in the same position is reused.",
+      "quote": "if (nextDep !== undefined && nextDep.dep === dep) { nextDep.version = globalVersion sub.depsTail = nextDep return }",
+      "loc": {
+        "heading": "export function link",
+        "lines": [
+          83,
+          87
+        ]
+      }
+    },
+    {
+      "id": "F92",
+      "source": "S8",
+      "summary": "In 3.6 globalVersion is bumped at the start of each tracking run (not per write as in 3.5).",
+      "quote": "export function startTracking(sub: ReactiveNode): ReactiveNode | undefined { ++globalVersion sub.depsTail = undefined",
+      "loc": {
+        "heading": "export function propagate",
+        "lines": [
+          246,
+          248
+        ]
+      }
+    },
+    {
+      "id": "F93",
+      "source": "S8",
+      "summary": "A computed that loses its last subscriber releases its deps; effects and scopes keep theirs until stopped.",
+      "quote": "an unwatched computed releases its deps. An effect or a scope keeps them until it stops: a scope may get here while its deps are stopping",
+      "loc": {
+        "heading": "export function unlink(",
+        "lines": [
+          156,
+          157
+        ]
+      }
+    },
+    {
+      "id": "F94",
+      "source": "S8",
+      "summary": "In 3.6 flush() keeps notifying the batch when a subscriber throws, then rethrows the first error.",
+      "quote": "a throwing subscriber must not abort the batch: keep notifying the rest, reset the queue, then rethrow the first error once the batch is drained.",
+      "loc": {
+        "heading": "export function flush",
+        "lines": [
+          287,
+          288
+        ]
+      }
+    },
+    {
+      "id": "F95",
+      "source": "S8",
+      "summary": "3.6 replaces version comparison with checkDirty(), which walks a Pending node's deps to decide dirtiness.",
+      "quote": "export function checkDirty(link: Link, sub: ReactiveNode): boolean { try { return walkDirty(link, sub)",
+      "loc": {
+        "heading": "export function flush",
+        "lines": [
+          310,
+          312
+        ]
+      }
+    },
+    {
+      "id": "F96",
+      "source": "S9",
+      "summary": "The get trap tracks the key unless the proxy is readonly, and a shallow proxy returns the raw value without unwrapping or wrapping.",
+      "quote": "if (!isReadonly) { track(target, TrackOpTypes.GET, key) } if (isShallow) { return res }",
+      "loc": {
+        "heading": "class BaseReactiveHandler",
+        "lines": [
+          116,
+          122
+        ]
+      }
+    },
+    {
+      "id": "F97",
+      "source": "S9",
+      "summary": "The get trap unwraps ref values, except for integer keys on arrays; under readonly the unwrapped object is made readonly.",
+      "quote": "if (isRef(res)) { ref unwrapping - skip unwrap for Array + integer key. const value = targetIsArray && isIntegerKey(key) ? res : res.value return isReadonly && isObject(value) ? readonly(value) : value }",
+      "loc": {
+        "heading": "class BaseReactiveHandler",
+        "lines": [
+          124,
+          128
+        ]
+      }
+    },
+    {
+      "id": "F98",
+      "source": "S9",
+      "summary": "Nested objects are converted to reactive/readonly proxies lazily, when they are read.",
+      "quote": "if (isObject(res)) { Convert returned value into a proxy as well. … return isReadonly ? readonly(res) : reactive(res)",
+      "loc": {
+        "heading": "class BaseReactiveHandler",
+        "lines": [
+          130,
+          134
+        ]
+      }
+    },
+    {
+      "id": "F99",
+      "source": "S9",
+      "summary": "Setting a non-ref value on a key holding a ref writes into the ref's .value (not for array integer keys; a readonly ref warns).",
+      "quote": "if (!isArrayWithIntegerKey && isRef(oldValue) && !isRef(value)) { … oldValue.value = value return true",
+      "loc": {
+        "heading": "class MutableReactiveHandler",
+        "lines": [
+          160,
+          171
+        ]
+      }
+    },
+    {
+      "id": "F100",
+      "source": "S9",
+      "summary": "The set trap triggers ADD for a new key and SET only when the value changed, and skips triggering when the target is on the receiver's prototype chain.",
+      "quote": "// don't trigger if target is something up in the prototype chain of original if (target === toRaw(receiver) && result) { if (!hadKey) { trigger(target, TriggerOpTypes.ADD, key, value) } else if (hasChanged(value, oldValue)) { trigger(target, TriggerOpTypes.SET, key, value, oldValue) } }",
+      "loc": {
+        "heading": "class MutableReactiveHandler",
+        "lines": [
+          187,
+          194
+        ]
+      }
+    },
+    {
+      "id": "F101",
+      "source": "S9",
+      "summary": "deleteProperty triggers DELETE only when the key existed and deletion succeeded.",
+      "quote": "const result = Reflect.deleteProperty(target, key) if (result && hadKey) { trigger(target, TriggerOpTypes.DELETE, key, undefined, oldValue) }",
+      "loc": {
+        "heading": "class MutableReactiveHandler",
+        "lines": [
+          204,
+          207
+        ]
+      }
+    },
+    {
+      "id": "F102",
+      "source": "S9",
+      "summary": "ownKeys tracks 'length' for arrays and ITERATE_KEY for objects.",
+      "quote": "ownKeys(target: Record<string | symbol, unknown>): (string | symbol)[] { track( target, TrackOpTypes.ITERATE, isArray(target) ? 'length' : ITERATE_KEY, )",
+      "loc": {
+        "heading": "class MutableReactiveHandler",
+        "lines": [
+          219,
+          224
+        ]
+      }
+    },
+    {
+      "id": "F103",
+      "source": "S9",
+      "summary": "Readonly proxies' set trap warns in dev and returns true without writing.",
+      "quote": "set(target: object, key: string | symbol) { if (__DEV__) { warn( `Set operation on key \"${String(key)}\" failed: target is readonly.`, target, ) } return true }",
+      "loc": {
+        "heading": "class ReadonlyReactiveHandler",
+        "lines": [
+          234,
+          242
+        ]
+      }
+    },
+    {
+      "id": "F104",
+      "source": "S10",
+      "summary": "In @vue/reactivity's watch.ts, the WatchSource type is a ref, a computed ref or a getter; reactive objects are accepted through the separate object parameter type.",
+      "quote": "export type WatchSource<T = any> = Ref<T, any> | ComputedRef<T> | (() => T)",
+      "loc": {
+        "heading": "export type WatchEffect",
+        "lines": [
+          50,
+          50
+        ]
+      }
+    },
+    {
+      "id": "F105",
+      "source": "S10",
+      "summary": "onWatcherCleanup stores cleanups per owning effect; with no active watcher it warns in dev unless failSilently.",
+      "quote": "if (owner) { let cleanups = cleanupMap.get(owner) … `onWatcherCleanup() was called when there was no active watcher` +",
+      "loc": {
+        "heading": "export function onWatcherCleanup(",
+        "lines": [
+          123,
+          129
+        ]
+      }
+    },
+    {
+      "id": "F106",
+      "source": "S10",
+      "summary": "For a reactive source, deep: false or 0 (or a shallow reactive) traverses only root properties, while deep left undefined traverses deeply.",
+      "quote": "for `deep: false | 0` or shallow reactive, only traverse root-level properties if (isShallow(source) || deep === false || deep === 0) return traverse(source, 1) for `deep: undefined` on a reactive object, deeply traverse all properties return traverse(source)",
+      "loc": {
+        "heading": "export function watch(",
+        "lines": [
+          154,
+          158
+        ]
+      }
+    },
+    {
+      "id": "F107",
+      "source": "S10",
+      "summary": "A shallow ref source or a reactive source forces the callback to fire even when the value identity is unchanged.",
+      "quote": "if (isRef(source)) { getter = () => source.value forceTrigger = isShallow(source) } else if (isReactive(source)) { getter = () => reactiveGetter(source) forceTrigger = true",
+      "loc": {
+        "heading": "export function watch(",
+        "lines": [
+          168,
+          173
+        ]
+      }
+    },
+    {
+      "id": "F108",
+      "source": "S10",
+      "summary": "With a callback and deep set, deep: true means Infinity depth, otherwise the number given.",
+      "quote": "if (cb && deep) { const baseGetter = getter const depth = deep === true ? Infinity : deep",
+      "loc": {
+        "heading": "export function watch(",
+        "lines": [
+          222,
+          224
+        ]
+      }
+    },
+    {
+      "id": "F109",
+      "source": "S10",
+      "summary": "The watch handle stops the effect and removes it from the active scope's effect list.",
+      "quote": "const watchHandle: WatchHandle = () => { effect.stop() if (scope && scope.active) { remove(scope.effects, effect) } }",
+      "loc": {
+        "heading": "export function watch(",
+        "lines": [
+          231,
+          236
+        ]
+      }
+    },
+    {
+      "id": "F110",
+      "source": "S10",
+      "summary": "once wraps the callback so the handle stops the watcher after its first call.",
+      "quote": "if (once && cb) { const _cb = cb cb = (...args) => { onceCallbackInvoked = true try { return _cb(...args) } finally { watchHandle() }",
+      "loc": {
+        "heading": "export function watch(",
+        "lines": [
+          239,
+          247
+        ]
+      }
+    },
+    {
+      "id": "F111",
+      "source": "S10",
+      "summary": "The callback fires on the immediate first run, when deep or forceTrigger is set, or when hasChanged detects a change in any source.",
+      "quote": "immediateFirstRun || deep || forceTrigger || (isMultiSource ? (newValue as any[]).some((v, i) => hasChanged(v, oldValue[i])) : hasChanged(newValue, oldValue))",
+      "loc": {
+        "heading": "export function watch(",
+        "lines": [
+          267,
+          272
+        ]
+      }
+    },
+    {
+      "id": "F112",
+      "source": "S10",
+      "summary": "Registered cleanups run before the callback runs again, and the old value is undefined on the first change.",
+      "quote": "// cleanup before running cb again if (cleanup) { cleanup() } … // pass undefined as the old value when it's changed for the first time oldValue === INITIAL_WATCHER_VALUE ? undefined",
+      "loc": {
+        "heading": "export function watch(",
+        "lines": [
+          277,
+          286
+        ]
+      }
+    },
+    {
+      "id": "F113",
+      "source": "S10",
+      "summary": "Initial run: with immediate the job runs at once; without it the getter runs to record the old value; watchEffect runs via the scheduler or directly.",
+      "quote": "// initial run if (cb) { if (immediate) { job(true) } else { oldValue = effect.run() } } else if (scheduler) { scheduler(job.bind(null, true), true) } else { effect.run() }",
+      "loc": {
+        "heading": "export function watch(",
+        "lines": [
+          343,
+          354
+        ]
+      }
+    },
+    {
+      "id": "F114",
+      "source": "S10",
+      "summary": "The handle's pause and resume are the effect's own pause/resume, and stop is the handle itself.",
+      "quote": "watchHandle.pause = effect.pause.bind(effect) watchHandle.resume = effect.resume.bind(effect) watchHandle.stop = watchHandle",
+      "loc": {
+        "heading": "export function watch(",
+        "lines": [
+          356,
+          358
+        ]
+      }
+    },
+    {
+      "id": "F115",
+      "source": "S10",
+      "summary": "Deep traversal stops at depth 0, at non-objects, and at objects marked with the SKIP flag (markRaw).",
+      "quote": "if (depth <= 0 || !isObject(value) || (value as any)[ReactiveFlags.SKIP]) { return value }",
+      "loc": {
+        "heading": "export function traverse(",
+        "lines": [
+          368,
+          370
+        ]
+      }
+    },
+    {
+      "id": "F116",
+      "source": "S11",
+      "summary": "Collection get() tracks both the given key and its raw form when they differ (non-readonly only).",
+      "quote": "const rawKey = toRaw(key) if (!readonly) { if (hasChanged(key, rawKey)) { track(rawTarget, TrackOpTypes.GET, key) } track(rawTarget, TrackOpTypes.GET, rawKey) }",
+      "loc": {
+        "heading": "function createInstrumentations(",
+        "lines": [
+          110,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F117",
+      "source": "S11",
+      "summary": "Values read from a collection are wrapped as shallow, readonly or reactive to match the proxy.",
+      "quote": "const wrap = shallow ? toShallow : readonly ? toReadonly : toReactive if (has.call(rawTarget, key)) { return wrap(target.get(key)) }",
+      "loc": {
+        "heading": "function createInstrumentations(",
+        "lines": [
+          118,
+          120
+        ]
+      }
+    },
+    {
+      "id": "F118",
+      "source": "S11",
+      "summary": "Reading size tracks the iteration key.",
+      "quote": "get size() { const target = (this as unknown as IterableCollections)[ReactiveFlags.RAW] !readonly && track(toRaw(target), TrackOpTypes.ITERATE, ITERATE_KEY)",
+      "loc": {
+        "heading": "function createInstrumentations(",
+        "lines": [
+          129,
+          131
+        ]
+      }
+    },
+    {
+      "id": "F119",
+      "source": "S11",
+      "summary": "Map set() triggers ADD for a new key or SET when the value changed.",
+      "quote": "const oldValue = get.call(target, key) target.set(key, value) if (!hadKey) { trigger(target, TriggerOpTypes.ADD, key, value) } else if (hasChanged(value, oldValue)) { trigger(target, TriggerOpTypes.SET, key, value, oldValue) }",
+      "loc": {
+        "heading": "function createInstrumentations(",
+        "lines": [
+          208,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F120",
+      "source": "S11",
+      "summary": "delete() forwards the operation first and triggers DELETE only if the key existed.",
+      "quote": "// forward the operation before queueing reactions const result = target.delete(key) if (hadKey) { trigger(target, TriggerOpTypes.DELETE, key, undefined, oldValue) }",
+      "loc": {
+        "heading": "function createInstrumentations(",
+        "lines": [
+          229,
+          233
+        ]
+      }
+    },
+    {
+      "id": "F121",
+      "source": "S11",
+      "summary": "Collection proxies use only a get trap that routes method access to instrumented versions.",
+      "quote": "export const mutableCollectionHandlers: ProxyHandler<CollectionTypes> = { get: /*@__PURE__*/ createInstrumentationGetter(false, false), }",
+      "loc": {
+        "heading": "function createInstrumentationGetter",
+        "lines": [
+          302,
+          304
+        ]
+      }
+    },
+    {
+      "id": "F122",
+      "source": "S11",
+      "summary": "On readonly collections add/set/delete/clear warn in dev and return false (delete), undefined (clear) or the collection.",
+      "quote": "return type === TriggerOpTypes.DELETE ? false : type === TriggerOpTypes.CLEAR ? undefined : this",
+      "loc": {
+        "heading": "function createReadonlyMethod",
+        "lines": [
+          90,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F123",
+      "source": "S12",
+      "summary": "The changelog's top entry is 3.6.0-rc.19, dated 2026-12-11.",
+      "quote": "# [3.6.0-rc.19](https://github.com/vuejs/core/compare/v3.6.0-rc.18...v3.6.0-rc.19) (2026-12-11)",
+      "loc": {
+        "heading": "SOURCE:",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F124",
+      "source": "S12",
+      "summary": "The 3.6.0-rc.1 notes say 3.6 includes a major @vue/reactivity refactor based on alien-signals for performance and memory.",
+      "quote": "3.6 also includes a major refactor of `@vue/reactivity` based on [alien-signals](https://github.com/stackblitz/alien-signals), which significantly improves the reactivity system's performance and memory usage.",
+      "loc": {
+        "heading": "# Vue 3.6.0-rc.1",
+        "lines": [
+          793,
+          793
+        ]
+      }
+    },
+    {
+      "id": "F125",
+      "source": "S12",
+      "summary": "The port landed in 3.6.0-alpha.1 as a performance change (#12349).",
+      "quote": "refactor reactivity core by porting [alien-signals](https://github.com/stackblitz/alien-signals)",
+      "loc": {
+        "heading": "### Performance Improvements",
+        "lines": [
+          1752,
+          1752
+        ]
+      }
+    },
+    {
+      "id": "F126",
+      "source": "S12",
+      "summary": "3.6.0-alpha.1 also switched to queuing effects in an array.",
+      "quote": "**reactivity:** queuing effects in an array",
+      "loc": {
+        "heading": "# [3.6.0-alpha.1]",
+        "lines": [
+          1758,
+          1758
+        ]
+      }
+    },
+    {
+      "id": "F127",
+      "source": "S12",
+      "summary": "3.6.0-alpha.2 removed a link check to align behaviour with 3.5.",
+      "quote": "**reactivity:** remove link check to align with 3.5",
+      "loc": {
+        "heading": "# [3.6.0-alpha.2]",
+        "lines": [
+          1736,
+          1736
+        ]
+      }
+    },
+    {
+      "id": "F128",
+      "source": "S12",
+      "summary": "rc.19 fixed releasing computeds read in the cleanups of a stopping scope.",
+      "quote": "**reactivity:** release computeds read in the cleanups of a stopping scope",
+      "loc": {
+        "heading": "# [3.6.0-rc.19]",
+        "lines": [
+          13,
+          13
+        ]
+      }
+    },
+    {
+      "id": "F129",
+      "source": "S13",
+      "summary": "In 3.6 a computed whose last evaluation threw treats the next successful one as a change.",
+      "quote": "the last evaluation threw: the next successful one counts as a change, so readers that saw the error re-evaluate even if the value is the same as before const FAILED = 1 << 6",
+      "loc": {
+        "heading": "import { warn }",
+        "lines": [
+          25,
+          27
+        ]
+      }
+    },
+    {
+      "id": "F130",
+      "source": "S13",
+      "summary": "The computed ref's effect property is deprecated in 3.6 because computed no longer uses an effect.",
+      "quote": "@deprecated computed no longer uses effect",
+      "loc": {
+        "heading": "interface BaseComputedRef",
+        "lines": [
+          35,
+          35
+        ]
+      }
+    },
+    {
+      "id": "F131",
+      "source": "S13",
+      "summary": "A 3.6 computed is a ReactiveNode starting Mutable and Dirty.",
+      "quote": "flags: SystemReactiveFlags = SystemReactiveFlags.Mutable | SystemReactiveFlags.Dirty",
+      "loc": {
+        "heading": "export class ComputedRefImpl",
+        "lines": [
+          70,
+          71
+        ]
+      }
+    },
+    {
+      "id": "F132",
+      "source": "S13",
+      "summary": "For backwards compatibility, a 3.6 computed's effect and dep getters return the computed itself.",
+      "quote": "for backwards compat get effect(): this { return this } for backwards compat get dep(): ReactiveNode { return this }",
+      "loc": {
+        "heading": "export class ComputedRefImpl",
+        "lines": [
+          89,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F133",
+      "source": "S13",
+      "summary": "Reading value re-evaluates when Dirty, or when Pending and checkDirty finds a changed dep; on change it shallow-propagates to its subscribers.",
+      "quote": "flags & SystemReactiveFlags.Dirty || (flags & SystemReactiveFlags.Pending && checkDirty(this.deps!, this)) ) { if (this.update()) { const subs = this.subs if (subs !== undefined) { shallowPropagate(subs)",
+      "loc": {
+        "heading": "get value(): T",
+        "lines": [
+          146,
+          152
+        ]
+      }
+    },
+    {
+      "id": "F134",
+      "source": "S13",
+      "summary": "A 3.6 computed read outside any effect counts as a read in the scope it was created in, unless something already keeps it.",
+      "quote": "a read outside of any scope, e.g. in an event handler, counts as one in the scope it was created in unless something already keeps it",
+      "loc": {
+        "heading": "get value(): T",
+        "lines": [
+          177,
+          178
+        ]
+      }
+    },
+    {
+      "id": "F135",
+      "source": "S13",
+      "summary": "update() calls the getter with the old value and stores the result if hasChanged or the previous run failed.",
+      "quote": "const oldValue = this._value const newValue = this.fn(oldValue) if (hasChanged(oldValue, newValue) || this.flags & FAILED) { this._value = newValue",
+      "loc": {
+        "heading": "update(): boolean",
+        "lines": [
+          210,
+          213
+        ]
+      }
+    },
+    {
+      "id": "F136",
+      "source": "S14",
+      "summary": "In 3.6 ReactiveEffectOptions has only scheduler and onStop (plus debug hooks).",
+      "quote": "export interface ReactiveEffectOptions extends DebuggerOptions { scheduler?: EffectScheduler onStop?: () => void }",
+      "loc": {
+        "heading": "export interface DebuggerOptions",
+        "lines": [
+          42,
+          45
+        ]
+      }
+    },
+    {
+      "id": "F137",
+      "source": "S14",
+      "summary": "3.6 EffectFlags keep only ALLOW_RECURSE, PAUSED and STOP, at new bit positions.",
+      "quote": "ALLOW_RECURSE = 1 << 7, PAUSED = 1 << 8, STOP = 1 << 10,",
+      "loc": {
+        "heading": "export enum EffectFlags",
+        "lines": [
+          56,
+          58
+        ]
+      }
+    },
+    {
+      "id": "F138",
+      "source": "S14",
+      "summary": "The ReactiveEffect class is kept in 3.6 but is now a ReactiveNode that starts Watching and Dirty.",
+      "quote": "export class ReactiveEffect<T = any> implements ReactiveEffectOptions, ReactiveNode … flags: number = ReactiveFlags.Watching | ReactiveFlags.Dirty",
+      "loc": {
+        "heading": "export interface ReactiveEffectRunner",
+        "lines": [
+          61,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F139",
+      "source": "S14",
+      "summary": "A 3.6 effect created inside an active scope is linked to that scope as a dependency node.",
+      "quote": "if (activeEffectScope) { link(this, activeEffectScope) }",
+      "loc": {
+        "heading": "export class ReactiveEffect",
+        "lines": [
+          92,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F140",
+      "source": "S14",
+      "summary": "In 3.6 resume() re-notifies if the effect became Dirty or Pending while paused, and notify() runs it only if not paused and dirty.",
+      "quote": "resume(): void { const flags = (this.flags &= ~EffectFlags.PAUSED) if (flags & (ReactiveFlags.Dirty | ReactiveFlags.Pending)) { this.notify() } } notify(): void { if (!(this.flags & EffectFlags.PAUSED) && this.dirty) { this.run() } }",
+      "loc": {
+        "heading": "pause(): void",
+        "lines": [
+          110,
+          121
+        ]
+      }
+    },
+    {
+      "id": "F141",
+      "source": "S14",
+      "summary": "effect() with a scheduler replaces notify with a call to the scheduler unless paused or stopped.",
+      "quote": "if (scheduler) { e.notify = () => { if (!(e.flags & (EffectFlags.PAUSED | EffectFlags.STOP))) { scheduler() } }",
+      "loc": {
+        "heading": "export function effect<T = any>(",
+        "lines": [
+          203,
+          208
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "what counts as a WatchSource",
+      "facts": [
+        "F19",
+        "F104"
+      ],
+      "note": "the API page lists a reactive object as a WatchSource; the reactivity package's WatchSource type is only ref | computed | getter, with reactive objects accepted through the separate object parameter"
+    },
+    {
+      "id": "X2",
+      "topic": "deep default when watching a reactive object",
+      "facts": [
+        "F17",
+        "F24",
+        "F106"
+      ],
+      "note": "the docs give deep a default of false and say a reactive source is auto-deep; the source treats deep undefined as deep but an explicit deep: false or 0 as root-level only"
+    },
+    {
+      "id": "X3",
+      "topic": "ReactiveEffectOptions fields across versions",
+      "facts": [
+        "F58",
+        "F136"
+      ],
+      "note": "3.5.47 has allowRecurse in ReactiveEffectOptions; 3.6.0-rc.19 drops it (version difference, not a disagreement)"
+    },
+    {
+      "id": "X4",
+      "topic": "how triggered effects are batched",
+      "facts": [
+        "F51",
+        "F62",
+        "F90",
+        "F126"
+      ],
+      "note": "3.5.47 batches subscribers in a reverse linked list; 3.6 RC appends effects to an array notify buffer (version difference)"
+    },
+    {
+      "id": "X5",
+      "topic": "globalVersion meaning and computed change detection",
+      "facts": [
+        "F46",
+        "F69",
+        "F70",
+        "F92",
+        "F129",
+        "F135"
+      ],
+      "note": "3.5.47 bumps globalVersion per reactive write and uses dep versions; 3.6 RC bumps it per tracking run and uses Dirty/Pending flags with a FAILED bit (version difference)"
+    }
+  ]
+}

@@ -1,0 +1,1466 @@
+{
+  "profile": "taxonomy",
+  "question": "For Vue 3.5 (vue 3.5.47) components with the Composition API and <script setup>: what are Vue's own official names, and what is each one NOT? Cover: component, SFC, setup() vs <script setup>, compiler macros, prop vs fallthrough attribute, emitted event vs native DOM event, default / named / scoped slot and slot props, provide / inject and injection key, lifecycle hook names and diagram phases, template ref, composable (vs mixin, vs renderless component), async component, and the built-in components KeepAlive, Teleport, Suspense, Transition with their props.",
+  "terms": [
+    "component",
+    "component instance",
+    "Single-File Component (SFC)",
+    "<script setup>",
+    "setup()",
+    "Composition API",
+    "Options API",
+    "compiler macro",
+    "defineProps",
+    "defineEmits",
+    "defineModel",
+    "defineExpose",
+    "defineOptions",
+    "defineSlots",
+    "withDefaults",
+    "useSlots",
+    "useAttrs",
+    "Reactive Props Destructure",
+    "component props",
+    "VNode props",
+    "slot props",
+    "component events",
+    "slot",
+    "named slot",
+    "scoped slot",
+    "provide / inject",
+    "lifecycle hooks",
+    "template ref",
+    "composable",
+    "mixins",
+    "renderless components",
+    "higher-order components",
+    "async component",
+    "dynamic component",
+    "functional component",
+    "custom element",
+    "Web Component",
+    "built-in components",
+    "Transition",
+    "TransitionGroup",
+    "KeepAlive",
+    "Teleport",
+    "Suspense"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/guide/essentials/component-basics.html",
+      "cache": "cache/72daa91fe1cf.txt",
+      "fetched": "2026-12-16T08:25:23Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Vue docs, vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vuejs.org/api/sfc-script-setup.html",
+      "cache": "cache/1a1a7c529b0f.txt",
+      "fetched": "2026-12-16T08:25:23Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Vue API reference, vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vuejs.org/api/built-in-components.html",
+      "cache": "cache/74bf97a380c8.txt",
+      "fetched": "2026-12-16T08:25:23Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Vue API reference, vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://vuejs.org/api/composition-api-lifecycle.html",
+      "cache": "cache/35f2e0f97aaa.txt",
+      "fetched": "2026-12-16T08:25:23Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Vue API reference, vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://vuejs.org/guide/essentials/lifecycle.html",
+      "cache": "cache/4d1c62de8838.txt",
+      "fetched": "2026-12-16T08:25:23Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Vue docs, vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://vuejs.org/glossary/",
+      "cache": "cache/6372825d5000.txt",
+      "fetched": "2026-12-16T08:27:01Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Vue docs glossary, vuejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://vuejs.org/guide/extras/composition-api-faq.html",
+      "cache": "cache/ec89b9e86f82.txt",
+      "fetched": "2026-12-16T08:27:02Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Vue docs, vuejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://github.com/vuejs/rfcs/blob/2c62d12d0b8dc53018ed6ab6fbc5aea336d8eea6/active-rfcs/0040-script-setup.md",
+      "cache": "cache/336900cc383e.txt",
+      "fetched": "2026-12-16T08:27:02Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/rfcs repository at a commit, the Vue project's RFC for <script setup>)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S9",
+      "url": "https://github.com/vuejs/rfcs/blob/2c62d12d0b8dc53018ed6ab6fbc5aea336d8eea6/active-rfcs/0013-composition-api.md",
+      "cache": "cache/024195fdb309.txt",
+      "fetched": "2026-12-16T08:27:02Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/rfcs repository at a commit, the Vue project's Composition API RFC)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "With a build step, a component is usually defined in its own .vue file, which Vue calls a Single-File Component, abbreviated SFC.",
+      "quote": "When using a build step, we typically define each Vue component in a dedicated file using the .vue extension - known as a Single-File Component (SFC for short):",
+      "loc": {
+        "heading": "Defining a Component",
+        "lines": [
+          245,
+          245
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Without a build step, a component can be a plain JavaScript object of Vue-specific options.",
+      "quote": "When not using a build step, a Vue component can be defined as a plain JavaScript object containing Vue-specific options:",
+      "loc": {
+        "heading": "Defining a Component",
+        "lines": [
+          273,
+          273
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Each use of a component creates a new, separate instance with its own state.",
+      "quote": "That's because each time you use a component, a new instance of it is created.",
+      "loc": {
+        "heading": "Using a Component",
+        "lines": [
+          360,
+          360
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Props are custom attributes registered (declared) on a component; with <script setup> they are declared with the defineProps macro.",
+      "quote": "Props are custom attributes you can register on a component. To pass a title to our blog post component, we must declare it in the list of props this component accepts, using the props optiondefineProps macro:",
+      "loc": {
+        "heading": "Passing Props",
+        "lines": [
+          378,
+          378
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "defineProps is a compile-time macro, available only inside <script setup>, needing no import, and it returns an object of all props passed.",
+      "quote": "defineProps is a compile-time macro that is only available inside <script setup> and does not need to be explicitly imported. Declared props are automatically exposed to the template.",
+      "loc": {
+        "heading": "Passing Props",
+        "lines": [
+          406,
+          406
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Components have their own custom events system; the parent listens with v-on or @ the same way it would listen to a native DOM event.",
+      "quote": "components provide a custom events system. The parent can choose to listen to any event on the child component instance with v-on or @, just as we would with a native DOM event:",
+      "loc": {
+        "heading": "Listening to Events",
+        "lines": [
+          520,
+          520
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Declaring emitted events documents and optionally validates them, and stops Vue from applying them as native listeners on the child's root element.",
+      "quote": "This documents all the events that a component emits and optionally validates them. It also allows Vue to avoid implicitly applying them as native listeners to the child component's root element.",
+      "loc": {
+        "heading": "Listening to Events",
+        "lines": [
+          567,
+          567
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "defineEmits is only usable in <script setup>, needs no import, and returns an emit function equivalent to $emit.",
+      "quote": "Similar to defineProps, defineEmits is only usable in <script setup> and doesn't need to be imported. It returns an emit function that is equivalent to the $emit method.",
+      "loc": {
+        "heading": "Listening to Events",
+        "lines": [
+          569,
+          569
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "The custom <slot> element is the placeholder for content passed into a component.",
+      "quote": "we use the <slot> as a placeholder where we want the content to go",
+      "loc": {
+        "heading": "Content Distribution with Slots",
+        "lines": [
+          625,
+          625
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "A component switched away from in <component :is> is unmounted, unless it is kept alive with the built-in <KeepAlive> component.",
+      "quote": "When switching between multiple components with <component :is=\"...\">, a component will be unmounted when it is switched away from. We can force the inactive components to stay \"alive\" with the built-in <KeepAlive> component.",
+      "loc": {
+        "heading": "Dynamic Components",
+        "lines": [
+          659,
+          659
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "<script setup> is compile-time syntactic sugar for the Composition API inside SFCs, and the recommended syntax when using both.",
+      "quote": "<script setup> is a compile-time syntactic sugar for using Composition API inside Single-File Components (SFCs). It is the recommended syntax if you are using both SFCs and Composition API.",
+      "loc": {
+        "heading": "<script setup>",
+        "lines": [
+          197,
+          197
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "The code of <script setup> becomes the body of setup() and runs for every new instance, unlike a normal <script>, which runs once on first import.",
+      "quote": "The code inside is compiled as the content of the component's setup() function. This means that unlike normal <script>, which only executes once when the component is first imported, code inside <script setup> will execute every time an instance of the component is created.",
+      "loc": {
+        "heading": "Basic Syntax",
+        "lines": [
+          216,
+          216
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "defineProps and defineEmits are compiler macros: only usable in <script setup>, not imported, and compiled away.",
+      "quote": "defineProps and defineEmits are compiler macros only usable inside <script setup>. They do not need to be imported, and are compiled away when <script setup> is processed.",
+      "loc": {
+        "heading": "defineProps() & defineEmits()",
+        "lines": [
+          356,
+          356
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Options passed to defineProps/defineEmits are hoisted to module scope, so they cannot reference local setup variables (compile error) but can reference imports.",
+      "quote": "The options passed to defineProps and defineEmits will be hoisted out of setup into module scope. Therefore, the options cannot reference local variables declared in setup scope. Doing so will result in a compile error.",
+      "loc": {
+        "heading": "defineProps() & defineEmits()",
+        "lines": [
+          362,
+          362
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "defineProps/defineEmits take either a runtime declaration or a type declaration, never both.",
+      "quote": "defineProps or defineEmits can only use either runtime declaration OR type declaration. Using both at the same time will result in a compile error.",
+      "loc": {
+        "heading": "Type-only props/emit declarations",
+        "lines": [
+          385,
+          385
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "From Vue 3.5, variables destructured from defineProps are reactive (Reactive Props Destructure): the compiler prefixes them with props.",
+      "quote": "In Vue 3.5 and above, variables destructured from the return value of defineProps are reactive. Vue's compiler automatically prepends props. when code in the same <script setup> block accesses variables destructured from defineProps:",
+      "loc": {
+        "heading": "Reactive Props Destructure",
+        "lines": [
+          399,
+          399
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "withDefaults is a compiler macro for prop defaults with type-based declarations; it is needed in 3.4 and below, while 3.5+ can use destructure defaults.",
+      "quote": "In 3.5 and above, default values can be naturally declared when using Reactive Props Destructure. But in 3.4 and below, Reactive Props Destructure is not enabled by default. In order to declare props default values with type-based declaration, the withDefaults compiler macro is needed:",
+      "loc": {
+        "heading": "Default props values when using type declaration",
+        "lines": [
+          432,
+          432
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "defineModel (3.4+) declares a two-way binding prop consumed by the parent with v-model.",
+      "quote": "Only available in 3.4+ … This macro can be used to declare a two-way binding prop that can be consumed via v-model from the parent component.",
+      "loc": {
+        "heading": "defineModel()",
+        "lines": [
+          453,
+          455
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "defineModel declares a model prop plus its update event; the prop name defaults to modelValue unless a literal string name is given first.",
+      "quote": "Under the hood, this macro declares a model prop and a corresponding value update event. If the first argument is a literal string, it will be used as the prop name; Otherwise the prop name will default to \"modelValue\".",
+      "loc": {
+        "heading": "defineModel()",
+        "lines": [
+          457,
+          457
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "<script setup> components are closed by default: their public instance (via template refs or $parent) exposes none of their bindings; defineExpose exposes them.",
+      "quote": "Components using <script setup> are closed by default - i.e. the public instance of the component, which is retrieved via template refs or $parent chains, will not expose any of the bindings declared inside <script setup>.",
+      "loc": {
+        "heading": "defineExpose()",
+        "lines": [
+          546,
+          548
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "defineOptions (3.3+) is a macro that declares component options inside <script setup> without a separate <script> block.",
+      "quote": "Only supported in 3.3+ … This macro can be used to declare component options directly inside <script setup> without having to use a separate <script> block:",
+      "loc": {
+        "heading": "defineOptions()",
+        "lines": [
+          567,
+          569
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "defineSlots (3.3+) is a type-only macro giving IDEs slot name and slot props types; it takes no runtime arguments.",
+      "quote": "Only supported in 3.3+ … This macro can be used to provide type hints to IDEs for slot name and props type checking. … defineSlots() only accepts a type parameter and no runtime arguments.",
+      "loc": {
+        "heading": "defineSlots()",
+        "lines": [
+          585,
+          589
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "useSlots and useAttrs are not macros: they are real runtime functions returning setupContext.slots and setupContext.attrs.",
+      "quote": "useSlots and useAttrs are actual runtime functions that return the equivalent of setupContext.slots and setupContext.attrs. They can be used in normal composition API functions as well.",
+      "loc": {
+        "heading": "useSlots() & useAttrs()",
+        "lines": [
+          612,
+          612
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "<script setup> variables are not instance properties, so the Options API cannot see them; unsupported mixes should use an explicit setup() function instead.",
+      "quote": "Variables created inside <script setup> are not added as properties to the component instance, making them inaccessible from the Options API. Mixing APIs in this way is strongly discouraged. … If you find yourself in one of the scenarios that is not supported then you should consider switching to an explicit setup() function, instead of using <script setup>.",
+      "loc": {
+        "heading": "Usage alongside normal <script>",
+        "lines": [
+          644,
+          646
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "A normal <script> was needed for inheritAttrs or plugin custom options, which defineOptions replaces in 3.3+.",
+      "quote": "Declare options that cannot be expressed in <script setup>, for example inheritAttrs or custom options enabled via plugins (Can be replaced by defineOptions in 3.3+).",
+      "loc": {
+        "heading": "Usage alongside normal <script>",
+        "lines": [
+          618,
+          618
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "Top-level await in <script setup> compiles to async setup(), which must be combined with Suspense, described here as still experimental.",
+      "quote": "async setup() must be used in combination with Suspense, which is currently still an experimental feature.",
+      "loc": {
+        "heading": "Top-level await",
+        "lines": [
+          661,
+          661
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "<script setup> cannot be used with the src attribute.",
+      "quote": "Therefore, <script setup> cannot be used with the src attribute.",
+      "loc": {
+        "heading": "Restrictions",
+        "lines": [
+          732,
+          732
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "Built-in components need no registration in templates and are tree-shakeable, but must be imported explicitly in render functions.",
+      "quote": "Built-in components can be used directly in templates without needing to be registered. They are also tree-shakeable: they are only included in the build when they are used.",
+      "loc": {
+        "heading": "Built-in Components",
+        "lines": [
+          179,
+          179
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "<Transition> props include name, css (default true), type and duration.",
+      "quote": "name?: string … css?: boolean … type?: 'transition' | 'animation' … duration?: number | { enter: number; leave: number }",
+      "loc": {
+        "heading": "<Transition>",
+        "lines": [
+          203,
+          221
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "<Transition> props also include mode ('in-out' | 'out-in' | 'default'), appear (default false), and the enter/appear/leave class props.",
+      "quote": "mode?: 'in-out' | 'out-in' | 'default' … appear?: boolean … enterFromClass?: string … leaveToClass?: string",
+      "loc": {
+        "heading": "<Transition>",
+        "lines": [
+          226,
+          245
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "<TransitionGroup> is the list variant: it takes the same props as <Transition> except mode, plus tag and moveClass.",
+      "quote": "<TransitionGroup> accepts the same props as <Transition> except mode, plus two additional props:",
+      "loc": {
+        "heading": "<TransitionGroup>",
+        "lines": [
+          310,
+          310
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "<KeepAlive> caches dynamically toggled components; its props are include, exclude (string, RegExp or array) and max.",
+      "quote": "Caches dynamically toggled components wrapped inside. … include?: MatchPattern … exclude?: MatchPattern … max?: number | string",
+      "loc": {
+        "heading": "<KeepAlive>",
+        "lines": [
+          350,
+          369
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "Only one component instance may be the active direct child of <KeepAlive> at a time.",
+      "quote": "There can only be one active component instance as the direct child of <KeepAlive> at any time.",
+      "loc": {
+        "heading": "<KeepAlive>",
+        "lines": [
+          378,
+          378
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "Toggled components inside <KeepAlive> get activated/deactivated hooks instead of mounted/unmounted, for the direct child and all descendants.",
+      "quote": "When a component is toggled inside <KeepAlive>, its activated and deactivated lifecycle hooks will be invoked accordingly, providing an alternative to mounted and unmounted, which are not called. This applies to the direct child of <KeepAlive> as well as to all of its descendants.",
+      "loc": {
+        "heading": "<KeepAlive>",
+        "lines": [
+          380,
+          380
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "<Teleport> renders its slot content to another part of the DOM.",
+      "quote": "Renders its slot content to another part of the DOM.",
+      "loc": {
+        "heading": "<Teleport>",
+        "lines": [
+          437,
+          437
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "<Suspense> orchestrates nested async dependencies; props are timeout and suspensible; events are resolve, pending, fallback.",
+      "quote": "Used for orchestrating nested async dependencies in a component tree. … timeout?: string | number … suspensible?: boolean … @resolve … @pending … @fallback",
+      "loc": {
+        "heading": "<Suspense>",
+        "lines": [
+          490,
+          506
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "<Suspense> has a #default and a #fallback slot, and waits for async components and components with async setup() before showing the default slot.",
+      "quote": "<Suspense> accepts two slots: the #default slot and the #fallback slot. It will display the content of the fallback slot while rendering the default slot in memory. … If it encounters async dependencies (Async Components and components with async setup()) while rendering the default slot, it will wait until all of them are resolved before displaying the default slot.",
+      "loc": {
+        "heading": "<Suspense>",
+        "lines": [
+          510,
+          512
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "All Composition API lifecycle hooks must be called synchronously during a component's setup() phase.",
+      "quote": "All APIs listed on this page must be called synchronously during the setup() phase of a component.",
+      "loc": {
+        "heading": "Composition API: Lifecycle Hooks",
+        "lines": [
+          193,
+          193
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "onMounted runs after mount; a component counts as mounted when its synchronous children are mounted (not async or Suspense children) and its DOM is inserted.",
+      "quote": "Registers a callback to be called after the component has been mounted. … All of its synchronous child components have been mounted (does not include async components or components inside <Suspense> trees).",
+      "loc": {
+        "heading": "onMounted()",
+        "lines": [
+          197,
+          208
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "onMounted is not called during server-side rendering.",
+      "quote": "This hook is not called during server-side rendering.",
+      "loc": {
+        "heading": "onMounted()",
+        "lines": [
+          214,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "onUpdated runs after a DOM update caused by reactive state change; the page warns not to mutate state in it.",
+      "quote": "Registers a callback to be called after the component has updated its DOM tree due to a reactive state change. … Do not mutate component state in the updated hook - this will likely lead to an infinite update loop!",
+      "loc": {
+        "heading": "onUpdated()",
+        "lines": [
+          237,
+          254
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "onUnmounted runs after unmount, i.e. after child components are unmounted and the component's reactive effects are stopped.",
+      "quote": "Registers a callback to be called after the component has been unmounted. … All of its child components have been unmounted. … All of its associated reactive effects (render effect and computed / watchers created during setup()) have been stopped.",
+      "loc": {
+        "heading": "onUnmounted()",
+        "lines": [
+          278,
+          291
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "onBeforeMount runs when reactive state is set up but no DOM nodes exist yet.",
+      "quote": "Registers a hook to be called right before the component is to be mounted. … When this hook is called, the component has finished setting up its reactive state, but no DOM nodes have been created yet.",
+      "loc": {
+        "heading": "onBeforeMount()",
+        "lines": [
+          315,
+          324
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S4",
+      "summary": "onBeforeUpdate runs right before the component updates its DOM tree because of a reactive state change.",
+      "quote": "Registers a hook to be called right before the component is about to update its DOM tree due to a reactive state change.",
+      "loc": {
+        "heading": "onBeforeUpdate()",
+        "lines": [
+          330,
+          330
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "onErrorCaptured runs when an error propagating from a descendant component is captured.",
+      "quote": "Registers a hook to be called when an error propagating from a descendant component has been captured.",
+      "loc": {
+        "heading": "onErrorCaptured()",
+        "lines": [
+          360,
+          360
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "onRenderTracked is a development-mode-only debug hook fired when the render effect tracks a reactive dependency.",
+      "quote": "Registers a debug hook to be called when a reactive dependency has been tracked by the component's render effect. … This hook is development-mode-only and not called during server-side rendering.",
+      "loc": {
+        "heading": "onRenderTracked()",
+        "lines": [
+          413,
+          415
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "onRenderTriggered is a development-mode-only debug hook fired when a reactive dependency triggers a re-render.",
+      "quote": "Registers a debug hook to be called when a reactive dependency triggers the component's render effect to be re-run.",
+      "loc": {
+        "heading": "onRenderTriggered()",
+        "lines": [
+          435,
+          435
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "onActivated / onDeactivated run when an instance is inserted into / removed from the DOM as part of a <KeepAlive>-cached tree.",
+      "quote": "Registers a callback to be called after the component instance is inserted into the DOM as part of a tree cached by <KeepAlive>. … Registers a callback to be called after the component instance is removed from the DOM as part of a tree cached by <KeepAlive>.",
+      "loc": {
+        "heading": "onActivated()",
+        "lines": [
+          460,
+          473
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "onServerPrefetch registers an async function resolved before server rendering; it runs only during server-side rendering.",
+      "quote": "Registers an async function to be resolved before the component instance is to be rendered on the server. … This hook is only called during server-side rendering can be used to perform server-only data fetching.",
+      "loc": {
+        "heading": "onServerPrefetch()",
+        "lines": [
+          486,
+          497
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "Lifecycle hooks are functions run at stages of an instance's initialization steps (set up data observation, compile template, mount, update).",
+      "quote": "Each Vue component instance goes through a series of initialization steps when it's created - for example, it needs to set up data observation, compile the template, mount the instance to the DOM, and update the DOM when data changes. Along the way, it also runs functions called lifecycle hooks",
+      "loc": {
+        "heading": "Lifecycle Hooks",
+        "lines": [
+          227,
+          227
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "Hooks must be registered synchronously during setup, but not necessarily lexically inside setup(): an external function works if the call stack is synchronous from setup().",
+      "quote": "This requires these hooks to be registered synchronously during component setup. … Do note this doesn't mean that the call must be placed lexically inside setup() or <script setup>. onMounted() can be called in an external function as long as the call stack is synchronous and originates from within setup().",
+      "loc": {
+        "heading": "Registering Lifecycle Hooks",
+        "lines": [
+          253,
+          262
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "The guide has a Lifecycle Diagram for the instance lifecycle; it is an image, so its phase labels are not in the saved text.",
+      "quote": "Below is a diagram for the instance lifecycle. You don't need to fully understand everything going on right now, but as you learn and build more, it will be a useful reference.",
+      "loc": {
+        "heading": "Lifecycle Diagram",
+        "lines": [
+          266,
+          266
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "A compiler macro is code the compiler replaces; Vue's SFC compiler macros (defineProps, defineEmits, defineExpose) look like functions but are not run in the browser.",
+      "quote": "A compiler macro is special code that is processed by a compiler and converted into something else. … However, they are not actual functions that are run in the browser.",
+      "loc": {
+        "heading": "compiler macro",
+        "lines": [
+          262,
+          264
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "Macros cannot be aliased (const dp = defineProps errors), and their arguments are limited because the compiler processes them.",
+      "quote": "For example, you might think that const dp = defineProps would allow you to create an alias for defineProps, but it'll actually result in an error.",
+      "loc": {
+        "heading": "compiler macro",
+        "lines": [
+          266,
+          266
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "A Vue component is an object; an SFC is compiled into such an object and is, from outside, an ES module exporting a component object.",
+      "quote": "A Vue component is an object. All properties are optional, but either a template or render function is required for the component to render. … From an external perspective, a .vue file is just an ES module that exports a component object.",
+      "loc": {
+        "heading": "component",
+        "lines": [
+          280,
+          289
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "Components are like classes but Vue does not use JavaScript classes; 'component' is also used loosely for component instances.",
+      "quote": "Components are conceptually similar to classes, though Vue doesn't use actual JavaScript classes to define them. … The term component can also be used more loosely to refer to component instances.",
+      "loc": {
+        "heading": "component",
+        "lines": [
+          293,
+          295
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S6",
+      "summary": "A composable is a usage pattern, not a separate Vue feature: a function, usually named use..., that encapsulates and reuses stateful logic.",
+      "quote": "The term composable describes a common usage pattern in Vue. It isn't a separate feature of Vue, it's just a way of using the framework's Composition API. … A composable is a function. … Composables are used to encapsulate and reuse stateful logic.",
+      "loc": {
+        "heading": "composable",
+        "lines": [
+          313,
+          317
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "A composable is expected to be called during the synchronous execution of setup() / <script setup>, tying it to the component context.",
+      "quote": "The function is typically expected to be called during the synchronous execution of a component's setup() function (or, equivalently, during the execution of a <script setup> block).",
+      "loc": {
+        "heading": "composable",
+        "lines": [
+          321,
+          321
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S6",
+      "summary": "Not every utility function is a composable: one that does not use the Composition API or is not called during setup() probably is not.",
+      "quote": "Not all JavaScript utility functions are composables. If a function doesn't use the Composition API then it probably isn't a composable. If it doesn't expect to be called during the synchronous execution of setup() then it probably isn't a composable.",
+      "loc": {
+        "heading": "composable",
+        "lines": [
+          325,
+          325
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S6",
+      "summary": "Composition API names both a set of functions and one of the two component styles (the other is Options API); it uses <script setup> or an explicit setup().",
+      "quote": "The term is also used to describe one of the two main styles used to write components, the other being the Options API. Components written using the Composition API use either <script setup> or an explicit setup() function.",
+      "loc": {
+        "heading": "Composition API",
+        "lines": [
+          333,
+          333
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S6",
+      "summary": "Custom elements are Web Components, not Vue components; Vue components are not Web Components.",
+      "quote": "Custom elements should not be confused with the ability to include Vue components as tags within another Vue component's template. Custom elements are used to create Web Components, not Vue components.",
+      "loc": {
+        "heading": "custom element",
+        "lines": [
+          343,
+          343
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S6",
+      "summary": "A dynamic component is not a special component type; only the choice of component is dynamic.",
+      "quote": "A dynamic component is not a special type of component. Any component can be used as a dynamic component.",
+      "loc": {
+        "heading": "dynamic component",
+        "lines": [
+          367,
+          367
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S6",
+      "summary": "In Vue, 'event' covers both native HTML element events and Vue component events; v-on listens to both.",
+      "quote": "Within Vue, the term is commonly applied to both native HTML element events and Vue component events. The v-on directive is used in templates to listen for both types of event.",
+      "loc": {
+        "heading": "event",
+        "lines": [
+          379,
+          379
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S6",
+      "summary": "A functional component is declared as a function, has no state and does not go through the lifecycle, so lifecycle hooks cannot be used.",
+      "quote": "A functional component cannot have any state of its own. It also doesn't go through the usual component lifecycle, so lifecycle hooks can't be used.",
+      "loc": {
+        "heading": "functional component",
+        "lines": [
+          405,
+          405
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S6",
+      "summary": "Lifecycle hooks listen to lifecycle events; the Options API uses options such as mounted, the Composition API uses functions such as onMounted().",
+      "quote": "The lifecycle hooks are a way to listen for these lifecycle events. … With the Options API, each hook is provided as a separate option, e.g. mounted. The Composition API uses functions instead, such as onMounted().",
+      "loc": {
+        "heading": "lifecycle hooks",
+        "lines": [
+          453,
+          455
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S6",
+      "summary": "Named slots are all slots other than the default slot.",
+      "quote": "A component can have multiple slots, differentiated by name. Slots other than the default slot are referred to as named slots.",
+      "loc": {
+        "heading": "named slot",
+        "lines": [
+          467,
+          467
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S6",
+      "summary": "Options such as props, emits and inheritAttrs are shared by both styles; setup() is a component option but counted as Composition API.",
+      "quote": "Some options, such as props, emits and inheritAttrs, can be used when authoring components with either API. … Instead, the setup() function is considered to be part of Composition API.",
+      "loc": {
+        "heading": "Options API",
+        "lines": [
+          481,
+          483
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S6",
+      "summary": "'Prop' has three meanings in Vue: component props (defineProps or props option), VNode props (second argument of h()), and slot props (passed to a scoped slot).",
+      "quote": "There are three common uses of the term prop in Vue: … Component props are what most people think of as props. These are explicitly defined by a component using either defineProps() or the props option. … Slot props are the properties passed to a scoped slot.",
+      "loc": {
+        "heading": "prop",
+        "lines": [
+          497,
+          509
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S6",
+      "summary": "'props' should not be used as an abbreviation of 'properties'.",
+      "quote": "While the word props is derived from the word properties, the term props has a much more specific meaning in the context of Vue. You should avoid using it as an abbreviation of properties.",
+      "loc": {
+        "heading": "prop",
+        "lines": [
+          513,
+          513
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S6",
+      "summary": "provide / inject lets any descendant grab a provided value; unlike props, the provider does not know which component receives it.",
+      "quote": "When a component provides a value, all descendants of that component can then choose to grab that value, using inject. Unlike with props, the providing component doesn't know precisely which component is receiving the value.",
+      "loc": {
+        "heading": "provide / inject",
+        "lines": [
+          527,
+          527
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S6",
+      "summary": "A scoped slot is a slot that receives props; in Vue 3 all slots behave like scoped slots, and the term just names slots with props.",
+      "quote": "The term scoped slot is used to refer to a slot that receives props. … In Vue 3, the slot APIs were simplified to make all slots behave like scoped slots.",
+      "loc": {
+        "heading": "scoped slot",
+        "lines": [
+          619,
+          623
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S6",
+      "summary": "Slot props are usable only within the parent-template region that defines the slot content, hence 'scoped'.",
+      "quote": "The props passed to a slot can only be used within a specific region of the parent template, responsible for defining the slot's contents. This region of the template behaves as a variable scope for the props, hence the name 'scoped slot'.",
+      "loc": {
+        "heading": "scoped slot",
+        "lines": [
+          625,
+          625
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S6",
+      "summary": "Single-File Component (SFC) is the name of the .vue file format.",
+      "quote": "The term Single-File Component, or SFC, refers to the .vue file format that is commonly used for Vue components.",
+      "loc": {
+        "heading": "Single-File Component",
+        "lines": [
+          647,
+          647
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S6",
+      "summary": "Slots pass rich content (HTML and components), whereas props pass data values.",
+      "quote": "Slots are used to pass content to child components. Whereas props are used to pass data values, slots are used to pass richer content consisting of HTML elements and other Vue components.",
+      "loc": {
+        "heading": "slot",
+        "lines": [
+          657,
+          657
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S6",
+      "summary": "A template ref is the ref attribute on a template tag, filled with the element or component instance after render; it is not the reactive ref of the reactivity system.",
+      "quote": "The term template ref refers to using a ref attribute on a tag within a template. … Template refs should not be confused with the reactive refs found in Vue's reactivity system.",
+      "loc": {
+        "heading": "template ref",
+        "lines": [
+          665,
+          671
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S6",
+      "summary": "With the Composition API, a template ref fills a reactive ref of the same name; with the Options API it goes to $refs.",
+      "quote": "If you are using the Options API then the refs are exposed via properties of the $refs object. … With the Composition API, template refs populate a reactive ref with the same name.",
+      "loc": {
+        "heading": "template ref",
+        "lines": [
+          667,
+          669
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S6",
+      "summary": "An async component wraps another component so it can be lazy loaded; Vue Router's lazy route loading is similar but does not use this feature.",
+      "quote": "An async component is a wrapper around another component that allows for the wrapped component to be lazy loaded. … Vue Router has a similar feature for the lazy loading of route components, though this does not use Vue's async components feature.",
+      "loc": {
+        "heading": "async component",
+        "lines": [
+          252,
+          254
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S6",
+      "summary": "Vue components are not Web Components, though defineCustomElement() can create a custom element from one.",
+      "quote": "Vue components are not Web Components, but defineCustomElement() can be used to create a custom element from a Vue component.",
+      "loc": {
+        "heading": "Web Component",
+        "lines": [
+          711,
+          711
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S7",
+      "summary": "Composition API is an umbrella term for the Reactivity API, the lifecycle hooks and dependency injection (provide/inject).",
+      "quote": "Composition API is a set of APIs that allows us to author Vue components using imported functions instead of declaring options. It is an umbrella term that covers the following APIs:",
+      "loc": {
+        "heading": "What is Composition API?",
+        "lines": [
+          257,
+          263
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S7",
+      "summary": "Composition API is not functional programming: it rests on mutable, fine-grained reactivity.",
+      "quote": "Despite an API style based on function composition, Composition API is NOT functional programming.",
+      "loc": {
+        "heading": "What is Composition API?",
+        "lines": [
+          289,
+          289
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S7",
+      "summary": "Composables are Composition API's logic-reuse mechanism and replace mixins, the Options API's primary reuse mechanism.",
+      "quote": "The primary advantage of Composition API is that it enables clean, efficient logic reuse in the form of Composable functions. It solves all the drawbacks of mixins, the primary logic reuse mechanism for Options API.",
+      "loc": {
+        "heading": "Better Logic Reuse",
+        "lines": [
+          297,
+          297
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S7",
+      "summary": "With Composition API only a few options remain needed: props, emits, name and inheritAttrs; since 3.3 defineOptions sets name or inheritAttrs.",
+      "quote": "When using Composition API, there are only a few options that may still be needed: props, emits, name, and inheritAttrs. … Since 3.3 you can directly use defineOptions in <script setup> to set the component name or inheritAttrs property",
+      "loc": {
+        "heading": "Does Composition API cover all use cases?",
+        "lines": [
+          351,
+          355
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S7",
+      "summary": "The Composition API can be used inside an Options API component via the setup() option, recommended only for integrating into existing Options API code.",
+      "quote": "Yes. You can use Composition API via the setup() option in an Options API component.",
+      "loc": {
+        "heading": "Can I use both APIs in the same component?",
+        "lines": [
+          361,
+          361
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S7",
+      "summary": "Unlike React Hooks, setup() / <script setup> code runs only once per instance and is not call-order sensitive.",
+      "quote": "Invokes setup() or <script setup> code only once. This makes the code align better with the intuitions of idiomatic JavaScript usage as there are no stale closures to worry about.",
+      "loc": {
+        "heading": "Comparison with React Hooks",
+        "lines": [
+          393,
+          393
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S8",
+      "summary": "The <script setup> RFC (start date 2020-10-28) introduces a new SFC script type that exposes all top-level bindings to the template.",
+      "quote": "Introduce a new script type in Single File Components: `<script setup>`, which exposes all its top level bindings to the template.",
+      "loc": {
+        "heading": "Summary",
+        "lines": [
+          12,
+          12
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S8",
+      "summary": "The RFC names defineProps and defineEmits 'compiler macros', usable only in <script setup> and compiled away.",
+      "quote": "`defineProps` and `defineEmits` are **compiler macros** only usable inside `<script setup>`. They do not need to be imported, and are compiled away when `<script setup>` is processed.",
+      "loc": {
+        "heading": "Declaring `props` and `emits`",
+        "lines": [
+          269,
+          269
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S8",
+      "summary": "The RFC introduces withDefaults because type-only defineProps had no way to give default values; it states no version limit.",
+      "quote": "One drawback of the type-only `defineProps` declaration is that it doesn't have a way to provide default values for the props. To resolve this problem, a `withDefaults` compiler macro is also provided:",
+      "loc": {
+        "heading": "Default props values when using type declaration",
+        "lines": [
+          323,
+          323
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S8",
+      "summary": "The RFC calls a <script setup> component 'closed by default': its public imperative interface is an empty object unless bindings are exposed.",
+      "quote": "As a result, a component using `<script setup>` will be **closed by default**. That is to say, its public imperative interface will be an empty object unless bindings are explicitly exposed.",
+      "loc": {
+        "heading": "Exposing component's public interface",
+        "lines": [
+          378,
+          378
+        ]
+      }
+    },
+    {
+      "id": "F89",
+      "source": "S8",
+      "summary": "An explicit component name is needed only for <keep-alive> include/exclude or inspecting the options; otherwise the name is inferred from the filename.",
+      "quote": "In most cases, explicit `name` declaration is not needed. The only cases where you do need it is when you need the `name` for `<keep-alive>` inclusion / exclusion or direct inspection of the component's options.",
+      "loc": {
+        "heading": "Automatic `name` Inference",
+        "lines": [
+          459,
+          459
+        ]
+      }
+    },
+    {
+      "id": "F90",
+      "source": "S8",
+      "summary": "The RFC says name, inheritAttrs and plugin custom options cannot be expressed in <script setup> and need a separate normal <script> with export default.",
+      "quote": "The `<script setup>` syntax provides the ability to express equivalent functionality of most existing Options API options except for a few: … If you need to declare these options, use a separate normal `<script>` block with `export default`:",
+      "loc": {
+        "heading": "Declaring Additional Options",
+        "lines": [
+          463,
+          469
+        ]
+      }
+    },
+    {
+      "id": "F91",
+      "source": "S9",
+      "summary": "The Composition API RFC (start date 2019-07-10) defines it as additive, function-based APIs for composing component logic.",
+      "quote": "Introducing the **Composition API**: a set of additive, function-based APIs that allow flexible composition of component logic.",
+      "loc": {
+        "heading": "Summary",
+        "lines": [
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "id": "F92",
+      "source": "S9",
+      "summary": "The RFC names mixins, higher-order components and renderless components (via scoped slots) as the older logic-reuse patterns that composition functions replace.",
+      "quote": "Similar logic reuse can also be achieved using existing patterns such as mixins, higher-order components or renderless components (via scoped slots).",
+      "loc": {
+        "heading": "Logic Extraction and Reuse",
+        "lines": [
+          546,
+          546
+        ]
+      }
+    },
+    {
+      "id": "F93",
+      "source": "S9",
+      "summary": "Drawbacks of those patterns per the RFC: unclear property sources, namespace clashes, and extra component instances for HOCs and renderless components.",
+      "quote": "Unclear sources for properties exposed on the render context. … Namespace clashing. Mixins can potentially clash on property and method names, while HOCs can clash on expected prop names. … Performance. HOCs and renderless components require extra stateful component instances that come at a performance cost.",
+      "loc": {
+        "heading": "Logic Extraction and Reuse",
+        "lines": [
+          548,
+          552
+        ]
+      }
+    },
+    {
+      "id": "F94",
+      "source": "S9",
+      "summary": "Composition functions create no extra component instances just for logic reuse.",
+      "quote": "There are no unnecessary component instances created just for logic reuse.",
+      "loc": {
+        "heading": "Logic Extraction and Reuse",
+        "lines": [
+          560,
+          560
+        ]
+      }
+    },
+    {
+      "id": "F95",
+      "source": "S3",
+      "summary": "<Transition> animates a single element or component (not a list; lists use <TransitionGroup>).",
+      "quote": "Provides animated transition effects to a single element or component.",
+      "loc": {
+        "heading": "<Transition>",
+        "lines": [
+          192,
+          192
+        ]
+      }
+    },
+    {
+      "id": "F96",
+      "source": "S3",
+      "summary": "<Teleport> props are to (required: selector or element), disabled, and defer (3.5+).",
+      "quote": "to: string | HTMLElement … disabled?: boolean … resolving its target. (3.5+) … defer?: boolean",
+      "loc": {
+        "heading": "<Teleport>",
+        "lines": [
+          447,
+          459
+        ]
+      }
+    },
+    {
+      "id": "F97",
+      "source": "S4",
+      "summary": "onBeforeUnmount runs right before unmount, while the instance is still fully functional.",
+      "quote": "Registers a hook to be called right before a component instance is to be unmounted. … When this hook is called, the component instance is still fully functional.",
+      "loc": {
+        "heading": "onBeforeUnmount()",
+        "lines": [
+          345,
+          354
+        ]
+      }
+    },
+    {
+      "id": "F98",
+      "source": "S4",
+      "summary": "An onErrorCaptured hook can return false to stop the error from propagating further.",
+      "quote": "The hook can return false to stop the error from propagating further.",
+      "loc": {
+        "heading": "onErrorCaptured()",
+        "lines": [
+          399,
+          399
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "can name / inheritAttrs be declared inside <script setup>?",
+      "facts": [
+        "F90",
+        "F25",
+        "F21",
+        "F82"
+      ],
+      "note": "the 2020 RFC says a separate normal <script> is required; current docs say defineOptions replaces that from 3.3+"
+    },
+    {
+      "id": "X2",
+      "topic": "is withDefaults needed for type-based prop defaults?",
+      "facts": [
+        "F87",
+        "F17"
+      ],
+      "note": "the RFC states it without a version condition; the current API page limits the need to 3.4 and below (3.5+ uses Reactive Props Destructure defaults)"
+    },
+    {
+      "id": "X3",
+      "topic": "is Suspense experimental?",
+      "facts": [
+        "F26",
+        "F36"
+      ],
+      "note": "the <script setup> page calls Suspense still experimental; the built-in components reference lists it with its props and events and states no such condition"
+    }
+  ]
+}

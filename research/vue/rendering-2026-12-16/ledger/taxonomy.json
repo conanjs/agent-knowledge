@@ -1,0 +1,838 @@
+{
+  "profile": "taxonomy",
+  "question": "What are Vue's own names for the pieces that turn a template into DOM updates, and what is each one not? (Vue 3.5.47 stable; Vapor at 3.6.0-rc.19)",
+  "terms": [
+    "template",
+    "render function",
+    "virtual DOM (VDOM)",
+    "VNode (virtual node)",
+    "mount",
+    "patch",
+    "diffing",
+    "reconciliation",
+    "Compiler-Informed Virtual DOM",
+    "baseCompile",
+    "baseParse (parse to AST)",
+    "transform",
+    "generate (codegen)",
+    "patch flag",
+    "optimized mode",
+    "dynamicChildren",
+    "block",
+    "tree flattening",
+    "Cache Static",
+    "static vnode",
+    "hoisting",
+    "fragment",
+    "STABLE_FRAGMENT",
+    "KEYED_FRAGMENT",
+    "UNKEYED_FRAGMENT",
+    "CACHED",
+    "BAIL",
+    "h() (hyperscript)",
+    "JSX",
+    "v-once",
+    "v-memo",
+    "key",
+    "in-place patch",
+    "Vapor Mode",
+    "VDOM Mode",
+    "createVaporApp",
+    "vaporInteropPlugin"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/guide/extras/rendering-mechanism.html",
+      "cache": "cache/0ca570d2be1a.txt",
+      "fetched": "2026-12-16T08:25:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official docs, vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vuejs.org/guide/extras/render-function.html",
+      "cache": "cache/02ea5fcd5160.txt",
+      "fetched": "2026-12-16T08:25:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official docs, vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/shared/src/patchFlags.ts",
+      "cache": "cache/9e3e5c0dd984.txt",
+      "fetched": "2026-12-16T08:25:07Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at tag v3.5.47)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://vuejs.org/api/built-in-directives.html",
+      "cache": "cache/0bbce5775649.txt",
+      "fetched": "2026-12-16T08:26:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference, vuejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/compiler-core/src/compile.ts",
+      "cache": "cache/c63323383dbb.txt",
+      "fetched": "2026-12-16T08:26:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/CHANGELOG.md",
+      "cache": "cache/0c3c0d3c8cab.txt",
+      "fetched": "2026-12-16T08:26:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core release notes at tag v3.6.0-rc.19)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://vuejs.org/glossary/",
+      "cache": "cache/6372825d5000.txt",
+      "fetched": "2026-12-16T08:28:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official glossary, vuejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Vue defines the virtual DOM (VDOM) as an in-memory representation of the UI synced with the real DOM; the page credits React with pioneering the concept and calls it a pattern, not one implementation.",
+      "quote": "The virtual DOM (VDOM) is a programming concept where an ideal, or “virtual”, representation of a UI is kept in memory and synced with the “real” DOM. The concept was pioneered by React",
+      "loc": {
+        "heading": "Virtual DOM",
+        "lines": [
+          245,
+          247
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "A vnode (virtual node) is a plain JavaScript object describing one element; a vnode with child vnodes is the root of a virtual DOM tree.",
+      "quote": "Here, vnode is a plain JavaScript object (a \"virtual node\") representing a <div> element. It contains all the information that we need to create the actual element. It also contains more children vnodes, which makes it the root of a virtual DOM tree.",
+      "loc": {
+        "heading": "Virtual DOM",
+        "lines": [
+          260,
+          260
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Vue calls building a real DOM tree from a virtual DOM tree 'mount'.",
+      "quote": "A runtime renderer can walk a virtual DOM tree and construct a real DOM tree from it. This process is called mount.",
+      "loc": {
+        "heading": "Virtual DOM",
+        "lines": [
+          262,
+          262
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Vue's own name for comparing two VDOM trees and applying the differences is 'patch'; 'diffing' and 'reconciliation' are given as other names for it.",
+      "quote": "If we have two copies of virtual DOM trees, the renderer can also walk and compare the two trees, figuring out the differences, and apply those changes to the actual DOM. This process is called patch, also known as \"diffing\" or \"reconciliation\".",
+      "loc": {
+        "heading": "Virtual DOM",
+        "lines": [
+          264,
+          264
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The render pipeline's first step, Compile, turns templates into render functions (functions returning VDOM trees), either ahead of time in a build step or at runtime with the runtime compiler.",
+      "quote": "Compile: Vue templates are compiled into render functions: functions that return virtual DOM trees. This step can be done either ahead-of-time via a build step, or on-the-fly by using the runtime compiler.",
+      "loc": {
+        "heading": "Render Pipeline",
+        "lines": [
+          272,
+          272
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Mount runs as a reactive effect that records dependencies; Patch is the re-run of that effect, which builds a new VDOM tree and compares it with the old one.",
+      "quote": "Mount: The runtime renderer invokes the render functions, walks the returned virtual DOM tree, and creates actual DOM nodes based on it. This step is performed as a reactive effect, so it keeps track of all reactive dependencies that were used. … Patch: When a dependency used during mount changes, the effect re-runs. This time, a new, updated Virtual DOM tree is created. The runtime renderer walks the new tree, compares it with the old one, and applies necessary updates to the actual DOM.",
+      "loc": {
+        "heading": "Render Pipeline",
+        "lines": [
+          274,
+          276
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Vue names its approach 'Compiler-Informed Virtual DOM': the compiler leaves hints in the generated code for runtime shortcuts, unlike purely runtime VDOM implementations such as React's.",
+      "quote": "The compiler can statically analyze the template and leave hints in the generated code so that the runtime can take shortcuts whenever possible. At the same time, we still preserve the capability for the user to drop down to the render function layer for more direct control in edge cases. We call this hybrid approach Compiler-Informed Virtual DOM.",
+      "loc": {
+        "heading": "Compiler-Informed Virtual DOM",
+        "lines": [
+          294,
+          294
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "The 3.5 docs call the static optimization 'Cache Static': static vnodes are created at the initial render, cached and reused, and diffing them is skipped when old and new are the same vnode.",
+      "quote": "The renderer creates these vnodes during the initial render, caches them, and reuses the same vnodes for every subsequent re-render. The renderer is also able to completely skip diffing them when it notices the old vnode and the new vnode are the same one.",
+      "loc": {
+        "heading": "Cache Static",
+        "lines": [
+          311,
+          311
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Enough consecutive static elements are condensed into one 'static vnode' holding an HTML string, mounted via innerHTML.",
+      "quote": "when there are enough consecutive static elements, they will be condensed into a single \"static vnode\" that contains the plain HTML string for all these nodes (Example). These static vnodes are mounted by directly setting innerHTML.",
+      "loc": {
+        "heading": "Cache Static",
+        "lines": [
+          313,
+          313
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "A patch flag is a number the compiler passes in the vnode creation call to encode the kind of update needed; several flags merge into one number checked with bitwise operations.",
+      "quote": "The last argument, 2, is a patch flag. An element can have multiple patch flags, which will be merged into a single number. The runtime renderer can then check against the flags using bitwise operations to determine whether it needs to do certain work",
+      "loc": {
+        "heading": "Patch Flags",
+        "lines": [
+          338,
+          338
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "A block is a part of the template with stable inner structure; a template without structural directives (v-if, v-for) is a single block, whose root is created with createElementBlock().",
+      "quote": "Conceptually, a \"block\" is a part of the template that has stable inner structure. In this case, the entire template has a single block because it does not contain any structural directives like v-if and v-for.",
+      "loc": {
+        "heading": "Tree Flattening",
+        "lines": [
+          369,
+          369
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "Each block tracks all descendant nodes (not only direct children) that carry patch flags.",
+      "quote": "Each block tracks any descendant nodes (not just direct children) that have patch flags.",
+      "loc": {
+        "heading": "Tree Flattening",
+        "lines": [
+          371,
+          371
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "Tree Flattening is the name for re-rendering by walking only the flattened array of dynamic descendants instead of the full tree, skipping static parts.",
+      "quote": "When this component needs to re-render, it only needs to traverse the flattened tree instead of the full tree. This is called Tree Flattening, and it greatly reduces the number of nodes that need to be traversed during virtual DOM reconciliation. Any static parts of the template are effectively skipped.",
+      "loc": {
+        "heading": "Tree Flattening",
+        "lines": [
+          388,
+          388
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "v-if and v-for create new blocks; a child block is tracked in the parent block's array of dynamic descendants, which keeps the parent's structure stable.",
+      "quote": "v-if and v-for directives will create new block nodes: … A child block is tracked inside the parent block's array of dynamic descendants. This retains a stable structure for the parent block.",
+      "loc": {
+        "heading": "Tree Flattening",
+        "lines": [
+          390,
+          401
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "Vue recommends templates by default and describes render functions as typically used only in reusable components with highly dynamic rendering logic.",
+      "quote": "Render functions are typically only used in reusable components that need to deal with highly dynamic rendering logic.",
+      "loc": {
+        "heading": "Templates vs. Render Functions",
+        "lines": [
+          288,
+          288
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "h() is the Vue function for creating vnodes.",
+      "quote": "Vue provides an h() function for creating vnodes:",
+      "loc": {
+        "heading": "Creating Vnodes",
+        "lines": [
+          273,
+          273
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "h() stands for hyperscript, a name inherited from other virtual DOM implementations; the page says createVNode() would be a more descriptive name.",
+      "quote": "h() is short for hyperscript - which means \"JavaScript that produces HTML (hypertext markup language)\". This name is inherited from conventions shared by many virtual DOM implementations. A more descriptive name could be createVNode()",
+      "loc": {
+        "heading": "Creating Vnodes",
+        "lines": [
+          286,
+          286
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "All vnodes in a component tree must be unique; a render function that reuses the same vnode twice is invalid.",
+      "quote": "All vnodes in the component tree must be unique. That means the following render function is invalid:",
+      "loc": {
+        "heading": "Vnodes Must Be Unique",
+        "lines": [
+          434,
+          434
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "A vnode is not a component definition: it is already-created render output, and using it in a template creates no new component instance.",
+      "quote": "A vnode represents an already created render output, not a component definition. Using a vnode in <template> does not create a new component instance, and the vnode will be rendered as-is.",
+      "loc": {
+        "heading": "Using Vnodes in <template>",
+        "lines": [
+          480,
+          480
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "JSX has no defined runtime semantics of its own; Vue's JSX transform differs from React's, and React's JSX transform cannot be used in Vue apps.",
+      "quote": "Although first introduced by React, JSX actually has no defined runtime semantics and can be compiled into various different outputs. If you have worked with JSX before, do note that Vue JSX transform is different from React's JSX transform, so you can't use React's JSX transform in Vue applications.",
+      "loc": {
+        "heading": "JSX / TSX",
+        "lines": [
+          498,
+          498
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Patch flags are compiler-generated optimization hints; a block with dynamicChildren puts the diff into 'optimized mode', where only updates marked by the flags are handled.",
+      "quote": "Patch flags are optimization hints generated by the compiler. … when a block with dynamicChildren is encountered during diff, the algorithm … enters \"optimized mode\". In this mode, we know that the vdom is produced by … a render function generated by the compiler, so the algorithm only needs to … handle updates explicitly marked by these patch flags.",
+      "loc": {
+        "heading": "/**",
+        "lines": [
+          6,
+          10
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "Patch flags are combined with the | operator and tested with &.",
+      "quote": "Patch flags can be combined using the | bitwise operator and can be checked … using the & operator",
+      "loc": {
+        "heading": "/**",
+        "lines": [
+          12,
+          13
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "STABLE_FRAGMENT (1 << 6) marks a fragment whose children order does not change; KEYED_FRAGMENT (1 << 7) a fragment with keyed or partially keyed children; UNKEYED_FRAGMENT (1 << 8) one with unkeyed children.",
+      "quote": "Indicates a fragment whose children order doesn't change. … STABLE_FRAGMENT = 1 << 6, … Indicates a fragment with keyed or partially keyed children … KEYED_FRAGMENT = 1 << 7, … Indicates a fragment with unkeyed children. … UNKEYED_FRAGMENT = 1 << 8,",
+      "loc": {
+        "heading": "export enum PatchFlags",
+        "lines": [
+          71,
+          83
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "Special flags are negative, mutually exclusive, and checked with === rather than bitwise operators.",
+      "quote": "Special flags are negative integers. They are never matched against using … and are mutually exclusive. When checking for a special … flag, simply check patchFlag === FLAG.",
+      "loc": {
+        "heading": "export enum PatchFlags",
+        "lines": [
+          109,
+          112
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "CACHED = -1 marks a cached static vnode and tells hydration to skip the whole subtree.",
+      "quote": "Indicates a cached static vnode. This is also a hint for hydration to skip … the entire sub tree since static content never needs to be updated. … CACHED = -1,",
+      "loc": {
+        "heading": "export enum PatchFlags",
+        "lines": [
+          116,
+          119
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "BAIL = -2 makes the diff leave optimized mode, for example for slots from manually written render functions, which are always fully diffed.",
+      "quote": "A special flag that indicates that the diffing algorithm should bail out … of optimized mode. For example, on block fragments created by renderSlot() … when encountering non-compiler generated slots (i.e. manually written … render functions, which should always be fully diffed)",
+      "loc": {
+        "heading": "export enum PatchFlags",
+        "lines": [
+          121,
+          124
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "The STYLE flag comment says the compiler still hoists inline static style objects to constants outside render().",
+      "quote": "The compiler pre-compiles static string styles into static objects … + detects and hoists inline static objects",
+      "loc": {
+        "heading": "export enum PatchFlags",
+        "lines": [
+          36,
+          37
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "Unkeyed v-for patches elements in place without moving them; the key special attribute is the ordering hint that makes Vue reorder them.",
+      "quote": "The default behavior of v-for will try to patch the elements in-place without moving them. To force it to reorder elements, you should provide an ordering hint with the key special attribute:",
+      "loc": {
+        "heading": "v-for",
+        "lines": [
+          345,
+          345
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "v-once renders an element or component once; on later re-renders it and its children are treated as static content and skipped.",
+      "quote": "Render the element and component once only, and skip future updates. … On subsequent re-renders, the element/component and all its children will be treated as static content and skipped.",
+      "loc": {
+        "heading": "v-once",
+        "lines": [
+          647,
+          653
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "v-memo (3.2+) memoizes a template subtree against a fixed-length dependency array; when every value is unchanged, updates for the whole subtree are skipped.",
+      "quote": "Memoize a sub-tree of the template. Can be used on both elements and components. The directive expects a fixed-length array of dependency values to compare for the memoization. If every value in the array was the same as last render, then updates for the entire sub-tree will be skipped.",
+      "loc": {
+        "heading": "v-memo",
+        "lines": [
+          680,
+          686
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "With v-memo, even VNode creation is skipped because the memoized subtree is reused; v-memo=\"[]\" is functionally equivalent to v-once.",
+      "quote": "In fact, even the Virtual DOM VNode creation will also be skipped since the memoized copy of the sub-tree can be reused. … v-memo with an empty dependency array (v-memo=\"[]\") would be functionally equivalent to v-once.",
+      "loc": {
+        "heading": "v-memo",
+        "lines": [
+          693,
+          695
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "v-memo with v-for must sit on the same element; it does not work inside v-for.",
+      "quote": "When using v-memo with v-for, make sure they are used on the same element. v-memo does not work inside v-for.",
+      "loc": {
+        "heading": "v-memo",
+        "lines": [
+          711,
+          711
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "In compiler-core 3.5.47, baseCompile parses a template string into an AST with baseParse (or accepts a RootNode AST directly).",
+      "quote": "const ast = isString(source) ? baseParse(source, resolvedOptions) : source",
+      "loc": {
+        "heading": "export function baseCompile(",
+        "lines": [
+          99,
+          99
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "The second phase is transform(ast, …), run with node transforms and directive transforms, to which user transforms are appended.",
+      "quote": "transform( ast, extend({}, resolvedOptions, { nodeTransforms: [ ...nodeTransforms, ...(options.nodeTransforms || []), // user transforms ],",
+      "loc": {
+        "heading": "export function baseCompile(",
+        "lines": [
+          110,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "The last phase is generate(ast), imported from ./codegen, which returns the CodegenResult.",
+      "quote": "return generate(ast, resolvedOptions)",
+      "loc": {
+        "heading": "export function baseCompile(",
+        "lines": [
+          125,
+          125
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "v-once and v-memo are handled as compile-time node transforms (transformOnce, transformMemo) in the base transform preset.",
+      "quote": "transformVBindShorthand, transformOnce, transformIf, transformMemo, transformFor,",
+      "loc": {
+        "heading": "export function getBaseTransformPreset(",
+        "lines": [
+          41,
+          45
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S6",
+      "summary": "The 3.6.0-rc.1 notes define Vapor Mode as a new compilation mode for SFCs, 100% opt-in, supporting a subset of Vue APIs; features depending on VNodes or the public instance proxy are not available.",
+      "quote": "Vapor Mode is a new compilation mode for Vue Single-File Components (SFCs) with the goal of reducing baseline bundle size and improving performance. It is 100% opt-in and supports a subset of existing Vue APIs with mostly identical behavior. Features that depend on VNodes or the component public instance proxy are not available in Vapor components.",
+      "loc": {
+        "heading": "## About Vapor Mode",
+        "lines": [
+          818,
+          820
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S6",
+      "summary": "Vapor Mode is enabled per SFC with <script setup vapor>, the shorthand <script vapor>, or <template vapor>; the Options API is not supported.",
+      "quote": "Vapor Mode supports template-only SFCs and SFCs using `<script setup>`; the Options API is not supported. … `<script vapor>` is shorthand for `<script setup vapor>` … The `vapor` marker can also be placed on the template, enabling Vapor compilation for the entire SFC:",
+      "loc": {
+        "heading": "## Opting In to Vapor Mode",
+        "lines": [
+          833,
+          849
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S6",
+      "summary": "createVaporApp() apps of pure Vapor components avoid pulling in the Virtual DOM runtime; Vapor components in a createApp() VDOM app need vaporInteropPlugin.",
+      "quote": "Apps created this way avoid pulling in the Virtual DOM runtime code and allow the baseline bundle size to be drastically reduced. … To use Vapor components in a VDOM app instance created via `createApp()`, the `vaporInteropPlugin` must be installed:",
+      "loc": {
+        "heading": "## Creating an App and Using VDOM Interop",
+        "lines": [
+          870,
+          874
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S6",
+      "summary": "Components written with render functions or JSX stay VDOM components; Vapor is not a target for h()/JSX.",
+      "quote": "Components authored with render functions or JSX remain VDOM components and also require interop when used in a Vapor application.",
+      "loc": {
+        "heading": "### Enabling VDOM Interop",
+        "lines": [
+          885,
+          885
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "v-memo is listed among features unsupported in or not applying to Vapor Mode, as are the Options API and getCurrentInstance() (returns null).",
+      "quote": "The following features are currently unsupported or do not apply to Vapor Mode: - Options API - `app.config.globalProperties` - `getCurrentInstance()` returns `null` in Vapor components - `@vue:xxx` per-element lifecycle events - `v-memo`",
+      "loc": {
+        "heading": "## Feature Compatibility",
+        "lines": [
+          893,
+          899
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "The release notes name the non-Vapor renderer 'VDOM Mode' and call the two 'rendering modes'; minor inconsistencies between them are not treated as breaking unless previously documented.",
+      "quote": "Vapor Mode attempts to match VDOM Mode behavior as much as possible, but minor inconsistencies may still exist in edge cases because the two rendering modes are fundamentally different.",
+      "loc": {
+        "heading": "## Behavior Consistency",
+        "lines": [
+          972,
+          972
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "The 3.6.0-beta.1 notes use the longer name 'Virtual DOM mode' for the same renderer.",
+      "quote": "Vapor Mode now has feature parity with all stable features in Virtual DOM mode.",
+      "loc": {
+        "heading": "# [3.6.0-beta.1]",
+        "lines": [
+          1496,
+          1496
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "The rc.1 'About Vapor Mode' notes say Vapor delegates eligible events to document, so an ancestor's stopPropagation() stops the delegated handler.",
+      "quote": "Vapor delegates eligible events to `document`. Each element stores its own handler, and a single document listener walks the event path and invokes matching handlers.",
+      "loc": {
+        "heading": "### Event Delegation and `stopPropagation()`",
+        "lines": [
+          906,
+          906
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "A later breaking change (in the 3.6.0-rc.2 section) makes delegation opt-in via the Vapor-only .delegate modifier; listeners attach directly to elements by default and compilerOptions.eventDelegation is removed.",
+      "quote": "To align Vapor Mode with standard Vue and native DOM event behavior, DOM event listeners are now attached directly to elements by default. … Document-level delegation is now an explicit optimization. Use the Vapor-only `.delegate` modifier to opt in for supported static events:",
+      "loc": {
+        "heading": "#### Vapor event delegation is now opt-in",
+        "lines": [
+          778,
+          780
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S7",
+      "summary": "The glossary defines a render function as the part of a component that generates the VNodes used in rendering; templates compile down to render functions.",
+      "quote": "A render function is the part of a component that generates the VNodes used during rendering. Templates are compiled down into render functions.",
+      "loc": {
+        "heading": "render function",
+        "lines": [
+          601,
+          601
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S7",
+      "summary": "The glossary defines a VNode as a virtual DOM node, created with h().",
+      "quote": "A VNode is a virtual DOM node. They can be created using the h() function.",
+      "loc": {
+        "heading": "VNode",
+        "lines": [
+          703,
+          703
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S7",
+      "summary": "The glossary says the virtual DOM is not unique to Vue; VNodes are plain-object descriptions of desired DOM, and each re-render compares the new VNode tree with the previous one and applies the differences.",
+      "quote": "The term virtual DOM (VDOM) is not unique to Vue. … These descriptors are plain JavaScript objects, known as VNodes (virtual DOM nodes). Creating VNodes is relatively cheap. Every time a component re-renders, the new tree of VNodes is compared to the previous tree of VNodes and any differences are then applied to the real DOM.",
+      "loc": {
+        "heading": "virtual DOM",
+        "lines": [
+          683,
+          691
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S7",
+      "summary": "Compiler-Informed Virtual DOM: the template compiler's static analysis lets Vue limit the comparison to parts of the tree that can change, instead of a full old-vs-new comparison.",
+      "quote": "Vue uses a hybrid approach that we call Compiler-Informed Virtual DOM. Vue's template compiler is able to apply performance optimizations based on static analysis of the template. Rather than performing a full comparison of a component's old and new VNode trees at runtime",
+      "loc": {
+        "heading": "virtual DOM",
+        "lines": [
+          693,
+          693
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "The glossary keeps a 'hoisting' entry: in Vue the compiler moves static values out of the component's scope, so they are created outside the component.",
+      "quote": "In a Vue context, the compiler applies hoisting to improve performance. When compiling a component, static values are moved out of the component's scope. These static values are described as 'hoisted' because they are created outside the component.",
+      "loc": {
+        "heading": "hoisting",
+        "lines": [
+          417,
+          417
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S7",
+      "summary": "The glossary's separate 'cache static' entry says the template compiler identifies static VNodes, caches them during the initial render, and reuses them.",
+      "quote": "The Vue template compiler identifies those static VNodes, caches them during the initial render, and reuses the same VNodes for every subsequent re-render.",
+      "loc": {
+        "heading": "cache static",
+        "lines": [
+          423,
+          423
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "A fragment is a VNode that parents other VNodes without rendering an element; the template compiler also uses fragments to wrap v-for/v-if nodes, passing hints to the VDOM patching algorithm.",
+      "quote": "The term fragment refers to a special type of VNode that is used as a parent for other VNodes, but which doesn't render any elements itself. … Fragments are also used by the template compiler as a way to wrap multiple dynamic nodes, e.g. those created via v-for or v-if. This allows for extra hints to be passed to the VDOM patching algorithm.",
+      "loc": {
+        "heading": "fragment",
+        "lines": [
+          389,
+          395
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Does Vapor delegate DOM events to document by default?",
+      "facts": [
+        "F44",
+        "F45"
+      ],
+      "note": "Same CHANGELOG at v3.6.0-rc.19: the rc.1 'About Vapor Mode' text says yes; the later rc.2 breaking change says listeners attach directly unless .delegate is used."
+    },
+    {
+      "id": "X2",
+      "topic": "Static optimization name in 3.5: hoisting or cache static?",
+      "facts": [
+        "F8",
+        "F50",
+        "F51",
+        "F27"
+      ],
+      "note": "The rendering guide and a glossary entry say Cache Static (vnodes cached at first render); the glossary still has a 'hoisting' entry (static values moved out of component scope) and patchFlags.ts says static style objects are still hoisted."
+    },
+    {
+      "id": "X3",
+      "topic": "Name of the non-Vapor renderer",
+      "facts": [
+        "F42",
+        "F43"
+      ],
+      "note": "rc.1 notes say 'VDOM Mode'; beta.1 notes say 'Virtual DOM mode'."
+    }
+  ]
+}

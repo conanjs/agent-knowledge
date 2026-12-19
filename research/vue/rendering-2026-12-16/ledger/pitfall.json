@@ -1,0 +1,906 @@
+{
+  "profile": "pitfall",
+  "question": "Which misconceptions and failure modes affect Vue rendering and its performance, and what does the source that refutes each say, including the harm of acting on it? Vue 3.5.47 stable; Vapor at 3.6.0-rc.19 (a release candidate on 2026-12-16).",
+  "terms": [
+    "template",
+    "render function",
+    "VNode",
+    "virtual DOM",
+    "patch",
+    "v-once",
+    "v-memo",
+    "key",
+    "in-place patch",
+    "props stability",
+    "Vapor Mode",
+    "createVaporApp",
+    "vaporInteropPlugin",
+    "shallowRef"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/guide/best-practices/performance.html",
+      "cache": "cache/aceb021f196f.txt",
+      "fetched": "2026-12-16T08:35:01Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide, facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vuejs.org/api/built-in-directives.html",
+      "cache": "cache/0bbce5775649.txt",
+      "fetched": "2026-12-16T08:26:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference, facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vuejs.org/guide/extras/render-function.html",
+      "cache": "cache/02ea5fcd5160.txt",
+      "fetched": "2026-12-16T08:25:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide, facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/CHANGELOG.md",
+      "cache": "cache/0c3c0d3c8cab.txt",
+      "fetched": "2026-12-16T08:26:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core release notes at tag v3.6.0-rc.19)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://svelte.dev/blog/virtual-dom-is-pure-overhead",
+      "cache": "cache/08120f070e1d.txt",
+      "fetched": "2026-12-16T08:41:24Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (a framework project's official engineering blog; facts used are about the virtual DOM in general, not about Svelte)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/vuejs/core/issues/4262",
+      "cache": "cache/b5fda55fe257.txt",
+      "fetched": "2026-12-16T08:41:25Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/vuejs/core/issues/12708",
+      "cache": "cache/baf4e2fbdb1d.txt",
+      "fetched": "2026-12-16T08:41:26Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://aksr.dev/blog/vue-patterns/v-for-key-stability",
+      "cache": "cache/ff23ea789577.txt",
+      "fetched": "2026-12-16T08:42:40Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (personal blog)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "A child component updates only when at least one of the props it receives has changed.",
+      "quote": "In Vue, a child component only updates when at least one of its received props has changed.",
+      "loc": {
+        "heading": "Props Stability",
+        "lines": [
+          344,
+          344
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Passing a shared value such as activeId to every list item makes every item update whenever that value changes.",
+      "quote": "While this works, the problem is that whenever activeId changes, every <ListItem> in the list has to update!",
+      "loc": {
+        "heading": "Props Stability",
+        "lines": [
+          352,
+          352
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The guide's fix is to compute the per-item result (active) in the parent so most children get an unchanged prop; the rule is to keep props passed to children as stable as possible.",
+      "quote": "Now, for most components the active prop will remain the same when activeId changes, so they no longer need to update. In general, the idea is keeping the props passed to child components as stable as possible.",
+      "loc": {
+        "heading": "Props Stability",
+        "lines": [
+          362,
+          362
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "v-once is for content that relies on runtime data but never needs to update; its whole sub-tree is skipped on all later updates.",
+      "quote": "v-once is a built-in directive that can be used to render content that relies on runtime data but never needs to update. The entire sub-tree it is used on will be skipped for all future updates.",
+      "loc": {
+        "heading": "v-once",
+        "lines": [
+          366,
+          366
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Since Vue 3.4 a computed triggers effects only when its value changes, but this does not help when the computed returns a new object on every run.",
+      "quote": "This reduces unnecessary effect triggers, but unfortunately doesn't work if the computed creates a new object on each compute",
+      "loc": {
+        "heading": "Computed Stability",
+        "lines": [
+          386,
+          386
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Rendering a list with thousands of items is slow in any framework because of the number of DOM nodes; the guide points to list virtualization.",
+      "quote": "No matter how performant a framework is, rendering a list with thousands of items will be slow due to the sheer number of DOM nodes that the browser needs to handle.",
+      "loc": {
+        "heading": "Virtualize Large Lists",
+        "lines": [
+          420,
+          420
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "With shallowRef/shallowReactive, nested objects must be treated as immutable: only replacing the root state triggers an update.",
+      "quote": "This keeps nested property access fast, with the trade-off being that we must now treat all nested objects as immutable, and updates can only be triggered by replacing the root state",
+      "loc": {
+        "heading": "Reduce Reactivity Overhead for Large Immutable Structures",
+        "lines": [
+          436,
+          436
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Pushing into a shallowRef array, or mutating a nested property of it, does not trigger an update; the guide replaces the root value instead.",
+      "quote": "this won't trigger updates…shallowArray.value.push(newObject)…this won't trigger updates…shallowArray.value[0].foo = 1",
+      "loc": {
+        "heading": "Reduce Reactivity Overhead for Large Immutable Structures",
+        "lines": [
+          443,
+          449
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Component instances cost much more than plain DOM nodes, so many renderless or higher-order wrapper components carry a performance cost.",
+      "quote": "do keep in mind that component instances are much more expensive than plain DOM nodes, and creating too many of them due to abstraction patterns will incur performance costs.",
+      "loc": {
+        "heading": "Avoid Unnecessary Component Abstractions",
+        "lines": [
+          461,
+          461
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Removing a few instances has no noticeable effect; the case worth optimizing is large lists, where one removed abstraction can save hundreds of instances.",
+      "quote": "Note that reducing only a few instances won't have noticeable effect, so don't sweat it if the component is rendered only a few times in the app. The best scenario to consider this optimization is again in large lists.",
+      "loc": {
+        "heading": "Avoid Unnecessary Component Abstractions",
+        "lines": [
+          463,
+          463
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "When v-if and v-for are on the same element, v-if has the higher priority; the API reference does not recommend combining them on one element.",
+      "quote": "When used together, v-if has a higher priority than v-for. We don't recommend using these two directives together on one element",
+      "loc": {
+        "heading": "v-if",
+        "lines": [
+          265,
+          265
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Without a key, v-for patches elements in place without moving them; a key is the ordering hint that makes Vue reorder elements.",
+      "quote": "The default behavior of v-for will try to patch the elements in-place without moving them. To force it to reorder elements, you should provide an ordering hint with the key special attribute",
+      "loc": {
+        "heading": "v-for",
+        "lines": [
+          345,
+          345
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "On re-renders, an element or component with v-once and all its children are treated as static and skipped.",
+      "quote": "On subsequent re-renders, the element/component and all its children will be treated as static content and skipped.",
+      "loc": {
+        "heading": "v-once",
+        "lines": [
+          653,
+          653
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "A wrongly specified v-memo dependency array can skip updates that should be applied; v-memo=\"[]\" behaves like v-once.",
+      "quote": "It is important to specify the memoization array correctly, otherwise we may skip updates that should indeed be applied. v-memo with an empty dependency array (v-memo=\"[]\") would be functionally equivalent to v-once.",
+      "loc": {
+        "heading": "v-memo",
+        "lines": [
+          695,
+          695
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "v-memo is only for micro optimizations and should rarely be needed; its main use case is v-for lists longer than 1000 items.",
+      "quote": "v-memo is provided solely for micro optimizations in performance-critical scenarios and should be rarely needed. The most common case where this may prove helpful is when rendering large v-for lists (where length > 1000)",
+      "loc": {
+        "heading": "v-memo",
+        "lines": [
+          699,
+          699
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "v-memo must sit on the same element as v-for; placed inside a v-for it does not work.",
+      "quote": "When using v-memo with v-for, make sure they are used on the same element. v-memo does not work inside v-for.",
+      "loc": {
+        "heading": "v-memo",
+        "lines": [
+          711,
+          711
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "When v-memo is used on components to block updates, the developer is responsible for correct dependency arrays so needed updates are not skipped.",
+      "quote": "But again, it is the developer's responsibility to specify correct dependency arrays to avoid skipping necessary updates.",
+      "loc": {
+        "heading": "v-memo",
+        "lines": [
+          713,
+          713
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "Every vnode in a component tree must be unique; a render function that places the same vnode object twice is invalid.",
+      "quote": "All vnodes in the component tree must be unique. That means the following render function is invalid:",
+      "loc": {
+        "heading": "Vnodes Must Be Unique",
+        "lines": [
+          434,
+          434
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "To repeat the same element many times, the guide says to create each vnode with a factory function.",
+      "quote": "If you really want to duplicate the same element/component many times, you can do so with a factory function.",
+      "loc": {
+        "heading": "Vnodes Must Be Unique",
+        "lines": [
+          446,
+          446
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "Vue recommends templates in the vast majority of cases; render functions are for when full JavaScript power is needed.",
+      "quote": "Vue recommends using templates to build applications in the vast majority of cases. However, there are situations where we need the full programmatic power of JavaScript.",
+      "loc": {
+        "heading": "Render Functions & JSX",
+        "lines": [
+          265,
+          265
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Vue's JSX transform differs from React's, so React's JSX transform cannot be used in a Vue application.",
+      "quote": "Vue JSX transform is different from React's JSX transform, so you can't use React's JSX transform in Vue applications.",
+      "loc": {
+        "heading": "JSX / TSX",
+        "lines": [
+          498,
+          498
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "The newest release in the changelog at this tag is 3.6.0-rc.19, dated 2026-12-11: Vapor ships in a release candidate, not a stable release.",
+      "quote": "# [3.6.0-rc.19](https://github.com/vuejs/core/compare/v3.6.0-rc.18...v3.6.0-rc.19) (2026-12-11)",
+      "loc": {
+        "heading": "# [3.6.0-rc.19](https://github.com/vuejs/core/compare/v3.6.0-rc.18...v3.6.0-rc.19) (2026-12-11)",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "Vue 3.6 entered the RC phase (rc.1, 2026-07-18) once the intended Vapor Mode feature set was complete.",
+      "quote": "Vue 3.6 is now entering the RC phase as we have completed the intended feature set for Vapor Mode.",
+      "loc": {
+        "heading": "# Vue 3.6.0-rc.1",
+        "lines": [
+          791,
+          791
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "Vapor Mode is opt-in and supports only a subset of Vue APIs; features that depend on VNodes or the component public instance proxy are unavailable in Vapor components.",
+      "quote": "It is 100% opt-in and supports a subset of existing Vue APIs with mostly identical behavior. Features that depend on VNodes or the component public instance proxy are not available in Vapor components.",
+      "loc": {
+        "heading": "## About Vapor Mode",
+        "lines": [
+          820,
+          820
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "For the RC, the team recommends Vapor only for partial use in existing apps (for example a performance-sensitive page) or for small new apps built entirely in Vapor.",
+      "quote": "Vapor Mode is feature-complete in Vue 3.6 RC. For now, we recommend using it in the following cases:…Partial usage in existing apps, such as implementing a performance-sensitive page in Vapor Mode.…Building small new apps entirely in Vapor Mode.",
+      "loc": {
+        "heading": "### General Stability Notes",
+        "lines": [
+          826,
+          829
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "Using Vapor components inside a VDOM app created with createApp() requires installing vaporInteropPlugin.",
+      "quote": "To use Vapor components in a VDOM app instance created via `createApp()`, the `vaporInteropPlugin` must be installed",
+      "loc": {
+        "heading": "### Enabling VDOM Interop",
+        "lines": [
+          874,
+          874
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "A Vapor app may install vaporInteropPlugin to host VDOM components, but that pulls in the VDOM runtime and cancels the bundle-size benefit.",
+      "quote": "A Vapor app instance can also install `vaporInteropPlugin` to allow VDOM components to be used inside, but this pulls in the VDOM runtime and offsets the benefits of a smaller bundle.",
+      "loc": {
+        "heading": "### Enabling VDOM Interop",
+        "lines": [
+          883,
+          883
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "Components written as render functions or JSX stay VDOM components and need interop inside a Vapor application.",
+      "quote": "Components authored with render functions or JSX remain VDOM components and also require interop when used in a Vapor application.",
+      "loc": {
+        "heading": "### Enabling VDOM Interop",
+        "lines": [
+          885,
+          885
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "Interop covers standard props, events and slots but not every edge case; VDOM-based component libraries may still have rough edges in Vapor Mode.",
+      "quote": "This currently covers standard props, events, and slots usage, but does not yet account for all possible edge cases. For example, there may still be rough edges when using a VDOM-based component library in Vapor Mode.",
+      "loc": {
+        "heading": "### Enabling VDOM Interop",
+        "lines": [
+          887,
+          887
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "The release notes recommend separate regions per rendering mode and avoiding mixed nesting of Vapor and VDOM components where possible.",
+      "quote": "In general, we recommend having distinct regions in an app where one rendering mode or the other is used, and avoiding mixed nesting as much as possible.",
+      "loc": {
+        "heading": "### Enabling VDOM Interop",
+        "lines": [
+          889,
+          889
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "Vapor Mode does not support, among others, the Options API, app.config.globalProperties and v-memo; getCurrentInstance() returns null in Vapor components.",
+      "quote": "The following features are currently unsupported or do not apply to Vapor Mode:…Options API…`app.config.globalProperties`…`getCurrentInstance()` returns `null` in Vapor components…`v-memo`",
+      "loc": {
+        "heading": "## Feature Compatibility",
+        "lines": [
+          893,
+          899
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "The rc.1 notes say Vapor delegates eligible events to document, so an ancestor's stopPropagation() keeps the delegated handler from running.",
+      "quote": "Vapor delegates eligible events to `document`.…If any ancestor calls `stopPropagation()`, the event never reaches `document`, and the delegated handler will not run.",
+      "loc": {
+        "heading": "### Event Delegation and `stopPropagation()`",
+        "lines": [
+          906,
+          908
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "A breaking change in 3.6.0-rc.2 (2026-07-22): Vapor listeners are attached directly to elements by default; automatic delegation to document, which let an ancestor's stopPropagation() block a child handler, is gone.",
+      "quote": "DOM event listeners are now attached directly to elements by default. Previously, supported events were automatically delegated to `document`, which could produce behavioral differences from VDOM Mode—for example, an ancestor calling `stopPropagation()` could prevent a child handler from running.",
+      "loc": {
+        "heading": "#### Vapor event delegation is now opt-in",
+        "lines": [
+          778,
+          778
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "Since rc.2, delegation is opt-in per listener with the Vapor-only .delegate modifier, and compilerOptions.eventDelegation was removed.",
+      "quote": "Use the Vapor-only `.delegate` modifier to opt in for supported static events:…The `compilerOptions.eventDelegation` option has been removed.",
+      "loc": {
+        "heading": "#### Vapor event delegation is now opt-in",
+        "lines": [
+          780,
+          785
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "In Vapor, calling slots.default() to inspect a slot runs its rendering logic (creating blocks and DOM, registering effects), so it is not a safe dry run.",
+      "quote": "In Vapor, `slots.default()` is not a side-effect-free inspection API. Calling it executes the slot's rendering logic, which may create Blocks and DOM nodes, register reactive effects, and claim existing SSR DOM during hydration.",
+      "loc": {
+        "heading": "### `slots.default()` Is Not a Safe Dry Run",
+        "lines": [
+          920,
+          920
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Vapor may differ from VDOM Mode in edge cases, and such a minor inconsistency is not treated as a breaking change unless the behavior was documented.",
+      "quote": "minor inconsistencies may still exist in edge cases because the two rendering modes are fundamentally different. In general, a minor inconsistency is not considered a breaking change unless the behavior has previously been documented.",
+      "loc": {
+        "heading": "## Behavior Consistency",
+        "lines": [
+          972,
+          972
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "3.6.0-rc.11 (2026-10-10) added a Vapor compiler warning when v-memo is ignored (#15788).",
+      "quote": "**compiler-vapor:** warn when v-memo is ignored ([#15788](https://github.com/vuejs/core/issues/15788))",
+      "loc": {
+        "heading": "# [3.6.0-rc.11](https://github.com/vuejs/core/compare/v3.6.0-rc.10...v3.6.0-rc.11) (2026-10-10)",
+        "lines": [
+          398,
+          398
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "The post names 'the virtual DOM is fast', meaning faster than the real DOM, as a persistent meme.",
+      "quote": "you’ve probably heard the phrase ‘the virtual DOM is fast’, often said to mean that it’s faster than the real DOM. It’s a surprisingly resilient meme",
+      "loc": {
+        "heading": "Virtual DOM is pure overhead",
+        "lines": [
+          27,
+          27
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "Virtual DOM work is added on top of the real DOM operations, so it can only look faster against a less efficient alternative or a straw man.",
+      "quote": "The virtual DOM operations are in addition to the eventual operations on the real DOM. The only way it could be faster is if we were comparing it to a less efficient framework",
+      "loc": {
+        "heading": "How did the meme start?",
+        "lines": [
+          55,
+          55
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "The post's verdict is that the virtual DOM is usually fast enough, with caveats, rather than slow.",
+      "quote": "Not exactly. It’s more like ‘the virtual DOM is usually fast enough’, but with certain caveats.",
+      "loc": {
+        "heading": "So... is the virtual DOM slow?",
+        "lines": [
+          84,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "Diffing has a cost: the new virtual tree must be compared with the previous snapshot before the real DOM can change.",
+      "quote": "Most obviously, diffing isn’t free. You can’t apply changes to the real DOM without first comparing the new virtual DOM with the previous snapshot.",
+      "loc": {
+        "heading": "Where does the overhead come from?",
+        "lines": [
+          92,
+          92
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "The post argues the diff algorithms are fast and that the larger overhead is the component code re-run on each update.",
+      "quote": "The diffing algorithms used by React and other virtual DOM frameworks are fast. Arguably, the greater overhead is in the components themselves.",
+      "loc": {
+        "heading": "It’s not just the diffing though",
+        "lines": [
+          110,
+          110
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "The harm named: defaulting to unnecessary work leads to 'death by a thousand cuts' with no single bottleneck to fix.",
+      "quote": "The danger of defaulting to doing unnecessary work, even if that work is trivial, is that your app will eventually succumb to ‘death by a thousand cuts’ with no clear bottleneck to aim at once it’s time to optimise.",
+      "loc": {
+        "heading": "It’s not just the diffing though",
+        "lines": [
+          142,
+          142
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "The post calls the virtual DOM a means to declarative, state-driven UI with generally good-enough performance, not a feature in itself.",
+      "quote": "It’s important to understand that virtual DOM isn’t a feature. It’s a means to an end, the end being declarative, state-driven UI development.",
+      "loc": {
+        "heading": "Why do frameworks use the virtual DOM then?",
+        "lines": [
+          148,
+          148
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "Issue #4262 was filed against Vue 3.2.0-beta.7.",
+      "quote": "Version 3.2.0-beta.7",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          213,
+          215
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "With v-memo on a child inside v-for, only the last item updated and the props rendered as 0, while v-memo on the v-for element updated all items.",
+      "quote": "in the first list, there are 2 problems.…only the last item gets updated.…the props passed to the component all render as 0 in all items.",
+      "loc": {
+        "heading": "Steps to reproduce",
+        "lines": [
+          235,
+          239
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "Repository member yyx990803 answered that this is by design: v-memo does not work inside v-for and can only be used on the same element as v-for.",
+      "quote": "Ok, this is not a bug, but this is currently by design: v-memo does not work inside v-for, it can only be used with v-for (on the same element). Could probably be improved though.",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          370,
+          370
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "A commenter notes eslint-plugin-vue's vue/valid-v-memo rule detects this misuse.",
+      "quote": "eslint-plugin-vue can check this issue, vue/valid-v-memo",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          399,
+          399
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "The issue was auto-closed as not planned and reopened on 2026-09-18; it is still open, labelled a feature request.",
+      "quote": "closed this as not plannedon Sep 18, 2026…reopened this on Sep 18, 2026",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          402,
+          405
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "Issue #12708, reported on Vue 3.5.13: v-memo on a v-for inside a v-if skips an update after the v-if is hidden and shown again.",
+      "quote": "v-memo skips updates when used with v-for and within a v-if",
+      "loc": {
+        "heading": "v-memo skips updates when used with v-for and within a v-if · Issue #12708 · vuejs/core · GitHub",
+        "lines": [
+          185,
+          185
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S7",
+      "summary": "The issue's reported Vue version is 3.5.13.",
+      "quote": "Vue version 3.5.13",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          221,
+          223
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "If the memo values are unchanged across hiding and showing the v-if, the next memo change is skipped and only the second change renders (stale UI).",
+      "quote": "It seems the if the memo values are the same when the v-if is hidden and shown again, then an update to the memo values is skipped and only the second change is rendered.",
+      "loc": {
+        "heading": "Any additional comments?",
+        "lines": [
+          274,
+          274
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "The reporter's workaround is v-show instead of v-if, or making sure the memo values change when the v-if is shown again.",
+      "quote": "A plausible workaround is to use v-show instead or alternatively make sure the memo values are changed when the v-if is shown again.",
+      "loc": {
+        "heading": "Any additional comments?",
+        "lines": [
+          276,
+          276
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "The issue was closed by commit 560def4 on 2026-03-25, 'invalidate detached v-for memo vnodes after unmount'; the page does not name the release that shipped it.",
+      "quote": "closed this as completedin 560def4on Mar 25, 2026…fix(runtime-core): invalidate detached v-for memo vnodes after unmount (",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          286,
+          291
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S8",
+      "summary": "The blog says the array index is a safe key only for static lists with no reorder and no insert or delete in the middle.",
+      "quote": "Using the array index as key is only safe when the list is static (no reorder, no insert/delete in the middle).",
+      "loc": {
+        "heading": "Why index as key is risky",
+        "lines": [
+          54,
+          54
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S8",
+      "summary": "With index keys, Vue reuses DOM nodes and components by position, so content follows the new item but internal state (input value, focus, expanded state) stays with the position.",
+      "quote": "So the content updates to the new item, but any internal state (input value, focus, expanded/collapsed) stays attached to the position, not the item. That causes bugs like the wrong row being expanded or the wrong input being focused.",
+      "loc": {
+        "heading": "Why index as key is risky",
+        "lines": [
+          60,
+          60
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S8",
+      "summary": "The blog accepts index keys only for purely presentational lists with no per-item state that are never reordered or filtered in place.",
+      "quote": "Using index as key is acceptable when:…The list is purely presentational and has no per-item state.…The list is never reordered or filtered in place (e.g. a static table).",
+      "loc": {
+        "heading": "When index is acceptable",
+        "lines": [
+          64,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S8",
+      "summary": "Keys must not change when the item does not, for example an editable name.",
+      "quote": "Avoid keys that change when the item doesn't (e.g. item.name if the name can be edited).",
+      "loc": {
+        "heading": "Composite keys",
+        "lines": [
+          80,
+          80
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Does Vapor delegate events to document by default?",
+      "facts": [
+        "F32",
+        "F33",
+        "F34"
+      ],
+      "note": "The rc.1 usage notes say Vapor delegates eligible events; the rc.2 breaking change in the same changelog makes delegation opt-in via .delegate."
+    },
+    {
+      "id": "X2",
+      "topic": "When is an unkeyed or index-keyed v-for wrong?",
+      "facts": [
+        "F12",
+        "F55",
+        "F56"
+      ],
+      "note": "The API reference frames key only as an ordering hint for reordering; the blog adds the condition (per-item state, insert/delete) and the harm (state stays with the position)."
+    },
+    {
+      "id": "X3",
+      "topic": "Is v-memo inside v-for a bug or by design?",
+      "facts": [
+        "F16",
+        "F47",
+        "F49"
+      ],
+      "note": "Docs and the maintainer say it does not work by design; the issue stays open as a feature request, reopened 2026-09-18."
+    }
+  ]
+}
