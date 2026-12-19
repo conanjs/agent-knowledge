@@ -137,7 +137,7 @@ All rows are from `dataloader.py` at tag `v2.15.0` ✅[^dl-src]. "…" stands fo
 - [torch.utils.data — PyTorch 2.15 documentation](https://docs.pytorch.org/docs/2.15/data.html) — PyTorch Foundation, 2026. Rank 1. Backs: the class signature, every parameter text, sampler classes, `default_collate` type mapping, `get_worker_info()`, the overview signature, the `in_order` and `len(dataloader)` warnings. [^data]
 - [torch/utils/data/dataloader.py at v2.15.0](https://github.com/pytorch/pytorch/blob/v2.15.0/torch/utils/data/dataloader.py) — PyTorch, 2026. Rank 1. Backs: defaults in code, filled-in samplers and collate function, every error row, pinning conditions, the `IterDataPipe` shuffle branch. [^dl-src]
 - [torch/utils/data/_utils/collate.py at v2.15.0](https://github.com/pytorch/pytorch/blob/v2.15.0/torch/utils/data/_utils/collate.py) — PyTorch, 2026. Rank 1. Backs: `float64` for Python floats, tuple-to-list. [^collate-src]
-- [PyTorch 2.15 Release Blog](https://pytorch.org/blog/pytorch-2-15-release-blog/) — PyTorch Foundation, 2026. Rank 1. Backs: supported Python versions. [^blog]
+- [PyTorch 2.15 Release Blog](https://pytorch.org/blog/pytorch-2-15-release-blog/) — PyTorch Foundation, 2026. Rank 4. Backs: supported Python versions. [^blog]
 
 ## Related
 - `pytorch/data-loading/datasets-samplers-and-collation.md` — how the sampler, batch sampler and `collate_fn` produce a batch.
