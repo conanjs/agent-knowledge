@@ -1,0 +1,13 @@
+# Report: geometry-and-materials-2026-12-16
+
+Saved by the caller from the orchestrator's step 10 reply (2026-12-16).
+
+- **Verdict:** PASS in round 1 (overall 4.25: citation integrity 5, rank compliance 4, factual grounding 4, Diátaxis 4). The judge checked 72 of the 80 ✅ claims (all 54 in Summary and §1–5, 18 of 26 in §6): 67 entails, 5 overstates, none unsupported; 100% checkable. `quotes` found all 8 judge quotes. Stage 1: validator PASS, ledger PASS (ground-truth at `--cap 6`). No probes.
+- **Tokens:** taxonomy 95,019; ground-truth 112,357; practitioner 83,532; pitfall 104,158; judge 192,201. Agents 587,267; the orchestrator itself 226,501; run total 813,768.
+- **WARNs left unchanged after PASS:** §3.1 the resize error fires only once `version` has risen; §3.3 alpha test "works pretty well", not "removes"; §3.6 misses `customDepthMaterial`/`customDistanceMaterial` and `alphaToCoverage` → `alphaTest` 0.5; §3.7 `envMapIntensity` applies only to Standard/Physical; §6 the "6 times" quote drops "all objects cast shadows"; §4 has no observed output; `MeshGouraudMaterial` itself deprecated in r173.
+- **Sources:** threejs.org `/docs/` and `/manual/`, r187 `src/` and `examples/`, the Migration Guide wiki: Rank 1. The r155 forum post on discourse.threejs.org: Rank 6. Proposed rules (none added): `threejs.org/docs/`, `threejs.org/manual/` Rank 1; `github.com/mrdoob/three.js/` Rank 1 (issues, pulls, discussions 6); no rule for discourse.threejs.org.
+- **Terms:** dropped `NodeMaterial` (other run), `REVISION`; added `Object3D.renderOrder` (the Material docs spell it "renderOder"), `Scene.environment`; kept `PCFSoftShadowMap` (falls back to `PCFShadowMap` in r187).
+- **Conflicts:** none open. Settled for r187: the double-sided two-mesh trick, Lambert per-vertex (Migration Guide r144), point-light fade, "entire scene" per shadow light, `shadowSide` for VSM. Unreconciled: `PCFSoftShadowMap` deprecation release (Migration Guide r182 vs `constants.js` "since r186").
+- **Left out for want of a source:** lux/nits for directional, spot, rect area lights; ambient/hemisphere defaults; the material feature table (script-built page); `WebGLRenderLists` sort code; what `scene.environment` applies to; whether `useLegacyLights` exists in r187.
+- **Lab candidates:** `useLegacyLights` in r187; two `onBeforeCompile` materials without a cache key; resized array throws only after `needsUpdate`; `PCFSoftShadowMap` warning and fallback; Lambert per-fragment in r187.
+- **Not covered:** `SpotLight`/`PointLight` shadow details, `LightProbe`, `IESSpotLight`, `ProjectorLight`, `Float16BufferAttribute`, morph attributes, `ShadowMaterial`.

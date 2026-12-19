@@ -1,0 +1,783 @@
+{
+  "profile": "pitfall",
+  "question": "For Three.js r187 (npm three 0.187.0): what goes wrong and why: forgetting updateProjectionMatrix after changing camera properties; reading matrixWorld before it is updated (stale world position, getWorldPosition after a change); matrixAutoUpdate = false without calling updateMatrix; add vs attach moving objects unexpectedly; z-fighting from a tiny near or huge far, and the costs/limits of the logarithmic and reversed depth buffers; blurry or stretched canvas from wrong setSize/aspect/pixel ratio; frame-rate-dependent animation and Clock delta spikes after a hidden tab; layers not affecting lights/raycaster as expected; misconceptions stated in the FAQ and 'how to update things'. Each misconception with the source that refutes it and the harm it causes.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/manual/pages/faq.html",
+      "cache": "cache/139d84a7fa35.txt",
+      "fetched": "2026-12-16T08:39:42Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/manual/pages/how-to-update-things.html",
+      "cache": "cache/c65ece42f757.txt",
+      "fetched": "2026-12-16T08:39:42Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/core/Object3D.js",
+      "cache": "cache/5ff5b4a68462.txt",
+      "fetched": "2026-12-16T08:39:43Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository, source at tag r187)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+      "cache": "cache/39f75100ae3a.txt",
+      "fetched": "2026-12-16T08:30:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://threejs.org/manual/pages/cameras.html",
+      "cache": "cache/e43b526cac57.txt",
+      "fetched": "2026-12-16T08:39:18Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/core/Timer.js",
+      "cache": "cache/5527dad8e829.txt",
+      "fetched": "2026-12-16T08:30:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository, source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/core/Clock.js",
+      "cache": "cache/17b59a862856.txt",
+      "fetched": "2026-12-16T08:42:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository, source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The FAQ says keeping objects the same apparent size when the window height changes cannot be done by moving the camera; the field of view must change instead.",
+      "quote": "If we increase the window height by a certain percentage, then what we want is the visible height at all distances to increase by the same percentage. This can not be done by changing the camera position. Instead you have to change the camera field-of-view.",
+      "loc": {
+        "heading": "How can scene scale be preserved on resize?",
+        "lines": [
+          33,
+          36
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The FAQ gives the visible height at a distance as 2 * tan(fov/2 in radians) * distance.",
+      "quote": "visible_height = 2 * Math.tan( ( Math.PI / 180 ) * camera.fov / 2 ) * distance_from_camera;",
+      "loc": {
+        "heading": "How can scene scale be preserved on resize?",
+        "lines": [
+          29,
+          31
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "three.js does not validate most inputs for performance; invalid inputs give strange results and validation is the app's job.",
+      "quote": "For performance reasons, three.js doesn't validate inputs in most cases. It's your app's responsibility to make sure that all inputs are valid.",
+      "loc": {
+        "heading": "Why does three.js sometimes return strange results for invalid inputs?",
+        "lines": [
+          46,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S2",
+      "summary": "The manual says objects update their matrices automatically by default when they, or an ancestor, have been added to the scene; it does not say when in the frame that happens.",
+      "quote": "All objects by default automatically update their matrices if they have been added to the scene with",
+      "loc": {
+        "heading": "How to update Things",
+        "lines": [
+          9,
+          9
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S2",
+      "summary": "For static objects the manual suggests disabling automatic updates with matrixAutoUpdate = false and calling updateMatrix() manually when needed.",
+      "quote": "However, if you know the object will be static, you can disable this and update the transform matrix manually just when needed. object.matrixAutoUpdate = false; object.updateMatrix();",
+      "loc": {
+        "heading": "How to update Things",
+        "lines": [
+          22,
+          25
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S2",
+      "summary": "Camera position and target update automatically, but changing fov, aspect, near or far requires recomputing the projection matrix with updateProjectionMatrix().",
+      "quote": "A camera's position and target is updated automatically. If you need to change … then you'll need to recompute the projection matrix: … camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          170,
+          183
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S3",
+      "summary": "With matrixAutoUpdate true (default) the engine recomputes the local matrix from position, rotation and scale every frame; when false the app must call updateMatrix() itself.",
+      "quote": "When set to `true`, the engine automatically computes the local matrix from position, rotation and scale every frame. If set to `false`, the app is responsible for recomputing the local matrix by calling `updateMatrix()`.",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher",
+        "lines": [
+          248,
+          250
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S3",
+      "summary": "With matrixWorldAutoUpdate false the app must update matrixWorld directly; the source comments that this flag is checked by the renderer.",
+      "quote": "If set to `false`, the app is responsible for recomputing the world matrix by directly updating the `matrixWorld` property.",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher",
+        "lines": [
+          260,
+          262
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S3",
+      "summary": "updateMatrixWorld only recomputes the local matrix when matrixAutoUpdate is true, and only recomputes the world matrix when matrixWorldNeedsUpdate or force is set.",
+      "quote": "updateMatrixWorld( force ) { if ( this.matrixAutoUpdate ) this.updateMatrix(); if ( this.matrixWorldNeedsUpdate || force ) {",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher",
+        "lines": [
+          1190,
+          1194
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S3",
+      "summary": "updateMatrix() composes the local matrix from position, quaternion and scale and is what sets matrixWorldNeedsUpdate to true.",
+      "quote": "updateMatrix() { this.matrix.compose( this.position, this.quaternion, this.scale );",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher",
+        "lines": [
+          1158,
+          1160
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S3",
+      "summary": "At the end of updateMatrix() the flag matrixWorldNeedsUpdate is set to true, which is what makes the next world-matrix pass recompute.",
+      "quote": "this.matrixWorldNeedsUpdate = true;",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher",
+        "lines": [
+          1175,
+          1175
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S3",
+      "summary": "getWorldPosition first calls updateWorldMatrix(true, false), updating the object and its ancestors, before reading the position out of matrixWorld.",
+      "quote": "getWorldPosition( target ) { this.updateWorldMatrix( true, false ); return target.setFromMatrixPosition( this.matrixWorld );",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher",
+        "lines": [
+          1007,
+          1011
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "matrixWorld is a plain Matrix4 property; the doc comment says it equals the local matrix when the object has no parent.",
+      "quote": "Represents the object's transformation matrix in world space. If the 3D object has no parent, then it's identical to the local transformation matrix",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher",
+        "lines": [
+          240,
+          245
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "add() removes the object from any current parent because an object can have only one parent; the code then just sets parent and pushes into children, without touching the object's matrices.",
+      "quote": "Any current parent on an object passed in here will be removed, since an object can have at most one parent.",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher",
+        "lines": [
+          748,
+          750
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "The body of add() is removeFromParent, set parent, push into children; no transform is applied, so the object's local position is reinterpreted in the new parent's space.",
+      "quote": "object.removeFromParent(); object.parent = this; this.children.push( object );",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher",
+        "lines": [
+          780,
+          782
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "attach() re-parents while keeping the world transform, and does not support scene graphs with non-uniformly-scaled nodes.",
+      "quote": "Adds the given 3D object as a child of this 3D object, while maintaining the object's world transform. This method does not support scene graphs having non-uniformly-scaled nodes(s).",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher",
+        "lines": [
+          877,
+          878
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "attach() applies the inverse of the new parent's world matrix times the old parent's world matrix to the object before re-parenting.",
+      "quote": "_m1.copy( this.matrixWorld ).invert(); if ( object.parent !== null ) { object.parent.updateWorldMatrix( true, false ); _m1.multiply( object.parent.matrixWorld ); } object.applyMatrix4( _m1 );",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher",
+        "lines": [
+          893,
+          903
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "lookAt() does not support objects whose parents are non-uniformly scaled.",
+      "quote": "This method does not support objects having non-uniformly-scaled parent(s).",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher",
+        "lines": [
+          697,
+          699
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "An object is only visible if it shares at least one layer with the camera in use; layers can also filter objects in Raycaster intersection tests.",
+      "quote": "The 3D object is only visible if it has at least one layer in common with the camera in use. This property can also be used to filter out unwanted objects in ray-intersection tests when using {@link Raycaster}.",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher",
+        "lines": [
+          281,
+          283
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "The static default for matrixAutoUpdate on newly created objects is Object3D.DEFAULT_MATRIX_AUTO_UPDATE = true.",
+      "quote": "Object3D.DEFAULT_MATRIX_AUTO_UPDATE = true;",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher",
+        "lines": [
+          1711,
+          1711
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "logarithmicDepthBuffer may be needed for huge scale differences in one scene, but uses gl_FragDepth when available, which disables the Early Fragment Test and can lower performance.",
+      "quote": "Whether to use a logarithmic depth buffer. It may be necessary to use this if dealing with huge differences in scale in a single scene. Note that this setting uses gl_FragDepth if available which disables the Early Fragment Test optimization and can cause a decrease in performance.",
+      "loc": {
+        "heading": ".Options",
+        "lines": [
+          1379,
+          1380
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "The logarithmicDepthBuffer option is ignored when a reversed depth buffer is in use; default false.",
+      "quote": "It is ignored when a reversed depth buffer is in use.",
+      "loc": {
+        "heading": ".Options",
+        "lines": [
+          1381,
+          1383
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "reversedDepthBuffer (default false) requires the EXT_clip_control extension; the docs call it faster and more accurate than the logarithmic depth buffer.",
+      "quote": "Whether to use a reverse depth buffer. Requires the EXT_clip_control extension. This is a more faster and accurate version than logarithmic depth buffer.",
+      "loc": {
+        "heading": ".Options",
+        "lines": [
+          1392,
+          1395
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "capabilities.reversedDepthBuffer is true only if the option was set and the context supports EXT_clip_control, so the request can silently not take effect.",
+      "quote": "true if reversedDepthBuffer was set to true in the constructor and the rendering context supports EXT_clip_control.",
+      "loc": {
+        "heading": ".Capabilities",
+        "lines": [
+          1107,
+          1113
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "capabilities.logarithmicDepthBuffer is true only if the option was set and no reversed depth buffer is in use.",
+      "quote": "true if logarithmicDepthBuffer was set to true in the constructor and no reversed depth buffer is in use.",
+      "loc": {
+        "heading": ".Capabilities",
+        "lines": [
+          1007,
+          1013
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "setSize(width, height, updateStyle) resizes the canvas taking the device pixel ratio into account and sets the viewport; width and height are logical pixels; updateStyle false prevents style changes.",
+      "quote": "Resizes the output canvas to (width, height) with device pixel ratio taken into account, and also sets the viewport to fit that size, starting in (0, 0). Setting updateStyle to false prevents any style changes to the output canvas.",
+      "loc": {
+        "heading": ".setSize( width : number, height : number, updateStyle : boolean )",
+        "lines": [
+          911,
+          918
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "The drawing buffer size is width * pixelRatio by height * pixelRatio.",
+      "quote": "The size of the drawing buffer is computed with this formula: size.x = width * pixelRatio; size.y = height * pixelRatio;",
+      "loc": {
+        "heading": ".setDrawingBufferSize( width : number, height : number, pixelRatio : number )",
+        "lines": [
+          757,
+          762
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "setPixelRatio sets the pixel ratio and resizes the canvas if necessary.",
+      "quote": "Sets the given pixel ratio and resizes the canvas if necessary.",
+      "loc": {
+        "heading": ".setPixelRatio( value : number )",
+        "lines": [
+          821,
+          823
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "getSize returns logical pixels and ignores the pixel ratio, while getDrawingBufferSize returns physical pixels and honors it.",
+      "quote": "Returns the renderer's size in logical pixels. This method does not honor the pixel ratio.",
+      "loc": {
+        "heading": ".getSize( target : Vector2 ) : Vector2",
+        "lines": [
+          500,
+          502
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "getDrawingBufferSize returns the drawing buffer size in physical pixels, honoring the pixel ratio.",
+      "quote": "Returns the drawing buffer size in physical pixels. This method honors the pixel ratio.",
+      "loc": {
+        "heading": ".getDrawingBufferSize( target : Vector2 ) : Vector2",
+        "lines": [
+          455,
+          457
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "The docs advise always defining the animation loop with setAnimationLoop rather than manual requestAnimationFrame, for best compatibility.",
+      "quote": "Applications are advised to always define the animation loop with this method and not manually with requestAnimationFrame() for best compatibility.",
+      "loc": {
+        "heading": ".setAnimationLoop( callback : onAnimationCallback )",
+        "lines": [
+          711,
+          715
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "The manual's camera GUI calls updateProjectionMatrix whenever a camera setting changes.",
+      "quote": "Anytime the camera's settings change we need to call the camera's updateProjectionMatrix function",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          87,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "Setting near tiny and far huge fails because the GPU's depth precision is spread between near and far and is fine near the camera, coarse far away.",
+      "quote": "The reason is your GPU only has so much precision to decide if something is in front or behind something else. That precision is spread out between near and far. Worse, by default the precision close the camera is detailed and the precision far from the camera is coarse.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          287,
+          293
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "The manual's demo sets near = 0.00001 with far = 100 and calls the resulting artifact z fighting: not enough precision to decide which pixels are in front.",
+      "quote": "This is an example of z fighting where the GPU on your computer does not have enough precision to decide which pixels are in front and which pixels are behind.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          313,
+          332
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "Raising near to about 20 clips the fronts of objects, and lowering far below about 35 clips the ground plane, in the manual's example.",
+      "quote": "Adjust near up to around 20 and you'll easily see the front of objects disappear as they are no longer in the frustum. Adjust far below about 35 and you'll start to see the ground plane disappear",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          282,
+          285
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "The manual says logarithmicDepthBuffer only works on certain GPUs (almost no mobile devices as of September 2018).",
+      "quote": "That reason is because only certain GPUs support it. As of September 2018 almost no mobile devices support this solution whereas most desktops do.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          351,
+          354
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "The manual says the logarithmic depth buffer can be significantly slower and still has limited resolution if near shrinks or far grows further.",
+      "quote": "Another reason not to choose this solution is it can be significantly slower than the standard solution. Even with this solution there is still limited resolution. Make near even smaller or far even bigger and you'll eventually run into the same issues.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          356,
+          360
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "The manual's rule: set near as far from the camera and far as close as possible without things disappearing.",
+      "quote": "Set near as far away from the camera as you can and not have things disappear. Set far as close to the camera as you can and not have things disappear.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          363,
+          365
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S6",
+      "summary": "Timer is an alternative to Clock meant to avoid Clock's conceptual flaws; its update() lets getDelta()/getElapsed() be called repeatedly in one step without changing.",
+      "quote": "The goal is to avoid the conceptual flaws that became apparent in `Clock` over time. … `Timer` has an `update()` method that updates its internal state. That makes it possible to … call `getDelta()` and `getElapsed()` multiple times per simulation step without getting different values.",
+      "loc": {
+        "heading": "This class is an alternative to {@link Clock} with a different API design and behavior.",
+        "lines": [
+          7,
+          10
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S6",
+      "summary": "Timer can use the Page Visibility API to avoid large delta values when the tab is switched or the browser hidden, enabled via timer.connect(document).",
+      "quote": "The class can make use of the Page Visibility API to avoid large time delta values when the app … is inactive (e.g. tab switched or browser hidden).",
+      "loc": {
+        "heading": "This class is an alternative to {@link Clock} with a different API design and behavior.",
+        "lines": [
+          11,
+          16
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "Calling connect(document) is optional, so without it the Page Visibility protection is off.",
+      "quote": "Calling this method is not mandatory to … use the timer but enables the usage of the Page Visibility API to avoid large time",
+      "loc": {
+        "heading": "class Timer",
+        "lines": [
+          41,
+          43
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "update() should be called once per simulation step, before getDelta(); it accepts the requestAnimationFrame timestamp or falls back to performance.now.",
+      "quote": "This method should be called … once per simulation step and before you perform queries against the timer",
+      "loc": {
+        "heading": "class Timer",
+        "lines": [
+          151,
+          157
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "When connected and the document is hidden, update() sets delta to 0; when the page becomes visible again the timer resets its current time.",
+      "quote": "if ( this._pageVisibilityHandler !== null && this._document.hidden === true ) { this._delta = 0;",
+      "loc": {
+        "heading": "class Timer",
+        "lines": [
+          162,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "The visibility handler calls reset() when the document is no longer hidden, so the first delta after returning is not the hidden duration.",
+      "quote": "function handleVisibilityChange() { if ( this._document.hidden === false ) this.reset();",
+      "loc": {
+        "heading": "class Timer",
+        "lines": [
+          182,
+          184
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "Timer's delta is the time between updates multiplied by the timescale, and elapsed is the sum of all deltas.",
+      "quote": "this._delta = ( this._currentTime - this._previousTime ) * this._timescale; this._elapsed += this._delta;",
+      "loc": {
+        "heading": "class Timer",
+        "lines": [
+          171,
+          172
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S7",
+      "summary": "In r187 Clock is deprecated since r183 and its constructor logs a warning telling users to use THREE.Timer.",
+      "quote": "warn( 'Clock: This module has been deprecated. Please use THREE.Timer instead.' ); // @deprecated, r183",
+      "loc": {
+        "heading": "class Clock",
+        "lines": [
+          65,
+          65
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S7",
+      "summary": "Clock.getDelta() returns the seconds since oldTime, the last call, with no check for a hidden page.",
+      "quote": "const newTime = performance.now(); diff = ( newTime - this.oldTime ) / 1000; this.oldTime = newTime;",
+      "loc": {
+        "heading": "class Clock",
+        "lines": [
+          124,
+          127
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S7",
+      "summary": "oldTime is updated by start(), getElapsedTime() and getDelta(), and getElapsedTime() calls getDelta() internally, so mixing the two calls changes the next delta.",
+      "quote": "Holds the time at which the clock's `start()`, `getElapsedTime()` or … `getDelta()` methods were last called.",
+      "loc": {
+        "heading": "class Clock",
+        "lines": [
+          41,
+          42
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S7",
+      "summary": "getElapsedTime() is implemented as a getDelta() call followed by returning elapsedTime.",
+      "quote": "getElapsedTime() { this.getDelta(); return this.elapsedTime;",
+      "loc": {
+        "heading": "class Clock",
+        "lines": [
+          99,
+          102
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "With autoStart, the first getDelta() call starts the clock and returns 0.",
+      "quote": "if ( this.autoStart && ! this.running ) { this.start(); return 0;",
+      "loc": {
+        "heading": "class Clock",
+        "lines": [
+          115,
+          118
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "when are world matrices up to date?",
+      "facts": [
+        "F4",
+        "F9",
+        "F12"
+      ],
+      "note": "The manual says matrices update automatically once in the scene and drops the condition that this happens only when updateMatrixWorld/updateWorldMatrix runs (or getWorldPosition forces it); reading matrixWorld right after a change is not covered."
+    },
+    {
+      "id": "X2",
+      "topic": "does the logarithmic depth buffer work everywhere?",
+      "facts": [
+        "F36",
+        "F21"
+      ],
+      "note": "The manual (dated September 2018) says only certain GPUs support it; the r187 docs say it uses gl_FragDepth if available and name the cost as losing the Early Fragment Test."
+    },
+    {
+      "id": "X3",
+      "topic": "which depth-precision fix to choose",
+      "facts": [
+        "F37",
+        "F23",
+        "F22"
+      ],
+      "note": "The manual offers only logarithmicDepthBuffer; the r187 docs add reversedDepthBuffer (needs EXT_clip_control), call it faster and more accurate, and say the log option is ignored when reversed depth is in use."
+    },
+    {
+      "id": "X4",
+      "topic": "which camera changes need updateProjectionMatrix",
+      "facts": [
+        "F6",
+        "F32"
+      ],
+      "note": "how-to-update-things lists only fov, aspect, near and far; the cameras manual says any change of the camera's settings (the r187 PerspectiveCamera docs in the taxonomy ledger say any camera property)."
+    }
+  ]
+}

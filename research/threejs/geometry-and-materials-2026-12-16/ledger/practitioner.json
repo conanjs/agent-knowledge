@@ -1,0 +1,718 @@
+{
+  "profile": "practitioner",
+  "question": "How do practitioners use three.js r187 geometry, materials, lights and shadows, with real code and results? Worked examples for: a custom BufferGeometry (positions, normals, UVs, an index); updating a dynamic attribute each frame (setUsage(DynamicDrawUsage), needsUpdate, addUpdateRange) and what can and cannot change after the first render; an interleaved buffer (InterleavedBuffer + InterleavedBufferAttribute, stride and offset); choosing a material from the manual's material table; setting up a DirectionalLight shadow camera to fit the scene; lighting a scene from an HDR environment via PMREMGenerator / scene.environment; patching a built-in material with onBeforeCompile plus customProgramCacheKey.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/manual/pages/material-table.html",
+      "cache": "cache/9f8cb6bd74fa.txt",
+      "fetched": "2026-12-16T08:41:56Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/manual/pages/how-to-update-things.html",
+      "cache": "cache/c65ece42f757.txt",
+      "fetched": "2026-12-16T08:41:57Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://threejs.org/docs/pages/InterleavedBufferAttribute.html",
+      "cache": "cache/f71bbf5a2fe3.txt",
+      "fetched": "2026-12-16T08:41:57Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://threejs.org/manual/pages/custom-buffergeometry.html",
+      "cache": "cache/d588040436d5.txt",
+      "fetched": "2026-12-16T08:42:19Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://threejs.org/manual/pages/shadows.html",
+      "cache": "cache/9da974ff07d7.txt",
+      "fetched": "2026-12-16T08:42:20Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/examples/webgl_materials_modified.html",
+      "cache": "cache/45157588dfe5.txt",
+      "fetched": "2026-12-16T08:42:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official example in the three.js repository at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/examples/webgl_pmrem_equirectangular.html",
+      "cache": "cache/8e30a4faf5d5.txt",
+      "fetched": "2026-12-16T08:44:07Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official example in the three.js repository at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The material-table page presents a table of which features each Mesh material supports; the saved text holds only this intro, the table itself is not in the fetched page (rendered by script).",
+      "quote": "The most common materials in three.js are the Mesh materials. Here is a table showing which material support which features.",
+      "loc": {
+        "heading": "Material Feature Table",
+        "lines": [
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S2",
+      "summary": "A BufferGeometry's buffers cannot be resized after creation (as costly as a new geometry); only their contents can be updated.",
+      "quote": "you cannot resize buffers (this is very costly, basically the equivalent to creating a new geometry). You can however update the content of buffers.",
+      "loc": {
+        "heading": "BufferGeometry",
+        "lines": [
+          35,
+          37
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S2",
+      "summary": "If an attribute will grow, pre-allocate a buffer big enough for the maximum; this caps the geometry's size.",
+      "quote": "you must pre-allocate a buffer large enough to hold any new vertices that may be created. Of course, this also means that there will be a maximum size for your BufferGeometry",
+      "loc": {
+        "heading": "BufferGeometry",
+        "lines": [
+          39,
+          42
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S2",
+      "summary": "When an update exceeds the pre-allocated capacity, build a new geometry rather than swapping in larger attribute buffers on an already rendered geometry, and dispose the old one.",
+      "quote": "If an update exceeds the pre-allocated buffer capacity, create a new geometry instead of replacing attributes with larger buffers on a geometry that has already been rendered. Dispose of the old geometry when it is no longer used to release its GPU resources.",
+      "loc": {
+        "heading": "BufferGeometry",
+        "lines": [
+          44,
+          46
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S2",
+      "summary": "Worked example: a line allocates 500 vertices (Float32Array of MAX_POINTS * 3) but draws only the first 2 via setDrawRange.",
+      "quote": "const MAX_POINTS = 500; … const positions = new Float32Array( MAX_POINTS * 3 ); // 3 floats (x, y and z) per point geometry.setAttribute( 'position', new THREE.BufferAttribute( positions, 3 ) ); … const drawCount = 2; // draw the first 2 points, only geometry.setDrawRange( 0, drawCount );",
+      "loc": {
+        "heading": "BufferGeometry",
+        "lines": [
+          55,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S2",
+      "summary": "Changing position values after the first render requires setting the attribute's needsUpdate flag.",
+      "quote": "If you want to change the position data values after the first render, you need to set the needsUpdate flag like so: positionAttribute.needsUpdate = true; // required after the first render",
+      "loc": {
+        "heading": "BufferGeometry",
+        "lines": [
+          85,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "After changing positions post-render, the bounding volumes may need recomputing so frustum culling and helpers work.",
+      "quote": "If you change the position data values after the initial render, you may need to recompute bounding volumes so other features of the engine like view frustum culling or helpers properly work. line.geometry.computeBoundingBox(); line.geometry.computeBoundingSphere();",
+      "loc": {
+        "heading": "BufferGeometry",
+        "lines": [
+          90,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "Material uniform values and GL-state parameters (depthTest, blending, polygonOffset) can change freely at runtime.",
+      "quote": "All uniforms values can be changed freely (e.g. colors, textures, opacity, etc), values are sent to the shader every frame. Also GLstate related parameters can change any time (depthTest, blending, polygonOffset, etc).",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          106,
+          108
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "After the first render some material properties cannot easily change at runtime: uniform count and types, texture, fog, vertex colors, morphing, shadow map, alpha test, transparent, side.",
+      "quote": "The following properties can't be easily changed at runtime (once the material is rendered at least once): numbers and types of uniforms … alpha test … transparent",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          110,
+          128
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S2",
+      "summary": "Changing those properties requires a new shader program, triggered with material.needsUpdate = true, which may be slow and cause frame-rate hitches.",
+      "quote": "Changes in these require building of new shader program. You'll need to set material.needsUpdate = true Bear in mind this might be quite slow and induce jerkiness in framerate",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          132,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "The page suggests emulating such feature changes with dummy values (zero-intensity lights, white textures, zero-density fog) to avoid recompiles.",
+      "quote": "For smoother experience you can emulate changes in these features to some degree by having \"dummy\" values like zero intensity lights, white textures, or zero density fog.",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          138,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S3",
+      "summary": "Interleaved attributes share one InterleavedBuffer and each refers to it at a different offset.",
+      "quote": "Interleaved attributes share a common interleaved data storage (InterleavedBuffer) and refer with different offsets into the buffer.",
+      "loc": {
+        "heading": "InterleavedBufferAttribute",
+        "lines": [
+          9,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S3",
+      "summary": "Constructor signature: InterleavedBufferAttribute(interleavedBuffer, itemSize, offset, normalized), normalized defaulting to false.",
+      "quote": "new InterleavedBufferAttribute( interleavedBuffer : InterleavedBuffer, itemSize : number, offset : number, normalized : boolean )",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          15,
+          15
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "needsUpdate on an interleaved attribute marks it for re-sending to the GPU after its array is modified.",
+      "quote": "Flag to indicate that this attribute has changed and should be re-sent to the GPU. Set this to true when you modify the value of the array.",
+      "loc": {
+        "heading": ".needsUpdate : number",
+        "lines": [
+          79,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "clone() without a parameter de-interleaves the data; passing an object of interleaved buffers keeps it interleaved.",
+      "quote": "If no parameter is provided, cloning an interleaved buffer attribute will de-interleave buffer data.",
+      "loc": {
+        "heading": ".clone( data : Object ) : BufferAttribute | InterleavedBufferAttribute",
+        "lines": [
+          126,
+          126
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S4",
+      "summary": "Attributes are parallel arrays: the Nth item of every attribute belongs to the same vertex, so a vertex differing in any part (normal, UV) must be a separate vertex.",
+      "quote": "A single vertex is the combination of all of its parts. If a vertex needs any part to be different then it must be a different vertex.",
+      "loc": {
+        "heading": "Custom BufferGeometry",
+        "lines": [
+          34,
+          35
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S4",
+      "summary": "A non-indexed cube needs 36 vertices (6 faces x 2 triangles x 3 vertices).",
+      "quote": "to make a cube requires 36 vertices. 2 triangles per face, 3 vertices per triangle, 6 faces = 36 vertices.",
+      "loc": {
+        "heading": "Custom BufferGeometry",
+        "lines": [
+          45,
+          46
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S4",
+      "summary": "Worked code: position, normal and uv attributes are built from Float32Arrays with item sizes 3, 3 and 2 via setAttribute.",
+      "quote": "const geometry = new THREE.BufferGeometry(); const positionNumComponents = 3; const normalNumComponents = 3; const uvNumComponents = 2; geometry.setAttribute( 'position', new THREE.BufferAttribute(new Float32Array(positions), positionNumComponents));",
+      "loc": {
+        "heading": "Custom BufferGeometry",
+        "lines": [
+          113,
+          119
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S4",
+      "summary": "Attribute names matter: built-in materials expect position, normal, uv, and color for vertex colors, unless a custom shader is used.",
+      "quote": "You must name your attributes the names that match what three.js expects (unless you are creating a custom shader). In this case position, normal, and uv. If you want vertex colors then name your attribute color.",
+      "loc": {
+        "heading": "Custom BufferGeometry",
+        "lines": [
+          127,
+          130
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S4",
+      "summary": "BufferAttribute needs a TypedArray (not a plain array) and the number of components per vertex.",
+      "quote": "A BufferAttribute requires a TypedArray not a native array. A BufferAttribute also requires you to tell it how many components there are per vertex.",
+      "loc": {
+        "heading": "Custom BufferGeometry",
+        "lines": [
+          135,
+          137
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S4",
+      "summary": "With an index, the cube drops to 24 unique vertices and 36 indices for 12 triangles, set with setIndex.",
+      "quote": "So now we have 24 unique vertices. Then we specify 36 indices for the 36 vertices we need drawn to make 12 triangles by calling BufferGeometry.setIndex with an array of indices.",
+      "loc": {
+        "heading": "Custom BufferGeometry",
+        "lines": [
+          200,
+          201
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "Worked code: setIndex with six index pairs of triangles, one line per cube face.",
+      "quote": "geometry.setIndex([ 0, 1, 2, 2, 1, 3, // front 4, 5, 6, 6, 5, 7, // right",
+      "loc": {
+        "heading": "Custom BufferGeometry",
+        "lines": [
+          285,
+          287
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "computeVertexNormals produces seams on geometry that wraps around (sphere, cylinder) because vertices split by UV cannot be smoothed together; supplying your own normals fixes it.",
+      "quote": "the results of calling computeVertexNormals will generate seams if your geometry is supposed to connect to itself like a sphere or a cylinder.",
+      "loc": {
+        "heading": "Custom BufferGeometry",
+        "lines": [
+          226,
+          228
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "Worked code: keep a reference to the position attribute and mark it DynamicDrawUsage before adding it to the geometry.",
+      "quote": "const positionAttribute = new THREE.BufferAttribute(positions, positionNumComponents); +positionAttribute.setUsage(THREE.DynamicDrawUsage);",
+      "loc": {
+        "heading": "Custom BufferGeometry",
+        "lines": [
+          377,
+          378
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "The manual describes DynamicDrawUsage as a hint that the attribute's contents will change often.",
+      "quote": "We also mark it as dynamic. This is a hint to THREE.js that we're going to be changing the contents of the attribute often.",
+      "loc": {
+        "heading": "Custom BufferGeometry",
+        "lines": [
+          388,
+          389
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "In the render loop the example rewrites the positions in place each frame, then sets positionAttribute.needsUpdate = true so the changes are used.",
+      "quote": "positionAttribute.needsUpdate = true; … And we set positionAttribute.needsUpdate to tell THREE.js to use our changes.",
+      "loc": {
+        "heading": "Custom BufferGeometry",
+        "lines": [
+          407,
+          409
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S5",
+      "summary": "Each shadow-casting light re-renders all shadow casters from its point of view: 20 objects and 5 shadow lights means the scene is drawn 6 times.",
+      "quote": "if you have 20 objects, and 5 lights, and all 20 objects are casting shadows and all 5 lights are casting shadows then your entire scene will be drawn 6 times.",
+      "loc": {
+        "heading": "Shadows",
+        "lines": [
+          26,
+          28
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S5",
+      "summary": "A common practice is several lights but only one directional light casting shadows.",
+      "quote": "One common solution is to have multiple lights but only one directional light generating shadows.",
+      "loc": {
+        "heading": "Shadows",
+        "lines": [
+          36,
+          39
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S5",
+      "summary": "Shadow setup takes three steps: renderer.shadowMap.enabled, light.castShadow, and castShadow/receiveShadow on each mesh.",
+      "quote": "renderer.shadowMap.enabled = true; … light.castShadow = true; … mesh.castShadow = true;",
+      "loc": {
+        "heading": "Shadows",
+        "lines": [
+          234,
+          253
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S5",
+      "summary": "Missing shadow parts come from a shadow camera area that is too small; the shadow camera defines where shadows are rendered.",
+      "quote": "the light's shadow camera defines an area inside of which the shadows get rendered. In the example above that area is too small.",
+      "loc": {
+        "heading": "Shadows",
+        "lines": [
+          271,
+          272
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "A CameraHelper on light.shadow.camera visualises the shadow area.",
+      "quote": "const cameraHelper = new THREE.CameraHelper(light.shadow.camera); scene.add(cameraHelper);",
+      "loc": {
+        "heading": "Shadows",
+        "lines": [
+          277,
+          278
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "A DirectionalLight's shadow camera is an OrthographicCamera, sized by left, right, top, bottom, near, far and zoom.",
+      "quote": "the DirectionalLight uses an OrthographicCamera for its shadow camera.",
+      "loc": {
+        "heading": "Shadows",
+        "lines": [
+          291,
+          291
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "After changing the shadow camera box, call light.shadow.camera.updateProjectionMatrix() (and update the helpers).",
+      "quote": "// update the light's shadow camera's projection matrix light.shadow.camera.updateProjectionMatrix();",
+      "loc": {
+        "heading": "Shadows",
+        "lines": [
+          347,
+          348
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "Result in the demo: width and height of about 30 cover the scene correctly; 100 gives blocky, low-resolution shadows because the area is stretched over the same map.",
+      "quote": "Set the width and height to about 30 and you can see the shadows are correct and the areas that need to be in shadow for this scene are entirely covered.",
+      "loc": {
+        "heading": "Shadows",
+        "lines": [
+          358,
+          359
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "The larger the shadow camera area, the blockier the shadows, since the area is stretched over the fixed-size shadow map texture.",
+      "quote": "The shadow camera's area we set above is stretched across that size. That means the larger area you set, the more blocky your shadows will be.",
+      "loc": {
+        "heading": "Shadows",
+        "lines": [
+          369,
+          371
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "mapSize width/height set the shadow map resolution, default 512x512; keep both map size and camera area as small as the scene allows; the device max is renderer.capabilities.maxTextureSize.",
+      "quote": "You can set the resolution of the shadow map's texture by setting light.shadow.mapSize.width and light.shadow.mapSize.height. They default to 512x512.",
+      "loc": {
+        "heading": "Shadows",
+        "lines": [
+          373,
+          374
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "Advice: make the shadow camera area as small as possible while still covering the scene.",
+      "quote": "Smaller means better looking shadows so make the area as small as you can and still cover your scene. Be aware that each user's machine has a maximum texture size allowed which is available on the renderer as renderer.capabilities.maxTextureSize.",
+      "loc": {
+        "heading": "Shadows",
+        "lines": [
+          377,
+          379
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "A SpotLight's shadow camera is a PerspectiveCamera whose fov follows the light's angle and whose aspect follows the map size.",
+      "quote": "SpotLight's shadow camera is controlled by the SpotLight itself. The fov for the shadow camera is directly connected to the SpotLight's angle setting.",
+      "loc": {
+        "heading": "Shadows",
+        "lines": [
+          382,
+          383
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "A PointLight shadow is effectively 6 SpotLight shadows, so the scene is drawn 6 times; only near and far are relevant.",
+      "quote": "PointLight shadows are much slower since the entire scene must be drawn 6 times, one for each direction.",
+      "loc": {
+        "heading": "Shadows",
+        "lines": [
+          398,
+          399
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "Fake-shadow technique: a MeshBasicMaterial plane with transparent: true and depthWrite: false, placed slightly above the ground to avoid z-fighting.",
+      "quote": "transparent: true, // so we can see the ground depthWrite: false, // so we don't have to sort",
+      "loc": {
+        "heading": "Shadows",
+        "lines": [
+          135,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S6",
+      "summary": "The r187 example patches a MeshNormalMaterial in onBeforeCompile: adds a time uniform and replaces the '#include <begin_vertex>' chunk with a twist transform.",
+      "quote": "const material = new THREE.MeshNormalMaterial(); material.onBeforeCompile = function ( shader ) { shader.uniforms.time = { value: 0 }; shader.vertexShader = 'uniform float time;\\n' + shader.vertexShader; shader.vertexShader = shader.vertexShader.replace( '#include <begin_vertex>',",
+      "loc": {
+        "heading": "function buildTwistMaterial( amount ) {",
+        "lines": [
+          93,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "The shader object is kept in material.userData.shader so its uniforms can be updated later.",
+      "quote": "material.userData.shader = shader;",
+      "loc": {
+        "heading": "function buildTwistMaterial( amount ) {",
+        "lines": [
+          111,
+          111
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "customProgramCacheKey returns the baked-in parameter so two materials with different amounts do not share one WebGL program.",
+      "quote": "// Make sure WebGLRenderer doesn't reuse a single program material.customProgramCacheKey = function () { return amount.toFixed( 1 ); };",
+      "loc": {
+        "heading": "function buildTwistMaterial( amount ) {",
+        "lines": [
+          115,
+          121
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "Each frame the example sets shader.uniforms.time.value on every mesh whose material has a stored shader.",
+      "quote": "const shader = child.material.userData.shader; if ( shader ) { shader.uniforms.time.value = performance.now() / 1000; }",
+      "loc": {
+        "heading": "function render() {",
+        "lines": [
+          157,
+          163
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S7",
+      "summary": "The r187 example loads an HDR equirectangular map with UltraHDRLoader and sets its mapping to EquirectangularReflectionMapping.",
+      "quote": "new UltraHDRLoader() .setPath( 'textures/equirectangular/' ) .load( 'royal_esplanade_2k.hdr.jpg', function ( map ) { map.mapping = THREE.EquirectangularReflectionMapping;",
+      "loc": {
+        "heading": "async function init() {",
+        "lines": [
+          63,
+          67
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S7",
+      "summary": "It builds a PMREM from the equirectangular map with PMREMGenerator.fromEquirectangular and uses the .texture as background (blurred 0.5), then disposes the generator.",
+      "quote": "const pmremGenerator = new THREE.PMREMGenerator( renderer ); const envMap = pmremGenerator.fromEquirectangular( map ).texture; scene.background = envMap; scene.backgroundBlurriness = 0.5; pmremGenerator.dispose();",
+      "loc": {
+        "heading": "async function init() {",
+        "lines": [
+          69,
+          75
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S7",
+      "summary": "The PMREM texture is passed per material as envMap on a 6 x 5 grid of MeshPhysicalMaterial spheres varying roughness (i/5) and metalness (j/4); scene.environment is not used here.",
+      "quote": "const material = new THREE.MeshPhysicalMaterial( { roughness: i / 5, metalness: j / 4, envMap: envMap } );",
+      "loc": {
+        "heading": "async function init() {",
+        "lines": [
+          83,
+          87
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S7",
+      "summary": "The example uses ACES filmic tone mapping on the renderer.",
+      "quote": "renderer.toneMapping = THREE.ACESFilmicToneMapping;",
+      "loc": {
+        "heading": "async function init() {",
+        "lines": [
+          54,
+          54
+        ]
+      }
+    }
+  ],
+  "conflicts": []
+}

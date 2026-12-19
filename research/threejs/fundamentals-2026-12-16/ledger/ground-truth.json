@@ -1,0 +1,1141 @@
+{
+  "profile": "ground-truth",
+  "question": "For Three.js r187 (npm three 0.187.0): how updateMatrix/updateMatrixWorld(force)/updateWorldMatrix(updateParents, updateChildren) compose local into world matrices and when the renderer calls them; what add, attach, remove, removeFromParent do to the world transform; how Layers decide visibility for cameras and raycasting; camera default values; what updateProjectionMatrix recomputes and when to call it; logarithmicDepthBuffer and reversedDepthBuffer; setAnimationLoop vs requestAnimationFrame (WebXR); setSize and setPixelRatio; Timer API and the status of Clock in r187.",
+  "terms": [
+    "Object3D",
+    "updateMatrix",
+    "updateMatrixWorld",
+    "updateWorldMatrix",
+    "matrixWorldNeedsUpdate",
+    "matrixAutoUpdate",
+    "matrixWorldAutoUpdate",
+    "attach",
+    "Layers",
+    "setAnimationLoop",
+    "setSize",
+    "setPixelRatio",
+    "logarithmicDepthBuffer",
+    "reversedDepthBuffer",
+    "EXT_clip_control",
+    "Timer",
+    "Clock"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/manual/pages/matrix-transformations.html",
+      "cache": "cache/b26f164d86fa.txt",
+      "fetched": "2026-12-16T08:39:24Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/manual/pages/cameras.html",
+      "cache": "cache/e43b526cac57.txt",
+      "fetched": "2026-12-16T08:39:18Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+      "cache": "cache/39f75100ae3a.txt",
+      "fetched": "2026-12-16T08:30:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://threejs.org/docs/pages/Timer.html",
+      "cache": "cache/a85f53e4adfd.txt",
+      "fetched": "2026-12-16T08:39:18Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://threejs.org/docs/pages/OrthographicCamera.html",
+      "cache": "cache/986695f98728.txt",
+      "fetched": "2026-12-16T08:30:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/core/Object3D.js",
+      "cache": "cache/5ff5b4a68462.txt",
+      "fetched": "2026-12-16T08:39:43Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository, source at release tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/renderers/WebGLRenderer.js",
+      "cache": "cache/4268bb21adc4.txt",
+      "fetched": "2026-12-16T08:40:03Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository, source at release tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://threejs.org/docs/pages/Layers.html",
+      "cache": "cache/72844e1fc34b.txt",
+      "fetched": "2026-12-16T08:44:42Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S9",
+      "url": "https://threejs.org/docs/pages/Clock.html",
+      "cache": "cache/7aee70dd4842.txt",
+      "fetched": "2026-12-16T08:44:42Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "matrixAutoUpdate is true by default so the local matrix is recalculated automatically; the manual says setting it false can give better performance for static objects or manual control.",
+      "quote": "By default, the `matrixAutoUpdate` property is set true, and the matrix will be automatically recalculated. If the object is static, or you wish to manually control when recalculation occurs, better performance can be obtained by setting the property false:",
+      "loc": {
+        "heading": "Convenience properties and `matrixAutoUpdate`",
+        "lines": [
+          21,
+          22
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "With matrixAutoUpdate false, after changing position/quaternion/scale the app must call updateMatrix() itself.",
+      "quote": "And after changing any properties, manually update the matrix:",
+      "loc": {
+        "heading": "Convenience properties and `matrixAutoUpdate`",
+        "lines": [
+          26,
+          28
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "When editing the matrix directly, matrixAutoUpdate must be false and updateMatrix must not be called, because updateMatrix overwrites the matrix from position, scale and so on.",
+      "quote": "Note that `matrixAutoUpdate` must be set to `false` in this case, and you should make sure not to call `updateMatrix`. Calling `updateMatrix` will clobber the manual changes made to the matrix, recalculating the matrix from `position`, `scale`, and so on.",
+      "loc": {
+        "heading": "Convenience properties and `matrixAutoUpdate`",
+        "lines": [
+          36,
+          36
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "An object's matrix is relative to its parent; the world-space transform is in the world matrix.",
+      "quote": "An object's matrix stores the object's transformation relative to the object's parent; to get the object's transformation in world coordinates, you must access the object's world matrix.",
+      "loc": {
+        "heading": "Object and world matrices",
+        "lines": [
+          40,
+          40
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The manual says that when the parent's or child's transform changes, calling updateMatrixWorld() on the child requests its world matrix update.",
+      "quote": "When either the parent or the child object's transformation changes, you can request that the child object's world matrix be updated by calling `object.updateMatrixWorld()`.",
+      "loc": {
+        "heading": "Object and world matrices",
+        "lines": [
+          42,
+          42
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Rotations are always stored in the object's quaternion; Euler angles suffer from gimbal lock.",
+      "quote": "For this reason, object rotations are always stored in the object's quaternion.",
+      "loc": {
+        "heading": "Rotation and Quaternion",
+        "lines": [
+          48,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "A PerspectiveCamera frustum is set by near (front), far (end), fov (height of front/back at near) and aspect (width = height times aspect).",
+      "quote": "A PerspectiveCamera defines its frustum based on 4 properties. near defines where the front of the frustum starts. far defines where it ends. fov, the field of view, defines how tall the front and back of the frustum are by computing the correct height to get the specified field of view at near units from the camera. The aspect defines how wide the front and back of the frustum are. The width of the frustum is just the height multiplied by the aspect.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          38,
+          43
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "The manual says updateProjectionMatrix must be called whenever the camera's settings change.",
+      "quote": "Anytime the camera's settings change we need to call the camera's updateProjectionMatrix function",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          87,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "Depth precision is spread between near and far, fine near the camera and coarse far away.",
+      "quote": "That precision is spread out between near and far. Worse, by default the precision close the camera is detailed and the precision far from the camera is coarse.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          290,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "The manual's example enables logarithmicDepthBuffer as a WebGLRenderer constructor option to fix z-fighting.",
+      "quote": "logarithmicDepthBuffer when we create the WebGLRenderer",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          338,
+          344
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "The manual states only certain GPUs support logarithmicDepthBuffer and, as of September 2018, almost no mobile devices did.",
+      "quote": "That reason is because only certain GPUs support it. As of September 2018 almost no mobile devices support this solution whereas most desktops do.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          352,
+          354
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "The manual says the logarithmic depth buffer can be significantly slower and still has limited resolution.",
+      "quote": "Another reason not to choose this solution is it can be significantly slower than the standard solution.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          356,
+          357
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "WebGLRenderer uses WebGL 2; WebGL 1 is unsupported since r163.",
+      "quote": "This renderer uses WebGL 2 to display scenes. WebGL 1 is not supported since r163.",
+      "loc": {
+        "heading": "WebGLRenderer",
+        "lines": [
+          9,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "WebGLRenderer.coordinateSystem is always WebGLCoordinateSystem.",
+      "quote": "In WebGLRenderer, the value is always WebGLCoordinateSystem.",
+      "loc": {
+        "heading": ".coordinateSystem : WebGLCoordinateSystem | WebGPUCoordinateSystem (readonly)",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "The docs advise always defining the animation loop with setAnimationLoop rather than requestAnimationFrame for best compatibility.",
+      "quote": "Applications are advised to always define the animation loop with this method and not manually with requestAnimationFrame() for best compatibility.",
+      "loc": {
+        "heading": ".setAnimationLoop( callback : onAnimationCallback )",
+        "lines": [
+          713,
+          715
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "setPixelRatio sets the pixel ratio and resizes the canvas if needed.",
+      "quote": "Sets the given pixel ratio and resizes the canvas if necessary.",
+      "loc": {
+        "heading": ".setPixelRatio( value : number )",
+        "lines": [
+          823,
+          823
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "setSize resizes the canvas taking device pixel ratio into account and sets the viewport from (0,0); updateStyle false prevents style changes.",
+      "quote": "Resizes the output canvas to (width, height) with device pixel ratio taken into account, and also sets the viewport to fit that size, starting in (0, 0). Setting updateStyle to false prevents any style changes to the output canvas.",
+      "loc": {
+        "heading": ".setSize( width : number, height : number, updateStyle : boolean )",
+        "lines": [
+          911,
+          913
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "setSize width and height are logical pixels; updateStyle defaults to true.",
+      "quote": "Whether to update the style attribute of the canvas or not. Default is true.",
+      "loc": {
+        "heading": ".setSize( width : number, height : number, updateStyle : boolean )",
+        "lines": [
+          932,
+          934
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "logarithmicDepthBuffer (default false) helps with huge scale differences; it uses gl_FragDepth if available, which disables Early Fragment Test and can reduce performance, and is ignored when a reversed depth buffer is in use.",
+      "quote": "Note that this setting uses gl_FragDepth if available which disables the Early Fragment Test optimization and can cause a decrease in performance. It is ignored when a reversed depth buffer is in use.",
+      "loc": {
+        "heading": ".Options",
+        "lines": [
+          1380,
+          1383
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "reversedDepthBuffer (default false) requires the EXT_clip_control extension and is described as faster and more accurate than a logarithmic depth buffer.",
+      "quote": "Whether to use a reverse depth buffer. Requires the EXT_clip_control extension. This is a more faster and accurate version than logarithmic depth buffer.",
+      "loc": {
+        "heading": ".Options",
+        "lines": [
+          1392,
+          1395
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "capabilities.reversedDepthBuffer is true only when requested in the constructor and the context supports EXT_clip_control.",
+      "quote": "true if reversedDepthBuffer was set to true in the constructor and the rendering context supports EXT_clip_control.",
+      "loc": {
+        "heading": ".Capabilities",
+        "lines": [
+          1112,
+          1113
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "capabilities.logarithmicDepthBuffer is true only when requested in the constructor and no reversed depth buffer is in use.",
+      "quote": "true if logarithmicDepthBuffer was set to true in the constructor and no reversed depth buffer is in use.",
+      "loc": {
+        "heading": ".Capabilities",
+        "lines": [
+          1012,
+          1013
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "Timer is an alternative to Clock with a different API, meant to avoid Clock's conceptual flaws.",
+      "quote": "This class is an alternative to Clock with a different API design and behavior. The goal is to avoid the conceptual flaws that became apparent in Clock over time.",
+      "loc": {
+        "heading": "Timer",
+        "lines": [
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "Timer.update() updates internal state so getDelta() and getElapsed() return the same values when called several times within one simulation step.",
+      "quote": "Timer has an update() method that updates its internal state. That makes it possible to call getDelta() and getElapsed() multiple times per simulation step without getting different values.",
+      "loc": {
+        "heading": "Timer",
+        "lines": [
+          12,
+          13
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "connect(document) is optional; it enables the Page Visibility API to avoid large deltas when the app is inactive. disconnect() disables it.",
+      "quote": "Calling this method is not mandatory to use the timer but enables the usage of the Page Visibility API to avoid large time delta values.",
+      "loc": {
+        "heading": ".connect( document : Document )",
+        "lines": [
+          33,
+          35
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "update() should be called once per simulation step, before querying the timer.",
+      "quote": "This method should be called once per simulation step and before you perform queries against the timer (e.g. via getDelta()).",
+      "loc": {
+        "heading": ".update( timestamp : number ) : Timer",
+        "lines": [
+          93,
+          95
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "update(timestamp) takes milliseconds, e.g. the requestAnimationFrame callback argument; without it, performance.now is used.",
+      "quote": "The current time in milliseconds. Can be obtained from the requestAnimationFrame callback argument. If not provided, the current time will be determined with performance.now.",
+      "loc": {
+        "heading": ".update( timestamp : number ) : Timer",
+        "lines": [
+          100,
+          102
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "getDelta() returns the delta in seconds and getElapsed() the elapsed time in seconds.",
+      "quote": "Returns the time delta in seconds. … Returns the elapsed time in seconds.",
+      "loc": {
+        "heading": ".getDelta() : number",
+        "lines": [
+          55,
+          61
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "setTimescale() sets a factor that scales the delta computed in update().",
+      "quote": "Sets the given timescale which scale the time delta computation in update().",
+      "loc": {
+        "heading": ".setTimescale( timescale : number ) : Timer",
+        "lines": [
+          79,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "OrthographicCamera constructor takes left, right, top, bottom, near, far.",
+      "quote": "new OrthographicCamera( left : number, right : number, top : number, bottom : number, near : number, far : number )",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          24,
+          24
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "OrthographicCamera defaults: left -1, right 1.",
+      "quote": "The left plane of the camera's frustum. Default is -1. … The right plane of the camera's frustum. Default is 1.",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          31,
+          42
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "OrthographicCamera defaults: top 1, bottom -1.",
+      "quote": "The top plane of the camera's frustum. Default is 1. … The bottom plane of the camera's frustum. Default is -1.",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          49,
+          60
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "OrthographicCamera defaults: near 0.1, far 2000.",
+      "quote": "The camera's near plane. Default is 0.1. … The camera's far plane. Default is 2000.",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          67,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "OrthographicCamera.near is first described with a valid range greater than 0 and less than far.",
+      "quote": "The camera's near plane. The valid range is greater than 0 and less than the current value of OrthographicCamera#far.",
+      "loc": {
+        "heading": ".near : number",
+        "lines": [
+          111,
+          112
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "The same near property then says 0 is valid for an orthographic camera, unlike a perspective camera.",
+      "quote": "Note that, unlike for the PerspectiveCamera, 0 is a valid value for an orthographic camera's near plane.",
+      "loc": {
+        "heading": ".near : number",
+        "lines": [
+          114,
+          115
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "updateProjectionMatrix() updates the projection matrix and must be called after any change of camera properties.",
+      "quote": "Updates the camera's projection matrix. Must be called after any change of camera properties.",
+      "loc": {
+        "heading": ".updateProjectionMatrix()",
+        "lines": [
+          203,
+          204
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S6",
+      "summary": "updateMatrix() composes the local matrix from position, quaternion and scale (then applies the pivot offset if set) and flags matrixWorldNeedsUpdate.",
+      "quote": "this.matrix.compose( this.position, this.quaternion, this.scale ); … this.matrixWorldNeedsUpdate = true;",
+      "loc": {
+        "heading": "updateMatrix() {",
+        "lines": [
+          1160,
+          1175
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S6",
+      "summary": "updateMatrixWorld(force) first calls updateMatrix() when matrixAutoUpdate is true.",
+      "quote": "updateMatrixWorld( force ) { if ( this.matrixAutoUpdate ) this.updateMatrix();",
+      "loc": {
+        "heading": "updateMatrixWorld( force ) {",
+        "lines": [
+          1190,
+          1192
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S6",
+      "summary": "If matrixWorldNeedsUpdate or force is true and matrixWorldAutoUpdate is true, matrixWorld is a copy of matrix for a root object, otherwise parent.matrixWorld multiplied by matrix.",
+      "quote": "if ( this.matrixWorldNeedsUpdate || force ) { if ( this.matrixWorldAutoUpdate === true ) { if ( this.parent === null ) { this.matrixWorld.copy( this.matrix ); } else { this.matrixWorld.multiplyMatrices( this.parent.matrixWorld, this.matrix );",
+      "loc": {
+        "heading": "updateMatrixWorld( force ) {",
+        "lines": [
+          1194,
+          1204
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S6",
+      "summary": "After recomputing, updateMatrixWorld clears matrixWorldNeedsUpdate, sets force to true, and recurses into every child with that force; it never updates ancestors.",
+      "quote": "this.matrixWorldNeedsUpdate = false; force = true; … const children = this.children; for ( let i = 0, l = children.length; i < l; i ++ ) { const child = children[ i ]; child.updateMatrixWorld( force );",
+      "loc": {
+        "heading": "updateMatrixWorld( force ) {",
+        "lines": [
+          1210,
+          1224
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "In r187 updateWorldMatrix takes a third parameter force (default false); with updateParents true it first updates the ancestor chain via parent.updateWorldMatrix(true, false).",
+      "quote": "updateWorldMatrix( updateParents, updateChildren, force = false ) { const parent = this.parent; if ( updateParents === true && parent !== null ) { parent.updateWorldMatrix( true, false );",
+      "loc": {
+        "heading": "updateWorldMatrix( updateParents, updateChildren, force = false ) {",
+        "lines": [
+          1239,
+          1245
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "updateWorldMatrix recurses into children only when updateChildren is true, passing (false, true, force).",
+      "quote": "if ( updateChildren === true ) { const children = this.children; for ( let i = 0, l = children.length; i < l; i ++ ) { const child = children[ i ]; child.updateWorldMatrix( false, true, force );",
+      "loc": {
+        "heading": "updateWorldMatrix( updateParents, updateChildren, force = false ) {",
+        "lines": [
+          1275,
+          1283
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "add() rejects adding an object to itself, then removes the object from its current parent, sets parent and pushes it to children; it does not touch the object's matrices, so its local transform is kept.",
+      "quote": "if ( object && object.isObject3D ) { object.removeFromParent(); object.parent = this; this.children.push( object );",
+      "loc": {
+        "heading": "add( object ) {",
+        "lines": [
+          778,
+          782
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "remove() sets the child's parent to null and splices it out of children, without changing its matrices.",
+      "quote": "if ( index !== - 1 ) { object.parent = null; this.children.splice( index, 1 );",
+      "loc": {
+        "heading": "remove( object ) {",
+        "lines": [
+          825,
+          828
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "removeFromParent() calls parent.remove(this) when the object has a parent.",
+      "quote": "if ( parent !== null ) { parent.remove( this ); }",
+      "loc": {
+        "heading": "removeFromParent() {",
+        "lines": [
+          853,
+          857
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "attach() keeps the world transform and does not support non-uniformly scaled nodes.",
+      "quote": "adds object as a child of this, while maintaining the object's world transform … This method does not support scene graphs having non-uniformly-scaled nodes(s)",
+      "loc": {
+        "heading": "attach( object ) {",
+        "lines": [
+          887,
+          889
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "attach() updates the new parent's world matrix with ancestors, multiplies its inverse by the old parent's world matrix, applies that to the object, reparents it, then updates the object's and descendants' world matrices.",
+      "quote": "this.updateWorldMatrix( true, false ); _m1.copy( this.matrixWorld ).invert(); if ( object.parent !== null ) { object.parent.updateWorldMatrix( true, false ); _m1.multiply( object.parent.matrixWorld ); } object.applyMatrix4( _m1 ); object.removeFromParent(); object.parent = this; this.children.push( object ); object.updateWorldMatrix( false, true );",
+      "loc": {
+        "heading": "attach( object ) {",
+        "lines": [
+          891,
+          909
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "lookAt() updates the object's world matrix with ancestors first; cameras and lights use the reversed lookAt orientation from other objects.",
+      "quote": "this.updateWorldMatrix( true, false ); _position.setFromMatrixPosition( this.matrixWorld ); if ( this.isCamera || this.isLight ) { _m1.lookAt( _position, _target, this.up ); } else { _m1.lookAt( _target, _position, this.up ); }",
+      "loc": {
+        "heading": "lookAt( x, y, z ) {",
+        "lines": [
+          721,
+          733
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "Object3D.DEFAULT_UP is (0, 1, 0) and DEFAULT_MATRIX_AUTO_UPDATE is true.",
+      "quote": "Object3D.DEFAULT_UP = /*@__PURE__*/ new Vector3( 0, 1, 0 ); … Object3D.DEFAULT_MATRIX_AUTO_UPDATE = true;",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher {",
+        "lines": [
+          1701,
+          1711
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S6",
+      "summary": "Object3D.DEFAULT_MATRIX_WORLD_AUTO_UPDATE is true.",
+      "quote": "Object3D.DEFAULT_MATRIX_WORLD_AUTO_UPDATE = true;",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher {",
+        "lines": [
+          1721,
+          1721
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "matrixWorldAutoUpdate is initialised from DEFAULT_MATRIX_WORLD_AUTO_UPDATE and is checked by the renderer.",
+      "quote": "this.matrixWorldAutoUpdate = Object3D.DEFAULT_MATRIX_WORLD_AUTO_UPDATE; // checked by the renderer",
+      "loc": {
+        "heading": "constructor() {",
+        "lines": [
+          269,
+          269
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "An object is visible only if it shares at least one layer with the camera in use; layers can also filter Raycaster intersection tests.",
+      "quote": "The layer membership of the 3D object. The 3D object is only visible if it has at least one layer in common with the camera in use. This property can also be used to filter out unwanted objects in ray-intersection tests when using {@link Raycaster}.",
+      "loc": {
+        "heading": "constructor() {",
+        "lines": [
+          281,
+          283
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "render() calls scene.updateMatrixWorld() when scene.matrixWorldAutoUpdate is true, and camera.updateMatrixWorld() only when the camera has no parent and its matrixWorldAutoUpdate is true.",
+      "quote": "if ( scene.matrixWorldAutoUpdate === true ) scene.updateMatrixWorld(); … if ( camera.parent === null && camera.matrixWorldAutoUpdate === true ) camera.updateMatrixWorld();",
+      "loc": {
+        "heading": "this.render = function ( scene, camera ) {",
+        "lines": [
+          1669,
+          1675
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "When projecting objects, the renderer skips invisible objects and decides visibility with object.layers.test(camera.layers).",
+      "quote": "if ( object.visible === false ) return; const visible = object.layers.test( camera.layers );",
+      "loc": {
+        "heading": "function projectObject( object, camera, groupOrder, sortObjects ) {",
+        "lines": [
+          1879,
+          1881
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "setAnimationLoop stores the callback, also registers it with the XR manager, and starts the internal animation loop (or stops it for null).",
+      "quote": "this.setAnimationLoop = function ( callback ) { onAnimationFrameCallback = callback; xr.setAnimationLoop( callback ); ( callback === null ) ? animation.stop() : animation.start();",
+      "loc": {
+        "heading": "// Animation Loop",
+        "lines": [
+          1617,
+          1622
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "The renderer stops its own animation loop when an XR session starts and restarts it when the session ends.",
+      "quote": "function onXRSessionStart() { animation.stop(); } function onXRSessionEnd() { animation.start(); }",
+      "loc": {
+        "heading": "// Animation Loop",
+        "lines": [
+          1593,
+          1603
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S7",
+      "summary": "setSize warns and returns without resizing while an XR device is presenting.",
+      "quote": "if ( xr.isPresenting ) { … change size while VR device is presenting.' ); return;",
+      "loc": {
+        "heading": "this.setSize = function ( width, height, updateStyle = true ) {",
+        "lines": [
+          679,
+          682
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S7",
+      "summary": "setSize sets canvas.width/height to floor(size times pixel ratio), sets CSS width/height in px only when updateStyle is true, then sets the viewport to (0, 0, width, height).",
+      "quote": "canvas.width = Math.floor( width * _pixelRatio ); canvas.height = Math.floor( height * _pixelRatio ); if ( updateStyle === true ) { canvas.style.width = width + 'px'; canvas.style.height = height + 'px'; }",
+      "loc": {
+        "heading": "this.setSize = function ( width, height, updateStyle = true ) {",
+        "lines": [
+          689,
+          697
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S7",
+      "summary": "setSize ends by setting the viewport to (0, 0, width, height) in logical pixels.",
+      "quote": "this.setViewport( 0, 0, width, height );",
+      "loc": {
+        "heading": "this.setSize = function ( width, height, updateStyle = true ) {",
+        "lines": [
+          705,
+          705
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S7",
+      "summary": "setPixelRatio ignores undefined, stores the value and calls setSize with the current size and updateStyle false. The initial pixel ratio is 1.",
+      "quote": "if ( value === undefined ) return; _pixelRatio = value; this.setSize( _width, _height, false );",
+      "loc": {
+        "heading": "this.setPixelRatio = function ( value ) {",
+        "lines": [
+          648,
+          652
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "The internal pixel ratio starts at 1.",
+      "quote": "let _pixelRatio = 1;",
+      "loc": {
+        "heading": "constructor( parameters = {} ) {",
+        "lines": [
+          338,
+          338
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S7",
+      "summary": "The reversed depth buffer is switched on only when capabilities report support and the reversedDepthBuffer option is true.",
+      "quote": "if ( capabilities.reversedDepthBuffer && reversedDepthBuffer ) { state.buffers.depth.setReversed( true );",
+      "loc": {
+        "heading": "constructor( parameters = {} ) {",
+        "lines": [
+          459,
+          461
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S7",
+      "summary": "When the depth buffer is reversed and the camera is not yet in reversed-depth mode, the renderer marks the camera reversed and calls camera.updateProjectionMatrix() itself.",
+      "quote": "const reversedDepthBuffer = state.buffers.depth.getReversed(); if ( reversedDepthBuffer && camera.reversedDepth !== true ) { camera._reversedDepth = true; camera.updateProjectionMatrix();",
+      "loc": {
+        "heading": "function setProgram( camera, scene, geometry, material, object ) {",
+        "lines": [
+          2612,
+          2617
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S7",
+      "summary": "With a logarithmic depth buffer the renderer sets the logDepthBufFC uniform from camera.far.",
+      "quote": "if ( capabilities.logarithmicDepthBuffer ) { p_uniforms.setValue( _gl, 'logDepthBufFC', 2.0 / ( Math.log( camera.far + 1.0 ) / Math.LN2 ) );",
+      "loc": {
+        "heading": "function setProgram( camera, scene, geometry, material, object ) {",
+        "lines": [
+          2633,
+          2636
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S7",
+      "summary": "reversedDepthBuffer is a constructor parameter defaulting to false.",
+      "quote": "reversedDepthBuffer = false,",
+      "loc": {
+        "heading": "constructor( parameters = {} ) {",
+        "lines": [
+          88,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S8",
+      "summary": "Layers assigns an object to one or more of 32 layers numbered 0 to 31, stored as a bit mask; all objects are in layer 0 by default.",
+      "quote": "A layers object assigns an 3D object to 1 or more of 32 layers numbered 0 to 31 - internally the layers are stored as a bit mask], and by default all 3D objects are a member of layer 0.",
+      "loc": {
+        "heading": "Layers",
+        "lines": [
+          9,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S8",
+      "summary": "An object must share a layer with a camera to be visible when that camera's view is rendered.",
+      "quote": "This can be used to control visibility - an object must share a layer with a camera to be visible when that camera's view is rendered.",
+      "loc": {
+        "heading": "Layers",
+        "lines": [
+          13,
+          15
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S8",
+      "summary": "enable(layer) adds membership of one layer; disable(layer) removes it.",
+      "quote": "Removes membership of the given layer. … Adds membership of the given layer.",
+      "loc": {
+        "heading": ".disable( layer : number )",
+        "lines": [
+          38,
+          53
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S8",
+      "summary": "set(layer) makes the object a member of that layer only, removing all other memberships.",
+      "quote": "Sets membership to the given layer, and remove membership all other layers.",
+      "loc": {
+        "heading": ".set( layer : number )",
+        "lines": [
+          81,
+          81
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S8",
+      "summary": "test(layers) returns true if the two Layers objects share at least one layer.",
+      "quote": "Returns true if this and the given layers object have at least one layer in common.",
+      "loc": {
+        "heading": ".test( layers : Layers ) : boolean",
+        "lines": [
+          92,
+          93
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S8",
+      "summary": "enableAll() adds membership to all layers.",
+      "quote": "Adds membership to all layers.",
+      "loc": {
+        "heading": ".enableAll()",
+        "lines": [
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S8",
+      "summary": "toggle(layer) flips membership of one layer.",
+      "quote": "Toggles the membership of the given layer.",
+      "loc": {
+        "heading": ".toggle( layer : number )",
+        "lines": [
+          106,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S9",
+      "summary": "Clock is marked deprecated since r183.",
+      "quote": "Deprecated: since r183.",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          27,
+          27
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S9",
+      "summary": "Clock(autoStart) defaults autoStart to true: the clock starts on the first getDelta() call.",
+      "quote": "Whether to automatically start the clock when getDelta() is called for the first time. Default is true.",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          20,
+          23
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S9",
+      "summary": "Clock.getDelta() returns the delta in seconds; getElapsedTime() returns elapsed seconds.",
+      "quote": "Returns the delta time in seconds. … Returns the elapsed time in seconds.",
+      "loc": {
+        "heading": ".getDelta() : number",
+        "lines": [
+          67,
+          73
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "logarithmicDepthBuffer support and conditions",
+      "facts": [
+        "F11",
+        "F19",
+        "F22"
+      ],
+      "note": "The manual says only certain GPUs support it (as of September 2018); the r187 docs instead say it uses gl_FragDepth if available, costs performance, and is ignored when a reversed depth buffer is in use, a condition the manual drops."
+    },
+    {
+      "id": "X2",
+      "topic": "does child.updateMatrixWorld() pick up a parent's change?",
+      "facts": [
+        "F5",
+        "F40",
+        "F41"
+      ],
+      "note": "The manual says calling updateMatrixWorld() on the child updates it when the parent changed; the r187 source shows updateMatrixWorld only recurses downward using the parent's current matrixWorld, while updateWorldMatrix(true, ...) is what updates ancestors."
+    },
+    {
+      "id": "X3",
+      "topic": "is near = 0 valid for OrthographicCamera?",
+      "facts": [
+        "F34",
+        "F35"
+      ],
+      "note": "The same docs property states a valid range greater than 0 and then says 0 is valid for an orthographic camera."
+    }
+  ]
+}

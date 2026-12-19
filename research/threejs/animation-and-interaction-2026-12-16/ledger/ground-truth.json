@@ -1,0 +1,1189 @@
+{
+  "profile": "ground-truth",
+  "question": "The exact Three.js r187 (npm three 0.187.0) API contract for animation and interaction: AnimationAction, AnimationClip, KeyframeTrack signatures and defaults; AnimationMixer events and payloads; crossFade/fade/warp/syncWith/setEffectiveWeight; PropertyBinding track-name syntax; SkinnedMesh and Skeleton; Raycaster defaults, setFromCamera, intersectObject(s), sorting and filtering; OrbitControls damping defaults and the update() rule.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/docs/pages/AnimationAction.html",
+      "cache": "cache/4ebff9bb7290.txt",
+      "fetched": "2026-12-16T09:27:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs, threejs.org/docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/docs/pages/AnimationClip.html",
+      "cache": "cache/9484c39fae4d.txt",
+      "fetched": "2026-12-16T09:27:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs, threejs.org/docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://threejs.org/docs/pages/KeyframeTrack.html",
+      "cache": "cache/b7cdd27f0d26.txt",
+      "fetched": "2026-12-16T09:27:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs, threejs.org/docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://threejs.org/docs/pages/SkinnedMesh.html",
+      "cache": "cache/4645342c68ba.txt",
+      "fetched": "2026-12-16T09:27:07Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs, threejs.org/docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://threejs.org/docs/pages/OrbitControls.html",
+      "cache": "cache/b8c1d4cd6f9b.txt",
+      "fetched": "2026-12-16T09:27:07Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs, threejs.org/docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/core/Raycaster.js",
+      "cache": "cache/fc50d7c54e46.txt",
+      "fetched": "2026-12-16T09:27:07Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (mrdoob/three.js repository at tag r187)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/animation/AnimationAction.js",
+      "cache": "cache/7cc2c3c19cdd.txt",
+      "fetched": "2026-12-16T09:25:19Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (mrdoob/three.js repository at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/animation/PropertyBinding.js",
+      "cache": "cache/3e638f41f64b.txt",
+      "fetched": "2026-12-16T09:25:19Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (mrdoob/three.js repository at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S9",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/animation/AnimationMixer.js",
+      "cache": "cache/6917bea530f1.txt",
+      "fetched": "2026-12-16T09:25:20Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (mrdoob/three.js repository at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S10",
+      "url": "https://threejs.org/docs/pages/Skeleton.html",
+      "cache": "cache/1c4ad16aa1af.txt",
+      "fetched": "2026-12-16T09:25:20Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs, threejs.org/docs)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The AnimationAction constructor takes a mixer, a clip, a localRoot and a blend mode (Normal or Additive); the docs list no default for blendMode.",
+      "quote": "new AnimationAction( mixer : AnimationMixer, clip : AnimationClip, localRoot : Object3D, blendMode : NormalAnimationBlendMode | AdditiveAnimationBlendMode )",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "clampWhenFinished true pauses on the last frame; false disables the action when its last loop finishes; it only applies when the last loop really finishes, not on interruption. Default false.",
+      "quote": "If set to true the animation will automatically be paused on its last frame. If set to false, AnimationAction#enabled will automatically be switched to false when the last loop of the action has finished, so that this action has no further impact. Note: This member has no impact if the action is interrupted (it has only an effect if its last loop has really finished). Default is false.",
+      "loc": {
+        "heading": ".clampWhenFinished : boolean",
+        "lines": [
+          57,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "enabled false removes the action's impact without resetting it; re-enabling resumes from the current time. Default true.",
+      "quote": "If set to false, the action is disabled so it has no impact. When the action is re-enabled, the animation continues from its current time (setting enabled to false doesn't reset the action). Default is true.",
+      "loc": {
+        "heading": ".enabled : boolean",
+        "lines": [
+          70,
+          75
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "loop is set via setLoop and defaults to LoopRepeat.",
+      "quote": "The loop mode, set via AnimationAction#setLoop. Default is LoopRepeat.",
+      "loc": {
+        "heading": ".loop : LoopRepeat | LoopOnce | LoopPingPong",
+        "lines": [
+          79,
+          81
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "repetitions has no effect under LoopOnce and defaults to Infinity.",
+      "quote": "Setting this number has no effect if AnimationAction#loop is set to THREE:LoopOnce. Default is Infinity.",
+      "loc": {
+        "heading": ".repetitions : number",
+        "lines": [
+          94,
+          97
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "timeScale 0 pauses, negative plays backwards; default 1.",
+      "quote": "A value of 0 causes the animation to pause. Negative values cause the animation to play backwards. Default is 1.",
+      "loc": {
+        "heading": ".timeScale : number",
+        "lines": [
+          110,
+          113
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "weight is the influence in [0, 1], used to blend actions; default 1.",
+      "quote": "The degree of influence of this action (in the interval [0, 1]). Values between 0 (no impact) and 1 (full impact) can be used to blend between several actions. Default is 1.",
+      "loc": {
+        "heading": ".weight : number",
+        "lines": [
+          117,
+          121
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "zeroSlopeAtEnd and zeroSlopeAtStart both default to true and enable smooth interpolation without separate start/loop/end clips.",
+      "quote": "Enables smooth interpolation without separate clips for start, loop and end. Default is true.",
+      "loc": {
+        "heading": ".zeroSlopeAtEnd : boolean",
+        "lines": [
+          125,
+          127
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "crossFadeFrom(fadeOutAction, duration, warp) fades this action in and the given one out over the interval; warp defaults to false; returns this.",
+      "quote": ".crossFadeFrom( fadeOutAction : AnimationAction, duration : number, warp : boolean ) : AnimationAction Causes this action to fade in and the given action to fade out, within the passed time interval.",
+      "loc": {
+        "heading": ".crossFadeFrom( fadeOutAction : AnimationAction, duration : number, warp : boolean ) : AnimationAction",
+        "lines": [
+          137,
+          140
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "crossFadeTo(fadeInAction, duration, warp) fades this action out and the given one in.",
+      "quote": "Causes this action to fade out and the given action to fade in, within the passed time interval.",
+      "loc": {
+        "heading": ".crossFadeTo( fadeInAction : AnimationAction, duration : number, warp : boolean ) : AnimationAction",
+        "lines": [
+          169,
+          170
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "fadeIn ramps weight 0 to 1 over the duration; fadeOut ramps 1 to 0.",
+      "quote": "Fades the animation in by increasing its weight gradually from 0 to 1, within the passed time interval.",
+      "loc": {
+        "heading": ".fadeIn( duration : number ) : AnimationAction",
+        "lines": [
+          199,
+          200
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "setEffectiveWeight sets the weight; a disabled action has an effective weight of zero.",
+      "quote": "An action has no effect and thus an effective weight of zero when the action is disabled.",
+      "loc": {
+        "heading": ".setEffectiveWeight( weight : number ) : AnimationAction",
+        "lines": [
+          325,
+          326
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "warp changes timeScale gradually from startTimeScale to endTimeScale over the duration; halt decelerates to 0.",
+      "quote": "Changes the playback speed, within the passed time interval, by modifying AnimationAction#timeScale gradually from startTimeScale to endTimeScale.",
+      "loc": {
+        "heading": ".warp( startTimeScale : number, endTimeScale : number, duration : number ) : AnimationAction",
+        "lines": [
+          403,
+          405
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "AnimationClip constructor signature: name, duration, tracks, blendMode.",
+      "quote": "new AnimationClip( name : string, duration : number, tracks : Array.<KeyframeTrack>, blendMode : NormalAnimationBlendMode | AdditiveAnimationBlendMode )",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          13,
+          13
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "name defaults to the empty string.",
+      "quote": "The clip's name. Default is ''.",
+      "loc": {
+        "heading": "name",
+        "lines": [
+          24,
+          26
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "duration defaults to -1; a negative duration is computed from the keyframes.",
+      "quote": "The clip's duration in seconds. If a negative value is passed, the duration will be calculated from the passed keyframes. Default is -1.",
+      "loc": {
+        "heading": "duration",
+        "lines": [
+          33,
+          36
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The clip blendMode defaults to NormalAnimationBlendMode.",
+      "quote": "Default is NormalAnimationBlendMode.",
+      "loc": {
+        "heading": "blendMode",
+        "lines": [
+          53,
+          53
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "Clips are usually created by loaders rather than by the constructor.",
+      "quote": "In most cases though, animation clips will automatically be created by loaders when importing animated 3D assets.",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          18,
+          19
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "resetDuration sets the duration to that of the longest track; trim cuts tracks to the clip duration.",
+      "quote": "Sets the duration of this clip to the duration of its longest keyframe track.",
+      "loc": {
+        "heading": ".resetDuration() : AnimationClip",
+        "lines": [
+          102,
+          102
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "KeyframeTrack constructor: name, times, values, interpolation (Linear, Discrete, Smooth or Bezier).",
+      "quote": "new KeyframeTrack( name : string, times : Array.<number>, values : Array.<(number|string|boolean)>, interpolation : InterpolateLinear | InterpolateDiscrete | InterpolateSmooth | InterpolateBezier )",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          15,
+          15
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "The default interpolation of a keyframe track is InterpolateLinear.",
+      "quote": "The default interpolation type of this keyframe track. Default is InterpolateLinear.",
+      "loc": {
+        "heading": ".DefaultInterpolation : InterpolateLinear | InterpolateDiscrete | InterpolateSmooth | InterpolateBezier",
+        "lines": [
+          51,
+          53
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "Time and value buffers default to Float32Array.",
+      "quote": "The time buffer type of this keyframe track. Default is Float32Array.constructor.",
+      "loc": {
+        "heading": ".TimeBufferType : TypedArray | Array",
+        "lines": [
+          57,
+          59
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "The track name addresses the animated property (morph targets, bones, others) using the PropertyBinding.parseTrackName syntax.",
+      "quote": "The track's name can refer to morph targets or bones or possibly other values within an animated object. See PropertyBinding#parseTrackName for the forms of strings that can be parsed for property binding.",
+      "loc": {
+        "heading": ".name : string",
+        "lines": [
+          75,
+          77
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "A Bezier interpolant needs inTangents/outTangents set in the track settings before the interpolant is created.",
+      "quote": "The Bezier interpolant requires tangent data to be set via the settings property on the track before creating the interpolant.",
+      "loc": {
+        "heading": ".InterpolantFactoryMethodBezier( result : TypedArray ) : BezierInterpolant",
+        "lines": [
+          93,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "trim removes keys outside the range but does not shift keys to the start of the track time.",
+      "quote": "Note: The method does not shift around keys to the start of the track time, because for interpolated keys this will change their values",
+      "loc": {
+        "heading": ".trim( startTime : number, endTime : number ) : KeyframeTrack",
+        "lines": [
+          216,
+          217
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "A SkinnedMesh needs a valid skeleton plus skin index and weight attributes in its geometry.",
+      "quote": "Next to a valid skeleton, the skinned mesh requires skin indices and weights as buffer attributes in its geometry.",
+      "loc": {
+        "heading": "SkinnedMesh",
+        "lines": [
+          14,
+          15
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "bindMode: Attached shares the skeleton's world space; Detached does not and helps when sharing a skeleton across meshes. Default AttachedBindMode.",
+      "quote": "AttachedBindMode means the skinned mesh shares the same world space as the skeleton. This is not true when using DetachedBindMode which is useful when sharing a skeleton across multiple skinned meshes. Default is AttachedBindMode.",
+      "loc": {
+        "heading": ".bindMode : AttachedBindMode | DetachedBindMode",
+        "lines": [
+          53,
+          57
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "bindMatrix is the base matrix for the bound bone transforms; bindMatrixInverse resets them.",
+      "quote": "The base matrix that is used for the bound bone transforms.",
+      "loc": {
+        "heading": ".bindMatrix : Matrix4",
+        "lines": [
+          45,
+          45
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "bind(skeleton, bindMatrix) binds the skeleton; without a bindMatrix, the mesh world matrix is used.",
+      "quote": "Binds the given skeleton to the skinned mesh. … The bind matrix. If no bind matrix is provided, the skinned mesh's world matrix will be used instead.",
+      "loc": {
+        "heading": ".bind( skeleton : Skeleton, bindMatrix : Matrix4 )",
+        "lines": [
+          103,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "The bounding sphere is computed once when needed (e.g. ray casting); for animated skinned meshes it should be recomputed per frame.",
+      "quote": "The bounding sphere is automatically computed by the engine once when it is needed, e.g., for ray casting and view frustum culling. If the skinned mesh is animated, the bounding sphere should be recomputed per frame in order to reflect the current animation state.",
+      "loc": {
+        "heading": ".computeBoundingSphere()",
+        "lines": [
+          130,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "The bounding box is never computed automatically; the app must call computeBoundingBox.",
+      "quote": "The bounding box is not automatically computed by the engine; this method must be called by your app.",
+      "loc": {
+        "heading": ".computeBoundingBox()",
+        "lines": [
+          123,
+          123
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "The code example calls controls.update() after manual camera changes and in the animate loop when enableDamping or autoRotate is true.",
+      "quote": "// controls.update() must be called after any manual changes to the camera's transform … // required if controls.enableDamping or controls.autoRotate are set to true",
+      "loc": {
+        "heading": "Code Example",
+        "lines": [
+          25,
+          29
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "OrbitControls is an addon imported from three/addons/controls/OrbitControls.js.",
+      "quote": "import { OrbitControls } from 'three/addons/controls/OrbitControls.js';",
+      "loc": {
+        "heading": "Import",
+        "lines": [
+          38,
+          38
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "Constructor takes the object to control and a DOM element (default null).",
+      "quote": "new OrbitControls( object : Object3D, domElement : HTMLElement )",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          42,
+          42
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "autoRotate defaults to false; when on, update() must be called in the loop, and a deltaTime in seconds makes speed frame-rate independent.",
+      "quote": "Note that if this is enabled, you must call update() in your animation loop. If you want the auto-rotate speed to be independent of the frame rate (the refresh rate of the display), you must pass the time deltaTime, in seconds, to update(). Default is false.",
+      "loc": {
+        "heading": ".autoRotate : boolean",
+        "lines": [
+          68,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "autoRotateSpeed defaults to 2, about 30 seconds per orbit at 60fps.",
+      "quote": "The default equates to 30 seconds per orbit at 60fps. Note that if autoRotate is enabled, you must call update() in your animation loop. Default is 2.",
+      "loc": {
+        "heading": ".autoRotateSpeed : number",
+        "lines": [
+          76,
+          81
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "dampingFactor defaults to 0.05 and needs update() in the loop.",
+      "quote": "The damping inertia used if enableDamping is set to true. Note that for this to work, you must call update() in your animation loop. Default is 0.05.",
+      "loc": {
+        "heading": ".dampingFactor : number",
+        "lines": [
+          97,
+          101
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "enableDamping defaults to false; when enabled, update() must run in the animation loop.",
+      "quote": "Set to true to enable damping (inertia), which can be used to give a sense of weight to the controls. Note that if this is enabled, you must call update() in your animation loop. Default is false.",
+      "loc": {
+        "heading": ".enableDamping : boolean",
+        "lines": [
+          105,
+          109
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "OrbitControls fires change, start and end events.",
+      "quote": "Fires when the camera has been transformed by the controls.",
+      "loc": {
+        "heading": ".change",
+        "lines": [
+          404,
+          404
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S6",
+      "summary": "Raycaster(origin, direction, near = 0, far = Infinity).",
+      "quote": "constructor( origin, direction, near = 0, far = Infinity ) {",
+      "loc": {
+        "heading": "Raycaster",
+        "lines": [
+          27,
+          27
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "Results are further than near (non-negative) and closer than far (not below near).",
+      "quote": "@param {number} [near=0] - All results returned are further away than near. Near can't be negative.",
+      "loc": {
+        "heading": "Raycaster",
+        "lines": [
+          24,
+          24
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "Default params: Line and Points threshold 1, empty objects for Mesh, LOD, Sprite (the comment above says threshold is in world units).",
+      "quote": "Mesh: {}, Line: { threshold: 1 }, LOD: {}, Points: { threshold: 1 }, Sprite: {}",
+      "loc": {
+        "heading": "Raycaster",
+        "lines": [
+          93,
+          97
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "raycaster.layers filters objects; the example enables only layer 1.",
+      "quote": "Allows to selectively ignore 3D objects when performing intersection tests.",
+      "loc": {
+        "heading": "Raycaster",
+        "lines": [
+          63,
+          63
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "setFromCamera takes mouse coordinates in NDC with x and y between -1 and 1, and a camera.",
+      "quote": "@param {Vector2} coords - 2D coordinates of the mouse, in normalized device coordinates (NDC). X and Y components should be between `-1` and `1`.",
+      "loc": {
+        "heading": "Raycaster",
+        "lines": [
+          119,
+          120
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "setFromCamera handles PerspectiveCamera and OrthographicCamera, sets raycaster.camera, and logs an error for other camera types.",
+      "quote": "error( 'Raycaster: Unsupported camera type: ' + camera.type );",
+      "loc": {
+        "heading": "Raycaster",
+        "lines": [
+          139,
+          139
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "Intersection fields include distance, distanceToRay (Points), point (world), face, faceIndex, object, uv, uv1, normal, instanceId, batchId.",
+      "quote": "@property {number} distance - The distance from the ray's origin to the intersection point.",
+      "loc": {
+        "heading": "Raycaster",
+        "lines": [
+          165,
+          165
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "intersectObject returns hits sorted by distance, closest first, delegating to each object raycast().",
+      "quote": "Checks all intersection between the ray and the object with or without the descendants. Intersections are returned sorted by distance, closest first.",
+      "loc": {
+        "heading": "Raycaster",
+        "lines": [
+          182,
+          183
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "Mesh back faces are not hit unless material side is DoubleSide.",
+      "quote": "Note that for meshes, faces must be pointed towards the origin of the ray in order to be detected; intersections of the ray passing through the back of a face will not be detected.",
+      "loc": {
+        "heading": "Raycaster",
+        "lines": [
+          189,
+          190
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "A hit exactly on a shared edge may be reported twice.",
+      "quote": "Note that a ray hitting a triangle mesh exactly along an edge shared by two faces may be reported by both faces, resulting in two coincident intersections (identical point and distance) in the returned array.",
+      "loc": {
+        "heading": "Raycaster",
+        "lines": [
+          194,
+          196
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "intersectObject and intersectObjects default recursive to true and take an optional target array.",
+      "quote": "intersectObjects( objects, recursive = true, intersects = [] ) {",
+      "loc": {
+        "heading": "Raycaster",
+        "lines": [
+          224,
+          224
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "An object is tested only if its layers pass the raycaster layers test; if its raycast() returns false its children are skipped.",
+      "quote": "if ( object.layers.test( raycaster.layers ) ) { const result = object.raycast( raycaster, intersects ); if ( result === false ) propagate = false;",
+      "loc": {
+        "heading": "intersect",
+        "lines": [
+          250,
+          254
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "In r187 source, the constructor default blendMode is the clip blendMode and localRoot defaults to null.",
+      "quote": "constructor( mixer, clip, localRoot = null, blendMode = clip.blendMode ) {",
+      "loc": {
+        "heading": "AnimationAction",
+        "lines": [
+          21,
+          21
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "Interpolant endings start as ZeroCurvatureEnding for both start and end.",
+      "quote": "endingStart: ZeroCurvatureEnding, endingEnd: ZeroCurvatureEnding",
+      "loc": {
+        "heading": "constructor",
+        "lines": [
+          40,
+          41
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "With LoopOnce, reaching the end pauses (clampWhenFinished) or disables the action, then the mixer dispatches finished with action and direction.",
+      "quote": "if ( this.clampWhenFinished ) this.paused = true; else this.enabled = false; this.time = time; this._mixer.dispatchEvent( { type: 'finished', action: this, direction: deltaTime < 0 ? - 1 : 1 } );",
+      "loc": {
+        "heading": "_updateTime",
+        "lines": [
+          775,
+          783
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "With repeat or ping-pong, the finished event fires when no repetitions remain.",
+      "quote": "// have to stop (switch state, clamp time, fire event)",
+      "loc": {
+        "heading": "_updateTime",
+        "lines": [
+          824,
+          824
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S7",
+      "summary": "On each wrap-around with repetitions left, the mixer dispatches loop with action and loopDelta.",
+      "quote": "type: 'loop', action: this, loopDelta: loopDelta",
+      "loc": {
+        "heading": "_updateTime",
+        "lines": [
+          860,
+          860
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S7",
+      "summary": "Under ping-pong both endings are ZeroSlopeEnding; otherwise zeroSlopeAtStart/End pick ZeroSlope vs ZeroCurvature at the ends and WrapAroundEnding in between.",
+      "quote": "settings.endingStart = this.zeroSlopeAtStart ? ZeroSlopeEnding : ZeroCurvatureEnding;",
+      "loc": {
+        "heading": "_setEndings",
+        "lines": [
+          901,
+          901
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S7",
+      "summary": "Ping-pong forces ZeroSlopeEnding on both ends.",
+      "quote": "if ( pingPong ) { settings.endingStart = ZeroSlopeEnding; settings.endingEnd = ZeroSlopeEnding;",
+      "loc": {
+        "heading": "_setEndings",
+        "lines": [
+          890,
+          893
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S7",
+      "summary": "crossFadeFrom fades the other action out and this one in; with warp it also warps both time scales by the ratio of clip durations.",
+      "quote": "fadeOutAction.fadeOut( duration ); this.fadeIn( duration ); if ( warp === true ) {",
+      "loc": {
+        "heading": "crossFadeFrom",
+        "lines": [
+          340,
+          343
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "crossFadeTo is crossFadeFrom called on the target action.",
+      "quote": "return fadeInAction.crossFadeFrom( this, duration, warp );",
+      "loc": {
+        "heading": "crossFadeTo",
+        "lines": [
+          375,
+          375
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S7",
+      "summary": "syncWith copies time and timeScale from the other action and stops warping.",
+      "quote": "this.time = action.time; this.timeScale = action.timeScale; return this.stopWarping();",
+      "loc": {
+        "heading": "syncWith",
+        "lines": [
+          450,
+          453
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S7",
+      "summary": "setEffectiveWeight sets weight, sets effective weight to 0 if disabled, and stops any fading.",
+      "quote": "this._effectiveWeight = this.enabled ? weight : 0; return this.stopFading();",
+      "loc": {
+        "heading": "setEffectiveWeight",
+        "lines": [
+          286,
+          288
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S7",
+      "summary": "setDuration sets timeScale to clip duration divided by the given duration.",
+      "quote": "this.timeScale = this._clip.duration / duration;",
+      "loc": {
+        "heading": "setDuration",
+        "lines": [
+          436,
+          436
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S8",
+      "summary": "The characters [ ] . : / are reserved in track names.",
+      "quote": "// Characters [].:/ are reserved for track binding syntax.",
+      "loc": {
+        "heading": "PropertyBinding",
+        "lines": [
+          6,
+          6
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S8",
+      "summary": "parseTrackName accepts forms like nodeName.property, nodeName.property[accessor], nodeName.material.property[accessor], uuid.objectName[objectIndex].propertyName[propertyIndex], parentName/nodeName.property and .bone[name].position.",
+      "quote": "- nodeName.property … - nodeName.property[accessor] … - nodeName.material.property[accessor] … - uuid.objectName[objectIndex].propertyName[propertyIndex] … - parentName/nodeName.property",
+      "loc": {
+        "heading": "parseTrackName",
+        "lines": [
+          199,
+          204
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S8",
+      "summary": "Only material, materials, bones and map are recognised object names after a dot.",
+      "quote": "const _supportedObjectNames = [ 'material', 'materials', 'bones', 'map' ];",
+      "loc": {
+        "heading": "PropertyBinding",
+        "lines": [
+          40,
+          40
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S8",
+      "summary": "An unparseable track name throws an Error.",
+      "quote": "throw new Error( 'THREE.PropertyBinding: Cannot parse trackName: ' + trackName );",
+      "loc": {
+        "heading": "parseTrackName",
+        "lines": [
+          219,
+          219
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S8",
+      "summary": "The node name resolves to the root when empty, \".\", or equal to the root name or uuid, then searches skeleton bones by name, then children.",
+      "quote": "if ( nodeName === undefined || nodeName === '' || nodeName === '.' || nodeName === - 1 || nodeName === root.name || nodeName === root.uuid ) {",
+      "loc": {
+        "heading": "findNode",
+        "lines": [
+          272,
+          272
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S8",
+      "summary": "For morphTargetInfluences[name], the name is mapped to an index via morphTargetDictionary.",
+      "quote": "propertyIndex = targetObject.morphTargetDictionary[ propertyIndex ];",
+      "loc": {
+        "heading": "bind",
+        "lines": [
+          686,
+          686
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S8",
+      "summary": "A missing target property logs an error rather than throwing.",
+      "quote": "error( 'PropertyBinding: Trying to update property for track: ' + nodeName +",
+      "loc": {
+        "heading": "bind",
+        "lines": [
+          637,
+          637
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S9",
+      "summary": "clipAction(clip, optionalRoot, blendMode) returns the same action for the same clip and root; clip may be a name.",
+      "quote": "If an action fitting the clip and root parameters doesn't yet exist, it will be created by this method. Calling this method several times with the same clip and root parameters always returns the same action.",
+      "loc": {
+        "heading": "Returns an instance of {@link AnimationAction} for the passed clip.",
+        "lines": [
+          552,
+          554
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S9",
+      "summary": "When blendMode is omitted, clipAction uses the clip blendMode, or NormalAnimationBlendMode if the clip is not found.",
+      "quote": "if ( blendMode === undefined ) { if ( clipObject !== null ) { blendMode = clipObject.blendMode; } else { blendMode = NormalAnimationBlendMode;",
+      "loc": {
+        "heading": "clipAction",
+        "lines": [
+          573,
+          581
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S9",
+      "summary": "A clip passed by name that the mixer does not know returns null.",
+      "quote": "// clip must be known when specified via string if ( clipObject === null ) return null;",
+      "loc": {
+        "heading": "clipAction",
+        "lines": [
+          607,
+          608
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S9",
+      "summary": "update(deltaTime) advances the mixer, usually called in the render loop with delta seconds, scaled by mixer timeScale.",
+      "quote": "This is usually done in the render loop by passing the delta time from {@link Clock} or {@link Timer}.",
+      "loc": {
+        "heading": "update",
+        "lines": [
+          674,
+          675
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S9",
+      "summary": "update scales deltaTime by the mixer timeScale.",
+      "quote": "deltaTime *= this.timeScale;",
+      "loc": {
+        "heading": "update",
+        "lines": [
+          682,
+          682
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S9",
+      "summary": "setTime zeroes the mixer and action times, then updates; the input is scaled by mixer timeScale.",
+      "quote": "The input parameter will be scaled by {@link AnimationMixer#timeScale}",
+      "loc": {
+        "heading": "Sets the global mixer to a specific time and updates the animation accordingly.",
+        "lines": [
+          720,
+          721
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S10",
+      "summary": "Skeleton(bones, boneInverses); missing inverses are computed by calculateInverses.",
+      "quote": "new Skeleton( bones : Array.<Bone>, boneInverses : Array.<Matrix4> )",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          28,
+          28
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S10",
+      "summary": "If boneInverses is not given, they are computed automatically.",
+      "quote": "If not provided, these matrices will be computed automatically via Skeleton#calculateInverses.",
+      "loc": {
+        "heading": "boneInverses",
+        "lines": [
+          43,
+          43
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S10",
+      "summary": "getBoneByName returns the first bone with that name, or undefined.",
+      "quote": "Searches through the skeleton's bone array and returns the first with a matching name.",
+      "loc": {
+        "heading": ".getBoneByName( name : string ) : Bone | undefined",
+        "lines": [
+          131,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S10",
+      "summary": "dispose frees GPU resources of the skeleton.",
+      "quote": "Frees the GPU-related resources allocated by this instance. Call this method whenever this instance is no longer used in your app.",
+      "loc": {
+        "heading": ".dispose()",
+        "lines": [
+          106,
+          107
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "AnimationAction constructor blendMode default",
+      "facts": [
+        "F1",
+        "F52"
+      ],
+      "note": "the API docs give no default for blendMode; the r187 source defaults it to clip.blendMode"
+    },
+    {
+      "id": "X2",
+      "topic": "when zeroSlopeAtStart / zeroSlopeAtEnd apply",
+      "facts": [
+        "F8",
+        "F58"
+      ],
+      "note": "the docs state default true with no condition; the source ignores both flags under LoopPingPong (always ZeroSlopeEnding)"
+    }
+  ]
+}

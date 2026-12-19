@@ -1,0 +1,782 @@
+{
+  "profile": "pitfall",
+  "question": "What goes wrong with Three.js r187 (npm three 0.187.0) rendering performance and the false beliefs behind it: removing an object from the scene does not free GPU memory; textures shared between materials and the order of disposal; forgetting needsUpdate after setMatrixAt; a stale bounding sphere culling instances away; count above the allocated max; BatchedMesh geometry/attribute mismatches and capacity errors; info counts misread with autoReset off or with several render() calls per frame; shader compile stalls on first visibility; high devicePixelRatio cost; manual pages that disagree with the r187 docs or source. Must find: each misconception stated by a source, its refutation and its harm.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/manual/pages/faq.html",
+      "cache": "cache/139d84a7fa35.txt",
+      "fetched": "2026-12-16T09:29:08Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/objects/BatchedMesh.js",
+      "cache": "cache/09359dbb9a3e.txt",
+      "fetched": "2026-12-16T09:29:08Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository source at tag r187)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://threejs.org/manual/pages/tips.html",
+      "cache": "cache/190cde455d2e.txt",
+      "fetched": "2026-12-16T09:29:09Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+      "cache": "cache/39f75100ae3a.txt",
+      "fetched": "2026-12-16T09:24:52Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://threejs.org/manual/pages/how-to-dispose-of-objects.html",
+      "cache": "cache/2e8712bbeb61.txt",
+      "fetched": "2026-12-16T09:29:26Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/objects/InstancedMesh.js",
+      "cache": "cache/5dd19d5aa4af.txt",
+      "fetched": "2026-12-16T09:29:28Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://discourse.threejs.org/t/solved-instancedmesh-dissapeared-because-of-frustum/53651",
+      "cache": "cache/b85b20bd59ae.txt",
+      "fetched": "2026-12-16T09:30:36Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread, unvetted)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The FAQ states three.js mostly does not validate inputs for performance reasons and leaves input validity to the app.",
+      "quote": "For performance reasons, three.js doesn't validate inputs in most cases. It's your app's responsibility to make sure that all inputs are valid.",
+      "loc": {
+        "heading": "Why does three.js sometimes return strange results for invalid inputs?",
+        "lines": [
+          48,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S2",
+      "summary": "In r187 the first geometry added to a BatchedMesh fixes the layout; later geometries must match its index usage and attribute itemSize/normalized; extra attributes are ignored.",
+      "quote": "The first geometry added defines the layout of the batch. All subsequent geometries must match its index usage and provide its attributes with the same itemSize and normalized values. Additional attributes are ignored.",
+      "loc": {
+        "heading": "class MultiDrawRenderList {",
+        "lines": [
+          185,
+          187
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S2",
+      "summary": "Adding a geometry whose indexed/non-indexed state differs from the batch throws an Error.",
+      "quote": "throw new Error( 'THREE.BatchedMesh: All geometries must consistently have \"index\".' );",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          440,
+          442
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S2",
+      "summary": "Adding a geometry that lacks an attribute the batch has throws an Error naming the missing attribute.",
+      "quote": "throw new Error( `THREE.BatchedMesh: Added geometry missing \"${ attributeName }\". All geometries must have consistent attributes.` );",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          448,
+          450
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S2",
+      "summary": "An attribute with a different itemSize or normalized flag than the batch's throws an Error.",
+      "quote": "throw new Error( `THREE.BatchedMesh: Added geometry attribute \"${ attributeName }\" has an inconsistent itemSize or normalized value.` );",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          456,
+          458
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S2",
+      "summary": "addGeometry throws when the reserved vertex or index range would go past maxVertexCount or maxIndexCount.",
+      "quote": "throw new Error( 'THREE.BatchedMesh: Reserved space request exceeds the maximum buffer size.' );",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          684,
+          690
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "addInstance throws once the instance list has reached maxInstanceCount and no freed instance ids remain.",
+      "quote": "const atCapacity = this._instanceInfo.length >= this.maxInstanceCount; … throw new Error( 'THREE.BatchedMesh: Maximum item count reached.' );",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          581,
+          586
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "setGeometryAt throws if the new geometry is larger than the space reserved for that geometry id, and changes every instance using that geometry.",
+      "quote": "Replaces the geometry at the given ID with the provided geometry. Throws an error if there … is not enough space reserved for geometry. Calling this will change all instances that are … rendering that geometry.",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          724,
+          726
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "addGeometry's reservedVertexCount/reservedIndexCount exist to leave room for a larger replacement geometry later; by default only the given geometry's size is reserved.",
+      "quote": "vertex buffer space to reserve for the added geometry. This is necessary if it is planned … to set a new geometry at this index at a later time that is larger than the original geometry. … Defaults to the length of the given geometry vertex buffer.",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          636,
+          638
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "BatchedMesh.setMatrixAt validates the id and sets the matrices texture's needsUpdate itself.",
+      "quote": "this.validateInstanceId( instanceId ); … matrix.toArray( matricesArray, instanceId * 16 ); matricesTexture.needsUpdate = true;",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          1095,
+          1100
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "BatchedMesh setMatrixAt does not support negatively scaled matrices.",
+      "quote": "Sets the given local transformation matrix to the defined instance. … Negatively scaled matrices are not supported.",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          1086,
+          1087
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "The BatchedMesh bounding sphere is computed once by the engine when needed and must be recomputed when instances change.",
+      "quote": "Computes the bounding sphere, updating {@link BatchedMesh#boundingSphere}. … The engine computes the bounding sphere once when it is needed. Must be … recomputed when instances change.",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          543,
+          545
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "optimize() repacks the batch to reclaim space left by deleted geometry, so deleted space is not reusable for new geometry until then.",
+      "quote": "Repacks the sub geometries in BatchedMesh to remove any unused space remaining from … previously deleted geometry, freeing up space to add new geometry.",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          892,
+          893
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "deleteGeometry removes every instance that references the deleted geometry as a side effect.",
+      "quote": "Deletes the geometry defined by the given ID from this batch. Any instances referencing … this geometry will also be removed as a side effect.",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          838,
+          839
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "setInstanceCount throws when asked to shrink below instance ids still in use.",
+      "quote": "throw new Error( `THREE.BatchedMesh: Instance ids outside the range ${ maxInstanceCount } are being used. Cannot shrink instance count.` );",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          1298,
+          1300
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "The BatchedMesh constructor's maxIndexCount defaults to twice maxVertexCount.",
+      "quote": "constructor( maxInstanceCount, maxVertexCount, maxIndexCount = maxVertexCount * 2, material ) {",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          201,
+          201
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "perObjectFrustumCulled and sortObjects both default to true on BatchedMesh; sorting orders transparent objects back to front, opaque front to back.",
+      "quote": "When set to `true`, the individual objects of a batch are sorted to improve overdraw-related artifacts. … If the material is marked as \"transparent\" objects are rendered back to front and if not then they are … rendered front to back.",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          223,
+          225
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "The tips page says the browser by default clears a WebGL canvas's drawing buffer after drawing, for performance and compatibility, so a later screenshot is black.",
+      "quote": "The issue is that for performance and compatibility reasons, by default the browser will clear a WebGL canvas's drawing buffer after you've drawn to it.",
+      "loc": {
+        "heading": "Taking A Screenshot of the Canvas",
+        "lines": [
+          56,
+          57
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S4",
+      "summary": "renderer.info is reset at each render call by default; with several render passes per frame (e.g. post-processing) the docs advise autoReset = false and calling reset() after each finished frame.",
+      "quote": "By default these data are reset at each render call but when having multiple render passes per frame (e.g. when using post processing) it can be preferred to reset with a custom pattern. First, set autoReset to false.",
+      "loc": {
+        "heading": ".info : WebGLRenderer~Info",
+        "lines": [
+          108,
+          111
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S4",
+      "summary": "With autoReset off, the app calls reset() when it has finished rendering one frame.",
+      "quote": "Call reset() whenever you have finished to render a single frame.",
+      "loc": {
+        "heading": ".info : WebGLRenderer~Info",
+        "lines": [
+          115,
+          117
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "The WebGLRenderer docs describe info.render.calls as the number of draw calls per frame.",
+      "quote": "The number of draw calls per frame.",
+      "loc": {
+        "heading": ".InfoRender",
+        "lines": [
+          1203,
+          1208
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "info.programs is an array of the WebGLPrograms used for rendering (not a number).",
+      "quote": "An array WebGLPrograms used for rendering.",
+      "loc": {
+        "heading": ".Info",
+        "lines": [
+          1150,
+          1155
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "compile() precompiles all materials' shaders before the first render; the scene's lighting and environment must already be configured.",
+      "quote": "Compiles all materials in the scene with the camera. This is useful to precompile shaders before the first rendering. … Note that the (target) scene's lighting and environment must be configured before calling this method.",
+      "loc": {
+        "heading": ".compile( scene : Object3D, camera : Camera, targetScene : Scene ) : Set.<Material>",
+        "lines": [
+          237,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "compileAsync uses KHR_parallel_shader_compile and is recommended over compile() whenever possible.",
+      "quote": "This method makes use of the KHR_parallel_shader_compile WebGL extension. Hence, it is recommended to use this version of compile() whenever possible.",
+      "loc": {
+        "heading": ".compileAsync( scene : Object3D, camera : Camera, targetScene : Scene ) : Promise (async)",
+        "lines": [
+          272,
+          273
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "compileAsync's promise resolves when the scene can render without stalling on shader compilation, naming the stall it avoids.",
+      "quote": "Returns: A Promise that resolves when the given scene can be rendered without unnecessary stalling due to shader compilation.",
+      "loc": {
+        "heading": ".compileAsync( scene : Object3D, camera : Camera, targetScene : Scene ) : Promise (async)",
+        "lines": [
+          298,
+          298
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "The drawing buffer is width and height multiplied by the pixel ratio, so the pixel count grows with the square of the ratio.",
+      "quote": "The size of the drawing buffer is computed with this formula: size.x = width * pixelRatio; size.y = height * pixelRatio;",
+      "loc": {
+        "heading": ".setDrawingBufferSize( width : number, height : number, pixelRatio : number )",
+        "lines": [
+          758,
+          762
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "debug.checkShaderErrors may be turned off in production for a performance gain, but should stay on during development.",
+      "quote": "It may be useful to disable this check in production for performance gain. It is strongly recommended to keep these checks enabled during development.",
+      "loc": {
+        "heading": ".debug : Object",
+        "lines": [
+          77,
+          79
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S5",
+      "summary": "WebGL resources (buffers, shader programs) that three.js creates for geometries and materials are not released automatically; the app must call a dispose API.",
+      "quote": "It's important to highlight that these objects are not released automatically. Instead, the application has to use a special API in order to free such resources.",
+      "loc": {
+        "heading": "How to dispose of Objects",
+        "lines": [
+          11,
+          12
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S5",
+      "summary": "Removing a mesh from the scene does not dispose its geometry or material; they may be shared with other meshes.",
+      "quote": "Does removing a mesh from the scene also dispose its geometry and material? No, you have to explicitly dispose the geometry and material via *dispose()*. Keep in mind that geometries and materials can be shared among 3D objects like meshes.",
+      "loc": {
+        "heading": "Does removing a mesh from the scene also dispose its geometry and material?",
+        "lines": [
+          62,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "Disposing a material does not dispose its textures, because one texture can be used by several materials; each texture needs its own dispose().",
+      "quote": "The disposal of a material has no effect on textures. They are handled separately since a single texture can be used by multiple materials at the same time.",
+      "loc": {
+        "heading": "Textures",
+        "lines": [
+          30,
+          32
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "A shader program is deleted only when every material that uses it has been disposed.",
+      "quote": "For performance reasons, *three.js* tries to reuse existing shader programs if possible. So a shader program is only deleted if all related materials are disposed.",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          24,
+          26
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "Using a disposed geometry, material, texture or render target makes the engine recreate it, with no error but a performance hit for that frame, especially when shaders must recompile.",
+      "quote": "So no runtime error will occur but you might notice a negative performance impact for the current frame, especially when shader programs have to be compiled.",
+      "loc": {
+        "heading": "What happens when I call `dispose()` and then use the respective object at a later point?",
+        "lines": [
+          79,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "Controls and renderers cannot be used after dispose(); new instances are needed.",
+      "quote": "Controls and renderers are an exception. Instances of these classes can not be used after `dispose()` has been called.",
+      "loc": {
+        "heading": "What happens when I call `dispose()` and then use the respective object at a later point?",
+        "lines": [
+          82,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "The manual says disposing an object still in use gives no runtime error; the worst case is a one-frame performance drop.",
+      "quote": "it does not produce a runtime error if you dispose an object that is actually still in use. The worst thing that can happen is performance drop for a single frame.",
+      "loc": {
+        "heading": "How should I manage *three.js* objects in my app? When do I know how to dispose things?",
+        "lines": [
+          88,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "renderer.info.memory may still count textures and geometries after a full cleanup; these are internal (envMap, background, environment) and reused, not leaked.",
+      "quote": "It is expected that `renderer.info.memory` will still report them even after a full scene cleanup. However, they do not leak, but they are reused on consecutive scene cleanup/repopulating cycles.",
+      "loc": {
+        "heading": "Why `renderer.info.memory` is still reporting geometries and textures after traversing the scene and disposing all reachable textures and geometries?",
+        "lines": [
+          95,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "Texture.dispose() does not close an ImageBitmap source; the app must call ImageBitmap.close() to free CPU-side resources.",
+      "quote": "If you use an `ImageBitmap` as the texture's data source, you have to call [link:https://developer.mozilla.org/en-US/docs/Web/API/ImageBitmap/close ImageBitmap.close]() at the application level to dispose of all CPU-side resources.",
+      "loc": {
+        "heading": "Textures",
+        "lines": [
+          34,
+          34
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "Disposing a texture before its image has loaded does nothing, since GPU resources are only allocated after loading.",
+      "quote": "Internal resources for a texture are only allocated if the image has fully loaded. If you dispose a texture before the image was loaded, nothing happens.",
+      "loc": {
+        "heading": "What happens when you call `dispose()` on a texture but the image is not loaded yet?",
+        "lines": [
+          74,
+          75
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "The manual points to renderer.info (textures, geometries, shader programs stored) as the way to find a memory leak.",
+      "quote": "Among other things, it tells you how many textures, geometries and shader programs are internally stored. If you notice performance problems in your application, it's a good idea to debug this property in order to easily identify a memory leak.",
+      "loc": {
+        "heading": "Does *three.js* provide information about the amount of cached objects?",
+        "lines": [
+          69,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S6",
+      "summary": "In r187 InstancedMesh.setMatrixAt only writes into instanceMatrix.array; the doc tells the caller to set instanceMatrix.needsUpdate after updating all matrices.",
+      "quote": "Sets the given local transformation matrix to the defined instance. Make sure you set the `needsUpdate` flag of … {@link InstancedMesh#instanceMatrix} to `true` after updating all the matrices.",
+      "loc": {
+        "heading": "class InstancedMesh extends Mesh {",
+        "lines": [
+          336,
+          337
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S6",
+      "summary": "The r187 setMatrixAt body copies the matrix into the array and sets no update flag.",
+      "quote": "setMatrixAt( index, matrix ) { matrix.toArray( this.instanceMatrix.array, index * 16 ); return this;",
+      "loc": {
+        "heading": "class InstancedMesh extends Mesh {",
+        "lines": [
+          343,
+          346
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "instanceMatrix is allocated once in the constructor with room for count instances (count * 16 floats).",
+      "quote": "this.instanceMatrix = new InstancedBufferAttribute( new Float32Array( count * 16 ), 16 );",
+      "loc": {
+        "heading": "class InstancedMesh extends Mesh {",
+        "lines": [
+          61,
+          61
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "count is a plain property documented only as the number of instances, set from the constructor argument; the source states no upper bound check.",
+      "quote": "The number of instances. … this.count = count;",
+      "loc": {
+        "heading": "class InstancedMesh extends Mesh {",
+        "lines": [
+          84,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "The engine computes the InstancedMesh bounding sphere automatically when needed (raycasting, frustum culling); after setMatrixAt it may need recomputing.",
+      "quote": "The engine automatically computes the bounding sphere when it is needed, e.g., for ray casting or view frustum culling. … You may need to recompute the bounding sphere if an instance is transformed via {@link InstancedMesh#setMatrixAt}.",
+      "loc": {
+        "heading": "class InstancedMesh extends Mesh {",
+        "lines": [
+          152,
+          153
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "computeBoundingSphere unions only the first this.count instance spheres, using the current matrices.",
+      "quote": "for ( let i = 0; i < count; i ++ ) { this.getMatrixAt( i, _instanceLocalMatrix ); _sphere.copy( geometry.boundingSphere ).applyMatrix4( _instanceLocalMatrix ); this.boundingSphere.union( _sphere );",
+      "loc": {
+        "heading": "class InstancedMesh extends Mesh {",
+        "lines": [
+          174,
+          180
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "The InstancedMesh bounding box is never computed by the engine; the app must call computeBoundingBox, and may need to again after setMatrixAt.",
+      "quote": "The bounding box is not automatically computed by the engine; this method must be called by your app. … You may need to recompute the bounding box if an instance is transformed via {@link InstancedMesh#setMatrixAt}.",
+      "loc": {
+        "heading": "class InstancedMesh extends Mesh {",
+        "lines": [
+          116,
+          117
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "setColorAt creates instanceColor lazily on first call, sized from instanceMatrix.count and filled with 1 (white); its needsUpdate must also be set by the caller.",
+      "quote": "if ( this.instanceColor === null ) { this.instanceColor = new InstancedBufferAttribute( new Float32Array( this.instanceMatrix.count * 3 ).fill( 1 ), 3 );",
+      "loc": {
+        "heading": "class InstancedMesh extends Mesh {",
+        "lines": [
+          324,
+          326
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S7",
+      "summary": "A forum user (react-three-fiber, July 2023) saw all instances vanish past a camera position while a normal mesh did not, and asked whether it was a bug.",
+      "quote": "Everything ok until camera go to -100 and 300 in worldspace and all instanced disappeared",
+      "loc": {
+        "heading": "[Solved] InstancedMesh dissapeared because of frustum",
+        "lines": [
+          40,
+          40
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S7",
+      "summary": "The user suspected a bug or wrong camera settings, since a non-instanced mesh did not disappear.",
+      "quote": "when I try with normal, non-instanced mesh and it’s not disappeared no matter how far camera goes. I wonder there is a bug or because I missing something?",
+      "loc": {
+        "heading": "[Solved] InstancedMesh dissapeared because of frustum",
+        "lines": [
+          30,
+          32
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S7",
+      "summary": "A reply diagnosed frustum culling and suggested setting frustumCulled to false on the instanced mesh.",
+      "quote": "It’s being frustum culled probably? Try setting frustumCulled prop on instanced mesh element to false",
+      "loc": {
+        "heading": "[Solved] InstancedMesh dissapeared because of frustum",
+        "lines": [
+          56,
+          56
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "The user confirmed it was frustum culling and noted that turning culling off costs performance, so updating the instanced mesh's bounds is the better fix (the post writes 'true' where it means false).",
+      "quote": "That’s frustumCulled problems, silly me. But instead setting frustumCulled to true can be performance impact. We just need to update bounding of instanced.",
+      "loc": {
+        "heading": "[Solved] InstancedMesh dissapeared because of frustum",
+        "lines": [
+          64,
+          64
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "what info.render.calls means when a frame has several render() calls",
+      "facts": [
+        "F21",
+        "F19"
+      ],
+      "note": "The docs call calls 'draw calls per frame', but the same page says that by default info resets at each render call, so with post-processing it shows only the last pass unless autoReset is false."
+    },
+    {
+      "id": "X2",
+      "topic": "must the bounding sphere be recomputed after instances move?",
+      "facts": [
+        "F43",
+        "F12",
+        "F50"
+      ],
+      "note": "InstancedMesh r187 says 'may need to recompute'; BatchedMesh r187 says computed once and 'Must be recomputed'; the forum fix is to update the bounds rather than turn culling off."
+    },
+    {
+      "id": "X3",
+      "topic": "does setMatrixAt flag the GPU upload itself?",
+      "facts": [
+        "F39",
+        "F10"
+      ],
+      "note": "InstancedMesh.setMatrixAt leaves needsUpdate to the caller, while BatchedMesh.setMatrixAt sets its matrices texture's needsUpdate itself (same method name, different rule)."
+    },
+    {
+      "id": "X4",
+      "topic": "is disposing an object still in use harmless?",
+      "facts": [
+        "F34",
+        "F33"
+      ],
+      "note": "The manual says the worst case is a one-frame performance drop, but the same page excepts controls and renderers, which cannot be used after dispose()."
+    }
+  ]
+}

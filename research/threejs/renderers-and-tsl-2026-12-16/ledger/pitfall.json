@@ -1,0 +1,850 @@
+{
+  "profile": "pitfall",
+  "question": "For Three.js r187 (npm three 0.187.0): what goes wrong or is commonly believed wrongly about ShaderMaterial / RawShaderMaterial / onBeforeCompile with WebGPURenderer; calling render / compute before init() resolves; assuming WebGPU is used when the WebGL 2 fallback runs (and the reverse with forceWebGL); features that exist on only one renderer; mixing three and three/webgpu imports (duplicate module instances); JavaScript operators on nodes and JavaScript if inside Fn; reading compute results back on the CPU; migration-guide entries for the renderer and nodes, and where the wiki or manual is older than r187. Each misconception with the source that refutes it and the harm the source states.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://github.com/mrdoob/three.js/wiki/Migration-Guide",
+      "cache": "cache/af1467f1ef69.txt",
+      "fetched": "2026-12-16T08:41:34Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository wiki, per the run's source rules)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/renderers/common/Renderer.js",
+      "cache": "cache/47a43c82d249.txt",
+      "fetched": "2026-12-16T08:41:35Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js source at release tag r187)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://threejs.org/manual/pages/webgpurenderer.html",
+      "cache": "cache/70fa5aa1cf20.txt",
+      "fetched": "2026-12-16T08:28:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (threejs.org manual, reused page saved by another worker)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://discourse.threejs.org/t/import-from-three-tsl-warning-multiple-instances-of-three-js-being-imported/70303",
+      "cache": "cache/245bcd2959cd.txt",
+      "fetched": "2026-12-16T08:45:44Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/mrdoob/three.js/issues/26719",
+      "cache": "cache/9f6b34c849b8.txt",
+      "fetched": "2026-12-16T08:45:47Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://discourse.threejs.org/t/whats-the-purpose-of-fn-in-tsl/88894",
+      "cache": "cache/30d49b6108fc.txt",
+      "fetched": "2026-12-16T08:45:49Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The r181 entry says renderAsync(), computeAsync() and other async methods (clearAsync, initTextureAsync, hasFeatureAsync) are deprecated, and the renderer must be initialized before their sync versions are called.",
+      "quote": "renderAsync() and computerAsync() of WebGPURenderer as well as other async methods like clearAsync(), initTextureAsync() or hasFeatureAsync() have been deprecated. Before the sync versions of the methods can be called, the instance of WebGPURenderer must be initialized.",
+      "loc": {
+        "heading": "180 → 181",
+        "lines": [
+          347,
+          347
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Initialization happens automatically inside a setAnimationLoop() loop, or manually with await renderer.init(), which may be needed for on-demand rendering or feature detection.",
+      "quote": "That happens automatically inside your animation loop defined via renderer.setAnimationLoop() or manually if you call await renderer.init(). The latter call might be necessary if you use on-demand rendering or perform feature detection.",
+      "loc": {
+        "heading": "180 → 181",
+        "lines": [
+          347,
+          347
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Since r171, modules for WebGPURenderer and NodeMaterial are imported from three/webgpu, and TSL functions from three/tsl.",
+      "quote": "The imports in context of WebGPURenderer have been updated: … Use three/webgpu to import modules related to WebGPURenderer and NodeMaterial. … Use three/tsl to import modules/functions related to TSL.",
+      "loc": {
+        "heading": "170 → 171",
+        "lines": [
+          465,
+          469
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "r187 change: TSL now implicitly coerces operands and math-function parameters to broader common types (#33695).",
+      "quote": "In TSL, operands and parameters of math functions are implicitly coerced to broader common types now, see #33695.",
+      "loc": {
+        "heading": "186 → 187",
+        "lines": [
+          221,
+          221
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "r187 change: struct storage buffers are always treated as arrays; direct member access via storage.get('member') must become storage.element(0).get('member').",
+      "quote": "TSL now always treats struct storage buffers as arrays, even when they contain a single element. Replace direct member access such as storage.get( 'member' ) with storage.element( 0 ).get( 'member' ) if used storage( buffer, StructType ), see #34807.",
+      "loc": {
+        "heading": "186 → 187",
+        "lines": [
+          235,
+          235
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "r187 change: custom lights are registered with CustomLight.registerNode(CustomLightNode) instead of renderer.library.addLight().",
+      "quote": "Registering a light in WebGPURenderer works now differently. Instead of using renderer.library.addLight( CustomLightNode, CustomLight ); it is now CustomLight.registerNode( CustomLightNode );, see #34622.",
+      "loc": {
+        "heading": "186 → 187",
+        "lines": [
+          233,
+          233
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "r186: PCFSoftShadowMap was removed from WebGPURenderer; PCFShadowMap is soft now.",
+      "quote": "PCFSoftShadowMap with WebGPURenderer has been removed, see #33987. Use PCFShadowMap which is now soft as well.",
+      "loc": {
+        "heading": "185 → 186",
+        "lines": [
+          249,
+          249
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "r183: WebGLCubeRenderTarget no longer works with WebGPURenderer; CubeRenderTarget replaces it.",
+      "quote": "WebGLCubeRenderTarget can't be used with WebGPURenderer anymore. Please use CubeRenderTarget instead.",
+      "loc": {
+        "heading": "182 → 183",
+        "lines": [
+          329,
+          329
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "r185: WebGPURenderer changed premultiplied alpha; blending issues after upgrading are fixed with an opaque background or clear color.",
+      "quote": "WebGPURenderer has changed how premultiplied alpha is implemented, see #33369. If you experience blending issues after the upgrade, configure an opaque background color via Scene.background or by using an opaque clear color via renderer.setClearColor().",
+      "loc": {
+        "heading": "184 → 185",
+        "lines": [
+          261,
+          261
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "r185: positionLocal used in material.positionNode does not update internal vertex transformations such as skinning; positionGeometry gives the pre-transformed vertices.",
+      "quote": "In TSL positionLocal does not update internal vertex transformations such as SkinnedMesh when used in material.positionNode. Use positionGeometry to get the vertices from the pre-transformed geometry.",
+      "loc": {
+        "heading": "184 → 185",
+        "lines": [
+          279,
+          279
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The guide recommends upgrading in steps of 10 releases because deprecation warnings last for 10 releases.",
+      "quote": "When updating old projects, it's recommended to update the library in increments of 10 ⚠️ … Updating in steps helps manage API changes, as deprecation warnings last for 10 releases",
+      "loc": {
+        "heading": "Migration Guide",
+        "lines": [
+          191,
+          193
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "r181: waitForGPU() was removed from WebGPURenderer.",
+      "quote": "waitForGPU() has been removed from WebGPURenderer. Read #32012 for details.",
+      "loc": {
+        "heading": "180 → 181",
+        "lines": [
+          349,
+          349
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "At r187, render() throws an Error when called before the backend is initialized, telling the user to await renderer.init().",
+      "quote": "throw new Error( 'THREE.Renderer: .render() called before the backend is initialized. Use \"await renderer.init();\" before rendering.' );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          1825,
+          1827
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The render() doc says it may only be called once initialized; a setAnimationLoop() loop guarantees that, other uses (e.g. on-demand rendering) must call init() first.",
+      "quote": "This method can only be called … if the renderer has been initialized. When using `render()` inside an animation loop, … it's guaranteed the renderer will be initialized. … For all other use cases (like when using on-demand rendering), you must call",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          1809,
+          1815
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "At r187, compute() before initialization does not throw: it logs a warning suggesting computeAsync() and returns the computeAsync() Promise.",
+      "quote": "warn( 'Renderer: \".compute()\" called before the backend is initialized. Try using \".computeAsync()\" instead.' ); … return this.computeAsync( computeNodes, dispatchSize );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          3226,
+          3230
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "compute() throws if a dispatch size is passed for nodes created with compute(count); computeKernel() is named as the alternative.",
+      "quote": "throw new Error( 'THREE.Renderer: A dispatch size cannot be passed to \"renderer.compute()\" for nodes created with \"compute( count )\". Use \"computeKernel()\" instead.' );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          3242,
+          3244
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "At r187, computeAsync() is still present without a deprecation marker; it awaits init() when needed and then calls compute(); its doc says the Promise resolves when the compute has finished.",
+      "quote": "@return {Promise} A Promise that resolve when the compute has finished. … async computeAsync( computeNodes, dispatchSize = null ) { … if ( this._initialized === false ) await this.init(); … this.compute( computeNodes, dispatchSize );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          3345,
+          3351
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "At r187, renderAsync() logs a one-time deprecation warning (deprecated since r181) and points to render() plus await renderer.init().",
+      "quote": "warnOnce( 'Renderer: \"renderAsync()\" has been deprecated. Use \"render()\" and \"await renderer.init();\" when creating the renderer.' ); // @deprecated r181",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          1486,
+          1486
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "The hasFeature() doc comment says that before initialization the method always returns false.",
+      "quote": "Checks if the given feature is supported by the selected backend. If the … renderer has not been initialized, this method always returns `false`.",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          3382,
+          3383
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "The hasFeature() code at r187 throws an Error when called before initialization instead of returning false.",
+      "quote": "throw new Error( 'THREE.Renderer: .hasFeature() called before the backend is initialized. Use \"await renderer.init();\" before using this method.' );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          3390,
+          3392
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "getArrayBufferAsync() is the method that transfers storage-buffer-attribute data from GPU to CPU for compute work; it is async and returns a Promise of the data.",
+      "quote": "Can be used to transfer buffer data from a storage buffer attribute … from the GPU to the CPU in context of compute shaders.",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          2414,
+          2415
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "getArrayBufferAsync() throws when offset or count is not a multiple of 4 bytes.",
+      "quote": "throw new Error( 'THREE.Renderer: \"getArrayBufferAsync()\" offset and count must be a multiple of 4.' );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          2447,
+          2449
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "init() first tries the primary backend; if its init fails and a fallback callback exists, renderer.backend is replaced by the fallback backend, which is then initialized.",
+      "quote": "if ( this._getFallback !== null ) { … this.backend = backend = this._getFallback( error ); await backend.init( this );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          921,
+          928
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "The minDepth and maxDepth parameters of setViewport() are documented as WebGPU only.",
+      "quote": "@param {number} minDepth - The minimum depth value of the viewport. WebGPU only. … @param {number} maxDepth - The maximum depth value of the viewport. WebGPU only.",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          2664,
+          2665
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "Calling the removed waitForGPU() at r187 logs an error pointing to issue #32012.",
+      "quote": "error( 'Renderer: waitForGPU() has been removed. Read https://github.com/mrdoob/three.js/issues/32012 for more information.' );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          1504,
+          1504
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "With PCFSoftShadowMap set, the r187 renderer warns that it was removed and uses PCFShadowMap instead.",
+      "quote": "warn( 'WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.' );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          1037,
+          1037
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Custom materials based on ShaderMaterial or RawShaderMaterial, and built-in materials changed via onBeforeCompile(), are not supported in WebGPURenderer and must be ported to node materials and TSL.",
+      "quote": "Custom materials based on `ShaderMaterial`, `RawShaderMaterial` and modifications of built-in materials via `onBeforeCompile()` are not supported in `WebGPURenderer`. This part of your application must be ported to node materials and TSL.",
+      "loc": {
+        "heading": "Migration",
+        "lines": [
+          89,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "EffectComposer and its passes are not supported by WebGPURenderer, which has its own TSL-based post-processing stack.",
+      "quote": "`EffectComposer` with its effect passes are not supported because `WebGPURenderer` comes with a new, more modern post-processing stack.",
+      "loc": {
+        "heading": "Migration",
+        "lines": [
+          92,
+          93
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "WebGPU initializes asynchronously; setAnimationLoop() ensures the renderer is initialized for the first frame, while requestAnimationFrame loops or use during an init routine need await renderer.init().",
+      "quote": "It's important to understand that WebGPU is initialized in an asynchronous fashion. Hence, it is recommended to use `setAnimationLoop()` to define the animation loop of your app since this approach will automatically ensure the renderer is initialized when rendering the first frame. If you prefer to manage your animation loop via `window.requestAnimationFrame()` or if you have to use the renderer in your init routine, you need an additional line in the above code section.",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          62,
+          65
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "WebGPURenderer has different build files, so the import changes from 'three' to 'three/webgpu'.",
+      "quote": "`WebGPURenderer` has different build files so the way you import three.js changes: … import * as THREE from 'three/webgpu';",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          36,
+          39
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "The recommended import map points both three and three/webgpu at three.webgpu.js, and three/tsl at three.tsl.js.",
+      "quote": "\"three\": \"../build/three.webgpu.js\", \"three/webgpu\": \"../build/three.webgpu.js\", \"three/tsl\": \"../build/three.tsl.js\",",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          46,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "If WebGPU is not supported on the device or browser, WebGPURenderer can automatically fall back to a WebGL 2 backend.",
+      "quote": "If a device/browser doesn't support WebGPU, the renderer can automatically fall back to using a WebGL 2 backend.",
+      "loc": {
+        "heading": "Overview",
+        "lines": [
+          16,
+          16
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "WebGPU is the default backend and WebGL 2 the fallback; forceWebGL forces WebGL 2, e.g. for testing or to exclude WebGPU.",
+      "quote": "If you want to force the usage of WebGL 2 for testing purposes or if you want to exclude the usage of WebGPU for certain reasons, you can make use of the `forceWebGL` parameter.",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          79,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "The manual calls the renderer still experimental: depending on the app, users will meet missing features or better performance with WebGLRenderer.",
+      "quote": "The renderer itself is still in an experimental state although its maturity level has been greatly improved in the last years. Still, depending on your application and scene setup, you will encounter missing features or a better performance with `WebGLRenderer`.",
+      "loc": {
+        "heading": "Migration",
+        "lines": [
+          99,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "WebGLRenderer stays maintained and recommended for pure WebGL 2 apps but gets no larger new features; limited node material support for it is only being investigated.",
+      "quote": "`WebGLRenderer` is still maintained and the recommended choice for pure WebGL 2 applications. However, keep in mind that there are no plans to add larger new features to the renderer … we are currently investigating the possibility to add limited node material support to `WebGLRenderer`",
+      "loc": {
+        "heading": "State of WebGLRenderer",
+        "lines": [
+          106,
+          110
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "New effects such as SSGI, SSS and a better depth of field exist only for the new renderer.",
+      "quote": "We have also added new effects like SSGI, SSS or a better DoF exclusively for the new renderer.",
+      "loc": {
+        "heading": "Migration",
+        "lines": [
+          95,
+          95
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "A 2024 forum post (r167/r168 era) says one library importing from 'three' and another from three/tsl or three/webgpu triggers the 'Multiple instances of Three.js being imported' warning.",
+      "quote": "It is too easy for one library to import from 'three' and some other library to import from three/tsl or three/webgpu. One or more of the following warning may appear in console: … WARNING: Multiple instances of Three.js being imported.",
+      "loc": {
+        "heading": "`import from 'three/tsl'`, WARNING: Multiple instances of Three.js being imported",
+        "lines": [
+          25,
+          27
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "The 2024 post shows package.json exports of that time mapping both ./webgpu and ./tsl to ./build/three.webgpu.js.",
+      "quote": "\"./webgpu\": \"./build/three.webgpu.js\", \"./tsl\": \"./build/three.webgpu.js\"",
+      "loc": {
+        "heading": "`import from 'three/tsl'`, WARNING: Multiple instances of Three.js being imported",
+        "lines": [
+          91,
+          92
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "The poster states that with a bundler, importing from both entry points puts duplicate Three.js libraries in the bundle, possibly without the user noticing.",
+      "quote": "Now, the user may have no idea, but due to the package.json exports of Three.js, their app bundle will now have duplicate Three.js libs (if they use a bundler).",
+      "loc": {
+        "heading": "`import from 'three/tsl'`, WARNING: Multiple instances of Three.js being imported",
+        "lines": [
+          118,
+          118
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "The poster notes that the warning comes from a window.__THREE__ check present in both entry files, so importing both shows it even without a real duplicate.",
+      "quote": "console.warn('WARNING: Multiple instances of Three.js being imported.'); … So even without a duplicate, as I’m trying to import both, it shows the message.",
+      "loc": {
+        "heading": "`import from 'three/tsl'`, WARNING: Multiple instances of Three.js being imported",
+        "lines": [
+          187,
+          193
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "sunag (TSL author) replies: for WebGPURenderer use only three.webgpu.js and never import both builds; it contains all three.js classes except WebGLRenderer.",
+      "quote": "For WebGPURenderer only use three.webgpu.js, never import both together. All classes from three.js including TSL with the exception of WebGLRenderer are included in three.webgpu.js.",
+      "loc": {
+        "heading": "`import from 'three/tsl'`, WARNING: Multiple instances of Three.js being imported",
+        "lines": [
+          340,
+          340
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "sunag warns that many classes (e.g. PMREMGenerator) were modified, so using WebGPURenderer with classes from three.module.js will probably break at some point.",
+      "quote": "Many classes have been modified like PMREMGenerator, so if you just import WebGPURenderer in three.module.js things will probably break at some point.",
+      "loc": {
+        "heading": "`import from 'three/tsl'`, WARNING: Multiple instances of Three.js being imported",
+        "lines": [
+          342,
+          342
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "The thread quotes that legacy node support for WebGLRenderer was removed in r164.",
+      "quote": "Part of the discussion above mentioned the legacy node support for WebGLRenderer which has been removed with r164 in the meanwhile.",
+      "loc": {
+        "heading": "`import from 'three/tsl'`, WARNING: Multiple instances of Three.js being imported",
+        "lines": [
+          205,
+          205
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S4",
+      "summary": "donmccurdy (2024) agrees the packaging of the WebGPU builds needs a fix in the library.",
+      "quote": "Ongoing discussion of how to resolve this, agreed this is something we’ll need to fix in the library’s packaging for the WebGPU builds.",
+      "loc": {
+        "heading": "`import from 'three/tsl'`, WARNING: Multiple instances of Three.js being imported",
+        "lines": [
+          401,
+          401
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "A 2023 reporter found that onBeforeCompile does not run with WebGPURenderer, breaking troika text, and that RawShaderMaterial is not supported.",
+      "quote": "onBeforeCompile does not run with WebGPURenderer.",
+      "loc": {
+        "heading": "Custom shader support for WebGPURenderer #26719",
+        "lines": [
+          211,
+          211
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "The reporter believed WebGPURenderer falls back to WebGLRenderer internally and should therefore accept onBeforeCompile.",
+      "quote": "I noticed WebGPURenderer now falls back to WebGLRenderer internally so should hopefully accept onBeforeCompile",
+      "loc": {
+        "heading": "Custom shader support for WebGPURenderer #26719",
+        "lines": [
+          223,
+          223
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "donmccurdy: WebGPU uses WGSL rather than GLSL, so GLSL shader code will not work with WebGPURenderer, and there is no plan to transpile GLSL to WGSL.",
+      "quote": "WebGPU uses WGSL rather than GLSL, so code like what you've linked to is not going to work with WebGPURenderer. We do not, to my knowledge, plan to transpile shaders from GLSL to WGSL.",
+      "loc": {
+        "heading": "Custom shader support for WebGPURenderer #26719",
+        "lines": [
+          249,
+          249
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "Mugen87: no plan to support onBeforeCompile(), no support for ShaderMaterial or RawShaderMaterial, so libraries built on them will not work until updated.",
+      "quote": "AFAIK, there was no plan to support onBeforeCompile() since the node material provide better ways to implement custom behavior (e.g. TSL). … There is no support for ShaderMaterial and RawShaderMaterial for WebGPURenderer so three-bmfont won't work with WebGPURenderer until they update their project.",
+      "loc": {
+        "heading": "Custom shader support for WebGPURenderer #26719",
+        "lines": [
+          269,
+          271
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "aardgoose: node materials can override shader parts or the whole flow, more reliably than onBeforeCompile(), which depends on built-in shader code staying the same across releases.",
+      "quote": "This should be a lot more reliable that using onBeforeCompile() where you rely on the shader code remaining consistent over releases.",
+      "loc": {
+        "heading": "Custom shader support for WebGPURenderer #26719",
+        "lines": [
+          285,
+          285
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "Mugen87: the built-in MeshBasicMaterial GLSL shader is not used or converted by WebGPURenderer; the fallback is a WebGL 2 backend, and node materials/TSL work regardless of the backend.",
+      "quote": "The idea is to always use WebGPURenderer in the future. This renderer primarily targets WebGPU. If this API isn't supported, it will use WebGL 2 as a fallback. When implementing custom materials with the node material/TSL, you don't have to worry about which native backend is used.",
+      "loc": {
+        "heading": "Custom shader support for WebGPURenderer #26719",
+        "lines": [
+          319,
+          319
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "Calling TSL If() outside Fn() fails with 'Cannot read properties of null (reading 'If')' because If uses the current stack, which is null there.",
+      "quote": "Uncaught TypeError: Cannot read properties of null (reading 'If') … const If = ( ...params ) => currentStack.If( ...params );",
+      "loc": {
+        "heading": "What's the purpose of `Fn()` in TSL?",
+        "lines": [
+          34,
+          39
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "A forum answer says Fn() lets JS and TSL statements be mixed (JS if with TSL If, JS + with add); the JS part runs first and the TSL engine then compiles the result.",
+      "quote": "one of the hidden advantages of Fn is that it can mix JS and TSL statements (e.g. if and If or + and add) … So it is first processed by JS, compiled, executed, and then the result is processed by the TSL engine that compiles it ito GLSL or WGSL commands.",
+      "loc": {
+        "heading": "What's the purpose of `Fn()` in TSL?",
+        "lines": [
+          59,
+          61
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "The same answer says using the function without Fn() skips TSL's extra processing and some things will fail.",
+      "quote": "If you use the function without wrapping it in Fn, these additional things will not be done, and some other things will fail.",
+      "loc": {
+        "heading": "What's the purpose of `Fn()` in TSL?",
+        "lines": [
+          63,
+          63
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "A user reports that a chained .discard() outside Fn() gives no error and silently does nothing, while the same code inside Fn() works.",
+      "quote": "As one example, this code does not throw or log any error, and does not work: … result.lessThanEqual(0.5).discard() // does not work",
+      "loc": {
+        "heading": "What's the purpose of `Fn()` in TSL?",
+        "lines": [
+          97,
+          101
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "A JavaScript if inside Fn() is decided while the shader is built: only the taken branch ends up in the shader, so it cannot branch per pixel.",
+      "quote": "this is JavaScript’s if, not the TSL’s If. The result is that in this way the body of a TSL function is changed before TSL processes it.",
+      "loc": {
+        "heading": "What's the purpose of `Fn()` in TSL?",
+        "lines": [
+          179,
+          179
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "With the JS if, the compiled code holds only one branch; with TSL If(...).Else(...), the compiled shader has both branches as a real if/else.",
+      "quote": "Note, that only one of the branches exists in the shader. … Now, if the TSL If is used: … the compiled code has both branches:",
+      "loc": {
+        "heading": "What's the purpose of `Fn()` in TSL?",
+        "lines": [
+          208,
+          219
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Is computeAsync() deprecated at r187?",
+      "facts": [
+        "F1",
+        "F15",
+        "F17"
+      ],
+      "note": "The r181 migration entry lists computeAsync among deprecated methods; the r187 source has no deprecation marker on computeAsync and compute() before init recommends it."
+    },
+    {
+      "id": "X2",
+      "topic": "What does hasFeature() do before init()?",
+      "facts": [
+        "F19",
+        "F20"
+      ],
+      "note": "The r187 doc comment says it returns false; the r187 code throws an Error."
+    },
+    {
+      "id": "X3",
+      "topic": "Which build does three/tsl resolve to?",
+      "facts": [
+        "F38",
+        "F31"
+      ],
+      "note": "A 2024 forum post shows ./tsl mapped to three.webgpu.js; the current manual import map maps three/tsl to three.tsl.js."
+    },
+    {
+      "id": "X4",
+      "topic": "Does the WebGL 2 fallback mean WebGLRenderer (and so ShaderMaterial/onBeforeCompile work)?",
+      "facts": [
+        "F46",
+        "F50",
+        "F32",
+        "F27"
+      ],
+      "note": "A reporter's belief (rank 6) against a maintainer reply and the manual: the fallback is a WebGL 2 backend of WebGPURenderer and the custom-shader paths stay unsupported."
+    }
+  ]
+}

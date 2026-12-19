@@ -87,4 +87,17 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-220 fetch-source: parallel workers overwrite sources.json
 - status: open
 - next: frameworks/knowledge/tools fetch-source.mjs rewrites RUN/sources.json without a lock, so parallel workers lose entries (seen in the 2026-12-16 Babylon.js runs; one cache file cc165147ea06.txt has no entry). Add a lock or append-merge, plus a test scenario
+### T-216 Three.js: re-judge the textures-color-and-assets deep dive (draft)
+- status: open
+- next: knowledge/threejs/textures-color-and-assets/textures-color-and-assets-deep-dive.md is status draft after 3 FAIL rounds (4.0, 3.75, 4.25): fix its 3 warning claims from the saved cache in research/threejs/textures-color-and-assets-2026-12-16/, re-run the knowledge-judge once, set verified on PASS (the typed docs are already verified)
+- from: 2026-12-16
+
+### T-218 Three.js: cover the 31 manual pages not yet in the KB
+- status: open
+- next: knowledge/threejs/learning-path.md lists them (WebXR, physics, fog, text, lines, OffscreenCanvas, Setup, most Tips and Solutions); also settle the R3F legacy prop conflict (Canvas page says Enables, hooks page says Disables) from the @react-three/fiber 9.8.2 source; plan one research run per group with V's approval
+- from: 2026-12-16
+
+### T-219 Research tooling: lock sources.json in fetch-source.mjs and per-profile ledger caps
+- status: open
+- next: fetch-source.mjs rewrites sources.json without a lock, so parallel research workers erased each other's entries (Three.js R8, 2026-12-16); the ledger check takes one --cap for all profiles, so ground-truth runs with cap 6 fail at the default 4: add a file lock and read each profile's cap from plan.md
 - from: 2026-12-16

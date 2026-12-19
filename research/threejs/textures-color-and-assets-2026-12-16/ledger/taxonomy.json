@@ -1,0 +1,884 @@
+{
+  "profile": "taxonomy",
+  "question": "For three.js r187 (npm three 0.187.0, released 2026-10-30), name the parts and fix the terms for textures, color management, loaders and glTF: Texture and its subclasses (CompressedTexture, DataTexture; CanvasTexture/VideoTexture by name), its key properties (colorSpace, mipmaps/generateMipmaps, minFilter/magFilter, anisotropy, flipY, wrapS/wrapT, needsUpdate); the color-space constants, working vs output color space; tone-mapping constants and toneMappingExposure; the loader classes (Loader, TextureLoader, LoadingManager, Cache, loadAsync); and the glTF terms (glTF vs GLB, GLTFLoader, KHR_draco_mesh_compression/DRACOLoader, EXT_meshopt_compression/Meshopt decoder, KHR_texture_basisu/KTX2Loader, the loaded result object).",
+  "terms": [
+    "Texture",
+    "CompressedTexture",
+    "DataTexture",
+    "CanvasTexture",
+    "VideoTexture",
+    "colorSpace",
+    "mipmaps",
+    "generateMipmaps",
+    "minFilter",
+    "magFilter",
+    "anisotropy",
+    "flipY",
+    "wrapS",
+    "wrapT",
+    "needsUpdate",
+    "version",
+    "RepeatWrapping",
+    "ClampToEdgeWrapping",
+    "MirroredRepeatWrapping",
+    "NearestFilter",
+    "LinearFilter",
+    "LinearMipmapLinearFilter",
+    "NoColorSpace",
+    "SRGBColorSpace",
+    "LinearSRGBColorSpace",
+    "ColorManagement",
+    "working color space",
+    "output color space",
+    "outputColorSpace",
+    "toneMapping",
+    "NoToneMapping",
+    "LinearToneMapping",
+    "ReinhardToneMapping",
+    "CineonToneMapping",
+    "ACESFilmicToneMapping",
+    "CustomToneMapping",
+    "AgXToneMapping",
+    "NeutralToneMapping",
+    "toneMappingExposure",
+    "Loader",
+    "TextureLoader",
+    "LoadingManager",
+    "DefaultLoadingManager",
+    "Cache",
+    "loadAsync",
+    "glTF",
+    "GLB",
+    "Binary glTF",
+    "extensionsUsed",
+    "extensionsRequired",
+    "GLTFLoader",
+    "KHR_draco_mesh_compression",
+    "setDRACOLoader",
+    "EXT_meshopt_compression",
+    "setMeshoptDecoder",
+    "KHR_texture_basisu",
+    "setKTX2Loader",
+    "LoadObject",
+    "scene",
+    "scenes",
+    "animations",
+    "cameras",
+    "asset",
+    "parser"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/docs/pages/Texture.html",
+      "cache": "cache/655b8c325918.txt",
+      "fetched": "2026-12-16T08:29:11Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/manual/pages/color-management.html",
+      "cache": "cache/3b86ed0227b2.txt",
+      "fetched": "2026-12-16T08:29:12Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official manual)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://threejs.org/docs/pages/GLTFLoader.html",
+      "cache": "cache/33b6589fa149.txt",
+      "fetched": "2026-12-16T08:29:12Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/constants.js",
+      "cache": "cache/514ef8e5aca7.txt",
+      "fetched": "2026-12-16T08:29:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/Three.Core.js",
+      "cache": "cache/4d111f306079.txt",
+      "fetched": "2026-12-16T08:29:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+      "cache": "cache/39f75100ae3a.txt",
+      "fetched": "2026-12-16T08:30:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html",
+      "cache": "cache/19dad275ad22.txt",
+      "fetched": "2026-12-16T08:30:02Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: originator (Khronos Group's own glTF 2.0 specification, for facts about the glTF format)",
+      "seed": false,
+      "provenance_ref": "cache/19dad275ad22.txt"
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Texture is the base class of all three.js textures.",
+      "quote": "Base class for all textures.",
+      "loc": {
+        "heading": "Texture",
+        "lines": [
+          11,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Texture.colorSpace is a string property; textures with color data should be annotated SRGBColorSpace or LinearSRGBColorSpace, and the default is NoColorSpace.",
+      "quote": "Textures containing color data should be annotated with SRGBColorSpace or LinearSRGBColorSpace. Default is NoColorSpace.",
+      "loc": {
+        "heading": ".colorSpace : string",
+        "lines": [
+          139,
+          141
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Texture.flipY flips the texture vertically on upload to the GPU when true; it has no effect for ImageBitmap; default true.",
+      "quote": "If set to true, the texture is flipped along the vertical axis when uploaded to the GPU. Note that this property has no effect when using ImageBitmap. You need to configure the flip on bitmap creation instead. Default is true.",
+      "loc": {
+        "heading": ".flipY : boolean",
+        "lines": [
+          149,
+          155
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Texture.generateMipmaps controls whether mipmaps are generated (if possible); set false when creating mipmaps manually; default true.",
+      "quote": "Whether to generate mipmaps (if possible) for a texture. Set this to false if you are creating mipmaps manually. Default is true.",
+      "loc": {
+        "heading": ".generateMipmaps : boolean",
+        "lines": [
+          165,
+          169
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Texture.mipmaps is an array of user-defined mipmaps.",
+      "quote": "An array holding user-defined mipmaps.",
+      "loc": {
+        "heading": ".mipmaps : Array.<Object>",
+        "lines": [
+          252,
+          252
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "magFilter governs sampling when one texel covers more than one pixel (magnification); default LinearFilter; allowed values are the six Nearest/Linear filter constants.",
+      "quote": ".magFilter : NearestFilter | NearestMipmapNearestFilter | NearestMipmapLinearFilter | LinearFilter | LinearMipmapNearestFilter | LinearMipmapLinearFilter How the texture is sampled when a texel covers more than one pixel. Default is LinearFilter.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          217,
+          221
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "minFilter governs sampling when one texel covers less than one pixel (minification); default LinearMipmapLinearFilter.",
+      "quote": "How the texture is sampled when a texel covers less than one pixel. Default is LinearMipmapLinearFilter.",
+      "loc": {
+        "heading": ".minFilter : NearestFilter | NearestMipmapNearestFilter | NearestMipmapLinearFilter | LinearFilter | LinearMipmapNearestFilter | LinearMipmapLinearFilter",
+        "lines": [
+          246,
+          248
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "anisotropy is the number of samples along the axis of highest texel density; default 1; higher is less blurry than plain mipmapping but costs more samples.",
+      "quote": "The number of samples taken along the axis through the pixel that has the highest density of texels. By default, this value is 1. A higher value gives a less blurry result than a basic mipmap, at the cost of more texture samples being used.",
+      "loc": {
+        "heading": ".anisotropy : number",
+        "lines": [
+          116,
+          119
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Setting needsUpdate to true makes the engine re-upload the texture to the GPU at the next render; default false.",
+      "quote": "Setting this property to true indicates the engine the texture must be updated in the next render. This triggers a texture upload to the GPU and ensures correct texture parameter configuration. Default is false.",
+      "loc": {
+        "heading": ".needsUpdate : boolean",
+        "lines": [
+          276,
+          280
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Texture.version (read-only) counts how many times needsUpdate was set to true, starting at 0.",
+      "quote": "This starts at 0 and counts how many times Texture#needsUpdate is set to true.",
+      "loc": {
+        "heading": ".version : number (readonly)",
+        "lines": [
+          379,
+          379
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "wrapS takes RepeatWrapping, ClampToEdgeWrapping or MirroredRepeatWrapping, maps to U in UV mapping, default ClampToEdgeWrapping.",
+      "quote": ".wrapS : RepeatWrapping | ClampToEdgeWrapping | MirroredRepeatWrapping This defines how the texture is wrapped horizontally and corresponds to U in UV mapping. Default is ClampToEdgeWrapping.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          387,
+          392
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "wrapT takes the same three wrapping constants and maps to V in UV mapping, default ClampToEdgeWrapping; the page's text also says 'horizontally' here, the same word it uses for wrapS.",
+      "quote": "This defines how the texture is wrapped horizontally and corresponds to V in UV mapping. Default is ClampToEdgeWrapping.",
+      "loc": {
+        "heading": ".wrapT : RepeatWrapping | ClampToEdgeWrapping | MirroredRepeatWrapping",
+        "lines": [
+          396,
+          399
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "SRGBColorSpace (sRGB) and LinearSRGBColorSpace (Linear-sRGB) share primaries, white point and gamut and differ only in transfer functions; Linear-sRGB is linear in physical light intensity.",
+      "quote": "Consider two very common color spaces: `SRGBColorSpace` (\"sRGB\") and `LinearSRGBColorSpace` (\"Linear-sRGB\"). Both use the same primaries and white point, and therefore have the same color gamut. Both use the RGB color model. They differ only in the transfer functions — Linear-sRGB is linear with respect to physical light intensity.",
+      "loc": {
+        "heading": "What is a color space?",
+        "lines": [
+          56,
+          59
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The THREE.ColorManagement API (enabled flag) performs automatic sRGB conversions for hex and CSS colors, and it is enabled by default.",
+      "quote": "THREE.ColorManagement.enabled = true; THREE.ColorManagement is enabled by default.",
+      "loc": {
+        "heading": "Input color space",
+        "lines": [
+          87,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Color textures (PNG/JPEG, e.g. .map, .emissiveMap) are sRGB and must be annotated SRGBColorSpace; OpenEXR-style textures use LinearSRGBColorSpace.",
+      "quote": "Color textures: PNG or JPEG `Texture` containing color information (like .map or .emissiveMap) use the closed domain sRGB color space, and must be annotated with texture.colorSpace = SRGBColorSpace. Formats like OpenEXR (sometimes used for .envMap or .lightMap) use the Linear-sRGB color space indicated with texture.colorSpace = LinearSRGBColorSpace,",
+      "loc": {
+        "heading": "Input color space",
+        "lines": [
+          97,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Non-color textures (normal, roughness maps) have no color space and generally keep the default NoColorSpace.",
+      "quote": "Non-color textures: Textures that do not store color information (like .normalMap or .roughnessMap) do not have an associated color space, and generally use the (default) texture annotation of texture.colorSpace = NoColorSpace.",
+      "loc": {
+        "heading": "Input color space",
+        "lines": [
+          103,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The working color space is the open-domain linear space in which rendering happens; in three.js it is Linear-sRGB.",
+      "quote": "Rendering, interpolation, and many other operations must be performed in an open domain linear working color space, in which RGB components are proportional to physical illumination. In three.js, the working color space is Linear-sRGB.",
+      "loc": {
+        "heading": "Working color space",
+        "lines": [
+          115,
+          117
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "The output color space is the target of the conversion from the working space for display, image or video, set by WebGLRenderer.outputColorSpace; with post-processing it needs OutputPass.",
+      "quote": "Output to a display device, image, or video may involve conversion from the open domain Linear-sRGB working color space to another color space. The conversion is defined by (`WebGLRenderer.outputColorSpace`). When using post-processing, this requires OutputPass.",
+      "loc": {
+        "heading": "Output color space",
+        "lines": [
+          121,
+          123
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "The page labels the working color space 'scene referred' (linear) and the output color space 'display referred' (nonlinear).",
+      "quote": "it's important that the working color space be linear (\"scene referred\") and the output color space be nonlinear (\"display referred\").",
+      "loc": {
+        "heading": "Common mistakes",
+        "lines": [
+          191,
+          193
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "GLTFLoader is the loader for the glTF 2.0 format.",
+      "quote": "A loader for the glTF 2.0 format.",
+      "loc": {
+        "heading": "GLTFLoader",
+        "lines": [
+          11,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "GLTFLoader's built-in supported extension list starts with KHR_draco_mesh_compression and also includes KHR_meshopt_compression, KHR_texture_basisu and EXT_meshopt_compression.",
+      "quote": "GLTFLoader supports the following glTF 2.0 extensions: KHR_draco_mesh_compression",
+      "loc": {
+        "heading": "GLTFLoader",
+        "lines": [
+          17,
+          19
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "The supported-extension list names KHR_meshopt_compression and KHR_texture_basisu.",
+      "quote": "KHR_meshopt_compression … KHR_texture_basisu",
+      "loc": {
+        "heading": "GLTFLoader",
+        "lines": [
+          47,
+          49
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "The supported-extension list also names EXT_meshopt_compression.",
+      "quote": "EXT_meshopt_compression",
+      "loc": {
+        "heading": "GLTFLoader",
+        "lines": [
+          55,
+          55
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "GLTFLoader is an addon that must be imported explicitly from three/addons/loaders/GLTFLoader.js.",
+      "quote": "GLTFLoader is an addon, and must be imported explicitly, see Installation#Addons. import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';",
+      "loc": {
+        "heading": "Import",
+        "lines": [
+          87,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "The code example creates a DRACOLoader with setDecoderPath, attaches it via setDRACOLoader, and loads with the promise-based loadAsync, adding gltf.scene to the scene.",
+      "quote": "const dracoLoader = new DRACOLoader(); dracoLoader.setDecoderPath( '/examples/jsm/libs/draco/' ); loader.setDRACOLoader( dracoLoader ); const gltf = await loader.loadAsync( 'models/gltf/duck/duck.gltf' ); scene.add( gltf.scene );",
+      "loc": {
+        "heading": "Code Example",
+        "lines": [
+          79,
+          83
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "setDRACOLoader(dracoLoader) is required to decode assets compressed with KHR_draco_mesh_compression.",
+      "quote": "Sets the given Draco loader to this loader. Required for decoding assets compressed with the KHR_draco_mesh_compression extension.",
+      "loc": {
+        "heading": ".setDRACOLoader( dracoLoader : DRACOLoader ) : GLTFLoader",
+        "lines": [
+          212,
+          213
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "setKTX2Loader(ktx2Loader) is required to load KTX2 compressed textures.",
+      "quote": "Sets the given KTX2 loader to this loader. Required for loading KTX2 compressed textures.",
+      "loc": {
+        "heading": ".setKTX2Loader( ktx2Loader : KTX2Loader ) : GLTFLoader",
+        "lines": [
+          226,
+          227
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "setMeshoptDecoder(meshoptDecoder) takes a decoder object and is required for assets compressed with EXT_meshopt_compression.",
+      "quote": "Sets the given meshopt decoder. Required for decoding assets compressed with the EXT_meshopt_compression extension.",
+      "loc": {
+        "heading": ".setMeshoptDecoder( meshoptDecoder : Object ) : GLTFLoader",
+        "lines": [
+          240,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "The loaded result type is GLTFLoader~LoadObject; its animations field holds animation clips and its asset field holds metadata about the loaded asset.",
+      "quote": "Loader result of GLTFLoader. … An array of animation clips. … Meta data about the loaded asset.",
+      "loc": {
+        "heading": ".LoadObject",
+        "lines": [
+          269,
+          285
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "LoadObject.cameras is an array of cameras and LoadObject.parser references the internal GLTFParser.",
+      "quote": "An array of cameras. … A reference to the internal parser.",
+      "loc": {
+        "heading": ".LoadObject",
+        "lines": [
+          294,
+          303
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "LoadObject.scene (a Group) is the default scene; LoadObject.scenes is an array because a glTF asset may define several scenes.",
+      "quote": "The default scene. … glTF assets might define multiple scenes.",
+      "loc": {
+        "heading": ".LoadObject",
+        "lines": [
+          312,
+          321
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "The source at tag r187 declares REVISION as '187'.",
+      "quote": "export const REVISION = '187';",
+      "loc": {
+        "heading": "SOURCE: https://github.com/mrdoob/three.js/blob/r187/src/constants.js",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "The color-space constants are strings: NoColorSpace is '', SRGBColorSpace is 'srgb', LinearSRGBColorSpace is 'srgb-linear', matching CSS Color 4 / WebGPU names.",
+      "quote": "export const NoColorSpace = ''; … export const SRGBColorSpace = 'srgb'; … export const LinearSRGBColorSpace = 'srgb-linear';",
+      "loc": {
+        "heading": "// Color space string identifiers, matching CSS Color Module Level 4 and WebGPU names where available.",
+        "lines": [
+          1297,
+          1313
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "Tone-mapping constants NoToneMapping (0, none applied), LinearToneMapping (1) and ReinhardToneMapping (2).",
+      "quote": "export const NoToneMapping = 0; … export const LinearToneMapping = 1; … export const ReinhardToneMapping = 2;",
+      "loc": {
+        "heading": "* No tone mapping is applied.",
+        "lines": [
+          427,
+          443
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "Tone-mapping constants CineonToneMapping (3), ACESFilmicToneMapping (4) and CustomToneMapping (5, which expects a custom fragment-shader implementation).",
+      "quote": "export const CineonToneMapping = 3; … export const ACESFilmicToneMapping = 4; … Expects a custom implementation by modifying shader code of the material's fragment shader. … export const CustomToneMapping = 5;",
+      "loc": {
+        "heading": "* Cineon tone mapping.",
+        "lines": [
+          451,
+          469
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Tone-mapping constants AgXToneMapping (6) and NeutralToneMapping (7), the latter based on the Khronos 3D Commerce Group standard tone mapping.",
+      "quote": "export const AgXToneMapping = 6; … Implementation based on the Khronos 3D Commerce Group standard tone mapping. … export const NeutralToneMapping = 7;",
+      "loc": {
+        "heading": "* AgX tone mapping.",
+        "lines": [
+          477,
+          487
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "Wrapping constants: RepeatWrapping (1000, repeats), ClampToEdgeWrapping (1001, last pixel stretches to the edge), MirroredRepeatWrapping (1002, mirrors on each repeat).",
+      "quote": "export const RepeatWrapping = 1000; … The last pixel of the texture stretches to the edge of the mesh. … export const ClampToEdgeWrapping = 1001; … The texture will repeats to infinity, mirroring on each repeat. … export const MirroredRepeatWrapping = 1002;",
+      "loc": {
+        "heading": "* The texture will simply repeat to infinity.",
+        "lines": [
+          552,
+          568
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "NearestFilter (1003) returns the nearest texel; the mipmap filters spell 'Mipmap', and the older 'MipMap' spellings remain as aliases marked legacy.",
+      "quote": "export const NearestFilter = 1003; … export const NearestMipmapNearestFilter = 1004; export const NearestMipMapNearestFilter = 1004; // legacy",
+      "loc": {
+        "heading": "* Returns the value of the texture element that is nearest (in Manhattan distance)",
+        "lines": [
+          577,
+          588
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "LinearMipmapLinearFilter (1008) blends two mipmaps, each sampled with LinearFilter; LinearMipMapLinearFilter is its legacy alias.",
+      "quote": "uses the `LinearFilter` criterion to produce a texture value from each mipmap. The final texture value is a weighted average of those two values. … export const LinearMipmapLinearFilter = 1008; export const LinearMipMapLinearFilter = 1008; // legacy",
+      "loc": {
+        "heading": "* Chooses the two mipmaps that most closely match the size of the pixel being textured and uses",
+        "lines": [
+          624,
+          631
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "The r187 core entry point exports the Texture subclasses VideoTexture, DataTexture, CompressedTexture and CanvasTexture alongside the base Texture class.",
+      "quote": "export { VideoTexture } from './textures/VideoTexture.js'; … export { DataTexture } from './textures/DataTexture.js'; … export { CompressedTexture } from './textures/CompressedTexture.js'; … export { CanvasTexture } from './textures/CanvasTexture.js'; … export { Texture } from './textures/Texture.js';",
+      "loc": {
+        "heading": "import { REVISION } from './constants.js';",
+        "lines": [
+          28,
+          43
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "The core entry point exports TextureLoader, LoadingManager with DefaultLoadingManager, the Loader base class and Cache from src/loaders.",
+      "quote": "export { TextureLoader } from './loaders/TextureLoader.js'; … export { DefaultLoadingManager, LoadingManager } from './loaders/LoadingManager.js'; … export { Loader } from './loaders/Loader.js'; … export { Cache } from './loaders/Cache.js';",
+      "loc": {
+        "heading": "import { REVISION } from './constants.js';",
+        "lines": [
+          51,
+          61
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "ColorManagement is exported from src/math/ColorManagement.js in the r187 core entry point.",
+      "quote": "export { ColorManagement } from './math/ColorManagement.js';",
+      "loc": {
+        "heading": "import { REVISION } from './constants.js';",
+        "lines": [
+          142,
+          142
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S5",
+      "summary": "The core entry point re-exports everything in constants.js (color-space, tone-mapping, filter and wrapping constants).",
+      "quote": "export * from './constants.js';",
+      "loc": {
+        "heading": "import { REVISION } from './constants.js';",
+        "lines": [
+          169,
+          169
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "WebGLRenderer.outputColorSpace is the renderer's output color space, SRGBColorSpace or LinearSRGBColorSpace, default SRGBColorSpace.",
+      "quote": ".outputColorSpace : SRGBColorSpace | LinearSRGBColorSpace Defines the output color space of the renderer. Default is SRGBColorSpace.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          131,
+          135
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "WebGLRenderer.toneMapping accepts the eight tone-mapping constants and defaults to NoToneMapping.",
+      "quote": ".toneMapping : NoToneMapping | LinearToneMapping | ReinhardToneMapping | CineonToneMapping | ACESFilmicToneMapping | CustomToneMapping | AgXToneMapping | NeutralToneMapping The tone mapping technique of the renderer. Default is NoToneMapping.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          165,
+          169
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "WebGLRenderer.toneMappingExposure is the tone-mapping exposure level, default 1.",
+      "quote": ".toneMappingExposure : number Exposure level of tone mapping. Default is 1.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          171,
+          175
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "The renderer's Capabilities object has getMaxAnisotropy, which returns the maximum available anisotropy.",
+      "quote": "WebGLRenderer Capabilities. getMaxAnisotropy function | Returns the maximum available anisotropy.",
+      "loc": {
+        "heading": ".Capabilities",
+        "lines": [
+          987,
+          994
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "WebGLRenderer uses WebGL 2; WebGL 1 is unsupported since r163.",
+      "quote": "This renderer uses WebGL 2 to display scenes. WebGL 1 is not supported since r163.",
+      "loc": {
+        "heading": "WebGLRenderer",
+        "lines": [
+          9,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S7",
+      "summary": "glTF is an API-neutral runtime asset delivery format for transmitting and loading 3D content.",
+      "quote": "glTF is an API-neutral runtime asset delivery format. glTF bridges the gap between 3D content creation tools and modern graphics applications by providing an efficient, extensible, interoperable format for the transmission and loading of 3D content.",
+      "loc": {
+        "heading": "2.1. General",
+        "lines": [
+          796,
+          796
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S7",
+      "summary": "A glTF asset is a JSON .gltf file plus .bin buffers and image files; binaries and images MAY be embedded as data URIs or stored with the JSON in a GLB container.",
+      "quote": "A JSON-formatted file (.gltf) containing a full scene description: node hierarchy, materials, cameras, as well as descriptor information for meshes, animations, and other constructs. … Binary and image resources MAY also be embedded directly in JSON using Data URI or stored side-by-side with JSON in GLB container.",
+      "loc": {
+        "heading": "2.4. glTF Basics",
+        "lines": [
+          1110,
+          1116
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "JSON glTF files SHOULD use .gltf and model/gltf+json; GLB-contained glTF SHOULD use .glb and model/gltf-binary.",
+      "quote": "JSON glTF files SHOULD use .gltf extension and model/gltf+json Media Type. glTF files stored in GLB container SHOULD use .glb extension and model/gltf-binary Media Type.",
+      "loc": {
+        "heading": "2.6. File Extensions and Media Types",
+        "lines": [
+          1130,
+          1132
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S7",
+      "summary": "Binary glTF (GLB) is a container storing the JSON, buffers and images of a glTF asset in one binary blob, to avoid extra requests and base64 overhead; its extension is .glb.",
+      "quote": "To avoid this file size and processing overhead, a container format, Binary glTF is introduced that enables a glTF asset, including JSON, buffers, and images, to be stored in a single binary blob. … The file extension to be used with Binary glTF is .glb.",
+      "loc": {
+        "heading": "4.1. General (Informative)",
+        "lines": [
+          3588,
+          3604
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "Extensions used by an asset MUST be listed in extensionsUsed, and those needed to load or render it MUST be listed in extensionsRequired.",
+      "quote": "All extensions used in a glTF asset MUST be listed in the top-level extensionsUsed array object … All glTF extensions required to load and/or render an asset MUST be listed in the top-level extensionsRequired array",
+      "loc": {
+        "heading": "3.12. Specifying Extensions",
+        "lines": [
+          3554,
+          3563
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "The glTF base color texture MUST hold 8-bit sRGB-encoded values that MUST be decoded to linear before computation.",
+      "quote": "The base color texture MUST contain 8-bit values encoded with the sRGB opto-electronic transfer function so RGB values MUST be decoded to real linear values before they are used for any computations.",
+      "loc": {
+        "heading": "3.9.2. Metallic-Roughness Material",
+        "lines": [
+          2905,
+          2905
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "The glTF emissive texture MUST also hold 8-bit sRGB-encoded values decoded to linear before computation.",
+      "quote": "emissive : The emissive texture and factor control the color and intensity of the light being emitted by the material. The texture MUST contain 8-bit values encoded with the sRGB opto-electronic transfer function so RGB values MUST be decoded to real linear values before they are used for any computations.",
+      "loc": {
+        "heading": "3.9.3. Additional Textures",
+        "lines": [
+          2941,
+          2941
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Is the sRGB annotation of color textures a MUST or a SHOULD?",
+      "facts": [
+        "F2",
+        "F15"
+      ],
+      "note": "The r187 Texture API docs say color textures 'should be annotated' with SRGBColorSpace or LinearSRGBColorSpace; the color-management manual says PNG/JPEG color textures 'must be annotated' with SRGBColorSpace."
+    }
+  ]
+}

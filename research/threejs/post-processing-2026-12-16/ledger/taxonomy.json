@@ -1,0 +1,1067 @@
+{
+  "profile": "taxonomy",
+  "question": "The names and relations of the parts of Three.js post-processing at r187 (npm three 0.187.0): RenderTarget vs WebGLRenderTarget (vs WebGLMultipleRenderTargets), DepthTexture, count/textures for MRT, samples; EffectComposer, Pass, FullScreenQuad, RenderPass, ShaderPass, OutputPass, renderToScreen, needsSwap; for WebGPU: RenderPipeline vs PostProcessing (current, deprecated or alias), pass(), PassNode, getTextureNode, mrt(), outputColorTransform, renderOutput(); the effect-node names (bloom, fxaa, smaa, traa/TAA), each with the doc or source line that defines it.",
+  "terms": [
+    "post-processing",
+    "render target",
+    "RenderTarget",
+    "WebGLRenderTarget",
+    "DepthTexture",
+    "depthTexture",
+    "samples",
+    "count",
+    "textures",
+    "MRT",
+    "EffectComposer",
+    "Pass",
+    "FullScreenQuad",
+    "RenderPass",
+    "ShaderPass",
+    "OutputPass",
+    "CopyShader",
+    "renderToScreen",
+    "readBuffer",
+    "writeBuffer",
+    "isLastEnabledPass",
+    "RenderPipeline",
+    "PostProcessing",
+    "outputNode",
+    "outputColorTransform",
+    "renderOutput",
+    "RenderOutputNode",
+    "pass",
+    "PassNode",
+    "PassTextureNode",
+    "PassMultipleTextureNode",
+    "getTextureNode",
+    "setMRT",
+    "mrt",
+    "MRTNode",
+    "depthPass",
+    "passTexture",
+    "BloomNode",
+    "bloom",
+    "FXAANode",
+    "fxaa",
+    "SMAANode",
+    "smaa",
+    "TRAANode",
+    "traa",
+    "TAAUNode",
+    "taau",
+    "FXAAPass",
+    "SMAAPass",
+    "TAARenderPass",
+    "SSAARenderPass",
+    "UnrealBloomPass"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/manual/pages/how-to-use-post-processing.html",
+      "cache": "cache/7ff7f5653811.txt",
+      "fetched": "2026-12-16T09:20:45Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/docs/pages/EffectComposer.html",
+      "cache": "cache/6587c65dccff.txt",
+      "fetched": "2026-12-16T09:20:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://threejs.org/docs/pages/RenderPipeline.html",
+      "cache": "cache/8a4b589520c1.txt",
+      "fetched": "2026-12-16T09:20:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://threejs.org/docs/",
+      "cache": "cache/243360cc2990.txt",
+      "fetched": "2026-12-16T09:22:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs index)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/renderers/common/PostProcessing.js",
+      "cache": "cache/072cc325aca4.txt",
+      "fetched": "2026-12-16T09:21:50Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/nodes/display/PassNode.js",
+      "cache": "cache/426d55adce26.txt",
+      "fetched": "2026-12-16T09:21:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://threejs.org/docs/pages/RenderTarget.html",
+      "cache": "cache/dc2fe7bcc421.txt",
+      "fetched": "2026-12-16T09:21:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The manual describes post-processing as rendering the scene to a render target (a GPU memory buffer) and then applying one or more passes before the image reaches the screen.",
+      "quote": "First, the scene is rendered to a render target which represents a buffer in the video card's memory. In the next step one or more post-processing passes apply filters and effects to the image buffer before it is eventually rendered to the screen.",
+      "loc": {
+        "heading": "How to use Post Processing",
+        "lines": [
+          11,
+          13
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The manual names EffectComposer as three.js's post-processing solution for this workflow.",
+      "quote": "three.js provides a complete post-processing solution via `EffectComposer` to implement such a workflow.",
+      "loc": {
+        "heading": "How to use Post Processing",
+        "lines": [
+          15,
+          15
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "EffectComposer, RenderPass, GlitchPass and OutputPass are imported from the three/addons/postprocessing/ path, one file per class.",
+      "quote": "import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'; import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'; import { GlitchPass } from 'three/addons/postprocessing/GlitchPass.js'; import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';",
+      "loc": {
+        "heading": "Workflow",
+        "lines": [
+          22,
+          25
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Passes run in the order they were added or inserted, and the last enabled pass is rendered to the screen automatically.",
+      "quote": "They are processed in order of their addition/insertion. … The last enabled pass in the chain is automatically rendered to the screen.",
+      "loc": {
+        "heading": "Workflow",
+        "lines": [
+          43,
+          44
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "RenderPass normally starts the chain and supplies the rendered scene; OutputPass is usually last and performs the sRGB color space conversion and tone mapping.",
+      "quote": "`RenderPass` is normally placed at the beginning of the chain in order to provide the rendered scene as an input for the next post-processing step. … `OutputPass` is usually the last pass in the chain which performs sRGB color space conversion and tone mapping.",
+      "loc": {
+        "heading": "Workflow",
+        "lines": [
+          56,
+          57
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "ShaderPass is the class for putting a custom post-processing shader into the pass chain.",
+      "quote": "Sometimes you want to write a custom post-processing shader and include it into the chain of post-processing passes. For this scenario, you can utilize `ShaderPass`.",
+      "loc": {
+        "heading": "Custom Passes",
+        "lines": [
+          67,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "CopyShader copies the composer's read buffer into its write buffer with no effect; the manual offers it as a starting point for custom shaders.",
+      "quote": "`CopyShader` just copies the image contents of the `EffectComposer`'s read buffer to its write buffer without applying any effects.",
+      "loc": {
+        "heading": "Custom Passes",
+        "lines": [
+          79,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "EffectComposer manages an ordered chain of passes; passes run in order of addition or insertion and the last pass is rendered to screen automatically.",
+      "quote": "The class manages a chain of post-processing passes to produce the final visual result. Post-processing passes are executed in order of their addition/insertion. The last pass is automatically rendered to screen.",
+      "loc": {
+        "heading": "EffectComposer",
+        "lines": [
+          10,
+          12
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "EffectComposer can only be used with WebGLRenderer.",
+      "quote": "This module can only be used with WebGLRenderer.",
+      "loc": {
+        "heading": "EffectComposer",
+        "lines": [
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "EffectComposer is an addon that must be imported explicitly, from three/addons/postprocessing/EffectComposer.js.",
+      "quote": "EffectComposer is an addon, and must be imported explicitly, see Installation#Addons. import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';",
+      "loc": {
+        "heading": "Import",
+        "lines": [
+          32,
+          34
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "The constructor takes a WebGLRenderer and an optional WebGLRenderTarget; that target and a clone become the internal read and write buffers, otherwise the composer creates them.",
+      "quote": "new EffectComposer( renderer : WebGLRenderer, renderTarget : WebGLRenderTarget ) … This render target and a clone will be used as the internal read and write buffers. If not given, the composer creates the buffers automatically.",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          38,
+          54
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "readBuffer is the composer internal read buffer, a WebGLRenderTarget from which passes usually read the previous result.",
+      "quote": ".readBuffer : WebGLRenderTarget A reference to the internal read buffer. Passes usually read the previous render result from this buffer.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          64,
+          67
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "writeBuffer is the composer's internal write buffer, a WebGLRenderTarget that passes write their result into.",
+      "quote": ".writeBuffer : WebGLRenderTarget A reference to the internal write buffer. Passes usually write their result into this buffer.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          79,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "EffectComposer.renderToScreen controls whether the final pass goes to the default framebuffer; it defaults to true.",
+      "quote": ".renderToScreen : boolean Whether the final pass is rendered to the screen (default framebuffer) or not. Default is true.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          69,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "isLastEnabledPass(passIndex) returns true when the pass at that index is the last enabled pass of the chain.",
+      "quote": ".isLastEnabledPass( passIndex : number ) : boolean Returns true if the pass for the given index is the last enabled pass in the pass chain.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          120,
+          122
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "swapBuffers exchanges the composer's internal read and write buffers.",
+      "quote": ".swapBuffers() Swaps the internal read/write buffers.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          199,
+          201
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The EffectComposer doc page names its source file as examples/jsm/postprocessing/EffectComposer.js.",
+      "quote": "examples/jsm/postprocessing/EffectComposer.js",
+      "loc": {
+        "heading": "Source",
+        "lines": [
+          203,
+          205
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "RenderPipeline manages the render pipeline and post-processing effect chain; apps usually create one instance, and it works only with WebGPURenderer.",
+      "quote": "This module is responsible to manage the rendering pipeline setups in apps. You usually create a single instance of this class and use it to define the output of your render pipeline and post processing effect chain. Note: This module can only be used with WebGPURenderer.",
+      "loc": {
+        "heading": "RenderPipeline",
+        "lines": [
+          9,
+          13
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "The code example creates a RenderPipeline, makes a scene pass with pass( scene, camera ) and assigns it to outputNode.",
+      "quote": "const renderPipeline = new RenderPipeline( renderer ); const scenePass = pass( scene, camera ); renderPipeline.outputNode = scenePass;",
+      "loc": {
+        "heading": "Code Example",
+        "lines": [
+          17,
+          19
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "The constructor takes a Renderer and an optional output node of type Node<vec4>.",
+      "quote": "new RenderPipeline( renderer : Renderer, outputNode : Node.<vec4> )",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          23,
+          23
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "outputColorTransform switches the default output tone mapping and color space conversion; it is on by default and must be turned off for effects that need to run after them, such as FXAA, which needs sRGB input.",
+      "quote": ".outputColorTransform : boolean Whether the default output tone mapping and color space transformation should be enabled or not. This is enabled by default but it must be disabled for effects that expect to be executed after tone mapping and color space conversion. A typical example is FXAA which requires sRGB input.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          53,
+          61
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "With outputColorTransform set to false, the app does the output transform itself with RenderOutputNode, created through renderOutput().",
+      "quote": "When set to false, the app must control the output transformation with RenderOutputNode. const outputPass = renderOutput( scenePass );",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          63,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "outputNode is the final output of the pipeline, usually the last node of the effect-node chain.",
+      "quote": ".outputNode : Node.<vec4> A node which defines the final output of the rendering pipeline. This is usually the last node in a chain of effect nodes.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          68,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "When RenderPipeline is used, the app must call the pipeline's render() in its animation loop instead of the renderer's.",
+      "quote": "When RenderPipeline is used to apply rendering pipeline and post processing effects, the application must use this version of render() inside its animation loop (not the one from the renderer).",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          84,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "The page marks RenderPipeline.renderAsync() as deprecated.",
+      "quote": ".renderAsync() : Promise (async) … Deprecated: Yes",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          90,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "The RenderPipeline doc page names its source file as src/renderers/common/RenderPipeline.js (core, not an addon).",
+      "quote": "src/renderers/common/RenderPipeline.js",
+      "loc": {
+        "heading": "Source",
+        "lines": [
+          100,
+          102
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "The docs index lists RenderTarget and RenderTarget3D under Core.",
+      "quote": "Raycaster RenderTarget RenderTarget3D",
+      "loc": {
+        "heading": "Core",
+        "lines": [
+          106,
+          110
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "Under Renderers the index lists WebGL3DRenderTarget, WebGLArrayRenderTarget, WebGLCubeRenderTarget and WebGLRenderTarget; the page has no WebGLMultipleRenderTargets entry.",
+      "quote": "WebGL3DRenderTarget WebGLArrayRenderTarget WebGLCubeRenderTarget WebGLRenderTarget WebGLRenderer",
+      "loc": {
+        "heading": "Renderers",
+        "lines": [
+          832,
+          840
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "Under Renderers the index lists both a PostProcessing page and a RenderPipeline page.",
+      "quote": "PostProcessing QuadMesh ReadbackBuffer RenderPipeline Renderer",
+      "loc": {
+        "heading": "Renderers",
+        "lines": [
+          800,
+          808
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "The index lists DirectRenderPipeline next to CubeRenderTarget under Renderers.",
+      "quote": "CubeRenderTarget DirectRenderPipeline GLSLNodeBuilder",
+      "loc": {
+        "heading": "Renderers",
+        "lines": [
+          788,
+          792
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "DepthTexture is listed under Textures.",
+      "quote": "DataArrayTexture DataTexture DepthTexture ExternalTexture",
+      "loc": {
+        "heading": "Textures",
+        "lines": [
+          880,
+          886
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "Under the addons Postprocessing heading the index lists EffectComposer, FXAAPass and FullScreenQuad.",
+      "quote": "EffectComposer FXAAPass FilmPass FullScreenQuad GTAOPass",
+      "loc": {
+        "heading": "Postprocessing",
+        "lines": [
+          1430,
+          1438
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "The Postprocessing addons list contains OutputPass, Pass and RenderPass.",
+      "quote": "OutlinePass OutputPass Pass RenderPass RenderPixelatedPass",
+      "loc": {
+        "heading": "Postprocessing",
+        "lines": [
+          1448,
+          1456
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "The Postprocessing addons list contains the anti-aliasing passes SMAAPass, SSAARenderPass and TAARenderPass, plus ShaderPass and UnrealBloomPass.",
+      "quote": "SAOPass SMAAPass SSAARenderPass SSAOPass SSRPass SavePass ShaderPass TAARenderPass TexturePass UnrealBloomPass",
+      "loc": {
+        "heading": "Postprocessing",
+        "lines": [
+          1460,
+          1478
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "BloomNode is listed among the addon TSL node classes.",
+      "quote": "BilateralBlurNode BloomNode ChromaticAberrationNode",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          1608,
+          1612
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "FXAANode is listed among the TSL addon nodes.",
+      "quote": "FSR1Node FXAANode FilmNode",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          1628,
+          1632
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "SMAANode and SSAAPassNode are listed among the TSL addon nodes.",
+      "quote": "RetroPassNode SMAANode SSAAPassNode",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          1662,
+          1666
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "TAAUNode and TRAANode are listed among the TSL addon nodes, next to TemporalReprojectNode.",
+      "quote": "TAAUNode TRAANode TemporalReprojectNode",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          1686,
+          1690
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "PassNode, PassMultipleTextureNode and PassTextureNode are listed under Nodes.",
+      "quote": "PassMultipleTextureNode PassNode PassTextureNode",
+      "loc": {
+        "heading": "Nodes",
+        "lines": [
+          622,
+          626
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "MRTNode is listed under Nodes.",
+      "quote": "LoopNode MRTNode MaterialNode",
+      "loc": {
+        "heading": "Nodes",
+        "lines": [
+          562,
+          566
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "pass and passTexture are TSL functions in the index list.",
+      "quote": "parameter pass passTexture",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          2566,
+          2570
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "mrt is a TSL function in the index list.",
+      "quote": "motionBlur mrt mul",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          2458,
+          2462
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "renderOutput is a TSL function in the index list.",
+      "quote": "renderGroup renderOutput rendererReference",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          2672,
+          2676
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S4",
+      "summary": "bloom is a TSL function in the index list.",
+      "quote": "blendScreen bloom boxBlur",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          1948,
+          1952
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "traa is a TSL function in the index list.",
+      "quote": "toonOutlinePass traa transformDirection",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          2918,
+          2922
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "At r187 PostProcessing is deprecated since r183: it was renamed to RenderPipeline and is kept only as a backward-compatibility wrapper to be removed later.",
+      "quote": "@deprecated since r183. Use {@link RenderPipeline} instead. PostProcessing has been renamed to RenderPipeline. … This class is a wrapper for backward compatibility and will be removed in a future version.",
+      "loc": {
+        "heading": "import RenderPipeline from './RenderPipeline.js';",
+        "lines": [
+          9,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "PostProcessing is a subclass of RenderPipeline that passes its arguments straight to the parent constructor.",
+      "quote": "class PostProcessing extends RenderPipeline {",
+      "loc": {
+        "heading": "import RenderPipeline from './RenderPipeline.js';",
+        "lines": [
+          13,
+          13
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "Constructing a PostProcessing logs a one-time warning telling the user to switch to THREE.RenderPipeline.",
+      "quote": "warnOnce( 'PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.' ); // @deprecated, r183",
+      "loc": {
+        "heading": "class PostProcessing extends RenderPipeline {",
+        "lines": [
+          24,
+          24
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "PassNode is the render (beauty) pass node: it renders a given scene and camera and can provide several outputs through MRT.",
+      "quote": "Represents a render pass (sometimes called beauty pass) in context of post processing. … This pass produces a render for the given scene and camera and can provide multiple outputs … via MRT for further processing.",
+      "loc": {
+        "heading": "class PassMultipleTextureNode extends PassTextureNode {",
+        "lines": [
+          179,
+          181
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "PassNode extends Node.",
+      "quote": "class PassNode extends Node {",
+      "loc": {
+        "heading": "class PassNode extends Node {",
+        "lines": [
+          193,
+          193
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "The scope parameter of PassNode decides whether the node outputs color or depth.",
+      "quote": "@param {('color'|'depth')} scope - The scope of the pass. The scope determines whether the node outputs color or depth.",
+      "loc": {
+        "heading": "class PassNode extends Node {",
+        "lines": [
+          204,
+          204
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "PassNode's internal target is a RenderTarget of HalfFloatType unless the options override it, and its main texture is named 'output'.",
+      "quote": "const renderTarget = new RenderTarget( this._width, this._height, { type: HalfFloatType, ...options, } ); renderTarget.texture.name = 'output';",
+      "loc": {
+        "heading": "class PassNode extends Node {",
+        "lines": [
+          257,
+          258
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "PassNode's render target samples come from options.samples when given, otherwise from renderer.samples.",
+      "quote": "this.renderTarget.samples = this.options.samples === undefined ? renderer.samples : this.options.samples;",
+      "loc": {
+        "heading": "setup( { renderer } ) {",
+        "lines": [
+          845,
+          845
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "setMRT(mrt) attaches an MRTNode to the pass to set up multiple render targets and returns the pass.",
+      "quote": "Sets the given MRT node to setup MRT for this pass. … setMRT( mrt ) {",
+      "loc": {
+        "heading": "class PassNode extends Node {",
+        "lines": [
+          605,
+          610
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "getTextureNode(name) returns the texture node of a named output; the default name is 'output'.",
+      "quote": "Returns the texture node for the given output name. … getTextureNode( name = 'output' ) {",
+      "loc": {
+        "heading": "class PassNode extends Node {",
+        "lines": [
+          711,
+          716
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "Asking a pass for a 'depth' texture it does not have throws an error.",
+      "quote": "throw new Error( 'THREE.PassNode: Depth texture is not available for this pass.' );",
+      "loc": {
+        "heading": "class PassNode extends Node {",
+        "lines": [
+          643,
+          643
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S6",
+      "summary": "getLinearDepthNode returns a linear depth node of the pass, reading the depth output by default.",
+      "quote": "Returns a linear depth node of this pass. … getLinearDepthNode( name = 'depth' ) {",
+      "loc": {
+        "heading": "class PassNode extends Node {",
+        "lines": [
+          780,
+          785
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "setMRT() and getTextureNode() must be called before the pass is precompiled with compileAsync().",
+      "quote": "Note that this method must be called after the pass configuration is complete. … So calls like `setMRT()` and `getTextureNode()` must proceed the precompilation.",
+      "loc": {
+        "heading": "class PassNode extends Node {",
+        "lines": [
+          808,
+          809
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S6",
+      "summary": "pass(scene, camera, options) is the TSL function that creates a color-scope PassNode.",
+      "quote": "export const pass = ( scene, camera, options ) => new PassNode( PassNode.COLOR, scene, camera, options );",
+      "loc": {
+        "heading": "export default PassNode;",
+        "lines": [
+          1148,
+          1148
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S6",
+      "summary": "depthPass(scene, camera, options) is the TSL function that creates a depth-scope PassNode.",
+      "quote": "export const depthPass = ( scene, camera, options ) => new PassNode( PassNode.DEPTH, scene, camera, options );",
+      "loc": {
+        "heading": "export default PassNode;",
+        "lines": [
+          1171,
+          1171
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S6",
+      "summary": "passTexture is the TSL function creating a PassTextureNode from a pass and a texture.",
+      "quote": "export const passTexture = ( pass, texture ) => new PassTextureNode( pass, texture );",
+      "loc": {
+        "heading": "export default PassNode;",
+        "lines": [
+          1159,
+          1159
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S7",
+      "summary": "A render target is a buffer the GPU draws a scene into in the background, used among other things for post-processing.",
+      "quote": "A render target is a buffer where the video card draws pixels for a scene that is being rendered in the background. It is used in different effects, such as applying postprocessing to a rendered image before displaying it on the screen.",
+      "loc": {
+        "heading": "RenderTarget",
+        "lines": [
+          11,
+          14
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S7",
+      "summary": "The constructor is new RenderTarget(width, height, options), with options typed RenderTarget~Options.",
+      "quote": "new RenderTarget( width : number, height : number, options : RenderTarget~Options )",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S7",
+      "summary": "depthTexture holds a DepthTexture to store depth in a texture instead of a renderbuffer, useful for post-processing; it defaults to null.",
+      "quote": ".depthTexture : DepthTexture Instead of saving the depth in a renderbuffer, a texture can be used instead which is useful for further processing e.g. in context of post-processing. Default is null.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          61,
+          67
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S7",
+      "summary": "samples is the number of MSAA samples; 0 disables MSAA and is the default.",
+      "quote": ".samples : number The number of MSAA samples. A value of 0 disables MSAA. Default is 0.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          119,
+          125
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S7",
+      "summary": "texture is the default color attachment; textures is an array with one texture per color attachment, at least the default one.",
+      "quote": ".texture : Texture The texture representing the default color attachment. .textures : Array.<Texture> An array of textures. Each color attachment is represented as a separate texture. Has at least a single entry for the default color attachment.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          181,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S7",
+      "summary": "The count option sets the number of color attachments (default 1); 0 makes a depth-only target with WebGPURenderer.",
+      "quote": "count number | Defines the number of color attachments. Use 0 for a depth-only render target (WebGPURenderer). Default is 1.",
+      "loc": {
+        "heading": ".Options",
+        "lines": [
+          509,
+          516
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S7",
+      "summary": "The samples option sets the MSAA sample count of a new render target, default 0.",
+      "quote": "samples number | The MSAA samples count. Default is 0.",
+      "loc": {
+        "heading": ".Options",
+        "lines": [
+          498,
+          505
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S7",
+      "summary": "copy() is a structural copy that shares no resources, including all MRT textures and the depth texture.",
+      "quote": "This is a structural copy so no resources are shared between render targets after the copy. That includes all MRT textures and the depth texture.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          220,
+          222
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S7",
+      "summary": "resolveDepthBuffer only matters for multisampled targets in WebGL; WebGPU does not support depth resolves and samples the multisampled depth directly.",
+      "quote": "Only relevant for multisampled render targets in WebGL. WebGPU does not support depth resolves; sampling the depth texture of a multisampled render target accesses the multisampled data directly",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          105,
+          107
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "which pass the composer renders to screen",
+      "facts": [
+        "F4",
+        "F8"
+      ],
+      "note": "the manual says the last enabled pass; the EffectComposer API page says the last pass and drops the 'enabled' condition (its isLastEnabledPass method, F15, matches the manual)"
+    }
+  ]
+}

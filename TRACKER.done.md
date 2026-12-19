@@ -64,6 +64,9 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 ### T-219 Source ranks for Babylon.js hosts: V decides
 - status: done
 - next: research/babylonjs/research-plan.md section 10 lists 8 proposed source-rank rules (doc.babylonjs.com, github.com/BabylonJS, jsDelivr/unpkg/raw @babylonjs, registry.khronos.org/glTF -> 1; blogs.windows.com/windowsdeveloper -> 4). Ask V which to add to the source-ranks config
+### T-217 Three.js: decide the proposed source-ranks rules
+- status: done
+- next: research/threejs/research-plan.md section 10 lists the proposed Rank 1 rules (threejs.org docs and manual, mrdoob/three.js source, Khronos glTF registry, gltf-transform.dev, pmndrs R3F/postprocessing/drei, three-types); V decides which to add to source-ranks.json
 - from: 2026-12-16
 - closed: 2026-12-19
 

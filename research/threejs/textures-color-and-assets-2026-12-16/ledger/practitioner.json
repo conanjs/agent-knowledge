@@ -1,0 +1,741 @@
+{
+ "profile": "practitioner",
+ "question": "How do real projects prepare and load textures and glTF assets for three.js r187 (npm three 0.187.0)? glTF Transform compression (Draco vs Meshopt, KTX2 UASTC vs ETC1S) and their costs; colorSpace on hand-loaded textures; LoadingManager with a progress bar; loadAsync with Promise.all; hosting Draco and Basis transcoders; CompressedTexture limits; what ColorManagement.js at r187 does.",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://gltf-transform.dev/",
+   "cache": "cache/db7b80b41470.txt",
+   "fetched": "2026-12-16T08:41:20Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (glTF Transform docs, facts about glTF Transform)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://threejs.org/docs/pages/CompressedTexture.html",
+   "cache": "cache/75739d6fdb7a.txt",
+   "fetched": "2026-12-16T08:41:21Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://github.com/mrdoob/three.js/blob/r187/src/math/ColorManagement.js",
+   "cache": "cache/b502e2600a9a.txt",
+   "fetched": "2026-12-16T08:41:21Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js source at tag r187)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://gltf-transform.dev/modules/extensions/classes/EXTMeshoptCompression",
+   "cache": "cache/9bdafb47012a.txt",
+   "fetched": "2026-12-16T08:42:17Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (glTF Transform docs, facts about glTF Transform and meshopt as it documents them)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://gltf-transform.dev/modules/extensions/classes/KHRTextureBasisu",
+   "cache": "cache/957c2dca50c3.txt",
+   "fetched": "2026-12-16T08:42:17Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (glTF Transform docs)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://threejs.org/docs/pages/KTX2Loader.html",
+   "cache": "cache/4140924650cc.txt",
+   "fetched": "2026-12-16T08:41:49Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official docs)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://threejs.org/manual/pages/textures.html",
+   "cache": "cache/964d80939361.txt",
+   "fetched": "2026-12-16T08:41:48Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official manual)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "The CLI is installed globally from npm and is supported on Node.js LTS versions.",
+   "quote": "Install the CLI, supported in Node.js LTS versions. npm install --global @gltf-transform/cli",
+   "loc": {
+    "heading": "Command-line API",
+    "lines": [
+     386,
+     388
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "A single optimize command runs the whole optimization pipeline; the example also converts textures to WebP.",
+   "quote": "gltf-transform optimize input.glb output.glb --texture-compress webp",
+   "loc": {
+    "heading": "Command-line API",
+    "lines": [
+     394,
+     396
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "The Draco CLI command compresses geometry only; the example uses the edgebreaker method.",
+   "quote": "# Draco (compresses geometry). gltf-transform draco input.glb output.glb --method edgebreaker",
+   "loc": {
+    "heading": "Command-line API",
+    "lines": [
+     402,
+     403
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "The Meshopt CLI command compresses geometry, morph targets and keyframe animation; the example uses level medium.",
+   "quote": "# Meshopt (compresses geometry, morph targets, and keyframe animation). gltf-transform meshopt input.glb output.glb --level medium",
+   "loc": {
+    "heading": "Command-line API",
+    "lines": [
+     405,
+     406
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "The page presents KTX2 with Basis Universal as the way to improve VRAM usage and performance, and resize/WebP via Sharp as the way to resize and compress textures.",
+   "quote": "Resize and compress textures with Sharp, or improve VRAM usage and performance with KTX2 and Basis Universal:",
+   "loc": {
+    "heading": "Command-line API",
+    "lines": [
+     408,
+     408
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "Worked KTX2 example: UASTC applied to normal, occlusion and metallic-roughness slots (level 4, RDO lambda 4, zstd 18), then ETC1S at quality 255 on the remaining textures.",
+   "quote": "gltf-transform uastc input.glb output1.glb --slots \"{normalTexture,occlusionTexture,metallicRoughnessTexture}\" --level 4 --rdo --rdo-lambda 4 --zstd 18 --verbose gltf-transform etc1s output1.glb output2.glb --quality 255 --verbose",
+   "loc": {
+    "heading": "Command-line API",
+    "lines": [
+     416,
+     418
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "Scripting example: NodeIO registered with all extensions and optional Draco encoder/decoder modules from draco3dgltf, then read a .glb and write binary.",
+   "quote": "const io = new NodeIO() .registerExtensions(ALL_EXTENSIONS) .registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule(), // Optional.",
+   "loc": {
+    "heading": "Scripting API",
+    "lines": [
+     336,
+     339
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "Scripting pipeline example: resample, prune, dedup, draco and textureCompress to WebP with sharp, resizing to [1024, 2024]; WebP conversion requires glTF Transform v3 and Node.js.",
+   "quote": "Compress mesh geometry with Draco. draco(), … Convert textures to WebP (Requires glTF Transform v3 and Node.js). textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 2024],",
+   "loc": {
+    "heading": "Scripting API",
+    "lines": [
+     361,
+     368
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S2",
+   "summary": "CompressedTexture.flipY is read-only and false by default because compressed textures cannot be flipped.",
+   "quote": "Overwritten and set to false by default since it is not possible to flip compressed textures.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     133,
+     134
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S2",
+   "summary": "CompressedTexture.generateMipmaps is read-only and false; mipmaps cannot be generated from compressed data and must be embedded in the file.",
+   "quote": "Overwritten and set to false by default since it is not possible to generate mipmaps for compressed data. Mipmaps must be embedded in the compressed texture file.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     144,
+     146
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S2",
+   "summary": "The constructor takes a mipmaps array holding data and dimensions for every mip level including the base.",
+   "quote": "This array holds for all mipmaps (including the bases mip) the data and dimensions.",
+   "loc": {
+    "heading": "Constructor",
+    "lines": [
+     24,
+     25
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S2",
+   "summary": "The constructor colorSpace parameter defaults to NoColorSpace.",
+   "quote": "The color space. Default is NoColorSpace.",
+   "loc": {
+    "heading": "Constructor",
+    "lines": [
+     120,
+     122
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "The constructor minFilter defaults to LinearMipmapLinearFilter and magFilter to LinearFilter.",
+   "quote": "The min filter value. Default is LinearMipmapLinearFilter.",
+   "loc": {
+    "heading": "Constructor",
+    "lines": [
+     102,
+     104
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "The image property of a CompressedTexture only defines its dimensions.",
+   "quote": "The image property of a compressed texture just defines its dimensions.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     154,
+     154
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S3",
+   "summary": "At r187 ColorManagement is enabled by default and its working color space is LinearSRGBColorSpace.",
+   "quote": "enabled: true, workingColorSpace: LinearSRGBColorSpace,",
+   "loc": {
+    "heading": "function createColorManagement() {",
+    "lines": [
+     24,
+     26
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S3",
+   "summary": "convert() returns the color unchanged when management is disabled, when source equals target, or when either space is missing.",
+   "quote": "if ( this.enabled === false || sourceColorSpace === targetColorSpace || ! sourceColorSpace || ! targetColorSpace ) { return color;",
+   "loc": {
+    "heading": "function createColorManagement() {",
+    "lines": [
+     50,
+     52
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S3",
+   "summary": "convert() decodes the sRGB transfer when the source uses it, converts through XYZ only when primaries differ, then encodes the sRGB transfer when the target uses it.",
+   "quote": "if ( this.spaces[ sourceColorSpace ].primaries !== this.spaces[ targetColorSpace ].primaries ) { color.applyMatrix3( this.spaces[ sourceColorSpace ].toXYZ ); color.applyMatrix3( this.spaces[ targetColorSpace ].fromXYZ );",
+   "loc": {
+    "heading": "function createColorManagement() {",
+    "lines": [
+     64,
+     67
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S3",
+   "summary": "Helpers workingToColorSpace and colorSpaceToWorking call convert() with the working color space as source or target.",
+   "quote": "workingToColorSpace: function ( color, targetColorSpace ) { return this.convert( color, this.workingColorSpace, targetColorSpace );",
+   "loc": {
+    "heading": "function createColorManagement() {",
+    "lines": [
+     83,
+     85
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S3",
+   "summary": "getTransfer() treats NoColorSpace as a linear transfer.",
+   "quote": "if ( colorSpace === NoColorSpace ) return LinearTransfer;",
+   "loc": {
+    "heading": "function createColorManagement() {",
+    "lines": [
+     103,
+     103
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S3",
+   "summary": "The built-in Linear-sRGB definition uses Rec. 709 primaries, D65 white, linear transfer, unpacks to SRGBColorSpace and outputs an sRGB drawing buffer.",
+   "quote": "transfer: LinearTransfer, toXYZ: LINEAR_REC709_TO_XYZ, fromXYZ: XYZ_TO_LINEAR_REC709, luminanceCoefficients: REC709_LUMINANCE_COEFFICIENTS, workingColorSpaceConfig: { unpackColorSpace: SRGBColorSpace }, outputColorSpaceConfig: { drawingBufferColorSpace: SRGBColorSpace }",
+   "loc": {
+    "heading": "* sRGB definitions",
+    "lines": [
+     164,
+     169
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S3",
+   "summary": "Only two color spaces are defined in this file: LinearSRGBColorSpace and SRGBColorSpace, both with Rec. 709 primaries; others are added through define().",
+   "quote": "[ SRGBColorSpace ]: { primaries: REC709_PRIMARIES, whitePoint: D65, transfer: SRGBTransfer,",
+   "loc": {
+    "heading": "* sRGB definitions",
+    "lines": [
+     172,
+     175
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S3",
+   "summary": "The sRGB-to-linear function uses the piecewise curve with a 0.04045 threshold and exponent 2.4.",
+   "quote": "return ( c < 0.04045 ) ? c * 0.0773993808 : Math.pow( c * 0.9478672986 + 0.0521327014, 2.4 );",
+   "loc": {
+    "heading": "* sRGB definitions",
+    "lines": [
+     192,
+     192
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S4",
+   "summary": "Meshopt has a lightweight decoder with very fast runtime decompression, suits models of any size, and shrinks geometry, morph targets, animation and other buffer data; large textures need other compression too.",
+   "quote": "Meshopt compression (based on the meshoptimizer library) offers a lightweight decoder with very fast runtime decompression, and is appropriate for models of any size.",
+   "loc": {
+    "heading": "EXTMeshoptCompression",
+    "lines": [
+     310,
+     312
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S4",
+   "summary": "For full benefit, Meshopt output should be further compressed with gzip or brotli; without that, the size reduction is considerably less.",
+   "quote": "For the full benefits of meshopt compression, apply gzip, brotli, or another lossless compression method to the resulting .glb, .gltf, or .bin files. Meshopt specifically pre-optimizes assets for this purpose — without this secondary compression, the size reduction is considerably less.",
+   "loc": {
+    "heading": "EXTMeshoptCompression",
+    "lines": [
+     316,
+     319
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S4",
+   "summary": "Decompression happens before GPU upload; Meshopt decodes considerably faster than Draco, but neither improves runtime framerate, which needs fewer vertices or draw calls.",
+   "quote": "Be aware that decompression happens before uploading to the GPU. While Meshopt decoding is considerably faster than Draco decoding, neither compression method will improve runtime performance directly.",
+   "loc": {
+    "heading": "EXTMeshoptCompression",
+    "lines": [
+     321,
+     323
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S4",
+   "summary": "Meshopt compression is lossy, so it should be the last stage of the pipeline and uncompressed originals should be kept.",
+   "quote": "Meshopt compression is lossy: repeatedly compressing and decompressing a model in a pipeline will lose precision, so compression should generally be the last stage of an art workflow, and uncompressed original files should be kept.",
+   "loc": {
+    "heading": "EXTMeshoptCompression",
+    "lines": [
+     324,
+     327
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S4",
+   "summary": "QUANTIZE is the default encoder method (equivalent to gltfpack -c); FILTER (gltfpack -cc) is generally smaller after gzip/brotli but may be larger without it; both decode very fast.",
+   "quote": "Output with the FILTER method will generally be smaller after supercompression (e.g. gzip or brotli) is applied, but may be larger than QUANTIZE output without it. Decoding is very fast with both methods.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     442,
+     444
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S4",
+   "summary": "The meshoptimizer library is a required dependency the application must provide; gltfpack can also apply the compression.",
+   "quote": "The meshoptimizer library (github, npm) is a required dependency for reading or writing files, and must be provided by the application.",
+   "loc": {
+    "heading": "EXTMeshoptCompression",
+    "lines": [
+     329,
+     331
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S4",
+   "summary": "Scripting example: register EXTMeshoptCompression and the MeshoptEncoder, run meshopt({level: medium}), and compression happens on write.",
+   "quote": "meshopt({encoder: MeshoptEncoder, level: 'medium'}) ); await io.write('compressed-medium.glb', document);",
+   "loc": {
+    "heading": "Example — Write",
+    "lines": [
+     370,
+     373
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S5",
+   "summary": "GPU texture formats stay compressed in GPU memory, so they upload faster and use much less GPU memory.",
+   "quote": "GPU texture formats, unlike traditional image formats, remain compressed in GPU memory. As a result, they (1) upload to the GPU much more quickly, and (2) require much less GPU memory.",
+   "loc": {
+    "heading": "KHRTextureBasisu",
+    "lines": [
+     310,
+     311
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S5",
+   "summary": "KTX2 files are not guaranteed to be smaller than PNG or JPEG on disk, and need more careful tuning to keep quality.",
+   "quote": "In certain cases they may also have smaller filesizes than PNG or JPEG textures, but this is not guaranteed. GPU textures often require more careful tuning during compression to maintain image quality",
+   "loc": {
+    "heading": "KHRTextureBasisu",
+    "lines": [
+     311,
+     314
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S5",
+   "summary": "Adding the extension does not compress anything; the KTX2 payload must be produced first (CLI or another KTX2 tool) and passed to Texture.setImage.",
+   "quote": "Compression is not done automatically when adding the extension as shown above — you must compress the image data first, then pass the .ktx2 payload to Texture.setImage.",
+   "loc": {
+    "heading": "Example",
+    "lines": [
+     338,
+     339
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S5",
+   "summary": "glTF Transform always writes KHR_texture_basisu as required and does not write PNG/JPEG fallbacks.",
+   "quote": "When the KHR_texture_basisu extension is added to a file by glTF Transform, the extension should always be required. This tool does not support writing assets that \"fall back\" to optional PNG or JPEG image data.",
+   "loc": {
+    "heading": "Example",
+    "lines": [
+     343,
+     345
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S5",
+   "summary": "ETC1S may give poor results on RGB normal maps and occlusion/roughness/metalness maps; the larger UASTC option or upscaling first often avoids this.",
+   "quote": "Compressing some textures — particularly 3-component (RGB) normal maps, and occlusion/roughness/metalness maps, may give poor results with the ETC1S compression option. These issues can often be avoided with the larger UASTC compression option, or by upscaling the texture before compressing it.",
+   "loc": {
+    "heading": "Example",
+    "lines": [
+     347,
+     350
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S6",
+   "summary": "KTX2Loader parses the KTX2 container and transcodes Basis Universal data to a GPU-supported compressed format; the WASM transcoder and JS wrapper ship in examples/jsm/libs/basis.",
+   "quote": "This loader parses the KTX 2.0 container and transcodes to a supported GPU compressed texture format. The required WASM transcoder and JS wrapper are available from the examples/jsm/libs/basis directory.",
+   "loc": {
+    "heading": "KTX2Loader",
+    "lines": [
+     17,
+     18
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S6",
+   "summary": "The loader relies on WebAssembly and does not yet parse non-Basis hardware-specific KTX2 formats.",
+   "quote": "This loader relies on Web Assembly which is not supported in older browsers.",
+   "loc": {
+    "heading": "KTX2Loader",
+    "lines": [
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S6",
+   "summary": "Code example: set the transcoder path, call detectSupport(renderer), then loadAsync a .ktx2 file.",
+   "quote": "loader.setTranscoderPath( 'examples/jsm/libs/basis/' ); loader.detectSupport( renderer ); const texture = loader.loadAsync( 'diffuse.ktx2' );",
+   "loc": {
+    "heading": "Code Example",
+    "lines": [
+     33,
+     35
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S6",
+   "summary": "detectSupport() picks the transcoder output format from hardware support and must be called before loading a texture.",
+   "quote": "Detects hardware support for available compressed texture formats, to determine the output format for the transcoder. Must be called before loading a texture.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     68,
+     69
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S6",
+   "summary": "setTranscoderPath() lets the transcoder be loaded from a CDN; by default it loads from examples/jsm/libs/basis.",
+   "quote": "Sets the transcoder path to optionally set the decoder load path from a CDN. By default The WASM transcoder and JS wrapper are loaded from the examples/jsm/libs/basis directory.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     166,
+     168
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S6",
+   "summary": "detectSupportAsync() is marked deprecated in the r187 docs.",
+   "quote": "Async version of KTX2Loader#detectSupport.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     82,
+     82
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S6",
+   "summary": "KTX2Loader is an addon imported from three/addons/loaders/KTX2Loader.js and accepts a LoadingManager in its constructor.",
+   "quote": "import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';",
+   "loc": {
+    "heading": "Import",
+    "lines": [
+     41,
+     41
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S7",
+   "summary": "The manual sets colorSpace to SRGBColorSpace on a color texture loaded by hand with TextureLoader.",
+   "quote": "const texture = loader.load( 'resources/images/wall.jpg' ); +texture.colorSpace = THREE.SRGBColorSpace;",
+   "loc": {
+    "heading": "Hello Texture",
+    "lines": [
+     52,
+     53
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S7",
+   "summary": "TextureLoader.load returns a Texture immediately; it stays transparent until the image arrives, and rendering can start at once.",
+   "quote": "It's important to note that using this method our texture will be transparent until the image is loaded asynchronously by three.js at which point it will update the texture with the downloaded image.",
+   "loc": {
+    "heading": "The Easy Way",
+    "lines": [
+     125,
+     127
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S7",
+   "summary": "To wait for several textures, create one LoadingManager, pass it to the TextureLoader and set onLoad.",
+   "quote": "To wait until all textures have loaded you can use a LoadingManager. Create one and pass it to the TextureLoader then set its onLoad property to a callback.",
+   "loc": {
+    "heading": "Waiting for multiple textures to load",
+    "lines": [
+     158,
+     160
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S7",
+   "summary": "onProgress is called with the last loaded URL, items loaded so far and the total; the example scales a progress bar by itemsLoaded / itemsTotal.",
+   "quote": "loadManager.onProgress = (urlOfLastItemLoaded, itemsLoaded, itemsTotal) => { const progress = itemsLoaded / itemsTotal;",
+   "loc": {
+    "heading": "Waiting for multiple textures to load",
+    "lines": [
+     231,
+     233
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S7",
+   "summary": "The manual gives a rule of thumb: a texture takes width * height * 4 * 1.33 bytes of memory, whatever its file compression.",
+   "quote": "textures take width * height * 4 * 1.33 bytes of memory.",
+   "loc": {
+    "heading": "Memory Usage",
+    "lines": [
+     257,
+     257
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S7",
+   "summary": "Worked example: a 157k JPG of 3024 x 3761 pixels takes about 60 MB in three.js.",
+   "quote": "3024 * 3761 * 4 * 1.33 = 60505764.5 That image will take 60 MEG OF MEMORY! in three.js.",
+   "loc": {
+    "heading": "Memory Usage",
+    "lines": [
+     267,
+     269
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S7",
+   "summary": "The manual says the GPU in general needs texture data uncompressed, so small dimensions save memory while small file size only speeds download.",
+   "quote": "In order for three.js to use the texture it has to hand it off to the GPU and the GPU in general requires the texture data to be uncompressed.",
+   "loc": {
+    "heading": "Memory Usage",
+    "lines": [
+     273,
+     274
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S7",
+   "summary": "Images from other origins can only be used when the server sends the permission (CORS) headers.",
+   "quote": "To use images from other servers those servers need to send the correct headers. If they don't you cannot use the images in three.js and will get an error.",
+   "loc": {
+    "heading": "Loading textures from other origins",
+    "lines": [
+     243,
+     244
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "are textures uncompressed in GPU memory?",
+   "facts": [
+    "F43",
+    "F28"
+   ],
+   "note": "the three.js manual says the GPU in general needs uncompressed texture data (width*height*4*1.33); glTF Transform says GPU formats (KTX2/Basis) stay compressed in GPU memory; the manual drops the GPU-compressed-format exception"
+  }
+ ]
+}
