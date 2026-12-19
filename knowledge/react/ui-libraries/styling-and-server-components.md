@@ -5,7 +5,7 @@ topic: react/ui-libraries
 status: verified
 applies-to: ["@mui/material 9.6.0", "Mantine 9.9.1", "Tailwind CSS 4.3", "Chakra UI v3", "Next.js 16 App Router (docs 16.5.2)", "React Server Components"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, ui-libraries, css-in-js, emotion, pigment-css, tailwind-css, style-registry, use-client, server-components, app-router, material-ui, mantine, compound-components]
 derived-from: [react/ui-libraries/ui-libraries-deep-dive.md]
 ranked-sources: true
@@ -14,7 +14,7 @@ ranked-sources: true
 # UI library styling and React Server Components
 
 ## Summary
-**TL;DR:** A UI library either generates its CSS while the application runs (runtime CSS-in-JS, for example Emotion, which Material UI uses by default ✅[^mui-sc]) or has it ready before the application runs (a CSS file, CSS Modules, Tailwind's compiled utilities, or build-time CSS-in-JS such as Pigment CSS ✅[^mui-pigment]). Runtime engines lean on React context, which Server Components do not have ✅[^mui-pigment], so in the Next.js App Router their components run as Client Components and a style registry collects the CSS of each server render and puts it into the HTML ✅[^next-cssinjs]. Static CSS needs no registry, but a library can still need Client Components for another reason: Mantine ships CSS files and still cannot be used as Server Components, because its components need context ✅[^mantine-next].
+**TL;DR:** A UI library either generates its CSS while the application runs (runtime CSS-in-JS, for example Emotion, which Material UI uses by default ✅[^mui-sc]) or has it ready before the application runs: CSS files that the library ships and the app imports ✅[^mantine-next], Tailwind's utilities, generated when the CSS is compiled ✅[^tw-utility], or build-time CSS-in-JS such as Pigment CSS ✅[^mui-pigment]. Runtime engines lean on React context, which Server Components do not have ✅[^mui-pigment], so in the Next.js App Router their components run as Client Components and a style registry collects the CSS of each server render and puts it into the HTML ✅[^next-cssinjs]. Static CSS needs no registry, but a library can still need Client Components for another reason: Mantine ships CSS files and still cannot be used as Server Components, because its components need context ✅[^mantine-next].
 **Use this when:** you wire a UI library into the Next.js App Router, decide where a `'use client'` directive goes, see unstyled HTML flash on first load, or get an error from a library component used inside a Server Component.
 **Not this doc:** which family a library belongs to and who owns accessibility → `react/ui-libraries/ui-library-families.md`; versions, packages and upgrade rules → `react/ui-libraries/ui-libraries-compared.md`; the general rule for placing `'use client'` (rule `JB-F9`) → `javascript/best-practices/browser-component-frameworks.md`.
 
@@ -78,7 +78,7 @@ Three actors take part:
 7. **Compound components.** A compound component is a part reached through a property of its parent, such as `Popover.Target`. Mantine states that compound components cannot be used in Server Components; use the `ComponentXXX` form (`PopoverTarget`) instead, or add `'use client'` to the top of the file ✅[^mantine-next].
 
 ## Worked example
-Material UI 9.6.0 in a Next.js App Router project, following Material UI's Next.js integration page ✅[^mui-nextjs]:
+A procedure, not a run: Material UI 9.6.0 in a Next.js App Router project, following Material UI's Next.js integration page ✅[^mui-nextjs] (the build and its output were not run for this doc):
 
 1. With `@mui/material` and `next` already installed, add the integration packages:
    ```bash
@@ -99,9 +99,9 @@ Material UI 9.6.0 in a Next.js App Router project, following Material UI's Next.
      );
    }
    ```
-3. Only for a custom font other than Roboto: create `src/theme.ts` with the `'use client'` directive, set `typography.fontFamily` to the font's CSS variable (`'var(--font-inter)'`), and render `<ThemeProvider theme={theme}>` inside the cache provider.
-4. Only when a styling solution other than Emotion customizes the components (CSS Modules, Tailwind CSS, plain CSS): pass `options={{ enableCssLayer: true }}`. Material UI's styles are then wrapped in a CSS `@layer mui` rule, which is overridden by anonymous-layer styles: CSS Modules, Tailwind CSS, or plain CSS that does not use `@layer`.
-5. For a page whose controls read the URL (`useSearchParams()` for filters, tabs, pagination): keep `page.tsx` a Server Component when possible and wrap only the client subtree that calls `useSearchParams` in `<Suspense>`.
+3. Only for a custom font other than Roboto: create `src/theme.ts` with the `'use client'` directive, set `typography.fontFamily` to the font's CSS variable (`'var(--font-inter)'`), and render `<ThemeProvider theme={theme}>` inside the cache provider ✅[^mui-nextjs].
+4. Only when a styling solution other than Emotion customizes the components (CSS Modules, Tailwind CSS, plain CSS): pass `options={{ enableCssLayer: true }}`. Material UI's styles are then wrapped in a CSS `@layer mui` rule, which is overridden by anonymous-layer styles: CSS Modules, Tailwind CSS, or plain CSS that does not use `@layer` ✅[^mui-nextjs].
+5. For a page whose controls read the URL (`useSearchParams()` for filters, tabs, pagination): keep `page.tsx` a Server Component when possible and wrap only the client subtree that calls `useSearchParams` in `<Suspense>` ✅[^mui-nextjs].
 
 Result, as the page states it: during a server render the provider collects the CSS that MUI System generates while the HTML streams, and the styles are appended to `<head>` ✅[^mui-nextjs].
 
@@ -145,7 +145,7 @@ The first and second rows are two projects' choices about their own engines, not
 - Write Tailwind class names out in full in source files; do not assemble them from parts at run time.
 
 ## Verification status
-- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 72 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `react/ui-libraries/ui-libraries-deep-dive.md` — the deep dive this doc was distilled from (research run of 2026-12-16; its saved source pages are under `research/react/ui-libraries-2026-12-16/cache/`).

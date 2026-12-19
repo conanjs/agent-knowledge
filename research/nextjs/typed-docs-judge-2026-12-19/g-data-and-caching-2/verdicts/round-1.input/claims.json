@@ -1,0 +1,318 @@
+{
+ "sampled": true,
+ "note": "Each claim names its doc (doc, doc_line: the line in that doc; line: the line in the joined doc.md). The sample of each doc was drawn from the claims that doc adds beyond its deep dive, by stage1 --sample's algorithm; docs lists each doc's pool and sample.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_claims": 50,
+   "pool": 34,
+   "round_1_sample": 7,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     1,
+     0
+    ],
+    "## Goal & prerequisites": [
+     2,
+     1
+    ],
+    "## Steps": [
+     11,
+     2
+    ],
+    "## Verify": [
+     5,
+     1
+    ],
+    "## Troubleshooting": [
+     15,
+     3
+    ]
+   },
+   "judged_now": 7
+  },
+  "D2": {
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_claims": 72,
+   "pool": 43,
+   "round_1_sample": 9,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     1,
+     1
+    ],
+    "## Mental model": [
+     2,
+     1
+    ],
+    "## How it works": [
+     14,
+     3
+    ],
+    "## Worked example": [
+     6,
+     1
+    ],
+    "## Edge cases": [
+     11,
+     2
+    ],
+    "## Trade-offs": [
+     9,
+     1
+    ]
+   },
+   "judged_now": 9
+  },
+  "D3": {
+   "doc": "knowledge/nextjs/data-and-caching/server-functions.md",
+   "doc_claims": 74,
+   "pool": 32,
+   "round_1_sample": 7,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     1,
+     0
+    ],
+    "## Problem": [
+     1,
+     0
+    ],
+    "## Mental model": [
+     1,
+     0
+    ],
+    "## How it works": [
+     14,
+     3
+    ],
+    "## Worked example": [
+     1,
+     1
+    ],
+    "## Edge cases": [
+     10,
+     2
+    ],
+    "## Trade-offs": [
+     4,
+     1
+    ]
+   },
+   "judged_now": 7
+  }
+ },
+ "sample_size": 23,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_line": 25,
+   "line": 18,
+   "heading": "## [D1] Goal & prerequisites",
+   "claim": "Cache Components requires it; an app on 15 or earlier upgrades first ✅[^D1-migrating]",
+   "context": "- Next.js 16. Cache Components requires it; an app on 15 or earlier upgrades first ✅[^D1-migrating]."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_line": 32,
+   "line": 25,
+   "heading": "## [D1] Steps",
+   "claim": "The order is the one the migration guide gives for migrating by hand ✅[^D1-migrating]",
+   "context": "The order is the one the migration guide gives for migrating by hand ✅[^D1-migrating]."
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_line": 85,
+   "line": 78,
+   "heading": "## [D1] Steps",
+   "claim": "Pass the `params` or `searchParams` promise to that component as a prop and `await` it there, not at the top of the page ✅[^D1-migrating]",
+   "context": "6. **Move every read of `cookies()`, `headers()` or `searchParams` into a component wrapped in `<Suspense>`.** The rest of the page then prerenders as a static shell and the dynamic part streams in at request time ✅[^D1-migrating]. Pass the `params` or `searchParams` promise to that component as a prop and `await` it there, not at the top of the page ✅[^D1-migrating]."
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_line": 100,
+   "line": 93,
+   "heading": "## [D1] Verify",
+   "claim": "In development, console logs from cached functions appear with a `Cache` prefix ✅[^D1-use-cache]",
+   "context": "Expected: verbose cache log output in the server's terminal. In development, console logs from cached functions appear with a `Cache` prefix ✅[^D1-use-cache]."
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_line": 108,
+   "line": 101,
+   "heading": "## [D1] Troubleshooting",
+   "claim": "For a fresh value in a Server Component, wrap the component in `<Suspense>` and await `io()` before the read; cache the value instead if it can be shared ✅[^D1-migrating]",
+   "context": "| Prerender still fails on `new Date()`, `Math.random()` or `crypto.randomUUID()` in a route with `instant = false` | `instant = false` marks a segment as allowed to block; it does not clear synchronous IO build errors ✅[^D1-migrating] | For a fresh value in a Server Component, wrap the component in `<Suspense>` and await `io()` before the read; cache the value instead if it can be shared ✅[^D1-migrating] |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_line": 114,
+   "line": 107,
+   "heading": "## [D1] Troubleshooting",
+   "claim": "Without the directive, Cache Components generates it per request ✅[^D1-migrating]",
+   "context": "| A sitemap that sets `lastModified` with `new Date()` is generated on every request, with no build error | Without the directive, Cache Components generates it per request ✅[^D1-migrating] | Make the `sitemap` function `async` and add `use cache` and `cacheLife` to it ✅[^D1-migrating] |"
+  },
+  {
+   "id": "D1-S7",
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_line": 115,
+   "line": 108,
+   "heading": "## [D1] Troubleshooting",
+   "claim": "With Cache Components, component state persists across navigations instead of being reset by unmounting ✅[^D1-migrating]",
+   "context": "| A dropdown stays open, or a form keeps its values, after navigating away and back | With Cache Components, component state persists across navigations instead of being reset by unmounting ✅[^D1-migrating] | Add explicit reset logic, for example in a cleanup function or the submit handler ✅[^D1-migrating] |"
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 17,
+   "line": 127,
+   "heading": "## [D2] Summary",
+   "claim": "**TL;DR:** Cached data becomes fresh again in two ways: on a schedule, through the `revalidate` and `expire` times of its `cacheLife` profile, or on demand, through tags ✅[^D2-use-cache]",
+   "context": "**TL;DR:** Cached data becomes fresh again in two ways: on a schedule, through the `revalidate` and `expire` times of its `cacheLife` profile, or on demand, through tags ✅[^D2-use-cache]. On demand, the choice is about who must see the change: `updateTag` in a Server Action gives read-your-writes, so the user sees their own change right away, while `revalidateTag(tag, profile)` serves stale content while fresh data loads in the background ✅[^D2-upgrade-16]. When `updateTag`, `revalidatePath` or `refresh` runs, the action's own response carries the re-rendered page; `revalidateTag` with a stale-while-revalidate profile skips that re-render ✅[^D2-server-actions]."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 27,
+   "line": 137,
+   "heading": "## [D2] Mental model",
+   "claim": "**Artifact:** a tagged cached function and the two ways to invalidate it, following the `use cache` reference and the migration guide ✅[^D2-use-cache]",
+   "context": "**Artifact:** a tagged cached function and the two ways to invalidate it, following the `use cache` reference and the migration guide ✅[^D2-use-cache] ✅[^D2-migrating]:"
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 62,
+   "line": 172,
+   "heading": "## [D2] How it works",
+   "claim": "The docs recommend an explicit `cacheLife` in every `use cache` scope, so the behaviour is clear at the call site ✅[^D2-use-cache]",
+   "context": "1. **Time-based.** A profile has three timings: `stale`, how long the client can use cached data without checking the server; `revalidate`, after which the next request triggers a background refresh; and `expire`, after which, with no requests in between, the next one waits for fresh content ✅[^D2-cachelife]. If `cacheLife` is not called, the `default` profile is used ✅[^D2-cachelife]. The docs recommend an explicit `cacheLife` in every `use cache` scope, so the behaviour is clear at the call site ✅[^D2-use-cache]."
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 66,
+   "line": 176,
+   "heading": "## [D2] How it works",
+   "claim": "**`revalidatePath(path)`.** It invalidates by URL path; the guide suggests it when one route is affected and tagging is overkill ✅[^D2-server-actions]",
+   "context": "5. **`revalidatePath(path)`.** It invalidates by URL path; the guide suggests it when one route is affected and tagging is overkill ✅[^D2-server-actions]. Called in a Server Function, it updates the UI immediately if the affected path is being viewed; called in a Route Handler, it marks the path, and the revalidation is done on the next visit to it ✅[^D2-revalidate-path]."
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 68,
+   "line": 178,
+   "heading": "## [D2] How it works",
+   "claim": "`revalidateTag` with a stale-while-revalidate profile is the exception: it marks the tag for background refresh, and the page reflects the change on a later read ✅[^D2-server-actions]",
+   "context": "7. **What the current response carries.** When a Server Action triggers an immediate revalidation, Next.js runs the action and then re-renders the current route on the server within one HTTP request, and the response holds both the action's return value and a newly rendered RSC (React Server Components) Payload ✅[^D2-server-actions]. A re-render is included when the action calls `updateTag` or `revalidatePath`, calls `revalidateTag` with a profile that resolves to `expire: 0`, calls `refresh`, sets or deletes a cookie, or calls `redirect` ✅[^D2-server-actions]. `revalidateTag` with a stale-while-revalidate profile is the exception: it marks the tag for background refresh, and the page reflects the change on a later read ✅[^D2-server-actions]."
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 81,
+   "line": 191,
+   "heading": "## [D2] Worked example",
+   "claim": "Nothing is regenerated yet ✅[^D2-revalidate-tag]",
+   "context": "1. The Route Handler calls `revalidateTag('products', 'max')` and returns `{ ok: true }`. Nothing is regenerated yet ✅[^D2-revalidate-tag]."
+  },
+  {
+   "id": "D2-S7",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 99,
+   "line": 209,
+   "heading": "## [D2] Edge cases",
+   "claim": "No immediate revalidation was triggered ✅[^D2-server-actions]",
+   "context": "| An action that calls none of the invalidation APIs | The response carries only its return value, and the current route is not re-rendered ✅[^D2-server-actions] | No immediate revalidation was triggered ✅[^D2-server-actions] |"
+  },
+  {
+   "id": "D2-S8",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 103,
+   "line": 213,
+   "heading": "## [D2] Edge cases",
+   "claim": "The upgrade guide makes the profile argument part of Next.js 16 itself ✅[^D2-upgrade-16]",
+   "context": "| Version note: \"Next 16.3+\" | A Vercel audit checklist (Rank 1) names `revalidateTag(tag, 'max')` for webhooks \"on Next 16.3+\" ✅[^D2-antipatterns] | The upgrade guide makes the profile argument part of Next.js 16 itself ✅[^D2-upgrade-16], so \"16.3+\" is narrower than the version that added it |"
+  },
+  {
+   "id": "D2-S9",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 113,
+   "line": 223,
+   "heading": "## [D2] Trade-offs",
+   "claim": "Refreshes on its own, without manual invalidation ✅[^D2-use-cache]",
+   "context": "| Time only (`cacheLife`, no tags) | Refreshes on its own, without manual invalidation ✅[^D2-use-cache] | A change shows only after the profile's timings allow it |"
+  },
+  {
+   "id": "D3-S1",
+   "doc": "knowledge/nextjs/data-and-caching/server-functions.md",
+   "doc_line": 54,
+   "line": 279,
+   "heading": "## [D3] How it works",
+   "claim": "**Marking.** Place `use server` at the top of an asynchronous function to mark that function, or at the top of a separate file to mark all exports of that file ✅[^D3-mutating]",
+   "context": "1. **Marking.** Place `use server` at the top of an asynchronous function to mark that function, or at the top of a separate file to mark all exports of that file ✅[^D3-mutating]. A Server Function can be inlined in a Server Component; it is not possible to define one in a Client Component, which instead imports it from a file that has `\"use server\"` at the top, or receives it as a prop ✅[^D3-mutating]."
+  },
+  {
+   "id": "D3-S2",
+   "doc": "knowledge/nextjs/data-and-caching/server-functions.md",
+   "doc_line": 60,
+   "line": 285,
+   "heading": "## [D3] How it works",
+   "claim": "Called with a Server Function, the function receives the previous state as its first argument and the submitted `FormData` as its second, and its return value becomes the next state ✅[^D3-react-sf]",
+   "context": "7. **`useActionState`.** The hook returns the current state, a dispatch function and a pending flag: `const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState, permalink?)` ✅[^D3-use-action-state]. Called with a Server Function, the function receives the previous state as its first argument and the submitted `FormData` as its second, and its return value becomes the next state ✅[^D3-react-sf]. When the function passed to it is a Server Function, users can submit the form before hydration finishes, and with a `permalink` the browser navigates to that URL when the form is submitted before the JavaScript bundle loads ✅[^D3-react-sf]. With Server Functions, `initialState` needs to be serializable ✅[^D3-use-action-state]."
+  },
+  {
+   "id": "D3-S3",
+   "doc": "knowledge/nextjs/data-and-caching/server-functions.md",
+   "doc_line": 60,
+   "line": 285,
+   "heading": "## [D3] How it works",
+   "claim": "When the function passed to it is a Server Function, users can submit the form before hydration finishes, and with a `permalink` the browser navigates to that URL when the form is submitted before the JavaScript bundle loads ✅[^D3-react-sf]",
+   "context": "7. **`useActionState`.** The hook returns the current state, a dispatch function and a pending flag: `const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState, permalink?)` ✅[^D3-use-action-state]. Called with a Server Function, the function receives the previous state as its first argument and the submitted `FormData` as its second, and its return value becomes the next state ✅[^D3-react-sf]. When the function passed to it is a Server Function, users can submit the form before hydration finishes, and with a `permalink` the browser navigates to that URL when the form is submitted before the JavaScript bundle loads ✅[^D3-react-sf]. With Server Functions, `initialState` needs to be serializable ✅[^D3-use-action-state]."
+  },
+  {
+   "id": "D3-S4",
+   "doc": "knowledge/nextjs/data-and-caching/server-functions.md",
+   "doc_line": 94,
+   "line": 319,
+   "heading": "## [D3] Worked example",
+   "claim": "`i7` is marked complete: anyone who can POST here can mark any item complete ✅[^D3-server-actions]",
+   "context": "| 4. Result | `i7` is marked complete: anyone who can POST here can mark any item complete ✅[^D3-server-actions] | Nothing is written |"
+  },
+  {
+   "id": "D3-S5",
+   "doc": "knowledge/nextjs/data-and-caching/server-functions.md",
+   "doc_line": 106,
+   "line": 331,
+   "heading": "## [D3] Edge cases",
+   "claim": "An ID that is in use can be called again with different data ✅[^D3-arcjet]",
+   "context": "| The action ID treated as a secret | In-use IDs ship to the client and appear in the `Next-Action` request header; \"Obscurity is not a control\" ✅[^D3-arcjet] (Rank 4) | An ID that is in use can be called again with different data ✅[^D3-arcjet] |"
+  },
+  {
+   "id": "D3-S6",
+   "doc": "knowledge/nextjs/data-and-caching/server-functions.md",
+   "doc_line": 116,
+   "line": 341,
+   "heading": "## [D3] Edge cases",
+   "claim": "Not enough on its own: middleware has been bypassable ✅[^D3-arcjet]",
+   "context": "| A check in middleware or Proxy only | Not enough on its own: middleware has been bypassable ✅[^D3-arcjet] (Rank 4) | Put validation and authorization inside the action; `nextjs/build-and-deployment/proxy.md` explains the Proxy side |"
+  },
+  {
+   "id": "D3-S7",
+   "doc": "knowledge/nextjs/data-and-caching/server-functions.md",
+   "doc_line": 121,
+   "line": 346,
+   "heading": "## [D3] Trade-offs",
+   "claim": "Works before JavaScript loads; `FormData` arrives automatically ✅[^D3-mutating]",
+   "context": "| Server Function from a `<form action>` in a Server Component | Works before JavaScript loads; `FormData` arrives automatically ✅[^D3-mutating] | One at a time per client ✅[^D3-server-actions] |"
+  }
+ ]
+}

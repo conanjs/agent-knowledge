@@ -5,7 +5,7 @@ topic: react/state-management
 status: verified
 applies-to: ["React 19 (react.dev pages showing react@19.3, read 2026-12-16)", "Redux Toolkit with React-Redux (redux.js.org, read 2026-12-16; the pages name no version)", "Zustand 5", "Jotai 3", "MobX 7 with mobx-react-lite", "XState 5 stable with @xstate/react (the XState v6 beta pages are marked as such)"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, state-management, redux-toolkit, react-redux, zustand, jotai, mobx, xstate, selectors, atoms, observables, actors]
 derived-from: [react/state-management/state-management-deep-dive.md]
 ranked-sources: true
@@ -70,7 +70,7 @@ Four terms, each with a plain-English picture and one line of code:
 | Redux | Only one Redux store per app ✅[^redux-style] | Priority A; "should only have" |
 | Redux | Use Redux Toolkit for writing Redux logic ✅[^redux-style] | Priority B ("Strongly Recommended"); "you are not required to use RTK" |
 | Redux | Keep the data in the store as minimal as possible and derive additional values from it as needed ✅[^redux-style] | "whenever possible" |
-| Redux | Call `useSelector` many times, each retrieving a smaller amount of data, instead of one larger call that returns several results in an object ✅[^redux-style] | "prefer" |
+| Redux | Call `useSelector` many times, each retrieving a smaller amount of data, instead of one larger call that returns several results in an object, while keeping a balance of granularity: if a component needs all fields in a slice of the state, write one `useSelector` that returns that whole slice ✅[^redux-style] | "prefer" |
 | Redux | Values that are "local" stay in the nearest UI component: the single-store principle does not mean every value in the app must be kept in the store ✅[^redux-style] | "should generally" |
 | Redux | Most form state should not go in Redux ✅[^redux-style] (for form state see `react-hook-form/`) | "shouldn't" |
 | Zustand | `set`, `get` and `store` are not called synchronously during initialization; they are safe only after the store has been created ✅[^z-create] | "must not" |
@@ -83,7 +83,7 @@ Four terms, each with a plain-English picture and one line of code:
 
 ### When each fits, in its own maintainers' words
 
-| Store | Fits when | Named cost or limit |
+| Store | Fits when | Named cost, limit or design note |
 |---|---|---|
 | Redux | Large amounts of application state needed in many places; state updated frequently; complex update logic; a medium or large codebase worked on by many people; a need to see how state is updated over time ✅[^redux-faq] | Not designed to be the shortest or fastest way to write code: more concepts to learn, more code to write, some indirection, and restrictions to follow ✅[^redux-faq] |
 | Zustand | You want a simple module state, or you prefer Redux DevTools (as Jotai's comparison puts it) ✅[^jotai-compare] | Designed "module first, and context second" ✅[^jotai-compare] |
@@ -101,7 +101,7 @@ Four terms, each with a plain-English picture and one line of code:
 
 ## Takeaways
 - Pick by state model first: one store with selectors, atoms, observables or a state machine; the re-render behaviour follows from it.
-- In Redux and Zustand, make each selector return a primitive or a stored reference, one selector per value. [rule-candidate]
+- In Redux and Zustand, make each selector return a primitive or a stored reference: in Zustand, one selector per value or `useShallow`; in Redux, several small `useSelector` calls, or one that returns a whole slice when the component needs all of its fields. [rule-candidate]
 - In MobX, wrap every component that reads an observable in `observer` and read properties inside it. [rule-candidate]
 - Use a state machine only when which events are allowed depends on the current state; a boolean does not need one.
 - Keep form state and local values out of a global store.

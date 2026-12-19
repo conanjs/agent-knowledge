@@ -1,0 +1,695 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] React stores compared: Redux Toolkit, Zustand, Jotai, MobX, XState",
+      "role": "—",
+      "note": "doc title and metadata line"
+    },
+    {
+      "heading": "## [D1] Summary",
+      "role": "—",
+      "note": "Summary; its claims take role 5, the Catalog they summarize"
+    },
+    {
+      "heading": "## [D1] Scope",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] Catalog",
+      "role": 5
+    },
+    {
+      "heading": "### How each store holds state and subscribes a component",
+      "role": 5
+    },
+    {
+      "heading": "### Reading and writing, per store",
+      "role": 5
+    },
+    {
+      "heading": "### Rules each project states",
+      "role": 5
+    },
+    {
+      "heading": "### When each fits, in its own maintainers' words",
+      "role": 5
+    },
+    {
+      "heading": "## [D1] Lookup notes",
+      "role": 6,
+      "note": "provenance and version caveats, a pitfall (selector infinite loop), a reconciled apparent conflict (read early vs late), a scope caveat (provider not needed is browser-only)"
+    },
+    {
+      "heading": "## [D1] Takeaways",
+      "role": "—",
+      "note": "envelope; no checked marks"
+    },
+    {
+      "heading": "## [D1] Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] Client stores in the Next.js App Router: one store per request",
+      "role": "—",
+      "note": "doc title and metadata line"
+    },
+    {
+      "heading": "## [D2] Summary",
+      "role": "—",
+      "note": "Summary; its claims take role 3"
+    },
+    {
+      "heading": "## [D2] Problem",
+      "role": 1
+    },
+    {
+      "heading": "## [D2] Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## [D2] How it works",
+      "role": 3
+    },
+    {
+      "heading": "## [D2] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## [D2] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D2] Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## [D2] Takeaways",
+      "role": "—",
+      "note": "envelope; no checked marks"
+    },
+    {
+      "heading": "## [D2] Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## [D3] Where a piece of React state belongs",
+      "role": "—",
+      "note": "doc title and metadata line"
+    },
+    {
+      "heading": "## [D3] Summary",
+      "role": "—",
+      "note": "Summary; the sampled claim summarizes the Mental model artifact, judged as role 1"
+    },
+    {
+      "heading": "## [D3] Problem",
+      "role": 1
+    },
+    {
+      "heading": "## [D3] Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## [D3] How it works",
+      "role": 3
+    },
+    {
+      "heading": "## [D3] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## [D3] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D3] Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## [D3] Takeaways",
+      "role": "—",
+      "note": "envelope; no checked marks"
+    },
+    {
+      "heading": "## [D3] Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-rd-uses]",
+      "url": "https://react.dev/reference/react/useSyncExternalStore",
+      "cache": "cache/7d08dbaf713d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-redux-style]",
+      "url": "https://redux.js.org/style-guide/",
+      "cache": "cache/8d0996ba4aad.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux.js.org/"
+    },
+    {
+      "ref": "[^D1-redux-faq]",
+      "url": "https://redux.js.org/faq/general#when-should-i-use-redux",
+      "cache": "cache/16365e0c1520.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux.js.org/"
+    },
+    {
+      "ref": "[^D1-z-create]",
+      "url": "https://zustand.docs.pmnd.rs/reference/apis/create",
+      "cache": "cache/818d2a68c96c.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: zustand.docs.pmnd.rs/"
+    },
+    {
+      "ref": "[^D1-z-shallow]",
+      "url": "https://zustand.docs.pmnd.rs/reference/hooks/use-shallow",
+      "cache": "cache/1b354f307afe.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: zustand.docs.pmnd.rs/"
+    },
+    {
+      "ref": "[^D1-z-compare]",
+      "url": "https://zustand.docs.pmnd.rs/learn/getting-started/comparison",
+      "cache": "cache/a3e84fcfc70d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: zustand.docs.pmnd.rs/"
+    },
+    {
+      "ref": "[^D1-jotai-docs]",
+      "url": "https://jotai.org/docs",
+      "cache": "cache/c02e17f40f7c.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: jotai.org/docs/"
+    },
+    {
+      "ref": "[^D1-jotai-atom]",
+      "url": "https://jotai.org/docs/core/atom",
+      "cache": "cache/4bf8f4994fc2.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: jotai.org/docs/"
+    },
+    {
+      "ref": "[^D1-jotai-provider]",
+      "url": "https://jotai.org/docs/core/provider",
+      "cache": "cache/ad59e309bad4.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: jotai.org/docs/"
+    },
+    {
+      "ref": "[^D1-jotai-compare]",
+      "url": "https://jotai.org/docs/basics/comparison",
+      "cache": "cache/db013b08860d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: jotai.org/docs/"
+    },
+    {
+      "ref": "[^D1-mobx-readme]",
+      "url": "https://mobx.js.org/README.html",
+      "cache": "cache/b6f618cce42b.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: mobx.js.org/"
+    },
+    {
+      "ref": "[^D1-mobx-react]",
+      "url": "https://mobx.js.org/react-integration.html",
+      "cache": "cache/37d1a333af57.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: mobx.js.org/"
+    },
+    {
+      "ref": "[^D1-stately-home]",
+      "url": "https://stately.ai/docs",
+      "cache": "cache/f3e0120be373.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: stately.ai/docs/"
+    },
+    {
+      "ref": "[^D1-xstate-react]",
+      "url": "https://stately.ai/docs/xstate-react",
+      "cache": "cache/8e25083f1ecf.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: stately.ai/docs/"
+    },
+    {
+      "ref": "[^D1-xstate-actors]",
+      "url": "https://stately.ai/docs/actors",
+      "cache": "cache/c6fcccaeddb4.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: stately.ai/docs/"
+    },
+    {
+      "ref": "[^D1-xstate-choose]",
+      "url": "https://stately.ai/docs/xstate/v6/choose-xstate",
+      "cache": "cache/8d41421dc864.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: stately.ai/docs/"
+    },
+    {
+      "ref": "[^D1-z-2790]",
+      "url": "https://github.com/pmndrs/zustand/discussions/2790",
+      "cache": "cache/fba3b09b21c7.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "research/react/state-management-2026-12-16/probes/probe-01.js",
+      "cache": "probes/probe-01.js",
+      "tier": "local",
+      "rank": "local",
+      "rank_basis": "probe; harness status pass on node:24.22.1-alpine"
+    },
+    {
+      "ref": "[^D2-redux-next]",
+      "url": "https://redux.js.org/usage/nextjs",
+      "cache": "cache/d66cc5715c71.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux.js.org/"
+    },
+    {
+      "ref": "[^D2-z-next]",
+      "url": "https://zustand.docs.pmnd.rs/learn/guides/nextjs",
+      "cache": "cache/e51805b32bd6.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: zustand.docs.pmnd.rs/"
+    },
+    {
+      "ref": "[^D3-rd-managing]",
+      "url": "https://react.dev/learn/managing-state",
+      "cache": "cache/ac4ba8c14027.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D3-rd-sharing]",
+      "url": "https://react.dev/learn/sharing-state-between-components",
+      "cache": "cache/b2474c67ae60.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D3-rd-uses]",
+      "url": "https://react.dev/reference/react/useSyncExternalStore",
+      "cache": "cache/7d08dbaf713d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D3-rd-usecontext]",
+      "url": "https://react.dev/reference/react/useContext",
+      "cache": "cache/a87b55b89b2a.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D3-rd-context]",
+      "url": "https://react.dev/learn/passing-data-deeply-with-context",
+      "cache": "cache/6321204222af.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D3-rd-scaling]",
+      "url": "https://react.dev/learn/scaling-up-with-reducer-and-context",
+      "cache": "cache/0e8f1bba62b9.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D3-redux-faq]",
+      "url": "https://redux.js.org/faq/general#when-should-i-use-redux",
+      "cache": "cache/16365e0c1520.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux.js.org/"
+    },
+    {
+      "ref": "[^D3-tanstack]",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/does-this-replace-client-state",
+      "cache": "cache/c0c8b5643751.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: tanstack.com/query/"
+    },
+    {
+      "ref": "[^D3-erikson]",
+      "url": "https://blog.isquaredsoftware.com/2021/01/context-redux-differences/",
+      "cache": "cache/0779424be97e.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: blog.isquaredsoftware.com/"
+    },
+    {
+      "ref": "[^D3-tkdodo-ctx]",
+      "url": "https://tkdodo.eu/blog/react-query-and-react-context",
+      "cache": "cache/38661d46de31.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: tkdodo.eu/blog/"
+    },
+    {
+      "ref": "[^D3-tkdodo-rq]",
+      "url": "https://tkdodo.eu/blog/react-query-as-a-state-manager",
+      "cache": "cache/54f86c54497e.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: tkdodo.eu/blog/"
+    },
+    {
+      "ref": "[^D3-tkdodo-state]",
+      "url": "https://tkdodo.eu/blog/dont-over-use-state",
+      "cache": "cache/cb542db8f7c2.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: tkdodo.eu/blog/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 119,
+    "checked_roles_1_5": 13,
+    "claims_role_6": 44,
+    "checked_role_6": 5,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-S1",
+      "section": "## [D1] Scope",
+      "role": 1,
+      "claim": "the MobX site links \"Migrating to MobX 7\", and `observer` for function components comes from the `mobx-react-lite` package (`mobx-react` adds class component support)",
+      "source": "[^D1-mobx-readme][^D1-mobx-react]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "README nav: \"Migrating to MobX 7 {🚀}\"; react-integration: \"observer is provided by the mobx-react-lite package for function components. Use mobx-react if you also need class component support.\"",
+      "note": "Both parts found: the nav link on the README page (line 81) and the package split on the React integration page (line 97)."
+    },
+    {
+      "id": "D1-S2",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Zustand | Provider: Not needed",
+      "source": "[^D1-z-compare]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"| State model | Render optimization | Provider needed |\" ... \"Zustand | One immutable store | Selectors | No |\"; \"Redux requires your app to be wrapped in a context provider; Zustand does not.\"",
+      "note": "The comparison table's Provider column and the Redux section both say Zustand needs no provider."
+    },
+    {
+      "id": "D1-S3",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Call `useSelector` many times, each retrieving a smaller amount of data, instead of one larger call that returns several results in an object (strength: \"prefer\")",
+      "source": "[^D1-redux-style]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"try to find an appropriate balance of granularity. If a single component does need all fields in a slice of the state , just write one useSelector that returns that whole slice\"",
+      "note": "The preference itself and its strength are on the page (line 571), but the next sentence (line 572) narrows it: balance granularity, and use one useSelector for a whole slice when the component needs all its fields. The row drops that exception, so it reads wider than the guide."
+    },
+    {
+      "id": "D1-S4",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Do not replace the value of a context `Provider` with a different one; update the shared observable itself (strength: \"we don't recommend ever\")",
+      "source": "[^D1-mobx-react]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"we don't recommend ever replacing the value of a Provider with a different one. [...] the observable that is shared can be updated itself.\"",
+      "note": "The strength column carries the page's own modal, and the second clause is the alternative the page gives."
+    },
+    {
+      "id": "D1-S5",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Jotai: Designed \"context first, and module second\"",
+      "source": "[^D1-jotai-compare]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Jotai is designed to be context first, and module second.\"",
+      "note": "Quoted exactly (line 176). The column it sits in is headed \"Named cost or limit\"; see the structure finding."
+    },
+    {
+      "id": "D1-S6",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "The same page says the Recoil repository was archived in January 2025 and the library is no longer maintained",
+      "source": "[^D1-z-compare]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The Recoil repository was archived in January 2025 and the library is no longer maintained.\"",
+      "note": "Line 418 of the Zustand comparison page; the table also labels Recoil \"(archived)\"."
+    },
+    {
+      "id": "D2-S1",
+      "section": "## [D2] How it works",
+      "role": 3,
+      "claim": "Client Components — their job: hold state and handle events; they render on the server for the first HTML and again in the browser",
+      "source": "[^D2-z-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Next.js renders your components on the server and then hydrates them in the browser. That includes Client Components: a file marked 'use client' still runs on the server\"",
+      "note": "Rendering on both sides is stated outright. The same page says Server Components are not meant to hold state, that components reading the store are Client Components, and that store updates come from event handlers that run in the browser."
+    },
+    {
+      "id": "D2-S2",
+      "section": "## [D2] How it works",
+      "role": 3,
+      "claim": "The Redux guide says the same of its `StoreProvider`: it is rendered once per request on the server but might be re-rendered several times on the client, and the lazy initializer keeps the store created exactly once",
+      "source": "[^D2-redux-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"the store is created exactly once. This component will only be rendered once per request on the server, but might be re-rendered multiple times on the client\"",
+      "note": "Line 297; the claim keeps the page's \"might\"."
+    },
+    {
+      "id": "D2-S3",
+      "section": "## [D2] How it works",
+      "role": 3,
+      "claim": "Rendered in a page, the provider scopes the store to that route: it is created when the page mounts and discarded on navigating away",
+      "source": "[^D2-z-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Rendering the provider in a page also scopes the store to that route: it's created when the page mounts and discarded when you navigate away.\"",
+      "note": "Near-verbatim (lines 250-251)."
+    },
+    {
+      "id": "D2-S4",
+      "section": "## [D2] Worked example",
+      "role": 4,
+      "claim": "The setup that avoids it, with the values from Zustand's guide (the table: getInitialCount() returns 5, provider initState, store per request, browser store from the same initState, click to 6)",
+      "source": "[^D2-z-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"src/app/page.tsx\" ... \"return 5\" ... \"const count = await getInitialCount()\" ... \"<CounterStoreProvider initState={{ count }}>\"; \"once per request on the server, and once in the browser\"",
+      "note": "Every table value is the guide's: the async Home in src/app/page.tsx, the count 5, the initState prop, the useState initializer, the Counter selector, the \"Increment count\" button, and incrementCount adding 1 (so 6)."
+    },
+    {
+      "id": "D2-S5",
+      "section": "## [D2] Edge cases",
+      "role": 6,
+      "claim": "A store created and provided in a layout is kept for all its routes; this is not a problem if the store is only used for global, mutable data",
+      "source": "[^D2-redux-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"it will be preserved across route changes. This is not a problem if you are only using the store for global, mutable data.\"",
+      "note": "Line 384; line 98 states the same consequence of Next.js's client-side navigation for a singleton store in the layout."
+    },
+    {
+      "id": "D2-S6",
+      "section": "## [D2] Trade-offs",
+      "role": 6,
+      "claim": "Fits when the initial state comes from the server (cookies, the user, route params, fetched data) or a store should belong to one route",
+      "source": "[^D2-z-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"A store per request, provided with context (recommended) | The initial state comes from the server (cookies, the user, route params, fetched data), or a store should belong to one route |\"",
+      "note": "The guide's setup table, line 99."
+    },
+    {
+      "id": "D3-S1",
+      "section": "## [D3] Summary",
+      "role": 1,
+      "claim": "a value that can be calculated from other state is calculated while rendering, not stored",
+      "source": "[^D3-rd-managing]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"The most important principle is that state shouldn’t contain redundant or duplicated information.\" ... \"You can remove it and simplify the code by calculating fullName while the component is rendering\"",
+      "note": "The page gives a SHOULD-level principle (\"shouldn't contain\") and offers calculation during rendering as something you \"can\" do in one example. The Summary states it as a plain fact with no modal."
+    },
+    {
+      "id": "D3-S2",
+      "section": "## [D3] Problem",
+      "role": 1,
+      "claim": "Context is easy to overuse: needing to pass props several levels deep does not by itself mean the information should go into context",
+      "source": "[^D3-rd-context]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"it’s too easy to overuse it. Just because you need to pass some props several levels deep doesn’t mean you should put that information into context.\"",
+      "note": "Line 617."
+    },
+    {
+      "id": "D3-S3",
+      "section": "## [D3] Mental model",
+      "role": 1,
+      "claim": "Artifact: React's own example keeps two state variables and calculates the third value during rendering",
+      "source": "[^D3-rd-managing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"You can remove it and simplify the code by calculating fullName while the component is rendering:\" ... \"const fullName = firstName + ' ' + lastName;\"",
+      "note": "The doc's code block matches the page's revised Form: two useState calls plus fullName calculated in render."
+    },
+    {
+      "id": "D3-S4",
+      "section": "## [D3] Worked example",
+      "role": 4,
+      "claim": "React's tasks example, one click from start to finish (TasksProvider with a reducer and two contexts; useContext(TasksContext); checkbox dispatches 'changed' with done: e.target.checked; reducer returns new tasks)",
+      "source": "[^D3-rd-scaling]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"TasksContext provides the current list of tasks. TasksDispatchContext provides the function that lets components dispatch actions.\" ... \"const tasks = useContext(TasksContext);\" ... \"done: e.target.checked\"",
+      "note": "Each step is in the page's code: TasksProvider with useReducer and both contexts, TaskList reading TasksContext, the checkbox dispatch, and the 'changed' case returning tasks.map(...). The final version reads dispatch through useTasksDispatch, which wraps the same useContext call."
+    },
+    {
+      "id": "D3-S5",
+      "section": "## [D3] Edge cases",
+      "role": 6,
+      "claim": "The default value is used only when there is no matching provider above at all",
+      "source": "[^D3-rd-usecontext]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"the default value from your createContext(defaultValue) call is only used if there is no matching provider above at all.\"",
+      "note": "Line 845, followed by the value={undefined} case the row describes."
+    },
+    {
+      "id": "D3-S6",
+      "section": "## [D3] Trade-offs",
+      "role": 6,
+      "claim": "It is very clear which components use which data",
+      "source": "[^D3-rd-context]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"It may feel like a slog, but it makes it very clear which components use which data!\"",
+      "note": "Line 621, about passing props."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Is React context a state-management tool (reducer plus context for complex state) or only dependency injection",
+      "winner": "[^D3-rd-context] rank 1 (\"It is common to use a reducer together with context to manage complex state\")",
+      "loser": "[^D3-erikson] rank 6, [^D3-tkdodo-ctx] rank 6",
+      "where_loser_is": "## [D3] Trade-offs",
+      "ok": true
+    },
+    {
+      "topic": "Zustand provider: the comparison page says no provider is needed; the Next.js guide recommends a per-request store provided through context",
+      "winner": "[^D1-z-compare] rank 1 and [^D2-z-next] rank 1, reconciled by scope (a browser-only app vs a server that renders for many users)",
+      "loser": "none; same-rank sources of one project with different scopes",
+      "where_loser_is": "## [D1] Lookup notes (scope caveat) and D2",
+      "ok": true
+    },
+    {
+      "topic": "MobX \"read as late as possible\" vs react-redux dereferencing early and many small useSelector calls",
+      "winner": "[^D1-mobx-react] rank 1 and [^D1-redux-style] rank 1, each scoped to its own library",
+      "loser": "none; the doc explains that both hold for their own library",
+      "where_loser_is": "## [D1] Lookup notes",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## [D1] Catalog",
+      "rule": "grounding",
+      "evidence": "D1-S3: the Redux row on many small useSelector calls drops the style guide's next sentence, which says to balance granularity and use one useSelector for a whole slice when a component needs all of its fields (redux.js.org/style-guide, line 572)."
+    },
+    {
+      "severity": "WARN",
+      "section": "## [D3] Summary",
+      "rule": "grounding",
+      "evidence": "D3-S1: \"a value that can be calculated from other state is calculated while rendering, not stored\" states as plain fact what the page gives as a SHOULD principle (\"state shouldn't contain redundant or duplicated information\") plus an example of what you \"can\" do."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Catalog",
+      "rule": "structure",
+      "evidence": "In \"When each fits\", the \"Named cost or limit\" column holds Jotai's comparison-page design notes for Zustand and Jotai (\"module first, and context second\", \"context first, and module second\"). The page does not present these as costs or limits."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Catalog",
+      "action": "In \"Rules each project states\", Redux row on useSelector, add the exception from the same page: \"…; but find a balance of granularity: if a component needs all fields of a slice, write one `useSelector` that returns that whole slice ✅[^D1-redux-style]\". Also align the D1 Takeaway \"one selector per value\" with this exception."
+    },
+    {
+      "section": "## [D3] Summary",
+      "action": "Restore the modal: \"…, and state should not hold a value that can be calculated from other state: React's example calculates it while rendering instead ✅[^D3-rd-managing]\" (page: \"state shouldn't contain redundant or duplicated information\"; \"You can remove it … by calculating fullName while the component is rendering\")."
+    },
+    {
+      "section": "## [D1] Catalog",
+      "action": "In \"When each fits\", rename the third column to \"Named cost, limit or design note\", or move the Zustand and Jotai \"module first / context first\" cells into a separate design-orientation note that cites [^D1-jotai-compare]."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 18,
+    "claims": 18,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

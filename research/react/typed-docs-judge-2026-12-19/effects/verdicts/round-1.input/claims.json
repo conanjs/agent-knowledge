@@ -1,0 +1,83 @@
+{
+ "doc_claims": 41,
+ "pool": 24,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 8,
+ "seed": 20261219,
+ "strata": {
+  "## How it works": [
+   6,
+   2
+  ],
+  "## Worked example": [
+   1,
+   0
+  ],
+  "## Edge cases": [
+   15,
+   5
+  ],
+  "## Trade-offs": [
+   2,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 52,
+   "heading": "## How it works",
+   "claim": "One run of plain JavaScript shows the cause: on Node.js 24.22.1, a function that builds an arrow function and an object literal was called twice, and `Object.is` reported `false` for the two functions and `false` for the two objects ✅[^probe-01]",
+   "context": "5. **Why objects and functions count as changed.** An Effect that depends on an object or a function created during rendering might run too often: react.dev's example re-connects after every commit because its `options` object is different for every render. The fix it gives is to create the object, or declare the function, inside the Effect, so that the Effect depends only on the primitive values it reads; creating a function from scratch on every re-render is not a problem by itself ✅[^useeffect]. One run of plain JavaScript shows the cause: on Node.js 24.22.1, a function that builds an arrow function and an object literal was called twice, and `Object.is` reported `false` for the two functions and `false` for the two objects ✅[^probe-01]. That run is an observation about JavaScript on one runtime, not a React rule; the probe is in `react/core/react-core-deep-dive.md` §4.6."
+  },
+  {
+   "id": "S2",
+   "line": 55,
+   "heading": "## How it works",
+   "claim": "react.dev's rule of thumb: the user should not be able to tell setup called once (production) from setup, cleanup, setup (development) ✅[^useeffect]",
+   "context": "8. **The extra cycle in development.** When Strict Mode is on, React runs one extra development-only setup and cleanup cycle before the first real setup, a stress test that the cleanup mirrors the setup and stops or undoes whatever the setup is doing. react.dev's rule of thumb: the user should not be able to tell setup called once (production) from setup, cleanup, setup (development) ✅[^useeffect]."
+  },
+  {
+   "id": "S3",
+   "line": 86,
+   "heading": "## Edge cases",
+   "claim": "The analytics request stays in an Effect; the registration request moves to the submit handler ✅[^no-effect]",
+   "context": "| A form sends an analytics request on mount and a registration request on submit | The analytics request stays in an Effect; the registration request moves to the submit handler ✅[^no-effect] | The test is why the code runs: because the user saw the component, or because of a particular interaction ✅[^no-effect] |"
+  },
+  {
+   "id": "S4",
+   "line": 91,
+   "heading": "## Edge cases",
+   "claim": "A high risk of introducing bugs ✅[^useeffect]",
+   "context": "| The linter's dependency warning is suppressed | A high risk of introducing bugs ✅[^useeffect] | The list no longer matches the code; prove a value is not reactive (move it out of the component) instead ✅[^useeffect] |"
+  },
+  {
+   "id": "S5",
+   "line": 92,
+   "heading": "## Edge cases",
+   "claim": "Remove the object or function dependency (How it works 5); wrapping its creation in `useMemo` or `useCallback` is the last resort ✅[^useeffect]",
+   "context": "| An Effect re-runs in a loop although it has a dependency array | One of the dependencies is different on every re-render ✅[^useeffect] | Remove the object or function dependency (How it works 5); wrapping its creation in `useMemo` or `useCallback` is the last resort ✅[^useeffect] |"
+  },
+  {
+   "id": "S6",
+   "line": 94,
+   "heading": "## Edge cases",
+   "claim": "The delay is noticeable ✅[^useeffect]",
+   "context": "| A visual Effect flickers (a tooltip that is positioned after paint) | The delay is noticeable ✅[^useeffect] | Replace `useEffect` with `useLayoutEffect` ✅[^useeffect] |"
+  },
+  {
+   "id": "S7",
+   "line": 94,
+   "heading": "## Edge cases",
+   "claim": "Replace `useEffect` with `useLayoutEffect` ✅[^useeffect]",
+   "context": "| A visual Effect flickers (a tooltip that is positioned after paint) | The delay is noticeable ✅[^useeffect] | Replace `useEffect` with `useLayoutEffect` ✅[^useeffect] |"
+  },
+  {
+   "id": "S8",
+   "line": 101,
+   "heading": "## Trade-offs",
+   "claim": "Fewer raw `useEffect` calls, and it is easier to adopt an efficient data fetching strategy later ✅[^no-effect]",
+   "context": "| A custom Hook around the Effect | Fewer raw `useEffect` calls, and it is easier to adopt an efficient data fetching strategy later ✅[^no-effect] | Not as efficient as a framework's built-in data fetching ✅[^no-effect] |"
+  }
+ ]
+}

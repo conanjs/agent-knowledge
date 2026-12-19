@@ -5,7 +5,7 @@ topic: nextjs/metadata-and-assets
 status: verified
 applies-to: ["Next.js 16.x (docs read on nextjs.org and at tag v16.5.2)", "App Router", "sources read 2026-12-16"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [nextjs, metadata, metadata-files, sitemap, image-response, next-image, images-config, next-font, defaults]
 derived-from: [nextjs/metadata-and-assets/metadata-and-assets-deep-dive.md]
 ranked-sources: true
@@ -21,7 +21,7 @@ ranked-sources: true
 ## Scope
 Next.js 16.x with the App Router, read on 2026-12-16 from the living docs on nextjs.org and from the docs source at tag v16.5.2. Not covered: the `robots` and `manifest` file references, `generateViewport` options, `generateImageMetadata`, `generateSitemaps` options, `next/script`, the Pages Router (`next/head`, `next/legacy/image`). Terms used in the tables:
 - **Segment**: one folder level under `app/`, like one floor on the way to a room. Example: `app/blog/` in `app/blog/[slug]/page.js`.
-- **Static file versus generated file**: a metadata file can be a plain asset (`icon.png`) or a `.js`, `.ts` or `.tsx` route whose default export produces it (`icon.tsx`) ✅[^meta-files], like a printed sign versus a sign printed on demand.
+- **Static file versus generated file**: a metadata file can be a plain asset (`icon.png`) or a `.js`, `.ts` or `.tsx` route whose default export produces it (`icon.tsx`) ✅[^meta-files][^og][^icons], like a printed sign versus a sign printed on demand.
 - **Wildcards in image patterns**: `*` and `**` work like a file-system glob. Example: `hostname: '**.example.com'` matches any subdomain of `example.com`.
 - Abbreviations: OG = Open Graph (the link-preview protocol); MIME = Multipurpose Internet Mail Extensions (the `image/png` style type names); TTL = time to live; CSS = Cascading Style Sheets; JSX = the HTML-like syntax of React components.
 
@@ -56,8 +56,8 @@ Next.js 16.x with the App Router, read on 2026-12-16 from the living docs on nex
 
 | File | Default export returns | Optional config exports | Built when |
 |---|---|---|---|
-| `icon`, `apple-icon` | `Blob`, `ArrayBuffer`, `TypedArray`, `DataView`, `ReadableStream` or `Response` ✅[^icons] | `size` (`{ width, height }`), `contentType` (an image MIME type) ✅[^icons] | At build time and cached, unless it uses request-time APIs or uncached data ✅[^icons] |
-| `opengraph-image`, `twitter-image` | A `Response` ✅[^og] | `alt`, `size`, `contentType` ✅[^og] | At build time and cached, unless it uses request-time APIs or uncached data ✅[^og] |
+| `icon`, `apple-icon` | `Blob`, `ArrayBuffer`, `TypedArray`, `DataView`, `ReadableStream` or `Response` ✅[^icons] | `size` (`{ width, height }`), `contentType` (an image MIME type) ✅[^icons] | By default at build time and cached, unless it uses request-time APIs or uncached data ✅[^icons] |
+| `opengraph-image`, `twitter-image` | A `Response` ✅[^og] | `alt`, `size`, `contentType` ✅[^og] | By default at build time and cached, unless it uses request-time APIs or uncached data ✅[^og] |
 | `sitemap` | An array of sitemap entries (next table) ✅[^sitemap] | — | — |
 
 ### Sitemap entry fields (`MetadataRoute.Sitemap`)

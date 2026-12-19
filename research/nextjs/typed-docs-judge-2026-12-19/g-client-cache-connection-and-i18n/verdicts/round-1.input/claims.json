@@ -1,0 +1,181 @@
+{
+ "sampled": true,
+ "note": "Each claim names its doc (doc, doc_line: the line in that doc; line: the line in the joined doc.md). The sample of each doc was drawn from the claims that doc adds beyond its deep dive, by stage1 --sample's algorithm; docs lists each doc's pool and sample.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_claims": 102,
+   "pool": 27,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Problem": [
+     3,
+     1
+    ],
+    "## Mental model": [
+     1,
+     0
+    ],
+    "## How it works": [
+     3,
+     1
+    ],
+    "## Worked example": [
+     9,
+     2
+    ],
+    "## Edge cases": [
+     3,
+     1
+    ],
+    "## Trade-offs": [
+     8,
+     1
+    ]
+   },
+   "judged_now": 6
+  },
+  "D2": {
+   "doc": "knowledge/nextjs/rendering-and-routing/internationalize-routes.md",
+   "doc_claims": 48,
+   "pool": 26,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     2,
+     1
+    ],
+    "## Goal & prerequisites": [
+     5,
+     1
+    ],
+    "## Steps": [
+     11,
+     2
+    ],
+    "## Verify": [
+     5,
+     1
+    ],
+    "## Troubleshooting": [
+     3,
+     1
+    ]
+   },
+   "judged_now": 6
+  }
+ },
+ "sample_size": 12,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 22,
+   "line": 15,
+   "heading": "## [D1] Problem",
+   "claim": "A team forces fresh data with `export const dynamic = 'force-dynamic'` or `unstable_noStore()`, but once Cache Components is on, a segment that still exports `dynamic` errors ✅[^D1-mig]",
+   "context": "Three habits from older Next.js versions break quietly in Next.js 16. A team expects the browser to keep a dynamic page for 30 seconds, but that default ended with v15.0.0 ✅[^D1-st]. A team forces fresh data with `export const dynamic = 'force-dynamic'` or `unstable_noStore()`, but once Cache Components is on, a segment that still exports `dynamic` errors ✅[^D1-mig]. A team reads `cookies()` or awaits a database call at the top of a page and gets a message that the route blocks navigations, because nothing gave Next.js a fallback to show ✅[^D1-bpd][^D1-bpr]."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 69,
+   "line": 62,
+   "heading": "## [D1] How it works",
+   "claim": "**How the two settings meet.** `staleTimes` is global for all routes, while `cacheLife` allows per-function or per-route configuration; updating `staleTimes.static` also updates the `stale` value of the `default` cache profile ✅[^D1-cl]",
+   "context": "5. **How the two settings meet.** `staleTimes` is global for all routes, while `cacheLife` allows per-function or per-route configuration; updating `staleTimes.static` also updates the `stale` value of the `default` cache profile ✅[^D1-cl]. A scope that omits `stale` gets the `default` profile's 5 minutes ✅[^D1-cl]."
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 89,
+   "line": 82,
+   "heading": "## [D1] Worked example",
+   "claim": "A walk-through from the docs (not run here) of the artifact page above, with `cacheComponents: true` and `partialPrefetching: true` set together in `next.config.ts`, as the `cacheComponents` page shows ✅[^D1-cc]",
+   "context": "A walk-through from the docs (not run here) of the artifact page above, with `cacheComponents: true` and `partialPrefetching: true` set together in `next.config.ts`, as the `cacheComponents` page shows ✅[^D1-cc]."
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 104,
+   "line": 97,
+   "heading": "## [D1] Worked example",
+   "claim": ": the page segment is cached for a period of 30 seconds ✅[^D1-st]",
+   "context": "| `experimental.staleTimes: { dynamic: 30 }` | The Client Cache behaviour from before Next.js 15 comes back ✅[^D1-n15]: the page segment is cached for a period of 30 seconds ✅[^D1-st] | Unchanged ✅[^D1-st] |"
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 120,
+   "line": 113,
+   "heading": "## [D1] Edge cases",
+   "claim": "Both pages are Rank 1; this doc follows the 16.3 split, where request-bound reads have fixes of their own ✅[^D1-bpd]",
+   "context": "| The blocking-route page versus the 16.3 message pages | The blocking-route page lists `cookies()`, `headers()` and `connection()` under one message and still says \"client router cache\" ✅[^D1-br]; the 16.3 pages file `await connection()` under uncached data and the request-bound reads under runtime data, with different fixes ✅[^D1-bpd] | Both pages are Rank 1; this doc follows the 16.3 split, where request-bound reads have fixes of their own ✅[^D1-bpd] |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 130,
+   "line": 123,
+   "heading": "## [D1] Trade-offs",
+   "claim": "The navigation blocks until the render completes ✅[^D1-bpd]",
+   "context": "| Block: `export const instant = false` | For a route that renders per request and has no useful static shell ✅[^D1-bpd] | The navigation blocks until the render completes ✅[^D1-bpd] |"
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/nextjs/rendering-and-routing/internationalize-routes.md",
+   "doc_line": 17,
+   "line": 142,
+   "heading": "## [D2] Summary",
+   "claim": "The Next.js guide builds it from ordinary parts: Proxy redirects a request without a supported locale in its path to a prefixed path, every special file sits under `app/[lang]`, and pages load per-locale dictionaries on the server ✅[^D2-i18n]",
+   "context": "**TL;DR:** The App Router has no built-in internationalization (i18n) routing: `useRouter` no longer returns `locale`, `locales`, `defaultLocale` or `domainLocales` ✅[^D2-arm]. The Next.js guide builds it from ordinary parts: Proxy redirects a request without a supported locale in its path to a prefixed path, every special file sits under `app/[lang]`, and pages load per-locale dictionaries on the server ✅[^D2-i18n]. The guide's `hasLocale` check uses the `in` operator, which a probe showed also accepts inherited names such as `toString` ✅[^probe-02]."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/nextjs/rendering-and-routing/internationalize-routes.md",
+   "doc_line": 32,
+   "line": 157,
+   "heading": "## [D2] Goal & prerequisites",
+   "claim": "- The two detection libraries the guide imports, `@formatjs/intl-localematcher` and `negotiator`, and the `server-only` package that its dictionary module imports ✅[^D2-i18n]",
+   "context": "- The two detection libraries the guide imports, `@formatjs/intl-localematcher` and `negotiator`, and the `server-only` package that its dictionary module imports ✅[^D2-i18n]. For example: `npm install @formatjs/intl-localematcher negotiator server-only`."
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/nextjs/rendering-and-routing/internationalize-routes.md",
+   "doc_line": 44,
+   "line": 169,
+   "heading": "## [D2] Steps",
+   "claim": "**Create `proxy.js`** in the project root, or inside `src` if the app uses it, at the same level as `app` ✅[^D2-proxy]",
+   "context": "2. **Create `proxy.js`** in the project root, or inside `src` if the app uses it, at the same level as `app` ✅[^D2-proxy]. The guide's Proxy checks whether the pathname already holds a supported locale; if not, it prefixes the path with the chosen locale and returns `NextResponse.redirect` ✅[^D2-i18n]. Adapted to this doc's list:"
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/nextjs/rendering-and-routing/internationalize-routes.md",
+   "doc_line": 80,
+   "line": 205,
+   "heading": "## [D2] Steps",
+   "claim": "**Add the loader `app/[lang]/dictionaries.ts`.** It imports `'server-only'`, loads each locale's JSON (JavaScript Object Notation) file with a dynamic `import()`, and exports `hasLocale` and `getDictionary` ✅[^D2-i18n]",
+   "context": "5. **Add the loader `app/[lang]/dictionaries.ts`.** It imports `'server-only'`, loads each locale's JSON (JavaScript Object Notation) file with a dynamic `import()`, and exports `hasLocale` and `getDictionary` ✅[^D2-i18n]:"
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/nextjs/rendering-and-routing/internationalize-routes.md",
+   "doc_line": 127,
+   "line": 252,
+   "heading": "## [D2] Verify",
+   "claim": "Expected: the button reads `Add to Cart` and `Toevoegen aan Winkelwagen`, and the page source contains `<html lang=\"en\">` and `<html lang=\"nl\">` ✅[^D2-i18n]",
+   "context": "- **Not run:** open `/en` and `/nl`. Expected: the button reads `Add to Cart` and `Toevoegen aan Winkelwagen`, and the page source contains `<html lang=\"en\">` and `<html lang=\"nl\">` ✅[^D2-i18n]."
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/nextjs/rendering-and-routing/internationalize-routes.md",
+   "doc_line": 134,
+   "line": 259,
+   "heading": "## [D2] Troubleshooting",
+   "claim": "; a name that is not a dictionary key fails `hasLocale` (the probe returned `false` for `de`) ✅[^probe-02]",
+   "context": "| A locale that Proxy accepts renders the not-found UI | The guide's snippets use three locale lists ✅[^D2-i18n]; a name that is not a dictionary key fails `hasLocale` (the probe returned `false` for `de`) ✅[^probe-02], and the page then calls `notFound()` ✅[^D2-i18n] | Use the same list in `proxy.js`, the dictionary keys and `generateStaticParams` |"
+  }
+ ]
+}

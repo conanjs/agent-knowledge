@@ -5,7 +5,7 @@ topic: nextjs/metadata-and-assets
 status: verified
 applies-to: ["Next.js 16.x (docs read on nextjs.org and at tag v16.5.2)", "App Router", "sources read 2026-12-16"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [nextjs, next-image, image-optimization, srcset, sizes, remote-patterns, qualities, next-font, fonts, self-hosting]
 derived-from: [nextjs/metadata-and-assets/metadata-and-assets-deep-dive.md]
 ranked-sources: true
@@ -14,7 +14,7 @@ ranked-sources: true
 # Images and fonts in Next.js: `next/image` and `next/font`
 
 ## Summary
-**TL;DR:** The `next/image` component extends the HTML `<img>` element for automatic image optimization ✅[^img]: it points the browser at resized and re-encoded copies served from `/_next/image`, only for sources that `next.config.js` allows, and the `sizes` prop decides which widths the browser can pick from ✅[^img]. `next/font` downloads Google fonts at build time and serves every font from your own domain, so the browser sends no requests to Google ✅[^font]; a font is preloaded only on the routes tied to the file that loads it ✅[^font].
+**TL;DR:** The `next/image` component extends the HTML `<img>` element for automatic image optimization ✅[^img]: it points the browser at resized and re-encoded copies served from `/_next/image`, only for sources that `next.config.js` allows, and the `sizes` prop decides which widths the browser can pick from ✅[^img]. `next/font` downloads Google fonts at build time and serves every font from your own domain, so the browser sends no requests to Google ✅[^font]; a font is preloaded only on the routes related to the type of file where it is used ✅[^font].
 **Use this when:** you set up `next/image` (`sizes`, `remotePatterns`, `qualities`, caching, a self-hosted optimizer) or `next/font` (Google or local fonts, variable fonts, where to load them); an image answers 400 Bad Request; a phone downloads a desktop-sized image; or a build fails while fetching a Google font.
 **Not this doc:** the full option and default tables → `nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md`; which image defaults changed in Next.js 16 and how to restore the old ones → `nextjs/versions-and-upgrade.md`; OG (Open Graph) images and icons → `nextjs/metadata-and-assets/metadata-api-and-files.md`.
 
@@ -99,7 +99,7 @@ A second run, for fonts, with the Font Module reference's CSS variable method �
 | A source image that changed upstream | The cached optimized copy is not invalidated: there is no mechanism for it at this time ✅[^img] | Change the `src` prop or delete the cached file under `<distDir>/cache/images` ✅[^img] |
 | `next/font/google` in a build without Internet access (Rank 6 report, Next.js 14.2.5) | `Failed to fetch font "Inter"` ✅[^disc-68907] | The download happens in `next build` ✅[^font]; use `next/font/local` with font files kept in the project ✅[^guide-font] |
 | The same font loaded in two files | Two instances of the font ✅[^font] | Each call hosts one instance; load once in a font definitions file ✅[^font] |
-| A font loaded in one page | Preloaded only on that page's route ✅[^font] | Preloading follows the file that calls the loader ✅[^font] |
+| A font loaded in one page | Preloaded only on that page's route ✅[^font] | Preloading follows the type of file where the font is used: page, layout or root layout ✅[^font]; a font exported from a font definitions file and imported where needed is preloaded only where it is rendered ✅[^font] |
 | No `subsets` while `preload` is `true` | A warning ✅[^font] | Google Fonts are subset automatically and you choose which subsets to preload ✅[^font] |
 | "`qualities` is required in 16" (Rank 6 post) | A DEV Community post calls it a required config ✅[^devto] | The reference (Rank 1) also says the field is required starting with Next.js 16, but documents `[75]` as the default used when no configuration is provided ✅[^img] |
 | `sharp` after `npm install next@16.5.2` (lab run, Windows 11, Node.js 24.22.1, npm 11.19.1) | `node_modules/sharp` 0.35.6 was present, with `@img/sharp-win32-x64` and `@img/colour`, although the install command did not name `sharp` ✅[^lab] | `npm ls sharp` showed it under `next@16.5.2`, and `next`'s `optionalDependencies` list `"sharp":"^0.35.6"` ✅[^lab] |
@@ -124,7 +124,7 @@ A second run, for fonts, with the Font Module reference's CSS variable method �
 - After upgrading to 16, re-check image behaviour against `nextjs/versions-and-upgrade.md`.
 
 ## Verification status
-- Verified: 86 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 87 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/metadata-and-assets/metadata-and-assets-deep-dive.md` — the deep dive this doc was synthesized from.

@@ -5,7 +5,7 @@ topic: nextjs/rendering-and-routing
 status: verified
 applies-to: ["Next.js 16.x App Router (docs at v16.5.2)", "React 19.3"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [nextjs, app-router, prerendering, dynamic-rendering, cache-components, partial-prerendering, static-shell, streaming, suspense, loading-js, async-request-apis, params, searchparams, cookies, headers]
 derived-from: [nextjs/rendering-and-routing/rendering-and-routing-deep-dive.md]
 ranked-sources: true
@@ -54,7 +54,7 @@ Three actors take part:
 - **The Next.js server at request time** — its job: render what needs the request and send it, via streaming.
 
 1. **Two times to render.** Layouts and pages are React Server Components by default, and there are two types of server rendering, based on when it happens: prerendering and dynamic rendering ✅[^linking]. Prerendering is the default for components that do not use Request-time APIs, and a component becomes dynamic when it uses them ✅[^gloss].
-2. **Which reads need a request.** The glossary lists the Request-time APIs as `cookies()`, `headers()`, `searchParams` and `draftMode()` ✅[^gloss]. The Caching page lists the *runtime APIs* as `cookies`, `headers`, `searchParams` and `params`, and adds that `generateStaticParams` can prerender specific `params` values at build time ✅[^caching]. The two lists differ (`draftMode()` in one, `params` in the other); `nextjs/data-and-caching/caching-layers.md` records that as an open conflict between the two pages.
+2. **Which reads need a request.** The glossary lists the Request-time APIs as `cookies()`, `headers()`, `searchParams` and `draftMode()` ✅[^gloss]. The Caching page lists the *runtime APIs* as `cookies`, `headers`, `searchParams` and `params`, and adds that `generateStaticParams` can prerender specific `params` values at build time ✅[^caching]. The two lists differ (`draftMode()` in one, `params` in the other), and both pages introduce theirs with "These include" ✅[^gloss] ✅[^caching]; `nextjs/data-and-caching/caching-layers.md` compares them in its pitfalls section.
 3. **Without Cache Components (the previous model).** Using `searchParams` opts the page into dynamic rendering, because it requires an incoming request to read the search parameters from ✅[^layouts]. A `cookies()` read opted the whole route into dynamic rendering ✅[^caching]. If a dynamic segment could be prerendered but is not, because it is missing `generateStaticParams`, the route falls back to dynamic rendering at request time ✅[^linking].
 4. **With Cache Components: every route gets a static shell.** The model is enabled by setting `cacheComponents: true` in the Next config file ✅[^caching]. Prerendering then generates a static shell consisting of HTML for initial page loads and a serialized RSC Payload for client-side navigation ✅[^caching]. With Partial Prerendering, the static shell includes all statically renderable content plus the `<Suspense>` fallbacks for dynamic content that streams in later ✅[^gloss]; Suspense boundaries define where the static shell ends and streaming begins ✅[^gloss].
 5. **What must be handled explicitly.** Next.js requires you to explicitly handle components that cannot complete during prerendering: it surfaces a validation insight in the dev overlay and the dev server console that names the route and points at fixes (cache the access, move it into a `<Suspense>` boundary, or opt the route out), and this validation keeps every route producing a static shell ✅[^caching]. Components that access runtime APIs should be wrapped in `<Suspense>` ✅[^caching]. A component that requires fresh data on every request is wrapped in `<Suspense>` with a fallback: the fallback ships with the prerendered shell while the async work runs at request time ✅[^caching].
@@ -122,7 +122,7 @@ A second run, for params: `app/shop/[slug]/layout.tsx` awaits `params` at the to
 - Set both `cacheComponents` and `partialPrefetching` explicitly in an existing app.
 
 ## Verification status
-- Verified: 70 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 72 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/rendering-and-routing/rendering-and-routing-deep-dive.md` — the deep dive this doc was synthesized from.

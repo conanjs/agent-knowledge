@@ -1,0 +1,73 @@
+{
+ "doc_claims": 47,
+ "pool": 21,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   0
+  ],
+  "## Goal & prerequisites": [
+   1,
+   1
+  ],
+  "## Steps": [
+   8,
+   2
+  ],
+  "## Verify": [
+   2,
+   1
+  ],
+  "## Troubleshooting": [
+   9,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 29,
+   "heading": "## Goal & prerequisites",
+   "claim": "- For async Server Components, TypeScript 5.1.3 or later and `@types/react` 18.2.8 or later: with lower versions the guide recommends updating both ✅[^tq-ssr]",
+   "context": "- For async Server Components, TypeScript 5.1.3 or later and `@types/react` 18.2.8 or later: with lower versions the guide recommends updating both ✅[^tq-ssr]."
+  },
+  {
+   "id": "S2",
+   "line": 59,
+   "heading": "## Steps",
+   "claim": "**Wrap the root layout.** In `app/layout.tsx`, import `Providers` and render `<Providers>{children}</Providers>` inside `<body>` ✅[^tq-ssr]",
+   "context": "2. **Wrap the root layout.** In `app/layout.tsx`, import `Providers` and render `<Providers>{children}</Providers>` inside `<body>` ✅[^tq-ssr]."
+  },
+  {
+   "id": "S3",
+   "line": 107,
+   "heading": "## Steps",
+   "claim": "In `Posts`, call `useSuspenseQuery({ queryKey: ['posts'], queryFn: getPosts })` to use the Promise that was created on the server ✅[^tq-ssr]",
+   "context": "In the page, call `getQueryClient()`, start the query with `void queryClient.query({ … }).catch(noop)` without `await` (the function no longer needs to be `async`), and keep the `HydrationBoundary` ✅[^tq-ssr]. In `Posts`, call `useSuspenseQuery({ queryKey: ['posts'], queryFn: getPosts })` to use the Promise that was created on the server ✅[^tq-ssr]."
+  },
+  {
+   "id": "S4",
+   "line": 114,
+   "heading": "## Verify",
+   "claim": "No request for the posts right after load: the default `staleTime` above 0 exists to avoid refetching immediately on the client ✅[^tq-ssr]",
+   "context": "| Load `/posts` and watch the Network panel | No request for the posts right after load: the default `staleTime` above 0 exists to avoid refetching immediately on the client ✅[^tq-ssr] | Page rendered per request (step 3 with `await connection()`), `staleTime` 60 s: the HTML from curl contained `status=success data=counter-value-2`; one page load in the browser called the data source 1 time (the server prefetch) and the browser sent 0 requests for the data ✅[^lab]. Page as the guide writes it, prerendered at build time: the HTML contained `status=pending data=NO-DATA` and the browser sent 1 request for the data ✅[^lab] |"
+  },
+  {
+   "id": "S5",
+   "line": 125,
+   "heading": "## Troubleshooting",
+   "claim": "Keep the module-level `browserQueryClient` variable of step 1 ✅[^tq-ssr]",
+   "context": "| The browser `QueryClient` is lost during the first render | It was created with `useState` and no Suspense boundary sits between it and code that may suspend, so React throws the client away ✅[^tq-ssr] | Keep the module-level `browserQueryClient` variable of step 1 ✅[^tq-ssr] |"
+  },
+  {
+   "id": "S6",
+   "line": 130,
+   "heading": "## Troubleshooting",
+   "claim": "Prefetch in `layout.tsx` or a parallel route (step 5) ✅[^tq-ssr]",
+   "context": "| Nested Server Components fetch one after another | The page awaits its query before rendering the nested component: a server-side waterfall ✅[^tq-ssr] | Prefetch in `layout.tsx` or a parallel route (step 5) ✅[^tq-ssr] |"
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "doc_claims": 48,
+ "pool": 9,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## How it works": [
+   2,
+   1
+  ],
+  "## Worked example": [
+   4,
+   3
+  ],
+  "## Trade-offs": [
+   3,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 68,
+   "heading": "## How it works",
+   "claim": "React uses heuristics so that this throttling does not hurt core web vitals: for example, if the total page load time approaches 2.5 s, the time considered \"good\" for LCP (Largest Contentful Paint), React stops batching and reveals content immediately ✅[^r192]",
+   "context": "2. **Server → browser: the boundaries.** For a boundary whose data is still loading, React sends the HTML of its loading fallback first, then, once the data has loaded, the remaining HTML with an inline `<script>` tag that replaces the fallback ✅[^rps]. Starting in 19.2, React batches the reveals of server-rendered Suspense boundaries for a short time, so more content appears together, as it does on the client; before, streamed content replaced each fallback at once ✅[^r192]. React uses heuristics so that this throttling does not hurt core web vitals: for example, if the total page load time approaches 2.5 s, the time considered \"good\" for LCP (Largest Contentful Paint), React stops batching and reveals content immediately ✅[^r192]."
+  },
+  {
+   "id": "S2",
+   "line": 106,
+   "heading": "## Worked example",
+   "claim": "Run D is why the `didError` flag is not exhaustive: it only sees errors outside the shell that happened while the shell was generated, and content whose errors must be known can be moved up into the shell ✅[^rps]",
+   "context": "What backs each row: once streaming starts, the status code can no longer be set, and an app whose shell rendered may still recover on the client, so \"OK\" can be sent ✅[^rps]; an error outside the shell does not stop rendering, so `onError` fires but `onShellReady` still comes instead of `onShellError` ✅[^rps]; `onShellError` means no bytes have been sent yet ✅[^rps]; and `onError` fires on every server error, recoverable or not ✅[^rps]. Run D is why the `didError` flag is not exhaustive: it only sees errors outside the shell that happened while the shell was generated, and content whose errors must be known can be moved up into the shell ✅[^rps]."
+  },
+  {
+   "id": "S3",
+   "line": 106,
+   "heading": "## Worked example",
+   "claim": "; and `onError` fires on every server error, recoverable or not ✅[^rps]",
+   "context": "What backs each row: once streaming starts, the status code can no longer be set, and an app whose shell rendered may still recover on the client, so \"OK\" can be sent ✅[^rps]; an error outside the shell does not stop rendering, so `onError` fires but `onShellReady` still comes instead of `onShellError` ✅[^rps]; `onShellError` means no bytes have been sent yet ✅[^rps]; and `onError` fires on every server error, recoverable or not ✅[^rps]. Run D is why the `didError` flag is not exhaustive: it only sees errors outside the shell that happened while the shell was generated, and content whose errors must be known can be moved up into the shell ✅[^rps]."
+  },
+  {
+   "id": "S4",
+   "line": 106,
+   "heading": "## Worked example",
+   "claim": "; an error outside the shell does not stop rendering, so `onError` fires but `onShellReady` still comes instead of `onShellError` ✅[^rps]",
+   "context": "What backs each row: once streaming starts, the status code can no longer be set, and an app whose shell rendered may still recover on the client, so \"OK\" can be sent ✅[^rps]; an error outside the shell does not stop rendering, so `onError` fires but `onShellReady` still comes instead of `onShellError` ✅[^rps]; `onShellError` means no bytes have been sent yet ✅[^rps]; and `onError` fires on every server error, recoverable or not ✅[^rps]. Run D is why the `didError` flag is not exhaustive: it only sees errors outside the shell that happened while the shell was generated, and content whose errors must be known can be moved up into the shell ✅[^rps]."
+  },
+  {
+   "id": "S5",
+   "line": 125,
+   "heading": "## Trade-offs",
+   "claim": "Progressive loading: the user sees the shell before all data is ready ✅[^rps]",
+   "context": "| Start streaming in `onShellReady` | Progressive loading: the user sees the shell before all data is ready ✅[^rps] | The status code is fixed once streaming starts ✅[^rps] |"
+  },
+  {
+   "id": "S6",
+   "line": 125,
+   "heading": "## Trade-offs",
+   "claim": "The status code is fixed once streaming starts ✅[^rps]",
+   "context": "| Start streaming in `onShellReady` | Progressive loading: the user sees the shell before all data is ready ✅[^rps] | The status code is fixed once streaming starts ✅[^rps] |"
+  }
+ ]
+}

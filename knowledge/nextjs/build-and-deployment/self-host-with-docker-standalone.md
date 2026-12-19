@@ -5,7 +5,7 @@ topic: nextjs/build-and-deployment
 status: verified
 applies-to: ["Next.js 16.x (docs read at tag v16.5.2)", "Next.js 15 to 16 upgrade", "sources read 2026-12-16", "lab run 2026-12-16: next 16.5.2 (Turbopack), react and react-dom 19.3.1, Docker 29.9.2, node:24.13.0-slim (Node.js 24.13.0), Windows 11 host with Node.js 24.22.1, headless Edge (Chromium 159)"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [nextjs, docker, standalone, self-hosting, dockerfile, environment-variables]
 derived-from: [nextjs/build-and-deployment/build-and-deployment-deep-dive.md]
 ranked-sources: true
@@ -112,7 +112,7 @@ Not run in the lab: the `cp` commands of "The same output without Docker", the `
 | A value from `.env` is `undefined` inside the container, although the same code works with `next build && next start` locally ✅[^docker-readme] | The example's `.dockerignore` excludes `.env` ✅[^docker-readme] | Pass it at run time (step 8), or put non-secret defaults in `.env.production`, which is intentionally not ignored ✅[^docker-readme] |
 | A `NEXT_PUBLIC_` value is missing or the same in every environment | It is inlined into the JavaScript sent to the browser, so it has to be present while `next build` runs ✅[^docker-readme]; after the build the app no longer responds to changes of it ✅[^env-vars]. In the lab run, server code (a dynamically rendered Server Component and a Route Handler) showed the build-time value too, while the container's environment held another one ✅[^lab] | Pass it as a build argument (steps 5 and 6) ✅[^docker-readme]; for a value that must differ per environment at run time, serve it from your own API ✅[^env-vars] |
 | A credential can be read from the image | Secrets passed as build arguments are recoverable from the image history; an env file present in the build context is copied into `.next/standalone`, ships inside the image and is readable by anyone who can pull it ✅[^docker-readme] | Never pass secrets as build arguments; keep credentials out of committed env files and pass them at run time ✅[^docker-readme]. To remove copied files after the build: `rm -f .next/standalone/.env .next/standalone/.env.production`, then set every variable the server needs at run time ✅[^output] |
-| Issues with some npm packages after switching the base image to Alpine | Alpine uses musl libc, the slim image glibc; the README chose slim for compatibility and names Alpine only for images where size is critical and the dependencies were tested ✅[^docker-readme] | Stay on the `slim` tag, or test all dependencies on Alpine first ✅[^docker-readme] |
+| Issues with some npm packages after switching the base image to Alpine | Alpine uses musl libc, the slim image glibc; the README chose slim for compatibility and lists when to consider Alpine instead: image size is critical, the npm packages need no native binaries that depend on glibc, all dependencies were tested with musl libc, or the deployment is security-focused ✅[^docker-readme] | Stay on the `slim` tag, or test all dependencies on Alpine first ✅[^docker-readme] |
 | Stale pages, failing Server Functions or full reloads once a second container runs | Per-instance caches, per-build encryption keys and version skew ✅[^self-hosting] | See `nextjs/build-and-deployment/build-outputs-and-self-hosting.md` |
 
 ## Takeaways

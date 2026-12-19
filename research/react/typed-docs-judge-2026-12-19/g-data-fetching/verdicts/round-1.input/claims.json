@@ -1,0 +1,368 @@
+{
+ "sampled": true,
+ "note": "Each claim names its doc (doc, doc_line: the line in that doc; line: the line in the joined doc.md). The sample of each doc was drawn from the claims that doc adds beyond its deep dive, by stage1 --sample's algorithm; docs lists each doc's pool and sample.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_claims": 37,
+   "pool": 17,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     1,
+     0
+    ],
+    "## Problem": [
+     1,
+     1
+    ],
+    "## How it works": [
+     7,
+     2
+    ],
+    "## Worked example": [
+     1,
+     1
+    ],
+    "## Edge cases": [
+     4,
+     1
+    ],
+    "## Trade-offs": [
+     3,
+     1
+    ]
+   },
+   "judged_now": 6
+  },
+  "D2": {
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_claims": 56,
+   "pool": 16,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     1,
+     1
+    ],
+    "## How it works": [
+     6,
+     2
+    ],
+    "## Worked example": [
+     3,
+     1
+    ],
+    "## Edge cases": [
+     2,
+     1
+    ],
+    "## Trade-offs": [
+     4,
+     1
+    ]
+   },
+   "judged_now": 6
+  },
+  "D3": {
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_claims": 124,
+   "pool": 45,
+   "round_1_sample": 9,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     4,
+     2
+    ],
+    "## Catalog": [
+     32,
+     6
+    ],
+    "## Lookup notes": [
+     9,
+     1
+    ]
+   },
+   "judged_now": 9
+  },
+  "D4": {
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_claims": 47,
+   "pool": 21,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     1,
+     0
+    ],
+    "## Goal & prerequisites": [
+     1,
+     1
+    ],
+    "## Steps": [
+     8,
+     2
+    ],
+    "## Verify": [
+     2,
+     1
+    ],
+    "## Troubleshooting": [
+     9,
+     2
+    ]
+   },
+   "judged_now": 6
+  }
+ },
+ "sample_size": 27,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 22,
+   "line": 15,
+   "heading": "## [D1] Problem",
+   "claim": "The same docs name the work this creates: deduplicating several requests for the same data into one, knowing when data is out of date, updating it in the background, and managing memory and garbage collection ✅[^D1-tq-overview]",
+   "context": "Data that lives on a server behaves differently from state a component owns. TanStack Query's docs list why: server state is persisted remotely in a location you may not control, needs asynchronous APIs for fetching and updating, can be changed by other people without your knowledge, and can become out of date in your application ✅[^D1-tq-overview]. The same docs name the work this creates: deduplicating several requests for the same data into one, knowing when data is out of date, updating it in the background, and managing memory and garbage collection ✅[^D1-tq-overview]. Code that fetches in an effect and keeps the answer in component state has to solve each of these by hand, once per component."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 46,
+   "line": 39,
+   "heading": "## [D1] How it works",
+   "claim": "A `refetchInterval` refetches periodically and is independent of `staleTime` ✅[^D1-tq-defaults]",
+   "context": "4. **When a stale query refetches.** Stale queries are refetched automatically in the background when a new instance of the query mounts, the window is refocused, or the network is reconnected ✅[^D1-tq-defaults]. Setting `staleTime` is the recommended way to avoid excessive refetches; `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` change the trigger points ✅[^D1-tq-defaults]. A `refetchInterval` refetches periodically and is independent of `staleTime` ✅[^D1-tq-defaults]."
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 52,
+   "line": 45,
+   "heading": "## [D1] How it works",
+   "claim": "The cache recipe for adding a todo ✅[^D1-tq-optimistic]",
+   "context": "10. **After a mutation: optimistic update.** React Query offers two ways to update the UI before a mutation has completed: update the cache directly in `onMutate`, or render the mutation's returned `variables` ✅[^D1-tq-optimistic]. The cache recipe for adding a todo ✅[^D1-tq-optimistic]:"
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 60,
+   "line": 53,
+   "heading": "## [D1] Worked example",
+   "claim": "The docs' caching walk-through, with the default `staleTime` of 0 and the default `gcTime` of 5 minutes ✅[^D1-tq-caching]",
+   "context": "The docs' caching walk-through, with the default `staleTime` of 0 and the default `gcTime` of 5 minutes ✅[^D1-tq-caching]:"
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 86,
+   "line": 79,
+   "heading": "## [D1] Edge cases",
+   "claim": "Since v5, `refetchOnWindowFocus` listens only to the `visibilitychange` event and no longer to `focus` ✅[^D1-tkdodo-practical]",
+   "context": "| A developer switches between the app and the browser's developer tools on v5 | Since v5, `refetchOnWindowFocus` listens only to the `visibilitychange` event and no longer to `focus` ✅[^D1-tkdodo-practical] | Fewer unwanted refetches in development |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 92,
+   "line": 85,
+   "heading": "## [D1] Trade-offs",
+   "claim": "Every place on screen that reads the entry shows the update ✅[^D1-tq-optimistic]",
+   "context": "| Optimistic update through the cache (`onMutate`) | Every place on screen that reads the entry shows the update ✅[^D1-tq-optimistic] | You snapshot, roll back on error and invalidate afterwards (How it works step 10) |"
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 17,
+   "line": 106,
+   "heading": "## [D2] Summary",
+   "claim": "A mutation therefore has two jobs: invalidate the library's client cache, and refresh what Next.js rendered on the server, which the Next.js docs do with `refresh`, `revalidatePath` or `revalidateTag` in a Server Function ✅[^D2-next-mutating]",
+   "context": "**TL;DR:** In the App Router a Server Component prefetches into a library client that lives for one request and hands the data to the browser's cache; from then on the browser cache owns that data. React Query has no way to revalidate a Server Component, so data rendered in both a Server Component and a Client Component goes out of sync once the client refetches ✅[^D2-tq-ssr]. A mutation therefore has two jobs: invalidate the library's client cache, and refresh what Next.js rendered on the server, which the Next.js docs do with `refresh`, `revalidatePath` or `revalidateTag` in a Server Function ✅[^D2-next-mutating]."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 56,
+   "line": 145,
+   "heading": "## [D2] How it works",
+   "claim": "- Awaited prefetches work with this, even with `useQuery`, because the suspending happens when the Server Component awaits the prefetch ✅[^D2-tq-ssr]",
+   "context": "- Awaited prefetches work with this, even with `useQuery`, because the suspending happens when the Server Component awaits the prefetch ✅[^D2-tq-ssr]."
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 60,
+   "line": 149,
+   "heading": "## [D2] How it works",
+   "claim": "The guide's rule is to treat Server Components as a place to prefetch data, nothing more; it is fine for Server Components to own some data and Client Components other data, as long as the two do not get out of sync ✅[^D2-tq-ssr]",
+   "context": "7. **Who owns the data afterwards.** React Query has no idea how to revalidate the Server Component: if the query refetches on the client after `staleTime`, the Client Component rerenders and the server-rendered part ends up out of sync ✅[^D2-tq-ssr]. The guide's rule is to treat Server Components as a place to prefetch data, nothing more; it is fine for Server Components to own some data and Client Components other data, as long as the two do not get out of sync ✅[^D2-tq-ssr]."
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 73,
+   "line": 162,
+   "heading": "## [D2] Worked example",
+   "claim": "The list shows 11 posts, the count still says `Nr of posts: 10`: out of sync (step 7) ✅[^D2-tq-ssr]",
+   "context": "| 90 s | Someone else added a post. The user switches back to the tab; the query is stale, so the window refocus refetches it ✅[^D2-tq-defaults] | The list shows 11 posts, the count still says `Nr of posts: 10`: out of sync (step 7) ✅[^D2-tq-ssr] |"
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 85,
+   "line": 174,
+   "heading": "## [D2] Edge cases",
+   "claim": "The preloaded result looks like a current network request to the Client Component; the README names the Next.js fetch cache as one such layer ✅[^D2-apollo-nextjs-readme]",
+   "context": "| Apollo `PreloadQuery` passes data that a Next.js cache kept too long | It updates data that is already in the Client Component cache, so the README tells you to make sure the data passed from Server Components is not outdated ✅[^D2-apollo-nextjs-readme] | The preloaded result looks like a current network request to the Client Component; the README names the Next.js fetch cache as one such layer ✅[^D2-apollo-nextjs-readme] |"
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 98,
+   "line": 187,
+   "heading": "## [D2] Trade-offs",
+   "claim": "Flattens request waterfalls on the initial page load and on later navigations ✅[^D2-tq-ssr]",
+   "context": "| Prefetch in Server Components | Flattens request waterfalls on the initial page load and on later navigations ✅[^D2-tq-ssr] | A prefetch and a `HydrationBoundary` to write per route |"
+  },
+  {
+   "id": "D3-S1",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 17,
+   "line": 209,
+   "heading": "## [D3] Summary",
+   "claim": ", RTK Query by endpoint plus serialized arguments, with tags for invalidation ✅[^D3-rtk-cache-behavior][^D3-rtk-createapi]",
+   "context": "**TL;DR:** All four libraries keep a client-side cache of server data, and they differ in what names an entry and how a mutation marks entries out of date. TanStack Query and SWR key entries by a key you pass ✅[^D3-tq-overview][^D3-swr-api], RTK Query by endpoint plus serialized arguments, with tags for invalidation ✅[^D3-rtk-cache-behavior][^D3-rtk-createapi], and Apollo Client normalizes GraphQL objects by cache ID ✅[^D3-apollo-cache]. Their defaults differ just as much: TanStack Query treats cached data as stale at once ✅[^D3-tq-defaults], SWR deduplicates same-key requests for 2000 ms ✅[^D3-swr-api], RTK Query sends a request only if no cache data exists ✅[^D3-rtk-refetching], and Apollo Client answers from the cache when it holds all the requested data ✅[^D3-apollo-queries]."
+  },
+  {
+   "id": "D3-S2",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 17,
+   "line": 209,
+   "heading": "## [D3] Summary",
+   "claim": ", SWR deduplicates same-key requests for 2000 ms ✅[^D3-swr-api]",
+   "context": "**TL;DR:** All four libraries keep a client-side cache of server data, and they differ in what names an entry and how a mutation marks entries out of date. TanStack Query and SWR key entries by a key you pass ✅[^D3-tq-overview][^D3-swr-api], RTK Query by endpoint plus serialized arguments, with tags for invalidation ✅[^D3-rtk-cache-behavior][^D3-rtk-createapi], and Apollo Client normalizes GraphQL objects by cache ID ✅[^D3-apollo-cache]. Their defaults differ just as much: TanStack Query treats cached data as stale at once ✅[^D3-tq-defaults], SWR deduplicates same-key requests for 2000 ms ✅[^D3-swr-api], RTK Query sends a request only if no cache data exists ✅[^D3-rtk-refetching], and Apollo Client answers from the cache when it holds all the requested data ✅[^D3-apollo-queries]."
+  },
+  {
+   "id": "D3-S3",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 29,
+   "line": 221,
+   "heading": "## [D3] Catalog",
+   "claim": "One entry per key; instances with the same key share its data and status ✅[^D3-tq-caching]",
+   "context": "| TanStack Query | A `QueryClient` provided with `QueryClientProvider` ✅[^D3-tq-overview] | The `queryKey`, an array such as `['repoData']`, passed to `useQuery` with a `queryFn` ✅[^D3-tq-overview] | One entry per key; instances with the same key share its data and status ✅[^D3-tq-caching] |"
+  },
+  {
+   "id": "D3-S4",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 31,
+   "line": 223,
+   "heading": "## [D3] Catalog",
+   "claim": "One entry per endpoint and parameter combination; a later request with the same `queryCacheKey` is de-duped against the first and shares its data ✅[^D3-rtk-cache-behavior]",
+   "context": "| RTK Query | `createApi` defines \"endpoints\" and generates an \"API slice\" holding Redux logic and, optionally, React hooks; endpoint types are `query`, `infiniteQuery` and `mutation` ✅[^D3-rtk-createapi] | The endpoint plus its serialized parameters, stored as a `queryCacheKey` ✅[^D3-rtk-cache-behavior] | One entry per endpoint and parameter combination; a later request with the same `queryCacheKey` is de-duped against the first and shares its data ✅[^D3-rtk-cache-behavior] |"
+  },
+  {
+   "id": "D3-S5",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 51,
+   "line": 243,
+   "heading": "## [D3] Catalog",
+   "claim": "on: an unchanged result keeps its data reference; JSON-compatible values only ✅[^D3-tq-defaults]",
+   "context": "| TanStack Query | structural sharing | on: an unchanged result keeps its data reference; JSON-compatible values only ✅[^D3-tq-defaults] |"
+  },
+  {
+   "id": "D3-S6",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 56,
+   "line": 248,
+   "heading": "## [D3] Catalog",
+   "claim": "`false`; its other options default like `mutate`'s ✅[^D3-swr-mutation]",
+   "context": "| SWR | `useSWRMutation` option `populateCache` | `false`; its other options default like `mutate`'s ✅[^D3-swr-mutation] |"
+  },
+  {
+   "id": "D3-S7",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 106,
+   "line": 298,
+   "heading": "## [D3] Catalog",
+   "claim": "`onError` restores the snapshot that `onMutate` returned ✅[^D3-tq-optimistic]",
+   "context": "| TanStack Query | `useMutation` with `onMutate`, `onError`, `onSettled` ✅[^D3-tq-optimistic] | Write the cache in `onMutate`, or render the mutation's `variables` ✅[^D3-tq-optimistic] | `onError` restores the snapshot that `onMutate` returned ✅[^D3-tq-optimistic]; the recipe is in `react/data-fetching/client-cache-model.md` |"
+  },
+  {
+   "id": "D3-S8",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 108,
+   "line": 300,
+   "heading": "## [D3] Catalog",
+   "claim": "The `.undo` property of the dispatch result, or `api.util.invalidateTags` to refetch ✅[^D3-rtk-manual]",
+   "context": "| RTK Query | `mutation` endpoints ✅[^D3-rtk-createapi] | Dispatch `api.util.updateQueryData` inside `onQueryStarted` ✅[^D3-rtk-manual] | The `.undo` property of the dispatch result, or `api.util.invalidateTags` to refetch ✅[^D3-rtk-manual] |"
+  },
+  {
+   "id": "D3-S9",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 153,
+   "line": 345,
+   "heading": "## [D3] Lookup notes",
+   "claim": "The package uses singleton instances on the browser side, which tests must reset between tests with `resetApolloClientSingletons` ✅[^D3-apollo-nextjs-readme]",
+   "context": "- **Apollo Client with Next.js: `fetch` options and tests.** `fetchOptions` on the `HttpLink` pass Next.js-related `fetch` options, and `context.fetchOptions` overrides them for one query ✅[^D3-apollo-nextjs-readme]. The package uses singleton instances on the browser side, which tests must reset between tests with `resetApolloClientSingletons` ✅[^D3-apollo-nextjs-readme]."
+  },
+  {
+   "id": "D4-S1",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 29,
+   "line": 376,
+   "heading": "## [D4] Goal & prerequisites",
+   "claim": "- For async Server Components, TypeScript 5.1.3 or later and `@types/react` 18.2.8 or later: with lower versions the guide recommends updating both ✅[^D4-tq-ssr]",
+   "context": "- For async Server Components, TypeScript 5.1.3 or later and `@types/react` 18.2.8 or later: with lower versions the guide recommends updating both ✅[^D4-tq-ssr]."
+  },
+  {
+   "id": "D4-S2",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 59,
+   "line": 406,
+   "heading": "## [D4] Steps",
+   "claim": "**Wrap the root layout.** In `app/layout.tsx`, import `Providers` and render `<Providers>{children}</Providers>` inside `<body>` ✅[^D4-tq-ssr]",
+   "context": "2. **Wrap the root layout.** In `app/layout.tsx`, import `Providers` and render `<Providers>{children}</Providers>` inside `<body>` ✅[^D4-tq-ssr]."
+  },
+  {
+   "id": "D4-S3",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 107,
+   "line": 454,
+   "heading": "## [D4] Steps",
+   "claim": "In `Posts`, call `useSuspenseQuery({ queryKey: ['posts'], queryFn: getPosts })` to use the Promise that was created on the server ✅[^D4-tq-ssr]",
+   "context": "In the page, call `getQueryClient()`, start the query with `void queryClient.query({ … }).catch(noop)` without `await` (the function no longer needs to be `async`), and keep the `HydrationBoundary` ✅[^D4-tq-ssr]. In `Posts`, call `useSuspenseQuery({ queryKey: ['posts'], queryFn: getPosts })` to use the Promise that was created on the server ✅[^D4-tq-ssr]."
+  },
+  {
+   "id": "D4-S4",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 114,
+   "line": 461,
+   "heading": "## [D4] Verify",
+   "claim": "No request for the posts right after load: the default `staleTime` above 0 exists to avoid refetching immediately on the client ✅[^D4-tq-ssr]",
+   "context": "| Load `/posts` and watch the Network panel | No request for the posts right after load: the default `staleTime` above 0 exists to avoid refetching immediately on the client ✅[^D4-tq-ssr] | Page rendered per request (step 3 with `await connection()`), `staleTime` 60 s: the HTML from curl contained `status=success data=counter-value-2`; one page load in the browser called the data source 1 time (the server prefetch) and the browser sent 0 requests for the data ✅[^D4-lab]. Page as the guide writes it, prerendered at build time: the HTML contained `status=pending data=NO-DATA` and the browser sent 1 request for the data ✅[^D4-lab] |"
+  },
+  {
+   "id": "D4-S5",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 125,
+   "line": 472,
+   "heading": "## [D4] Troubleshooting",
+   "claim": "Keep the module-level `browserQueryClient` variable of step 1 ✅[^D4-tq-ssr]",
+   "context": "| The browser `QueryClient` is lost during the first render | It was created with `useState` and no Suspense boundary sits between it and code that may suspend, so React throws the client away ✅[^D4-tq-ssr] | Keep the module-level `browserQueryClient` variable of step 1 ✅[^D4-tq-ssr] |"
+  },
+  {
+   "id": "D4-S6",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 130,
+   "line": 477,
+   "heading": "## [D4] Troubleshooting",
+   "claim": "Prefetch in `layout.tsx` or a parallel route (step 5) ✅[^D4-tq-ssr]",
+   "context": "| Nested Server Components fetch one after another | The page awaits its query before rendering the nested component: a server-side waterfall ✅[^D4-tq-ssr] | Prefetch in `layout.tsx` or a parallel route (step 5) ✅[^D4-tq-ssr] |"
+  }
+ ]
+}

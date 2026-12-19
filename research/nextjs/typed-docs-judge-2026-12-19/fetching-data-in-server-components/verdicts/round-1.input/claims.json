@@ -1,0 +1,88 @@
+{
+ "doc_claims": 51,
+ "pool": 33,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 7,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   0
+  ],
+  "## Problem": [
+   3,
+   1
+  ],
+  "## Mental model": [
+   1,
+   1
+  ],
+  "## How it works": [
+   11,
+   2
+  ],
+  "## Worked example": [
+   5,
+   1
+  ],
+  "## Edge cases": [
+   9,
+   1
+  ],
+  "## Trade-offs": [
+   3,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "Two habits make this worse: writing `await` after `await` for requests that do not depend on each other, which makes them sequential ✅[^fetching]",
+   "context": "When data is fetched in Server Components, it is fetched and rendered on the server for each request, and with any slow data request the whole route is blocked from rendering until all the data is fetched ✅[^fetching]. Two habits make this worse: writing `await` after `await` for requests that do not depend on each other, which makes them sequential ✅[^fetching], and passing one fetched object down through props because fetching it again \"would cost a second request\", which memoization makes unnecessary ✅[^fetching]."
+  },
+  {
+   "id": "S2",
+   "line": 27,
+   "heading": "## Mental model",
+   "claim": "**Artifact:** two independent requests, started before either is awaited, as the Fetching Data page shows ✅[^fetching]",
+   "context": "**Artifact:** two independent requests, started before either is awaited, as the Fetching Data page shows ✅[^fetching]:"
+  },
+  {
+   "id": "S3",
+   "line": 46,
+   "heading": "## How it works",
+   "claim": "A database client or ORM can be called directly, because Server Components are rendered on the server and credentials and query logic are not included in the client bundle; the page adds that requests should still be properly authenticated and authorized ✅[^fetching]",
+   "context": "1. **Any async I/O works.** To use `fetch`, turn the component into an asynchronous function and await the call. A database client or ORM can be called directly, because Server Components are rendered on the server and credentials and query logic are not included in the client bundle; the page adds that requests should still be properly authenticated and authorized ✅[^fetching]."
+  },
+  {
+   "id": "S4",
+   "line": 53,
+   "heading": "## How it works",
+   "claim": "`<Suspense>` is more granular: content outside the boundary is shown immediately and the content inside streams in ✅[^fetching]",
+   "context": "8. **Streaming.** Breaking the page into smaller chunks and progressively sending them from the server to the client is called streaming; there are two ways to use it, a `loading.js` file that wraps a page, and a `<Suspense>` boundary that wraps a component ✅[^fetching]. `loading.js` is nested inside `layout.js` and automatically wraps `page.js` and any children below in a `<Suspense>` boundary ✅[^fetching]. `<Suspense>` is more granular: content outside the boundary is shown immediately and the content inside streams in ✅[^fetching]."
+  },
+  {
+   "id": "S5",
+   "line": 83,
+   "heading": "## Worked example",
+   "claim": "The page keeps `preload` next to the component that consumes the data, which makes the dependency easier to find if the component is moved or removed ✅[^fetching]",
+   "context": "The page keeps `preload` next to the component that consumes the data, which makes the dependency easier to find if the component is moved or removed ✅[^fetching]."
+  },
+  {
+   "id": "S6",
+   "line": 89,
+   "heading": "## Edge cases",
+   "claim": "The layout does not fall back to the same segment's `loading.js`: it blocks navigation until it finishes rendering ✅[^fetching]",
+   "context": "| A layout reads uncached or runtime data (`cookies()`, `headers()`, an uncached fetch) and the segment has a `loading.js` | The layout does not fall back to the same segment's `loading.js`: it blocks navigation until it finishes rendering ✅[^fetching] | `loading.js` sits inside `layout.js`; wrap the access in its own `<Suspense>` boundary or move the fetching into `page.js`. Cache Components reports this with a build-time error ✅[^fetching] |"
+  },
+  {
+   "id": "S7",
+   "line": 101,
+   "heading": "## Trade-offs",
+   "claim": "Streams the entire page: on navigation the user immediately sees the layout and a loading state ✅[^fetching]",
+   "context": "| `loading.js` | Streams the entire page: on navigation the user immediately sees the layout and a loading state ✅[^fetching] | Does not cover the layout of its own segment ✅[^fetching] |"
+  }
+ ]
+}

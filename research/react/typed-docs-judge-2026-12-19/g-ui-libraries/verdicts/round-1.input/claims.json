@@ -1,0 +1,355 @@
+{
+ "sampled": true,
+ "note": "Each claim names its doc (doc, doc_line: the line in that doc; line: the line in the joined doc.md). The sample of each doc was drawn from the claims that doc adds beyond its deep dive, by stage1 --sample's algorithm; docs lists each doc's pool and sample.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_claims": 28,
+   "pool": 13,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     2,
+     1
+    ],
+    "## Goal & prerequisites": [
+     2,
+     1
+    ],
+    "## Steps": [
+     1,
+     1
+    ],
+    "## Verify": [
+     2,
+     1
+    ],
+    "## Troubleshooting": [
+     6,
+     2
+    ]
+   },
+   "judged_now": 6
+  },
+  "D2": {
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_claims": 67,
+   "pool": 21,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     4,
+     1
+    ],
+    "## Problem": [
+     2,
+     1
+    ],
+    "## How it works": [
+     3,
+     1
+    ],
+    "## Worked example": [
+     1,
+     0
+    ],
+    "## Edge cases": [
+     7,
+     2
+    ],
+    "## Trade-offs": [
+     4,
+     1
+    ]
+   },
+   "judged_now": 6
+  },
+  "D3": {
+   "doc": "knowledge/react/ui-libraries/ui-libraries-compared.md",
+   "doc_claims": 86,
+   "pool": 40,
+   "round_1_sample": 8,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     1,
+     0
+    ],
+    "## Catalog": [
+     36,
+     7
+    ],
+    "## Lookup notes": [
+     3,
+     1
+    ]
+   },
+   "judged_now": 8
+  },
+  "D4": {
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "doc_claims": 60,
+   "pool": 22,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     2,
+     1
+    ],
+    "## How it works": [
+     12,
+     3
+    ],
+    "## Worked example": [
+     1,
+     1
+    ],
+    "## Trade-offs": [
+     7,
+     1
+    ]
+   },
+   "judged_now": 6
+  }
+ },
+ "sample_size": 26,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_line": 17,
+   "line": 10,
+   "heading": "## [D1] Summary",
+   "claim": "**TL;DR:** Mantine's own Next.js guide (v9.9.1) sets the library up in the App Router in six steps: create the application, install `@mantine/core` and `@mantine/hooks`, install the PostCSS preset, write its config file, put the styles import, `ColorSchemeScript` and `MantineProvider` into `app/layout.tsx`, and start the development server ✅[^D1-mantine-next]",
+   "context": "**TL;DR:** Mantine's own Next.js guide (v9.9.1) sets the library up in the App Router in six steps: create the application, install `@mantine/core` and `@mantine/hooks`, install the PostCSS preset, write its config file, put the styles import, `ColorSchemeScript` and `MantineProvider` into `app/layout.tsx`, and start the development server ✅[^D1-mantine-next]. No `'use client'` is needed in your own files, because the entry points of all `@mantine/*` packages already have it ✅[^D1-mantine-next]; what the guide says cannot be used in a Server Component file is the dotted form of a compound component such as `Popover.Target` ✅[^D1-mantine-next]. A lab run on these versions also got an error for the flat form when its child was bare text (see Verify) ✅[^D1-lab]."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_line": 29,
+   "line": 22,
+   "heading": "## [D1] Goal & prerequisites",
+   "claim": "- As a shortcut, Mantine offers templates that are already configured, with the PostCSS setup and `ColorSchemeScript` included, for example `next-app-template` (App Router, full setup) and `next-app-min-template` (App Router, minimal setup) ✅[^D1-mantine-next]",
+   "context": "- As a shortcut, Mantine offers templates that are already configured, with the PostCSS setup and `ColorSchemeScript` included, for example `next-app-template` (App Router, full setup) and `next-app-min-template` (App Router, minimal setup) ✅[^D1-mantine-next]. The steps below are the manual route."
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_line": 32,
+   "line": 25,
+   "heading": "## [D1] Steps",
+   "claim": "All steps and file contents are from Mantine's guide ✅[^D1-mantine-next]",
+   "context": "All steps and file contents are from Mantine's guide ✅[^D1-mantine-next]; the layout in step 5 is shortened (the guide's version also exports a `metadata` object)."
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_line": 105,
+   "line": 98,
+   "heading": "## [D1] Verify",
+   "claim": "The guide's own example passes bare text, `<PopoverTarget>Trigger</PopoverTarget>`, and marks it \"No error\" ✅[^D1-mantine-next]",
+   "context": "The guide's own example passes bare text, `<PopoverTarget>Trigger</PopoverTarget>`, and marks it \"No error\" ✅[^D1-mantine-next]. In the lab run that code returned HTTP 500 under `next dev` with `Error: Popover.Target component children should be an element or a component that accepts ref. Fragments, strings, numbers and other primitive values are not supported` ✅[^D1-lab]. With a `<button>` element as the child, the page returned 200 under `next start` and its HTML contained the button ✅[^D1-lab]."
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_line": 117,
+   "line": 110,
+   "heading": "## [D1] Troubleshooting",
+   "claim": "Add the styles imports and `MantineProvider` to `pages/_app.tsx` as well, and a `pages/_document.tsx` with `ColorSchemeScript` ✅[^D1-mantine-next]",
+   "context": "| The application has both `app/` and `pages/` and only one of them is set up | With both routers in one application, both `pages/_app.tsx` and `app/layout.tsx` need the setup ✅[^D1-mantine-next] | Add the styles imports and `MantineProvider` to `pages/_app.tsx` as well, and a `pages/_document.tsx` with `ColorSchemeScript` ✅[^D1-mantine-next] |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_line": 119,
+   "line": 112,
+   "heading": "## [D1] Troubleshooting",
+   "claim": "It has to be enabled ✅[^D1-mantine-next]",
+   "context": "| Tree shaking (dropping unused exports from the bundle) does not happen with the App Router | It has to be enabled ✅[^D1-mantine-next] | Set the experimental `optimizePackageImports: ['@mantine/core', '@mantine/hooks']` in `next.config.mjs` ✅[^D1-mantine-next] |"
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 17,
+   "line": 129,
+   "heading": "## [D2] Summary",
+   "claim": ") or has it ready before the application runs (a CSS file, CSS Modules, Tailwind's compiled utilities, or build-time CSS-in-JS such as Pigment CSS ✅[^D2-mui-pigment]",
+   "context": "**TL;DR:** A UI library either generates its CSS while the application runs (runtime CSS-in-JS, for example Emotion, which Material UI uses by default ✅[^D2-mui-sc]) or has it ready before the application runs (a CSS file, CSS Modules, Tailwind's compiled utilities, or build-time CSS-in-JS such as Pigment CSS ✅[^D2-mui-pigment]). Runtime engines lean on React context, which Server Components do not have ✅[^D2-mui-pigment], so in the Next.js App Router their components run as Client Components and a style registry collects the CSS of each server render and puts it into the HTML ✅[^D2-next-cssinjs]. Static CSS needs no registry, but a library can still need Client Components for another reason: Mantine ships CSS files and still cannot be used as Server Components, because its components need context ✅[^D2-mantine-next]."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 22,
+   "line": 134,
+   "heading": "## [D2] Problem",
+   "claim": "Their styling engine reads a theme from React context, and MUI's own account is that the \"traditional\" CSS-in-JS solutions cannot come along to Server Components because the React context API only works with client-side components ✅[^D2-mui-pigment]",
+   "context": "React Server Components (RSC) are components rendered on the server; Client Components are rendered on the client, and event handlers such as `onClick` can only be defined in Client Components ✅[^D2-react-use-client]. Many UI libraries were designed before that split. Their styling engine reads a theme from React context, and MUI's own account is that the \"traditional\" CSS-in-JS solutions cannot come along to Server Components because the React context API only works with client-side components ✅[^D2-mui-pigment]."
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 63,
+   "line": 175,
+   "heading": "## [D2] How it works",
+   "claim": "- *At build time, from class names.* Tailwind generates the CSS needed based on the classes you are actually using when you compile your CSS, by scanning the project's files for any symbol that looks like a class name, and compiles the result into one stylesheet ✅[^D2-tw-utility]",
+   "context": "- *At build time, from class names.* Tailwind generates the CSS needed based on the classes you are actually using when you compile your CSS, by scanning the project's files for any symbol that looks like a class name, and compiles the result into one stylesheet ✅[^D2-tw-utility]. Tailwind CSS v4.0 finds those files by automatic content detection, ignoring anything in `.gitignore`, and makes all design tokens available as CSS variables by default ✅[^D2-tw-v4]."
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 111,
+   "line": 223,
+   "heading": "## [D2] Edge cases",
+   "claim": "Mantine's example of it is marked \"This will throw an error\"; the `PopoverTarget` form and the same file with `'use client'` are both marked \"No error\" ✅[^D2-mantine-next]",
+   "context": "| `<Popover.Target>` in a file without `'use client'` | Mantine's example of it is marked \"This will throw an error\"; the `PopoverTarget` form and the same file with `'use client'` are both marked \"No error\" ✅[^D2-mantine-next]. The guide's flat-form example passes bare text, `<PopoverTarget>Trigger</PopoverTarget>`; a lab run on `@mantine/core` 9.9.1 with next 16.5.2 got HTTP 500 for that exact code and a rendered page once the child was an element, recorded in `react/ui-libraries/set-up-mantine-in-the-app-router.md` (Verify) | Compound components cannot be used in Server Components ✅[^D2-mantine-next] |"
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 118,
+   "line": 230,
+   "heading": "## [D2] Edge cases",
+   "claim": "Tailwind generates CSS for the class names it finds by scanning files ✅[^D2-tw-utility]",
+   "context": "| A Tailwind class name assembled at run time (`` `bg-${skill.bgColor}` ``) | One developer's report (2024, Rank 6): the production build kept only the classes it found in use, the interpolated ones were removed, and the deployed site showed a transparent background ✅[^D2-devto-tw] | Tailwind generates CSS for the class names it finds by scanning files ✅[^D2-tw-utility]. The report describes a purge step; no saved source says how v4's detection treats the same pattern |"
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 134,
+   "line": 246,
+   "heading": "## [D2] Trade-offs",
+   "claim": "Only the styles actually needed end up in the stylesheet ✅[^D2-tw-utility]",
+   "context": "| Utility classes compiled ahead of time (Tailwind CSS) | Only the styles actually needed end up in the stylesheet ✅[^D2-tw-utility] | MUI ruled out atomic-class tools (Tailwind CSS, StyleX, Panda CSS) for its own engine, because it wants colocated styles and nested selectors at scale ✅[^D2-mui-pigment] |"
+  },
+  {
+   "id": "D3-S1",
+   "doc": "knowledge/react/ui-libraries/ui-libraries-compared.md",
+   "doc_line": 29,
+   "line": 280,
+   "heading": "## [D3] Catalog",
+   "claim": "`radix-ui`, or one package per primitive such as `@radix-ui/react-dialog` ✅[^D3-radix-intro]",
+   "context": "| Radix Primitives | Unstyled primitives | `radix-ui`, or one package per primitive such as `@radix-ui/react-dialog` ✅[^D3-radix-intro] | Not shown |"
+  },
+  {
+   "id": "D3-S2",
+   "doc": "knowledge/react/ui-libraries/ui-libraries-compared.md",
+   "doc_line": 36,
+   "line": 287,
+   "heading": "## [D3] Catalog",
+   "claim": "v3 (the announcement post) ✅[^D3-chakra-v3]",
+   "context": "| Chakra UI | Component library | `@chakra-ui/react` with `@emotion/react` ✅[^D3-chakra-v3] | v3 (the announcement post) ✅[^D3-chakra-v3] |"
+  },
+  {
+   "id": "D3-S3",
+   "doc": "knowledge/react/ui-libraries/ui-libraries-compared.md",
+   "doc_line": 45,
+   "line": 296,
+   "heading": "## [D3] Catalog",
+   "claim": "Style-free; each component is broken into parts with built-in states, render props and slots ✅[^D3-react-aria]",
+   "context": "| React Aria Components | Style-free; each component is broken into parts with built-in states, render props and slots ✅[^D3-react-aria] |"
+  },
+  {
+   "id": "D3-S4",
+   "doc": "knowledge/react/ui-libraries/ui-libraries-compared.md",
+   "doc_line": 85,
+   "line": 336,
+   "heading": "## [D3] Catalog",
+   "claim": "Base UI is recommended for something new; an app that works on Radix does not need to migrate ✅[^D3-shadcn-baseui]",
+   "context": "| shadcn/ui | Base UI is recommended for something new; an app that works on Radix does not need to migrate ✅[^D3-shadcn-baseui] | Every update and new component ships for both libraries, unless a component only exists in Base UI ✅[^D3-shadcn-baseui] |"
+  },
+  {
+   "id": "D3-S5",
+   "doc": "knowledge/react/ui-libraries/ui-libraries-compared.md",
+   "doc_line": 86,
+   "line": 337,
+   "heading": "## [D3] Catalog",
+   "claim": "`@mui/icons-material`, `@mui/system`, `@mui/material-nextjs`, `@mui/styled-engine`, `@mui/styled-engine-sc` and `@mui/utils` to 9.0.0; `@mui/lab` to the latest v9 beta ✅[^D3-mui-v9]",
+   "context": "| Material UI | Upgrade companion packages to compatible v9 versions ✅[^D3-mui-v9] | `@mui/icons-material`, `@mui/system`, `@mui/material-nextjs`, `@mui/styled-engine`, `@mui/styled-engine-sc` and `@mui/utils` to 9.0.0; `@mui/lab` to the latest v9 beta ✅[^D3-mui-v9] |"
+  },
+  {
+   "id": "D3-S6",
+   "doc": "knowledge/react/ui-libraries/ui-libraries-compared.md",
+   "doc_line": 90,
+   "line": 341,
+   "heading": "## [D3] Catalog",
+   "claim": "Roboto-specific letter-spacing is applied only when `fontFamily` exactly matches the default font stack; for another font, load it as a CSS variable and set `typography.fontFamily` ✅[^D3-mui-nextjs]",
+   "context": "| Material UI | Avoid setting `typography.fontFamily` to `var(--font-roboto)` in the theme ✅[^D3-mui-nextjs] | Roboto-specific letter-spacing is applied only when `fontFamily` exactly matches the default font stack; for another font, load it as a CSS variable and set `typography.fontFamily` ✅[^D3-mui-nextjs] |"
+  },
+  {
+   "id": "D3-S7",
+   "doc": "knowledge/react/ui-libraries/ui-libraries-compared.md",
+   "doc_line": 98,
+   "line": 349,
+   "heading": "## [D3] Catalog",
+   "claim": "In component-based libraries, expose specific props for styling customizations ✅[^D3-tw-utility]",
+   "context": "| Tailwind CSS | In component-based libraries, expose specific props for styling customizations ✅[^D3-tw-utility] | Extra classes added by consumers from outside a component will often conflict ✅[^D3-tw-utility] |"
+  },
+  {
+   "id": "D3-S8",
+   "doc": "knowledge/react/ui-libraries/ui-libraries-compared.md",
+   "doc_line": 102,
+   "line": 353,
+   "heading": "## [D3] Lookup notes",
+   "claim": ", while Base UI's own page showed 1.9.0 on 2026-12-16 ✅[^D3-baseui-about]",
+   "context": "- **\"Version shown\" is a page banner on one day.** The shadcn/ui post that made Base UI the default (July 2026) names Base UI 1.6.0 ✅[^D3-shadcn-baseui], while Base UI's own page showed 1.9.0 on 2026-12-16 ✅[^D3-baseui-about]. Check the registry before pinning a version."
+  },
+  {
+   "id": "D4-S1",
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "doc_line": 17,
+   "line": 375,
+   "heading": "## [D4] Summary",
+   "claim": "Unstyled (\"headless\") primitives such as Radix Primitives and Base UI handle behaviour and accessibility wiring and ship no styles ✅[^D4-radix-intro][^D4-baseui-about]",
+   "context": "**TL;DR:** React UI libraries fall into four families, told apart by the layer each one takes off your hands. Unstyled (\"headless\") primitives such as Radix Primitives and Base UI handle behaviour and accessibility wiring and ship no styles ✅[^D4-radix-intro][^D4-baseui-about]; shadcn/ui hands you the component code itself ✅[^D4-shadcn-intro]; a component library such as Material UI ships components usable in production out of the box ✅[^D4-mui-overview]; Tailwind CSS styles elements with utility classes written in the markup ✅[^D4-tw-utility]. Whatever a family does not take over (the styles, the visible focus indicator, the updates of copied code) stays your work."
+  },
+  {
+   "id": "D4-S2",
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "doc_line": 48,
+   "line": 406,
+   "heading": "## [D4] How it works",
+   "claim": "The library: Material UI v9's upgrade guide describes updates to keyboard navigation, focus management and DOM structure in its core components ✅[^D4-mui-v9]",
+   "context": "| Behaviour and accessibility wiring | The library: Radix handles many of the difficult accessibility details, including aria and role attributes, focus management and keyboard navigation ✅[^D4-radix-intro] | The primitive library underneath: Base UI by default for new projects, Radix still fully supported ✅[^D4-shadcn-baseui] | The library: Material UI v9's upgrade guide describes updates to keyboard navigation, focus management and DOM structure in its core components ✅[^D4-mui-v9] | Not its layer: Tailwind styles things by combining utility classes in the markup ✅[^D4-tw-utility] |"
+  },
+  {
+   "id": "D4-S3",
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "doc_line": 58,
+   "line": 416,
+   "heading": "## [D4] How it works",
+   "claim": "Where a typical library makes you override styles or wrap a component to change a button's behaviour, here you edit the button code directly ✅[^D4-shadcn-intro]",
+   "context": "3. **Open code.** shadcn/ui says of itself \"This is not a component library. It is how you build your component library.\" and describes two halves: the component code it hands you, and a distribution system made of a schema (a flat-file structure defining the components, their dependencies and properties) and a CLI (command-line tool) that installs components across projects ✅[^D4-shadcn-intro]. Where a typical library makes you override styles or wrap a component to change a button's behaviour, here you edit the button code directly ✅[^D4-shadcn-intro]. The primitive library under an item is a registry setting: a registry that wants to pin one ships a `registry:base` config, and items without one now init as Base UI ✅[^D4-shadcn-baseui]."
+  },
+  {
+   "id": "D4-S4",
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "doc_line": 59,
+   "line": 417,
+   "heading": "## [D4] How it works",
+   "claim": "Mantine's `@mantine/core` package is its core components library (inputs, buttons, overlays and more) ✅[^D4-mantine-next]",
+   "context": "4. **Component libraries.** Material UI is an open-source React component library that implements Google's Material Design; it includes prebuilt components ready for production use and customization options for building your own design system on top ✅[^D4-mui-overview]. Mantine's `@mantine/core` package is its core components library (inputs, buttons, overlays and more) ✅[^D4-mantine-next]. A component library can itself be built from the other families: Chakra UI v3 combines the headless library Ark UI with the styling APIs of Panda CSS and uses Park UI as its design system ✅[^D4-chakra-v3]."
+  },
+  {
+   "id": "D4-S5",
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "doc_line": 74,
+   "line": 432,
+   "heading": "## [D4] Worked example",
+   "claim": "Styling the thumb of a Base UI `Switch` with plain CSS, following Base UI's styling handbook ✅[^D4-baseui-styling]",
+   "context": "Styling the thumb of a Base UI `Switch` with plain CSS, following Base UI's styling handbook ✅[^D4-baseui-styling]:"
+  },
+  {
+   "id": "D4-S6",
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "doc_line": 105,
+   "line": 463,
+   "heading": "## [D4] Trade-offs",
+   "claim": "You see how each component is built and can modify any part of it ✅[^D4-shadcn-intro]",
+   "context": "| Open code (shadcn/ui) | You see how each component is built and can modify any part of it ✅[^D4-shadcn-intro] | Updates are manual work on files you may have changed (see Edge cases) ✅[^D4-shadcn-790] |"
+  }
+ ]
+}

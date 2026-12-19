@@ -5,7 +5,7 @@ topic: react/data-fetching
 status: verified
 applies-to: ["@tanstack/react-query v5 (docs marked v5 latest, read 2026-12-16; pending-query streaming since 5.40.0)", "swr 2.x (SWR docs read 2026-12-16; cacheData needs 2.5.0-beta.1 or later)", "RTK Query in @reduxjs/toolkit (docs read 2026-12-16; the pages state no version)", "@apollo/client 4 (docs marked v4 latest, read 2026-12-16)", "@apollo/client-integration-nextjs 0.14.5", "Next.js App Router", "lab run 2026-12-16: next 16.5.2 (Turbopack), react and react-dom 19.3.1, @tanstack/react-query 5.108.7, Node.js 24.22.1 on Windows 11, headless Edge (Chromium 159)"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 derived-from: [react/data-fetching/data-fetching-libraries-deep-dive.md]
 tags: [react, nextjs, app-router, tanstack-query, react-query, prefetch, hydration, dehydrate, hydration-boundary, server-components, streaming]
 ranked-sources: true
@@ -26,7 +26,7 @@ Terms used below. *Prefetch*: run a query before the component that needs it ren
 You need:
 - A Next.js app that uses the App Router, and `@tanstack/react-query` v5; v5.40.0 or later for step 6 ✅[^tq-ssr].
 - A function that fetches the data (`getPosts` in the guide; its body is not shown there).
-- For async Server Components, TypeScript 5.1.3 or later and `@types/react` 18.2.8 or later: with lower versions the guide recommends updating both ✅[^tq-ssr].
+- For async Server Components: if you get a type error with TypeScript lower than 5.1.3 and `@types/react` lower than 18.2.8, the guide recommends updating both to the latest versions, or, as a temporary workaround, adding `{/* @ts-expect-error Server Component */}` where the component is used inside another ✅[^tq-ssr].
 
 The steps follow the guide's Advanced Server Rendering page; the code is the guide's, condensed and lightly rearranged (comments shortened, the dehydrated state held in a variable). The guide's snippets call a `noop` helper in `.catch(noop)` without showing where it comes from. In 5.108.7 it is exported by `@tanstack/react-query`: the lab run imported `noop` from there, `environmentManager` and `queryClient.query` exist as well, and the code of steps 1 to 4 type-checked and built ✅[^lab].
 
@@ -123,7 +123,7 @@ The guide gives no command and no printed output. It does state three behaviours
 | The query refetches right after the page loads; in the lab run with `staleTime: 0` one page load called the data source 2 times (the server prefetch and 1 browser request), against 1 call and 0 browser requests with the 60 s default ✅[^lab] | `staleTime` is 0, so the hydrated data is stale at once | Set a default `staleTime` above 0 in `makeQueryClient()` (step 1) ✅[^tq-ssr] |
 | The HTML shows the query as pending and the browser fetches the data after load, although the page prefetches | The page was prerendered at build time, so the prefetch ran during `next build`; there it failed and `.catch(noop)` swallowed the error. Observed in the lab run, whose data source was not reachable during the build ✅[^lab] | Make the page render per request, so that the prefetch runs per request: the lab used `await connection()` (step 3) ✅[^lab]. A swallowed prefetch error does not show up in the build output, so check the route table of `next build` (`○` is prerendered, `ƒ` is rendered on demand) |
 | The browser `QueryClient` is lost during the first render | It was created with `useState` and no Suspense boundary sits between it and code that may suspend, so React throws the client away ✅[^tq-ssr] | Keep the module-level `browserQueryClient` variable of step 1 ✅[^tq-ssr] |
-| A type error on an async Server Component | TypeScript lower than 5.1.3 or `@types/react` lower than 18.2.8 ✅[^tq-ssr] | Update both, or as a temporary workaround add `{/* @ts-expect-error Server Component */}` where the component is used ✅[^tq-ssr] |
+| A type error on an async Server Component | With TypeScript lower than 5.1.3 and `@types/react` lower than 18.2.8 ✅[^tq-ssr] | Update both, or as a temporary workaround add `{/* @ts-expect-error Server Component */}` where the component is used ✅[^tq-ssr] |
 | Queries stuck in a pending state, or a Server Action that never runs | A Next.js Server Action is used to fetch data in a `queryFn`; called from the client, Server Actions run serially ✅[^tq-ssr] | Fetch from an API route or an RPC (remote procedure call) layer such as tRPC; keep Server Actions for `useMutation` ✅[^tq-ssr] |
 | `Only plain objects, and a few built-ins, can be passed to Server Actions...` | A Server Action reference was passed to `queryFn` instead of being called ✅[^tq-ssr] | Same fix as the row above |
 | A value rendered by the Server Component disagrees with the list in the Client Component | The page renders the result of `queryClient.query` on the server, and React Query cannot revalidate a Server Component ✅[^tq-ssr] | Render the data only in Client Components; treat the Server Component as a place to prefetch ✅[^tq-ssr] |

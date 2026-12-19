@@ -1,0 +1,73 @@
+{
+ "doc_claims": 70,
+ "pool": 26,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Mental model": [
+   4,
+   1
+  ],
+  "## How it works": [
+   5,
+   1
+  ],
+  "## Worked example": [
+   2,
+   1
+  ],
+  "## Edge cases": [
+   11,
+   2
+  ],
+  "## Trade-offs": [
+   4,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 44,
+   "heading": "## Mental model",
+   "claim": "- **Prerendering:** rendering a component at build time or in the background during revalidation; the result is HTML and RSC Payload (React Server Component Payload, the serialized render result), which can be cached and served from a CDN (content delivery network) ✅[^gloss]",
+   "context": "- **Prerendering:** rendering a component at build time or in the background during revalidation; the result is HTML and RSC Payload (React Server Component Payload, the serialized render result), which can be cached and served from a CDN (content delivery network) ✅[^gloss]. Like printing a timetable before the station opens."
+  },
+  {
+   "id": "S2",
+   "line": 64,
+   "heading": "## How it works",
+   "claim": "Because the `params` prop is a promise, its values are read with `async`/`await` or with React's `use` function ✅[^dynroutes]",
+   "context": "9. **The request APIs are promises.** Next.js 15 introduced the async Request APIs with temporary synchronous compatibility; starting with Next.js 16, synchronous access is fully removed. This covers `cookies`, `headers`, `draftMode`, `params` in `layout.js`, `page.js`, `route.js`, `default.js` and the image metadata files (`opengraph-image`, `twitter-image`, `icon`, `apple-icon`), and `searchParams` in `page.js` ✅[^upgrade]. Because the `params` prop is a promise, its values are read with `async`/`await` or with React's `use` function ✅[^dynroutes]:"
+  },
+  {
+   "id": "S3",
+   "line": 83,
+   "heading": "## Worked example",
+   "claim": "The static shell is sent; static and cached content still ship in the initial HTML ✅[^caching]",
+   "context": "| A request arrives without a `theme` cookie | The static shell is sent; static and cached content still ship in the initial HTML ✅[^caching] | The shell |"
+  },
+  {
+   "id": "S4",
+   "line": 98,
+   "heading": "## Edge cases",
+   "claim": "The fallback temporarily replaces the static UI too ✅[^shell]",
+   "context": "| Static UI inside a boundary that also contains slow or request-time work | The fallback temporarily replaces the static UI too ✅[^shell] | A boundary's fallback replaces everything inside it; the guide says to take stable UI out of the loading state and move the boundary down to the smaller region that can suspend ✅[^shell] |"
+  },
+  {
+   "id": "S5",
+   "line": 101,
+   "heading": "## Edge cases",
+   "claim": "Next.js generates a static shell at build time, and content loads on each request ✅[^dynroutes]",
+   "context": "| Dynamic route without `generateStaticParams` (Cache Components) | Param values are unknown during prerendering, making params runtime data; param access must be wrapped in `<Suspense>` boundaries to provide fallback UI ✅[^dynroutes] | Next.js generates a static shell at build time, and content loads on each request ✅[^dynroutes] |"
+  },
+  {
+   "id": "S6",
+   "line": 113,
+   "heading": "## Trade-offs",
+   "claim": "With Cache Components enabled, routes that await request data near the top of a layout or page may have a small static shell, sometimes made up of one broad loading state ✅[^shell]",
+   "context": "| One `loading.js` for the route | Next.js wraps the page contents in a boundary automatically ✅[^linking] | With Cache Components enabled, routes that await request data near the top of a layout or page may have a small static shell, sometimes made up of one broad loading state ✅[^shell] |"
+  }
+ ]
+}

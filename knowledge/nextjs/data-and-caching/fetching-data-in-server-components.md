@@ -5,7 +5,7 @@ topic: nextjs/data-and-caching
 status: verified
 applies-to: ["Next.js 16.x (docs at v16.5.2)", "React 19.3"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [nextjs, app-router, server-components, fetch, data-fetching, promise-all, react-cache, preload, suspense, streaming, loading-js]
 derived-from: [nextjs/data-and-caching/data-and-caching-deep-dive.md]
 ranked-sources: true
@@ -50,12 +50,12 @@ Three actors take part:
 5. **Sequential by accident.** Layouts and pages are rendered in parallel by default, so each segment starts fetching as soon as possible; but within any component, multiple `async`/`await` requests are still sequential if placed one after the other ✅[^fetching].
 6. **Parallel on purpose.** Start multiple requests by calling `fetch`, then await them with `Promise.all`; requests begin as soon as `fetch` is called ✅[^fetching].
 7. **Preloading.** When a component renders after other blocking work, its request starts late even if its inputs are already available. To preload, call the data-fetching function without `await` before the blocking work, then call the same function in the component that consumes the result ✅[^fetching]. The function must deduplicate matching calls: `fetch` is memoized automatically, an ORM or database function is wrapped in `React.cache`, and with Cache Components the function gets `'use cache'`, or `'use cache: private'` if it reads request APIs such as `cookies()` or `headers()` ✅[^fetching].
-8. **Streaming.** Breaking the page into smaller chunks and progressively sending them from the server to the client is called streaming; there are two ways to use it, a `loading.js` file that wraps a page, and a `<Suspense>` boundary that wraps a component ✅[^fetching]. `loading.js` is nested inside `layout.js` and automatically wraps `page.js` and any children below in a `<Suspense>` boundary ✅[^fetching]. `<Suspense>` is more granular: content outside the boundary is shown immediately and the content inside streams in ✅[^fetching].
+8. **Streaming.** Breaking the page into smaller chunks and progressively sending them from the server to the client is called streaming; there are two ways to use it, a `loading.js` file that wraps a page, and a `<Suspense>` boundary that wraps a component ✅[^fetching]. `loading.js` is nested inside `layout.js` and automatically wraps `page.js` and any children below in a `<Suspense>` boundary ✅[^fetching]. `<Suspense>` is more granular: content outside the boundary can be shown immediately while the content inside streams in, as long as nothing outside the boundary is awaited first (the sequential case in Edge cases) ✅[^fetching].
 9. **With Cache Components, the boundary decides what is prerendered.** The fallback ships with the prerendered shell while the async work runs at request time ✅[^caching]. The deeper the async work sits in the tree, the more of the page can be prerendered; the Caching page calls this the structural pattern Cache Components rewards, for all runtime APIs and async operations like data fetches ✅[^caching].
 10. **Handing a promise to a Client Component.** A Server Component can start a fetch without awaiting it and pass the promise as a prop; the Client Component reads it with React's `use` API inside a `<Suspense>` boundary, whose fallback is shown while the promise resolves ✅[^fetching].
 
 ## Worked example
-The item page of the Fetching Data page, for the URL `/item/42` ✅[^fetching]. `item.tsx` exports the component and a `preload` function next to it; the page calls `preload` before a slower check:
+A trace of the Fetching Data page's own item example for the URL `/item/42`, not a recorded run ✅[^fetching]. `item.tsx` exports the component and a `preload` function next to it; the page calls `preload` before a slower check:
 ```tsx
 // app/item/[id]/item.tsx
 async function getItem(id: string) {

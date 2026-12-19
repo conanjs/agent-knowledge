@@ -1,0 +1,180 @@
+{
+ "sampled": true,
+ "note": "Each claim names its doc (doc, doc_line: the line in that doc; line: the line in the joined doc.md). The sample of each doc was drawn from the claims that doc adds beyond its deep dive, by stage1 --sample's algorithm; docs lists each doc's pool and sample.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/best-practices.md",
+   "doc_claims": 87,
+   "pool": 41,
+   "round_1_sample": 9,
+   "seed": 20261219,
+   "strata": {
+    "## Catalog": [
+     41,
+     9
+    ]
+   },
+   "judged_now": 9
+  },
+  "D2": {
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_claims": 16,
+   "pool": 15,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Scope": [
+     2,
+     1
+    ],
+    "## Catalog": [
+     10,
+     4
+    ],
+    "## Lookup notes": [
+     3,
+     1
+    ]
+   },
+   "judged_now": 6
+  }
+ },
+ "sample_size": 15,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/nextjs/best-practices.md",
+   "doc_line": 41,
+   "line": 35,
+   "heading": "## [D1] Catalog",
+   "claim": "The docs call `children` as a slot \"a common pattern\": a Server Component passed as a prop is not imported into the Client Component's module graph and arrives as rendered output, while everything a marked file imports goes into the client bundle ✅[^D1-sc]",
+   "context": "| XB-1 | A Client Component has to show UI that reads data or secrets on the server | Render that UI in a Server Component and pass it to the Client Component as `children` or another prop; do not import it in the Client Component's file | always | The docs call `children` as a slot \"a common pattern\": a Server Component passed as a prop is not imported into the Client Component's module graph and arrives as rendered output, while everything a marked file imports goes into the client bundle ✅[^D1-sc]; `rendering-and-routing/server-and-client-components.md` §How it works 9, §Worked example |"
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/nextjs/best-practices.md",
+   "doc_line": 44,
+   "line": 38,
+   "heading": "## [D1] Catalog",
+   "claim": "The docs say providers \"should\" be rendered as deep as possible, which makes the static parts of Server Components easier to optimize ✅[^D1-sc]",
+   "context": "| XB-4 | Placing a context provider in the tree | Render it as deep as possible, around `{children}` and not around the whole `<html>` document | always | The docs say providers \"should\" be rendered as deep as possible, which makes the static parts of Server Components easier to optimize ✅[^D1-sc]; `rendering-and-routing/server-and-client-components.md` §How it works 10. The provider as its own Client Component is `RB-36` |"
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/nextjs/best-practices.md",
+   "doc_line": 53,
+   "line": 47,
+   "heading": "## [D1] Catalog",
+   "claim": "The `connection` page names these cases, says queries from synchronous drivers such as `better-sqlite3` complete during prerendering unless `connection()` is called first, puts the nearest boundary's fallback into the static shell, and says to prefer `io()` for excluding content from the shell and `connection()` only when rendering should wait for a real user request ✅[^D1-conn]",
+   "context": "| XB-41 | A component must render per request but reads no request-time API (`Math.random()`, `new Date()`, a query through a synchronous database driver) | Prefer `io()` to exclude that work from the static shell; call `await connection()` before it only when rendering should wait for a real user request, in a component inside `<Suspense>`, and do not wrap `connection()` in `use cache` | cache-components | The `connection` page names these cases, says queries from synchronous drivers such as `better-sqlite3` complete during prerendering unless `connection()` is called first, puts the nearest boundary's fallback into the static shell, and says to prefer `io()` for excluding content from the shell and `connection()` only when rendering should wait for a real user request ✅[^D1-conn]; the Cache fix does not apply to `connection()` ✅[^D1-bpd]; `rendering-and-routing/client-cache-and-request-time-data.md` §How it works 7 to 9, §Edge cases |"
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/nextjs/best-practices.md",
+   "doc_line": 62,
+   "line": 56,
+   "heading": "## [D1] Catalog",
+   "claim": "; the per-link prefetch of URL-dependent cached content costs a server invocation per prefetchable link ✅[^D1-caching]",
+   "context": "| XB-9 | Choosing a `prefetch` value for a link | Leave the default; use `prefetch={false}`, or prefetching on hover only, in large lists of links; with Partial Prefetching, use `prefetch={true}` only where a server invocation per link is acceptable | always | The docs present disabling prefetch as a way to avoid unnecessary use of resources in large link lists ✅[^D1-linking]; the per-link prefetch of URL-dependent cached content costs a server invocation per prefetchable link ✅[^D1-caching]; `rendering-and-routing/navigation-and-prefetching.md` §How it works 4 and 5, §Trade-offs |"
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/nextjs/best-practices.md",
+   "doc_line": 74,
+   "line": 68,
+   "heading": "## [D1] Catalog",
+   "claim": "For data access that does not use `fetch`, the docs' instruction is to wrap the function in `React.cache`; identical `fetch` requests are memoized already, and each request gets its own scope ✅[^D1-fetching]",
+   "context": "| XB-15 | Several components need the same database or ORM result during one request | Wrap the read function in `React.cache` and call it in each component that needs the data, instead of passing the result down through props | always | For data access that does not use `fetch`, the docs' instruction is to wrap the function in `React.cache`; identical `fetch` requests are memoized already, and each request gets its own scope ✅[^D1-fetching]; `data-and-caching/fetching-data-in-server-components.md` §How it works 3, §Trade-offs |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/nextjs/best-practices.md",
+   "doc_line": 84,
+   "line": 78,
+   "heading": "## [D1] Catalog",
+   "claim": "`updateTag` is for read-your-own-writes scenarios ✅[^D1-cache-tag]",
+   "context": "| XB-20 | A Server Function has written data and must invalidate what is cached | After the user's own write, call `updateTag`; for content where a slight delay is acceptable, call `revalidateTag(tag, 'max')`; always pass the second argument; make the call before `redirect()` | always | `updateTag` is for read-your-own-writes scenarios ✅[^D1-cache-tag]; `revalidateTag` serves stale content while fresh data loads, `\"max\"` is its recommended profile, and the form without a second argument is deprecated ✅[^D1-revalidate-tag]; code after `redirect` does not run ✅[^D1-mutating]; `data-and-caching/revalidation.md` §How it works 3, 4 and 9, §Edge cases |"
+  },
+  {
+   "id": "D1-S7",
+   "doc": "knowledge/nextjs/best-practices.md",
+   "doc_line": 86,
+   "line": 80,
+   "heading": "## [D1] Catalog",
+   "claim": "Entity-specific tags are a Vercel audit's recommendation (Rank 1) ✅[^D1-antipatterns]",
+   "context": "| XB-22 | Naming cache tags | Tag by entity (`product:${slug}`), not by content type alone; keep a tag within 256 characters and a `cacheTag()` call within 128 tags | always | Entity-specific tags are a Vercel audit's recommendation (Rank 1) ✅[^D1-antipatterns]; a longer tag is skipped and tags past the 128th are dropped, each with a console warning ✅[^D1-cache-tag]; `data-and-caching/revalidation.md` §Edge cases, `data-and-caching/caching-and-revalidation-reference.md` §Catalog (Tags and paths: limits) |"
+  },
+  {
+   "id": "D1-S8",
+   "doc": "knowledge/nextjs/best-practices.md",
+   "doc_line": 103,
+   "line": 97,
+   "heading": "## [D1] Catalog",
+   "claim": "; a matcher change can silently remove Proxy coverage of a Server Function ✅[^D1-proxy-ref]",
+   "context": "| XB-28 | Access control in an app that has a `proxy.ts` | Use Proxy for optimistic checks only: read the session from the cookie and redirect, with no database query; keep the checks that protect data next to the data (`XB-23`, `XB-25`) | proxy | Proxy \"should not\" be used as a full session-management or authorization solution ✅[^D1-proxy-guide]; it \"should not\" be the only line of defense, and because it runs on every route, prefetches included, the guide says to only read the session from the cookie ✅[^D1-auth]; a matcher change can silently remove Proxy coverage of a Server Function ✅[^D1-proxy-ref]; `build-and-deployment/proxy.md` §How it works 4 and 7, §Edge cases, §Trade-offs |"
+  },
+  {
+   "id": "D1-S9",
+   "doc": "knowledge/nextjs/best-practices.md",
+   "doc_line": 111,
+   "line": 105,
+   "heading": "## [D1] Catalog",
+   "claim": "; the official Docker example says to \"prefer\" run-time values wherever that works ✅[^D1-docker-readme]",
+   "context": "| XB-31 | One build has to run in several environments | Read environment-specific values on the server at run time; treat every `NEXT_PUBLIC_` value as a build input; serve a value the browser needs per environment from your own API | self-hosted | Server-side variables read during dynamic rendering are evaluated at run time, which lets one image be promoted through environments ✅[^D1-self-hosting]; `NEXT_PUBLIC_` values are inlined at build time ✅[^D1-env-vars]; the official Docker example says to \"prefer\" run-time values wherever that works ✅[^D1-docker-readme]; `build-and-deployment/build-outputs-and-self-hosting.md` §How it works 2, §Edge cases |"
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_line": 21,
+   "line": 166,
+   "heading": "## [D2] Scope",
+   "claim": "The sidebar is labelled \"Using App Router\" and v16.5.2, and has the parts Getting Started (18 pages, from Installation to Upgrading), Guides, API Reference, Glossary, Architecture (Accessibility, Fast Refresh, Next.js Compiler, Supported Browsers) and Community (Contribution Guide, Rspack) ✅[^D2-guides-nav]",
+   "context": "The map follows the sidebar of nextjs.org/docs as four saved pages show it on 2026-12-16. The sidebar is labelled \"Using App Router\" and v16.5.2, and has the parts Getting Started (18 pages, from Installation to Upgrading), Guides, API Reference, Glossary, Architecture (Accessibility, Fast Refresh, Next.js Compiler, Supported Browsers) and Community (Contribution Guide, Rspack) ✅[^D2-guides-nav]. The API Reference has the groups Directives, Components, File-system conventions, Functions, Configuration, CLI, Adapters, Edge Runtime and Turbopack ✅[^D2-fc-nav]. A saved page shows the entries of only the group it belongs to, so the entries of Directives, File-system conventions and Functions are copied from three saved pages, and no entries are listed for Components, Configuration and CLI: for these groups the map says which pages the docs here read, not what the group contains."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_line": 50,
+   "line": 195,
+   "heading": "## [D2] Catalog",
+   "claim": "The 18 page names are the sidebar's ✅[^D2-guides-nav]",
+   "context": "The 18 page names are the sidebar's ✅[^D2-guides-nav]."
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_line": 99,
+   "line": 244,
+   "heading": "## [D2] Catalog",
+   "claim": "Directives ✅[^D2-dir-nav]",
+   "context": "| Directives ✅[^D2-dir-nav] | `use cache`, `use cache: private`, `use cache: remote`, `use client`, `use server` | `use cache`: `data-and-caching/caching-layers.md` and the rules table of `data-and-caching/caching-and-revalidation-reference.md`. Topic only: the two `use cache` variants (same docs, from the Caching page), `use client` (`rendering-and-routing/server-and-client-components.md`, from react.dev and Getting Started), `use server` (`data-and-caching/server-functions.md`, from Mutating Data) |"
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_line": 101,
+   "line": 246,
+   "heading": "## [D2] Catalog",
+   "claim": "File-system conventions ✅[^D2-fc-nav]",
+   "context": "| File-system conventions ✅[^D2-fc-nav] | Metadata Files, Route Segment Config, `default.js`, Dynamic Segments, `error.js`, `forbidden.js`, `instrumentation-client.js`, `instrumentation.js`, Intercepting Routes, `layout.js`, `loading.js`, `mdx-components.js`, `not-found.js`, `page.js`, Parallel Routes, `proxy.go`, `proxy.js`, `public`, `route.go`, Route Groups, `route.js`, `src`, `template.js`, `unauthorized.js` | Covered: Dynamic Segments, Parallel Routes, `template.js`, `route.js` in `rendering-and-routing/file-conventions-reference.md`; `proxy.js` in `build-and-deployment/proxy.md` and, for a locale redirect, `rendering-and-routing/internationalize-routes.md`; `instrumentation.js` in `build-and-deployment/build-outputs-and-self-hosting.md`; Metadata Files (app icons, `opengraph-image` and `twitter-image`, `sitemap`) in `metadata-and-assets/metadata-api-and-files.md` and `metadata-and-assets/metadata-images-and-fonts-reference.md`, whose `robots` and `manifest` pages were not read. Topic only (from Project Structure and other pages): `default.js`, `error.js`, `layout.js`, `loading.js`, `not-found.js`, `page.js`, Intercepting Routes, Route Groups, and the segment config options `dyna"
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_line": 103,
+   "line": 248,
+   "heading": "## [D2] Catalog",
+   "claim": "Configuration ✅[^D2-fc-nav]",
+   "context": "| Configuration ✅[^D2-fc-nav] | Not listed in a saved page | The option pages `output`, `reactCompiler`, `deploymentId`, `generateBuildId` and `cacheHandlers`: `build-and-deployment/build-and-config-reference.md`; `staleTimes` and `cacheComponents`: `rendering-and-routing/client-cache-and-request-time-data.md`. Topic only: the `images` keys (from the Image Component page) in `metadata-and-assets/metadata-images-and-fonts-reference.md`, and `htmlLimitedBots` (from the `generateMetadata` page) in `metadata-and-assets/metadata-api-and-files.md`. Options the docs here use without having read their reference page: `partialPrefetching`, `cacheHandler`, `cacheMaxMemorySize`, `cacheLife` profiles, `turbopack`, `experimental.serverActions` |"
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_line": 130,
+   "line": 275,
+   "heading": "## [D2] Lookup notes",
+   "claim": "- **The sidebar is versioned.** It is labelled v16.5.2 ✅[^D2-guides-nav]",
+   "context": "- **The sidebar is versioned.** It is labelled v16.5.2 ✅[^D2-guides-nav]; `versions-and-upgrade.md` says which line is in which support phase, so check the project's version before following a row to an API it may not have."
+  }
+ ]
+}

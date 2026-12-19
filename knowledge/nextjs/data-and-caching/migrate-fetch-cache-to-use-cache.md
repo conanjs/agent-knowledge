@@ -5,7 +5,7 @@ topic: nextjs/data-and-caching
 status: verified
 applies-to: ["Next.js 16.x (docs at v16.5.2)", "React 19.3"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [nextjs, app-router, migration, cache-components, use-cache, cachelife, cachetag, fetch, route-segment-config, revalidatetag]
 derived-from: [nextjs/data-and-caching/data-and-caching-deep-dive.md]
 ranked-sources: true
@@ -29,7 +29,7 @@ ranked-sources: true
 A **route segment config** is a named export of a page, layout or route file that changes how that segment is cached or rendered, like a sticker on one drawer of a filing cabinet; example: `export const revalidate = 3600`. A **codemod** is a script that rewrites source files mechanically.
 
 ## Steps
-The order is the one the migration guide gives for migrating by hand ✅[^migrating].
+Steps 1-2 and the block of steps 3-12 follow the order the migration guide gives for migrating by hand: enable, choose an approach, then follow validation ✅[^migrating]. The order inside steps 3-11 is this doc's own; the guide covers them as separate per-key sections.
 
 1. **Enable the flag.** In `next.config.ts`:
    ```ts
@@ -82,7 +82,7 @@ The order is the one the migration guide gives for migrating by hand ✅[^migrat
    }
    ```
 5. **Leave `unstable_cache` for later, or convert it.** It continues to work with Cache Components. To convert it, turn the wrapped function into a function with the `'use cache'` directive: the key-parts array is no longer needed, and the `options` object maps to `cacheLife` and `cacheTag` ✅[^migrating].
-6. **Move every read of `cookies()`, `headers()` or `searchParams` into a component wrapped in `<Suspense>`.** The rest of the page then prerenders as a static shell and the dynamic part streams in at request time ✅[^migrating]. Pass the `params` or `searchParams` promise to that component as a prop and `await` it there, not at the top of the page ✅[^migrating].
+6. **Move every read of `cookies()`, `headers()` or `searchParams` into a component wrapped in `<Suspense>`.** The rest of the page then prerenders as a static shell and the dynamic part streams in at request time ✅[^migrating]. Pass the `params` or `searchParams` promise to that component as a prop and `await` it there, not at the top of the page ✅[^migrating]. Exception: in a route that uses `generateStaticParams` without Partial Prefetching, `await` `params` outside `<Suspense>` to preserve ISR (Incremental Static Regeneration) for unlisted paths ✅[^migrating].
 7. **Update the invalidation calls.** Tag data with `cacheTag` inside the `use cache` function instead of the `fetch` `next.tags` option. In Route Handlers and webhooks, change `revalidateTag('posts')` to `revalidateTag('posts', 'max')`. In a Server Action, after a mutation whose result the user must see immediately, call `updateTag` ✅[^migrating]. Two official pages word where `updateTag` may be called differently: see `nextjs/data-and-caching/caching-and-revalidation-reference.md` §Lookup notes.
 8. **Remove `unstable_noStore()` calls.** With Cache Components nothing is cached unless `use cache` is added ✅[^migrating].
 9. **Make every `generateStaticParams` return at least one param.** Returning an empty array now errors ✅[^migrating].
@@ -123,7 +123,7 @@ The order is the one the migration guide gives for migrating by hand ✅[^migrat
 - Read validation results in the dev overlay or the dev-server log, never from the HTTP status.
 
 ## Verification status
-- Verified: 50 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 51 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/data-and-caching/data-and-caching-deep-dive.md` — the deep dive this doc was synthesized from.

@@ -1,0 +1,73 @@
+{
+ "doc_claims": 72,
+ "pool": 30,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Mental model": [
+   1,
+   0
+  ],
+  "## How it works": [
+   6,
+   1
+  ],
+  "## Worked example": [
+   5,
+   1
+  ],
+  "## Edge cases": [
+   15,
+   3
+  ],
+  "## Trade-offs": [
+   3,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 56,
+   "heading": "## How it works",
+   "claim": "**One output, three copies.** A cached function's output is serialized into an RSC payload; Next.js renders it into HTML, keeps it in a server or remote store, or sends it to the browser, and `cacheLife` sets how long each copy stays fresh ✅[^caching]",
+   "context": "6. **One output, three copies.** A cached function's output is serialized into an RSC payload; Next.js renders it into HTML, keeps it in a server or remote store, or sends it to the browser, and `cacheLife` sets how long each copy stays fresh ✅[^caching]. So layers 2, 4 and 5 are often the same value at three addresses."
+  },
+  {
+   "id": "S2",
+   "line": 73,
+   "heading": "## Worked example",
+   "claim": "**10:05, another visit (past `revalidate`).** The server serves the cached version immediately, regenerates the content in the background and updates the cache ✅[^cachelife]",
+   "context": "4. **10:05, another visit (past `revalidate`).** The server serves the cached version immediately, regenerates the content in the background and updates the cache ✅[^cachelife]."
+  },
+  {
+   "id": "S3",
+   "line": 88,
+   "heading": "## Edge cases",
+   "claim": "The handler is the provider's choice; the docs say to check its documentation ✅[^use-cache]",
+   "context": "| A hosting provider replaced the default handler | Some providers do not store `use cache` output at runtime: values computed during prerendering are reused, values computed at request time are not ✅[^use-cache] | The handler is the provider's choice; the docs say to check its documentation ✅[^use-cache] |"
+  },
+  {
+   "id": "S4",
+   "line": 88,
+   "heading": "## Edge cases",
+   "claim": "Some providers do not store `use cache` output at runtime: values computed during prerendering are reused, values computed at request time are not ✅[^use-cache]",
+   "context": "| A hosting provider replaced the default handler | Some providers do not store `use cache` output at runtime: values computed during prerendering are reused, values computed at request time are not ✅[^use-cache] | The handler is the provider's choice; the docs say to check its documentation ✅[^use-cache] |"
+  },
+  {
+   "id": "S5",
+   "line": 89,
+   "heading": "## Edge cases",
+   "claim": "Entries in a durable cache handler can carry over while the cached function's code is unchanged, in production builds with Turbopack; with webpack they are scoped to a single deployment ✅[^caching]",
+   "context": "| A new deploy | Prerendered output and the in-memory store start again: both are scoped to a single deployment ✅[^caching] | Entries in a durable cache handler can carry over while the cached function's code is unchanged, in production builds with Turbopack; with webpack they are scoped to a single deployment ✅[^caching] |"
+  },
+  {
+   "id": "S6",
+   "line": 104,
+   "heading": "## Trade-offs",
+   "claim": "Per instance, ephemeral on serverless, empty after a deploy ✅[^caching]",
+   "context": "| `use cache` with the default in-memory handler | Included in the static shell, as long as its lifetime is not too short ✅[^caching] | Per instance, ephemeral on serverless, empty after a deploy ✅[^caching] |"
+  }
+ ]
+}

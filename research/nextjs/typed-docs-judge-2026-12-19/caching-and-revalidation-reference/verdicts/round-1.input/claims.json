@@ -1,0 +1,100 @@
+{
+ "doc_claims": 104,
+ "pool": 51,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 11,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   1
+  ],
+  "## Catalog": [
+   44,
+   9
+  ],
+  "## Lookup notes": [
+   6,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "**TL;DR:** The lookup tables for data and caching in Next.js 16: what is cached by default in each version and model, the seven preset `cacheLife` profiles (with no profile, `default` applies: `stale` 5 minutes, `revalidate` 15 minutes, `expire` never ✅[^cachelife]",
+   "context": "**TL;DR:** The lookup tables for data and caching in Next.js 16: what is cached by default in each version and model, the seven preset `cacheLife` profiles (with no profile, `default` applies: `stale` 5 minutes, `revalidate` 15 minutes, `expire` never ✅[^cachelife]), where each revalidation API may be called and what it does, the rules of `use cache`, and the limits of tags, paths and Server Function requests."
+  },
+  {
+   "id": "S2",
+   "line": 39,
+   "heading": "## Catalog",
+   "claim": "In 16, either model: pages are not cached by default but are reused during browser back/forward navigation; the duration is set per route with the `stale` property of `cacheLife` (recommended), or globally with `staleTimes` ✅[^glossary]",
+   "context": "| Page segments in the Client Cache | The guide to 15 words the change as \"no longer reused\" ✅[^upgrade-15] | Not reused on `<Link>` or `useRouter` navigation; still reused on browser back/forward navigation and for shared layouts; `staleTimes` opts pages back in (the guide's example sets `experimental.staleTimes` to `dynamic: 30`, `static: 180`) ✅[^upgrade-15] | In 16, either model: pages are not cached by default but are reused during browser back/forward navigation; the duration is set per route with the `stale` property of `cacheLife` (recommended), or globally with `staleTimes` ✅[^glossary] |"
+  },
+  {
+   "id": "S3",
+   "line": 49,
+   "heading": "## Catalog",
+   "claim": "Always rendered on demand and never cached ✅[^prev-model]",
+   "context": "| Pages in development | — | Always rendered on demand and never cached ✅[^prev-model] | — |"
+  },
+  {
+   "id": "S4",
+   "line": 67,
+   "heading": "## Catalog",
+   "claim": "All rows ✅[^cachelife]",
+   "context": "All rows ✅[^cachelife]."
+  },
+  {
+   "id": "S5",
+   "line": 106,
+   "heading": "## Catalog",
+   "claim": "Server Actions only ✅[^next16]",
+   "context": "| `refresh` | Used as `refresh()`, imported from `next/cache` ✅[^mutating] | Server Actions only ✅[^next16] | None: it refreshes uncached data only and does not touch the cache ✅[^next16] |"
+  },
+  {
+   "id": "S6",
+   "line": 132,
+   "heading": "## Catalog",
+   "claim": "Clears prefetched routes and the pages kept for back/forward navigation ✅[^cachelife]",
+   "context": "| `revalidatePath` | Yes ✅[^server-actions] | Clears prefetched routes and the pages kept for back/forward navigation ✅[^cachelife] |"
+  },
+  {
+   "id": "S7",
+   "line": 133,
+   "heading": "## Catalog",
+   "claim": "Clears prefetched routes and the pages kept for back/forward navigation ✅[^cachelife]",
+   "context": "| `revalidateTag` with a profile that resolves to `expire: 0` | Yes ✅[^server-actions] | Clears prefetched routes and the pages kept for back/forward navigation ✅[^cachelife] |"
+  },
+  {
+   "id": "S8",
+   "line": 135,
+   "heading": "## Catalog",
+   "claim": "Yes ✅[^server-actions]",
+   "context": "| `refresh` | Yes ✅[^server-actions] | Clears the pages kept for back/forward navigation and keeps other prefetched routes ✅[^cachelife] |"
+  },
+  {
+   "id": "S9",
+   "line": 145,
+   "heading": "## Catalog",
+   "claim": "At most 256 characters; a longer tag is skipped, with a console warning ✅[^cache-tag]",
+   "context": "| Tag length | At most 256 characters; a longer tag is skipped, with a console warning ✅[^cache-tag] |"
+  },
+  {
+   "id": "S10",
+   "line": 192,
+   "heading": "## Catalog",
+   "claim": "Encrypted and non-deterministic; created during compilation and cached for a maximum of 14 days; regenerated when a new build is initiated or the build cache is invalidated ✅[^data-security]",
+   "context": "| Action IDs | Encrypted and non-deterministic; created during compilation and cached for a maximum of 14 days; regenerated when a new build is initiated or the build cache is invalidated ✅[^data-security] |"
+  },
+  {
+   "id": "S11",
+   "line": 203,
+   "heading": "## Lookup notes",
+   "claim": "- **A tag over 256 characters fails silently for the data.** It is never assigned to cached data, so revalidating it does nothing ✅[^revalidate-tag]",
+   "context": "- **A tag over 256 characters fails silently for the data.** It is never assigned to cached data, so revalidating it does nothing ✅[^revalidate-tag]."
+  }
+ ]
+}

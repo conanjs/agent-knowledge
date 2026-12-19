@@ -5,7 +5,7 @@ topic: react/core
 status: verified
 applies-to: ["react 19.0 to 19.3 (the compiler also supports React 17 and 18)", "babel-plugin-react-compiler (react.dev installation page, read 2026-12-16)", "eslint-plugin-react-hooks, preset recommended-latest", "@vitejs/plugin-react 6.0.0 or later for the Vite preset"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, react-compiler, memoization, useMemo, useCallback, memo, babel, eslint-plugin-react-hooks, use-memo, use-no-memo]
 derived-from: [react/core/react-core-deep-dive.md]
 ranked-sources: true
@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** why components re-render at all → `react/core/render-commit-and-state.md`; the Rules of React the compiler depends on, with their wording → `react/core/react-19-apis-and-rules.md`; the review rules on memoization (`JB-F5`, `JB-F6`) → `javascript/best-practices/browser-component-frameworks.md`; compiler options in a Next.js build → `nextjs/build-and-deployment/`.
 
 ## Problem
-When a component high in the tree updates, React by default renders every component nested inside it, which is not optimal for performance ✅[^render-commit]. The manual answer is to wrap calculations in `useMemo`, and react.dev's guidance for that is to measure first: memoizing a calculation might make sense when its logged time adds up to a significant amount, say 1 ms or more ✅[^no-effect]. Done by hand across a codebase, this is easy to get wrong and easy to overdo. The compiler does the wrapping at build time, but only for code that follows the Rules of React, so a team needs to know how to turn it on, how to see what it skipped, and how to limit it to part of the code.
+React by default renders every component nested inside an updated component, which is not optimal for performance if that component is very high in the tree ✅[^render-commit]. The manual answer is to wrap calculations in `useMemo`, and react.dev's guidance for that is to measure first: memoizing a calculation might make sense when its logged time adds up to a significant amount, say 1 ms or more ✅[^no-effect]. Done by hand across a codebase, this is easy to get wrong and easy to overdo. The compiler does the wrapping at build time, but only for code that follows the Rules of React, so a team needs to know how to turn it on, how to see what it skipped, and how to limit it to part of the code.
 
 ## Mental model
 **Analogy:** a prep cook who works ahead of the kitchen. For every dish component, the prep cook labels a shelf slot, stores the prepared part there, and on the next order reuses what is on the shelf instead of preparing it again. If a recipe breaks the kitchen's rules, the prep cook leaves that one recipe alone and it is cooked the ordinary way.

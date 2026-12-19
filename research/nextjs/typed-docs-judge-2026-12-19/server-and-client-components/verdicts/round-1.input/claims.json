@@ -1,0 +1,73 @@
+{
+ "doc_claims": 57,
+ "pool": 15,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Mental model": [
+   1,
+   1
+  ],
+  "## How it works": [
+   6,
+   2
+  ],
+  "## Worked example": [
+   2,
+   1
+  ],
+  "## Edge cases": [
+   4,
+   1
+  ],
+  "## Trade-offs": [
+   2,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 30,
+   "heading": "## Mental model",
+   "claim": "**Artifact:** a Server Component page that passes one number to a Client Component, following the example of the Next.js docs ✅[^sc]",
+   "context": "**Artifact:** a Server Component page that passes one number to a Client Component, following the example of the Next.js docs ✅[^sc] (the docs leave the body of the button as `// ...`; it is filled in here for illustration):"
+  },
+  {
+   "id": "S2",
+   "line": 71,
+   "heading": "## How it works",
+   "claim": "**Later navigations.** The RSC Payload is prefetched and cached for instant navigation, and Client Components are rendered entirely on the client, without the server-rendered HTML ✅[^sc]",
+   "context": "7. **Later navigations.** The RSC Payload is prefetched and cached for instant navigation, and Client Components are rendered entirely on the client, without the server-rendered HTML ✅[^sc]. Prefetching and the cache are explained in `nextjs/rendering-and-routing/navigation-and-prefetching.md`."
+  },
+  {
+   "id": "S3",
+   "line": 74,
+   "heading": "## How it works",
+   "claim": "Providers should be rendered as deep as possible in the tree, wrapping `{children}` instead of the entire `<html>` document, which makes it easier for Next.js to optimize the static parts of the Server Components ✅[^sc]",
+   "context": "10. **Context.** React context is not supported in Server Components; to use it, create a Client Component that accepts `children` and renders the provider ✅[^sc]. Providers should be rendered as deep as possible in the tree, wrapping `{children}` instead of the entire `<html>` document, which makes it easier for Next.js to optimize the static parts of the Server Components ✅[^sc]."
+  },
+  {
+   "id": "S4",
+   "line": 102,
+   "heading": "## Worked example",
+   "claim": "`cart.tsx` is imported by `page.tsx`, never by `modal.tsx`, so it stays a server module ✅[^sc]",
+   "context": "| 1 | Bundler | `modal.tsx` has `'use client'`, so it and everything it imports go into the client bundle. `cart.tsx` is imported by `page.tsx`, never by `modal.tsx`, so it stays a server module ✅[^sc] |"
+  },
+  {
+   "id": "S5",
+   "line": 121,
+   "heading": "## Edge cases",
+   "claim": "Not needed ✅[^mistakes]",
+   "context": "| `\"use client\"` added to every file below a boundary | Not needed ✅[^mistakes] | Siblings of a component that is already inside the client boundary become Client Components (a vendor engineering blog, Rank 4) ✅[^mistakes] |"
+  },
+  {
+   "id": "S6",
+   "line": 130,
+   "heading": "## Trade-offs",
+   "claim": "The Next.js docs list when each type fits: Client Components for state and event handlers, lifecycle logic such as `useEffect`, browser-only APIs and custom hooks; Server Components for fetching data close to the source, using API keys and other secrets without exposing them to the client, and reducing the JavaScript sent to the browser ✅[^sc]",
+   "context": "The Next.js docs list when each type fits: Client Components for state and event handlers, lifecycle logic such as `useEffect`, browser-only APIs and custom hooks; Server Components for fetching data close to the source, using API keys and other secrets without exposing them to the client, and reducing the JavaScript sent to the browser ✅[^sc]."
+  }
+ ]
+}

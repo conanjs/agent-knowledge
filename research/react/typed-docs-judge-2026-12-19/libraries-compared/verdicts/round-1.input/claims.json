@@ -1,0 +1,86 @@
+{
+ "doc_claims": 124,
+ "pool": 45,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 9,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   4,
+   2
+  ],
+  "## Catalog": [
+   32,
+   6
+  ],
+  "## Lookup notes": [
+   9,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": ", RTK Query by endpoint plus serialized arguments, with tags for invalidation ✅[^rtk-cache-behavior][^rtk-createapi]",
+   "context": "**TL;DR:** All four libraries keep a client-side cache of server data, and they differ in what names an entry and how a mutation marks entries out of date. TanStack Query and SWR key entries by a key you pass ✅[^tq-overview][^swr-api], RTK Query by endpoint plus serialized arguments, with tags for invalidation ✅[^rtk-cache-behavior][^rtk-createapi], and Apollo Client normalizes GraphQL objects by cache ID ✅[^apollo-cache]. Their defaults differ just as much: TanStack Query treats cached data as stale at once ✅[^tq-defaults], SWR deduplicates same-key requests for 2000 ms ✅[^swr-api], RTK Query sends a request only if no cache data exists ✅[^rtk-refetching], and Apollo Client answers from the cache when it holds all the requested data ✅[^apollo-queries]."
+  },
+  {
+   "id": "S2",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": ", SWR deduplicates same-key requests for 2000 ms ✅[^swr-api]",
+   "context": "**TL;DR:** All four libraries keep a client-side cache of server data, and they differ in what names an entry and how a mutation marks entries out of date. TanStack Query and SWR key entries by a key you pass ✅[^tq-overview][^swr-api], RTK Query by endpoint plus serialized arguments, with tags for invalidation ✅[^rtk-cache-behavior][^rtk-createapi], and Apollo Client normalizes GraphQL objects by cache ID ✅[^apollo-cache]. Their defaults differ just as much: TanStack Query treats cached data as stale at once ✅[^tq-defaults], SWR deduplicates same-key requests for 2000 ms ✅[^swr-api], RTK Query sends a request only if no cache data exists ✅[^rtk-refetching], and Apollo Client answers from the cache when it holds all the requested data ✅[^apollo-queries]."
+  },
+  {
+   "id": "S3",
+   "line": 29,
+   "heading": "## Catalog",
+   "claim": "One entry per key; instances with the same key share its data and status ✅[^tq-caching]",
+   "context": "| TanStack Query | A `QueryClient` provided with `QueryClientProvider` ✅[^tq-overview] | The `queryKey`, an array such as `['repoData']`, passed to `useQuery` with a `queryFn` ✅[^tq-overview] | One entry per key; instances with the same key share its data and status ✅[^tq-caching] |"
+  },
+  {
+   "id": "S4",
+   "line": 31,
+   "heading": "## Catalog",
+   "claim": "One entry per endpoint and parameter combination; a later request with the same `queryCacheKey` is de-duped against the first and shares its data ✅[^rtk-cache-behavior]",
+   "context": "| RTK Query | `createApi` defines \"endpoints\" and generates an \"API slice\" holding Redux logic and, optionally, React hooks; endpoint types are `query`, `infiniteQuery` and `mutation` ✅[^rtk-createapi] | The endpoint plus its serialized parameters, stored as a `queryCacheKey` ✅[^rtk-cache-behavior] | One entry per endpoint and parameter combination; a later request with the same `queryCacheKey` is de-duped against the first and shares its data ✅[^rtk-cache-behavior] |"
+  },
+  {
+   "id": "S5",
+   "line": 51,
+   "heading": "## Catalog",
+   "claim": "on: an unchanged result keeps its data reference; JSON-compatible values only ✅[^tq-defaults]",
+   "context": "| TanStack Query | structural sharing | on: an unchanged result keeps its data reference; JSON-compatible values only ✅[^tq-defaults] |"
+  },
+  {
+   "id": "S6",
+   "line": 56,
+   "heading": "## Catalog",
+   "claim": "`false`; its other options default like `mutate`'s ✅[^swr-mutation]",
+   "context": "| SWR | `useSWRMutation` option `populateCache` | `false`; its other options default like `mutate`'s ✅[^swr-mutation] |"
+  },
+  {
+   "id": "S7",
+   "line": 106,
+   "heading": "## Catalog",
+   "claim": "`onError` restores the snapshot that `onMutate` returned ✅[^tq-optimistic]",
+   "context": "| TanStack Query | `useMutation` with `onMutate`, `onError`, `onSettled` ✅[^tq-optimistic] | Write the cache in `onMutate`, or render the mutation's `variables` ✅[^tq-optimistic] | `onError` restores the snapshot that `onMutate` returned ✅[^tq-optimistic]; the recipe is in `react/data-fetching/client-cache-model.md` |"
+  },
+  {
+   "id": "S8",
+   "line": 108,
+   "heading": "## Catalog",
+   "claim": "The `.undo` property of the dispatch result, or `api.util.invalidateTags` to refetch ✅[^rtk-manual]",
+   "context": "| RTK Query | `mutation` endpoints ✅[^rtk-createapi] | Dispatch `api.util.updateQueryData` inside `onQueryStarted` ✅[^rtk-manual] | The `.undo` property of the dispatch result, or `api.util.invalidateTags` to refetch ✅[^rtk-manual] |"
+  },
+  {
+   "id": "S9",
+   "line": 153,
+   "heading": "## Lookup notes",
+   "claim": "The package uses singleton instances on the browser side, which tests must reset between tests with `resetApolloClientSingletons` ✅[^apollo-nextjs-readme]",
+   "context": "- **Apollo Client with Next.js: `fetch` options and tests.** `fetchOptions` on the `HttpLink` pass Next.js-related `fetch` options, and `context.fetchOptions` overrides them for one query ✅[^apollo-nextjs-readme]. The package uses singleton instances on the browser side, which tests must reset between tests with `resetApolloClientSingletons` ✅[^apollo-nextjs-readme]."
+  }
+ ]
+}

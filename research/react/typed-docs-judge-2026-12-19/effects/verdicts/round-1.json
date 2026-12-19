@@ -1,0 +1,252 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "summary",
+      "note": "no ✅ claims; would take role 1 (strictest of the sections it summarizes)"
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": "envelope",
+      "note": "restates body rules as rule candidates; no ✅ claims"
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^changelog]",
+      "url": "https://github.com/react/react/blob/v19.3.1/CHANGELOG.md",
+      "cache": "cache/0e6b9a5d32d6.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/react/react/"
+    },
+    {
+      "ref": "[^useeffect]",
+      "url": "https://react.dev/reference/react/useEffect",
+      "cache": "cache/4d23b49b0284.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^suspense]",
+      "url": "https://react.dev/reference/react/Suspense",
+      "cache": "cache/f8f3016ad77e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^no-effect]",
+      "url": "https://react.dev/learn/you-might-not-need-an-effect",
+      "cache": "cache/8b892800e16f.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^issue-24502]",
+      "url": "https://github.com/react/react/issues/24502",
+      "cache": "cache/9b1ad90399c8.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^overreacted]",
+      "url": "https://overreacted.io/a-complete-guide-to-useeffect/",
+      "cache": "cache/9fbd18e91240.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: overreacted.io/"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "research/react/core-2026-12-16/probes/probe-01.js",
+      "cache": "probes/probe-01.js",
+      "tier": "local",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/probe-01.js, result in harness.json (status pass, node:24.22.1-alpine)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 13,
+    "checked_roles_1_5": 2,
+    "claims_role_6": 28,
+    "checked_role_6": 6,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "One run of plain JavaScript shows the cause: on Node.js 24.22.1, a function that builds an arrow function and an object literal was called twice, and `Object.is` reported `false` for the two functions and `false` for the two objects",
+      "source": "[^probe-01]",
+      "verdict": "observed",
+      "probe": "probe-01",
+      "severity": "none",
+      "page_says": "probe-01 stdout (harness.json, status pass, image node:24.22.1-alpine): sameFn=false sameObj=false nanEqual=true",
+      "note": "The probe calls a function that returns a fresh arrow function and object literal twice and prints the real Object.is results; it swallows no errors and would print true if identity held, so it can fail. Runtime matches the claimed Node.js 24.22.1, the claim is worded as a one-runtime observation, and role 3 allows a probe."
+    },
+    {
+      "id": "S2",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "react.dev's rule of thumb: the user should not be able to tell setup called once (production) from setup, cleanup, setup (development)",
+      "source": "[^useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the user shouldn’t be able to distinguish between the setup being called once (as in production) and a setup → cleanup → setup sequence (as in development)",
+      "note": "useEffect page lines 467 and 1381 state this rule of thumb in the same words; both hits agree."
+    },
+    {
+      "id": "S3",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The analytics request stays in an Effect; the registration request moves to the submit handler",
+      "source": "[^no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The analytics POST request should remain in an Effect. ... Delete the second Effect and move that POST request into the event handler",
+      "note": "Lines 563-587: the analytics post stays in useEffect, the /api/register post moves into handleSubmit. 'Stays' reports the page's recommended refactor; the page's own summary (line 595) uses the plain imperative 'keep it in the Effect'."
+    },
+    {
+      "id": "S4",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "A high risk of introducing bugs",
+      "source": "[^useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When dependencies don’t match the code, there is a high risk of introducing bugs. By suppressing the linter, you “lie” to React about the values your Effect depends on.",
+      "note": "Pitfall at line 961-973 ties the risk directly to suppressing the exhaustive-deps lint rule."
+    },
+    {
+      "id": "S5",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Remove the object or function dependency (How it works 5); wrapping its creation in `useMemo` or `useCallback` is the last resort",
+      "source": "[^useeffect]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "you can usually fix it in one of these ways: ... As a last resort (if these methods didn’t help), wrap its creation with useMemo or useCallback (for functions).",
+      "note": "Troubleshooting 'My Effect runs after every re-render' (lines 1395-1425) lists four usual fixes for a dependency that differs on every re-render: a state updater, removing unnecessary object dependencies, removing unnecessary function dependencies, and an Effect Event; useMemo/useCallback come last only if those did not help. The doc's row covers any changing dependency but names only the object/function fix before the last resort, so it narrows the fix list and presumes the dependency is an object or function. The last-resort part itself is supported."
+    },
+    {
+      "id": "S6",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The delay is noticeable",
+      "source": "[^useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If your Effect is doing something visual (for example, positioning a tooltip), and the delay is noticeable (for example, it flickers), replace useEffect with useLayoutEffect.",
+      "note": "Line 401: a flicker is the page's own example of a noticeable delay; the row's case (a visual Effect that flickers, a tooltip) matches."
+    },
+    {
+      "id": "S7",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Replace `useEffect` with `useLayoutEffect`",
+      "source": "[^useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "and the delay is noticeable (for example, it flickers), replace useEffect with useLayoutEffect. ... this shouldn’t be needed for the vast majority of Effects.",
+      "note": "Lines 401 and 1481. The later hit narrows useLayoutEffect to Effects that must run before paint, such as positioning a tooltip; the row is limited to exactly that flickering visual case, so the narrowing does not cut against it."
+    },
+    {
+      "id": "S8",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "Fewer raw `useEffect` calls, and it is easier to adopt an efficient data fetching strategy later",
+      "source": "[^no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "moving the data fetching logic into a custom Hook will make it easier to adopt an efficient data fetching strategy later. ... The fewer raw useEffect calls you have",
+      "note": "Lines 1205-1207: extracting into a custom Hook such as useData leaves fewer raw useEffect calls in components and eases a later move to an efficient strategy; the same passage gives the row's cost (not as efficient as a framework's built-in fetching)."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Edge cases",
+      "rule": "grounding",
+      "evidence": "S5: the row 'An Effect re-runs in a loop although it has a dependency array' gives only 'Remove the object or function dependency' before the useMemo/useCallback last resort; react.dev's troubleshooting lists four usual fixes (state updater, removing unnecessary object dependencies, removing unnecessary function dependencies, Effect Event) and keeps the last resort for when 'these methods didn’t help'."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Edge cases",
+      "action": "In the row 'An Effect re-runs in a loop although it has a dependency array', replace the third cell with: 'Fix the dependency in one of react.dev's usual ways: pass a state updater (`setCount(c => c + 1)`), remove an unnecessary object or function dependency (How it works 5), or read the latest props and state through an Effect Event (How it works 7); wrap its creation in `useMemo` or `useCallback` only as a last resort, if these did not help ✅[^useeffect]'. Source: [^useeffect], troubleshooting 'My Effect runs after every re-render' (\"you can usually fix it in one of these ways\" ... \"As a last resort (if these methods didn’t help)\")."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 8,
+    "claims": 8,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

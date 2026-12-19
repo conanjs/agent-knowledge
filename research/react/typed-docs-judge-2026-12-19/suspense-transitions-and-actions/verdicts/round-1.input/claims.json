@@ -1,0 +1,69 @@
+{
+ "doc_claims": 51,
+ "pool": 25,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## How it works": [
+   4,
+   1
+  ],
+  "## Worked example": [
+   1,
+   1
+  ],
+  "## Edge cases": [
+   16,
+   3
+  ],
+  "## Trade-offs": [
+   4,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 62,
+   "heading": "## How it works",
+   "claim": "React 19.0.0 is the release in which `startTransition` began to accept async functions, and its changelog also calls the functions passed to `startTransition` Actions ✅[^changelog]",
+   "context": "7. **An Action.** The function passed to `startTransition` is called an \"Action\", and it can be synchronous or asynchronous ✅[^usetransition]. React 19.0.0 is the release in which `startTransition` began to accept async functions, and its changelog also calls the functions passed to `startTransition` Actions ✅[^changelog]. With `useTransition`, `isPending` switches to `true` at the first call to `startTransition` and stays `true` until all Actions complete and the final state is shown to the user. If the function passed to `startTransition` throws an error or returns a rejected Promise, the closest error boundary around the component that calls `useTransition` shows its fallback ✅[^usetransition]."
+  },
+  {
+   "id": "S2",
+   "line": 80,
+   "heading": "## Worked example",
+   "claim": "The text input is disabled while `name !== optimisticName`, which is the pending signal in this example ✅[^useoptimistic]",
+   "context": "The reference describes the same flow in general terms: the optimistic value renders immediately, stays through an `await` and through suspension, and the new value then commits for both in a single render; if the save returned 'c' after an optimistic 'b', both would be 'c', not 'b' ✅[^useoptimistic]. The text input is disabled while `name !== optimisticName`, which is the pending signal in this example ✅[^useoptimistic]."
+  },
+  {
+   "id": "S3",
+   "line": 86,
+   "heading": "## Edge cases",
+   "claim": "That nested boundary shows its fallback; the Transition does not wait for it ✅[^suspense]",
+   "context": "| A Transition renders a page that contains a new, nested boundary | That nested boundary shows its fallback; the Transition does not wait for it ✅[^suspense] | A Transition only waits long enough to avoid hiding already revealed content ✅[^suspense] |"
+  },
+  {
+   "id": "S4",
+   "line": 93,
+   "heading": "## Edge cases",
+   "claim": "No Transition holds the optimistic state while the work runs ✅[^useoptimistic]",
+   "context": "| The `useOptimistic` set function is called outside an Action | React warns \"An optimistic state update occurred outside a Transition or Action\", and the optimistic state appears briefly and then reverts ✅[^useoptimistic] | No Transition holds the optimistic state while the work runs ✅[^useoptimistic] |"
+  },
+  {
+   "id": "S5",
+   "line": 97,
+   "heading": "## Edge cases",
+   "claim": "Too many separate loading states: react.dev says boundaries should not be more granular than the loading sequence you want the user to experience ✅[^suspense]",
+   "context": "| A boundary around every component | Too many separate loading states: react.dev says boundaries should not be more granular than the loading sequence you want the user to experience ✅[^suspense] | Each boundary reveals on its own |"
+  },
+  {
+   "id": "S6",
+   "line": 105,
+   "heading": "## Trade-offs",
+   "claim": "Needs access to the set function; cannot drive a text input ✅[^usetransition]",
+   "context": "| `startTransition` / `useTransition` | Keeps revealed content; marks the whole update as non-urgent, which is why frameworks and routers typically use it for navigation ✅[^suspense] | Needs access to the set function; cannot drive a text input ✅[^usetransition] |"
+  }
+ ]
+}

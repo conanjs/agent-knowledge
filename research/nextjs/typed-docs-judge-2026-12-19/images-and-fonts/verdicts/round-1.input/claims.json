@@ -1,0 +1,88 @@
+{
+ "doc_claims": 86,
+ "pool": 33,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 7,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   0
+  ],
+  "## Problem": [
+   1,
+   1
+  ],
+  "## Mental model": [
+   5,
+   1
+  ],
+  "## How it works": [
+   11,
+   2
+  ],
+  "## Worked example": [
+   2,
+   1
+  ],
+  "## Edge cases": [
+   8,
+   1
+  ],
+  "## Trade-offs": [
+   5,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "; a remote image whose host matches no allowed pattern gets 400 Bad Request instead of rendering ✅[^img]",
+   "context": "A plain `<img>` sends every visitor the same file, so a phone can download the image made for a wide desktop screen, and a font loaded from a third-party host adds a request to another origin on every visit. `next/image` and `next/font` remove both costs, but only when they are configured to: without `sizes`, the browser assumes the image is as wide as the viewport, which can cause unnecessarily large downloads ✅[^img]; a remote image whose host matches no allowed pattern gets 400 Bad Request instead of rendering ✅[^img]; and because Google font files are downloaded at build time ✅[^font], the build machine itself has to reach the font host (Edge cases)."
+  },
+  {
+   "id": "S2",
+   "line": 43,
+   "heading": "## Mental model",
+   "claim": "Example: `weight: '100 900'` declares the range from 100 to 900 for a variable font ✅[^font]",
+   "context": "- **Variable font:** one font file that covers a range of weights instead of one file per weight, like a dimmer instead of a row of on/off switches. Example: `weight: '100 900'` declares the range from 100 to 900 for a variable font ✅[^font]."
+  },
+  {
+   "id": "S3",
+   "line": 53,
+   "heading": "## How it works",
+   "claim": "The smaller `imageSizes` widths are used only for images that have `sizes` ✅[^img]",
+   "context": "2. **`sizes` shapes the `srcset`.** Without `sizes`, an image with a `width` gets a limited `srcset` (for example 1x, 2x), and a `fill` image gets one built from `deviceSizes` only, as if it spanned the full viewport; with `sizes`, Next.js generates a full `srcset` (for example 640w, 750w) ✅[^img]. The smaller `imageSizes` widths are used only for images that have `sizes` ✅[^img]."
+  },
+  {
+   "id": "S4",
+   "line": 72,
+   "heading": "## How it works",
+   "claim": "The `subsets` you list get a preload `<link>` in `<head>` when `preload` is `true`, the default ✅[^font]",
+   "context": "5. **Preloading follows the file type.** A font is preloaded only on the routes related to where it is called: a page's own route, every route wrapped by a layout, or every route for the root layout ✅[^font]. The `subsets` you list get a preload `<link>` in `<head>` when `preload` is `true`, the default ✅[^font]."
+  },
+  {
+   "id": "S5",
+   "line": 76,
+   "heading": "## Worked example",
+   "claim": "A responsive gallery from the Vercel Academy images lesson (Rank 1) ✅[^academy-img]",
+   "context": "A responsive gallery from the Vercel Academy images lesson (Rank 1) ✅[^academy-img]:"
+  },
+  {
+   "id": "S6",
+   "line": 102,
+   "heading": "## Edge cases",
+   "claim": "Preloading follows the file that calls the loader ✅[^font]",
+   "context": "| A font loaded in one page | Preloaded only on that page's route ✅[^font] | Preloading follows the file that calls the loader ✅[^font] |"
+  },
+  {
+   "id": "S7",
+   "line": 110,
+   "heading": "## Trade-offs",
+   "claim": "Starts loading one known LCP image, such as a hero image, before the browser discovers its `<img>` ✅[^img]",
+   "context": "| `preload` | Starts loading one known LCP image, such as a hero image, before the browser discovers its `<img>` ✅[^img] | Not for several possible LCP images or together with `loading`, and sets no fetch priority on its own ✅[^img] |"
+  }
+ ]
+}

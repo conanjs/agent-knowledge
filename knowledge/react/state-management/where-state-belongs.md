@@ -5,7 +5,7 @@ topic: react/state-management
 status: verified
 applies-to: ["React 19 (react.dev pages showing react@19.3, read 2026-12-16)", "Redux Toolkit with React-Redux (redux.js.org, read 2026-12-16; the pages name no version)", "TanStack Query docs (the page on client state, read 2026-12-16)"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, state-management, useState, useReducer, context, useSyncExternalStore, derived-state, server-state]
 derived-from: [react/state-management/state-management-deep-dive.md]
 ranked-sources: true
@@ -14,7 +14,7 @@ ranked-sources: true
 # Where a piece of React state belongs
 
 ## Summary
-**TL;DR:** Every piece of state gets one owning component, which React calls a "single source of truth" ✅[^rd-sharing], and a value that can be calculated from other state is calculated while rendering, not stored ✅[^rd-managing]. Start with React's own tools (local state, lifting, a reducer, context): React recommends `useState` and `useReducer` over `useSyncExternalStore` when possible ✅[^rd-uses]. Data that a backend owns is server state: TanStack Query's docs say client-state libraries can store it, "albeit inefficiently" compared with a server-state library ✅[^tanstack].
+**TL;DR:** Every piece of state gets one owning component, which React calls a "single source of truth" ✅[^rd-sharing], and state should not hold redundant or duplicated information: a value that can be calculated from other state can be calculated while rendering instead of being stored ✅[^rd-managing]. Start with React's own tools (local state, lifting, a reducer, context): React recommends `useState` and `useReducer` over `useSyncExternalStore` when possible ✅[^rd-uses]. Data that a backend owns is server state: TanStack Query's docs say client-state libraries can store it, "albeit inefficiently" compared with a server-state library ✅[^tanstack].
 **Use this when:** you decide whether a value lives in a component, a parent, a context or a store; you review a context that re-renders too much; someone proposes copying fetched data into a client store.
 **Not this doc:** how the five stores differ → `react/state-management/stores-compared.md`; a store in the Next.js App Router → `react/state-management/stores-with-server-components.md`; form state → `react-hook-form/`.
 

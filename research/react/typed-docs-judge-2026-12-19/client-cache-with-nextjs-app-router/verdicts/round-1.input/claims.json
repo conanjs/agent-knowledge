@@ -1,0 +1,73 @@
+{
+ "doc_claims": 56,
+ "pool": 16,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   1
+  ],
+  "## How it works": [
+   6,
+   2
+  ],
+  "## Worked example": [
+   3,
+   1
+  ],
+  "## Edge cases": [
+   2,
+   1
+  ],
+  "## Trade-offs": [
+   4,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "A mutation therefore has two jobs: invalidate the library's client cache, and refresh what Next.js rendered on the server, which the Next.js docs do with `refresh`, `revalidatePath` or `revalidateTag` in a Server Function ✅[^next-mutating]",
+   "context": "**TL;DR:** In the App Router a Server Component prefetches into a library client that lives for one request and hands the data to the browser's cache; from then on the browser cache owns that data. React Query has no way to revalidate a Server Component, so data rendered in both a Server Component and a Client Component goes out of sync once the client refetches ✅[^tq-ssr]. A mutation therefore has two jobs: invalidate the library's client cache, and refresh what Next.js rendered on the server, which the Next.js docs do with `refresh`, `revalidatePath` or `revalidateTag` in a Server Function ✅[^next-mutating]."
+  },
+  {
+   "id": "S2",
+   "line": 56,
+   "heading": "## How it works",
+   "claim": "- Awaited prefetches work with this, even with `useQuery`, because the suspending happens when the Server Component awaits the prefetch ✅[^tq-ssr]",
+   "context": "- Awaited prefetches work with this, even with `useQuery`, because the suspending happens when the Server Component awaits the prefetch ✅[^tq-ssr]."
+  },
+  {
+   "id": "S3",
+   "line": 60,
+   "heading": "## How it works",
+   "claim": "The guide's rule is to treat Server Components as a place to prefetch data, nothing more; it is fine for Server Components to own some data and Client Components other data, as long as the two do not get out of sync ✅[^tq-ssr]",
+   "context": "7. **Who owns the data afterwards.** React Query has no idea how to revalidate the Server Component: if the query refetches on the client after `staleTime`, the Client Component rerenders and the server-rendered part ends up out of sync ✅[^tq-ssr]. The guide's rule is to treat Server Components as a place to prefetch data, nothing more; it is fine for Server Components to own some data and Client Components other data, as long as the two do not get out of sync ✅[^tq-ssr]."
+  },
+  {
+   "id": "S4",
+   "line": 73,
+   "heading": "## Worked example",
+   "claim": "The list shows 11 posts, the count still says `Nr of posts: 10`: out of sync (step 7) ✅[^tq-ssr]",
+   "context": "| 90 s | Someone else added a post. The user switches back to the tab; the query is stale, so the window refocus refetches it ✅[^tq-defaults] | The list shows 11 posts, the count still says `Nr of posts: 10`: out of sync (step 7) ✅[^tq-ssr] |"
+  },
+  {
+   "id": "S5",
+   "line": 85,
+   "heading": "## Edge cases",
+   "claim": "The preloaded result looks like a current network request to the Client Component; the README names the Next.js fetch cache as one such layer ✅[^apollo-nextjs-readme]",
+   "context": "| Apollo `PreloadQuery` passes data that a Next.js cache kept too long | It updates data that is already in the Client Component cache, so the README tells you to make sure the data passed from Server Components is not outdated ✅[^apollo-nextjs-readme] | The preloaded result looks like a current network request to the Client Component; the README names the Next.js fetch cache as one such layer ✅[^apollo-nextjs-readme] |"
+  },
+  {
+   "id": "S6",
+   "line": 98,
+   "heading": "## Trade-offs",
+   "claim": "Flattens request waterfalls on the initial page load and on later navigations ✅[^tq-ssr]",
+   "context": "| Prefetch in Server Components | Flattens request waterfalls on the initial page load and on later navigations ✅[^tq-ssr] | A prefetch and a `HydrationBoundary` to write per route |"
+  }
+ ]
+}
