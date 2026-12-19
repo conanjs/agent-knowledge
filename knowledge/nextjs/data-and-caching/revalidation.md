@@ -98,9 +98,9 @@ A shop with the artifact above: `getProducts()` is cached with `cacheLife('hours
 | A revalidation call or a cookie write during rendering | Next.js prevents it ✅[^data-security] | Mutations, including invalidating caches, should never be a side effect in Server or Client Components ✅[^data-security] |
 | An action that calls none of the invalidation APIs | The response carries only its return value, and the current route is not re-rendered ✅[^server-actions] | No immediate revalidation was triggered ✅[^server-actions] |
 | A `stale` time shorter than 30 seconds | The client router enforces a minimum of 30 seconds, which only applies to time-based expiration ✅[^cachelife] | It keeps prefetched links usable; a revalidation call from a Server Action can still clear Client Cache entries before the `stale` time is reached ✅[^cachelife] |
-| Bare content-type tags such as `product-data` | In one audit, cache writes exceeded reads (roughly 65 million writes against 48 million reads over two weeks), from a recursive fan-out in the CMS (content management system) revalidation webhook and tags that purged everything of a kind ✅[^antipatterns] (Rank 4) | The audit recommends semantic, entity-specific tags such as `product:${slug}` ✅[^antipatterns] |
-| A purge endpoint without authentication | In one audit, a CMS webhook with no authentication could trigger 150 seconds of cache invalidation per call, and anyone could call it ✅[^antipatterns] (Rank 4) | Such endpoints should fail closed: reject the request if anything about the auth check is missing or broken ✅[^antipatterns] |
-| Version note: "Next 16.3+" | A Vercel audit checklist (Rank 4) names `revalidateTag(tag, 'max')` for webhooks "on Next 16.3+" ✅[^antipatterns] | The Rank 1 upgrade guide makes the profile argument part of Next.js 16 itself, and governs ✅[^upgrade-16] |
+| Bare content-type tags such as `product-data` | In one audit, cache writes exceeded reads (roughly 65 million writes against 48 million reads over two weeks), from a recursive fan-out in the CMS (content management system) revalidation webhook and tags that purged everything of a kind ✅[^antipatterns] (Rank 1) | The audit recommends semantic, entity-specific tags such as `product:${slug}` ✅[^antipatterns] |
+| A purge endpoint without authentication | In one audit, a CMS webhook with no authentication could trigger 150 seconds of cache invalidation per call, and anyone could call it ✅[^antipatterns] (Rank 1) | Such endpoints should fail closed: reject the request if anything about the auth check is missing or broken ✅[^antipatterns] |
+| Version note: "Next 16.3+" | A Vercel audit checklist (Rank 1) names `revalidateTag(tag, 'max')` for webhooks "on Next 16.3+" ✅[^antipatterns] | The upgrade guide makes the profile argument part of Next.js 16 itself ✅[^upgrade-16], so "16.3+" is narrower than the version that added it |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -136,7 +136,7 @@ A shop with the artifact above: `getProducts()` is cached with `cacheLife('hours
 - [How to upgrade to version 16 (v16.5.2 docs source)](https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx) — Vercel / Next.js, 2026. Rank 1. Backs: the required profile argument, `updateTag` semantics, when to use which. [^upgrade-16]
 - [Migrating to Cache Components (v16.5.2 docs source)](https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx) — Vercel / Next.js, 2026. Rank 1. Backs: `updateTag` call site, the webhook example. [^migrating]
 - [Next.js 16](https://nextjs.org/blog/next-16) — Next.js blog, 2025. Rank 1. Backs: what `refresh()` refreshes. [^next16]
-- [Caching audits: Five antipatterns that cost you performance and money](https://vercel.com/kb/fde/caching-antipatterns) — Vercel Knowledge Base, 2026. Rank 4. Backs: tag and purge-endpoint pitfalls, the "Next 16.3+" note. [^antipatterns]
+- [Caching audits: Five antipatterns that cost you performance and money](https://vercel.com/kb/fde/caching-antipatterns) — Vercel Knowledge Base, 2026. Rank 1. Backs: tag and purge-endpoint pitfalls, the "Next 16.3+" note. [^antipatterns]
 
 ## Related
 - `nextjs/data-and-caching/caching-and-revalidation-reference.md` — signatures, call sites, profile values and limits.

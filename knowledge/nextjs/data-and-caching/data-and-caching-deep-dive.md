@@ -277,7 +277,7 @@ Inside the `use cache` scope the `fetch` is cached automatically, and `revalidat
 - ⚖️ open conflict — **what makes a Server Function a Server Action.** The Next.js glossary: a Server Function passed to a Client Component as a prop or bound to a form action ✅[^glossary] (Rank 1). React's docs: a Server Function passed to an action prop or called from inside an action ✅[^react-sf] (Rank 1).
 - ⚖️ open conflict — **which APIs read request data.** The glossary's "Request-time APIs" are `cookies()`, `headers()`, `searchParams` and `draftMode()` ✅[^glossary] (Rank 1); the Caching page's "runtime APIs" are `cookies`, `headers`, `searchParams` and `params` ✅[^caching] (Rank 1).
 - **Action IDs in 2023.** The October 2023 security post, written just before Next.js 14 (it calls 14 the upcoming release), says an action's identifier is currently a hash of the source code location ✅[^security-2023] (Rank 4). The Rank 1 data-security guide of the 16 docs describes encrypted, non-deterministic IDs (§5.5) and governs.
-- **"Next 16.3+".** A Vercel audit checklist (Rank 4) names `revalidateTag(tag, 'max')` for "Next 16.3+" ✅[^antipatterns]; the Rank 1 upgrade guide to 16 makes the profile argument part of 16 itself (§5.1), which governs.
+- **"Next 16.3+".** A Vercel audit checklist (Rank 1) names `revalidateTag(tag, 'max')` for "Next 16.3+" ✅[^antipatterns]; the upgrade guide to 16 makes the profile argument part of 16 itself (§5.1), so "16.3+" is narrower than the version that added it.
 
 ## References
 
@@ -297,8 +297,8 @@ Inside the `use cache` scope the `fetch` is cached automatically, and `revalidat
 - [Migrating to Cache Components (v16.5.2 docs source)](https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx) — Vercel / Next.js, 2026. Rank 1. Backs: `fetch` and segment config under Cache Components, persistence, `updateTag` call site, example 4.4. [^migrating]
 - [Next.js 16](https://nextjs.org/blog/next-16) — Next.js blog, 2025. Rank 1. Backs: opt-in caching, `refresh`, choosing `updateTag` or `revalidateTag`. [^next16]
 - [Server Functions](https://react.dev/reference/rsc/server-functions) — React docs (v19.3), 2026. Rank 1. Backs: React's definition of a Server Action. [^react-sf]
+- [Caching audits: Five antipatterns that cost you performance and money](https://vercel.com/kb/fde/caching-antipatterns) — Vercel Knowledge Base, 2026. Rank 1. Backs: cache-key, tag and purge-endpoint pitfalls. [^antipatterns]
 - [How to Think About Security in Next.js](https://nextjs.org/blog/security-nextjs-server-components-actions) — Next.js blog, 2023. Rank 4. Backs: the Next.js 14 action identifier. [^security-2023]
-- [Caching audits: Five antipatterns that cost you performance and money](https://vercel.com/kb/fde/caching-antipatterns) — Vercel Knowledge Base, 2026. Rank 4. Backs: cache-key, tag and purge-endpoint pitfalls. [^antipatterns]
 - [Are Next.js server actions a security risk?](https://blog.arcjet.com/next-js-server-action-security/) — Arcjet blog, 2024 (updated 2026). Rank 4. Backs: actions as public endpoints, closures, keys across replicas, middleware. [^arcjet]
 - [Common mistakes with the Next.js App Router and how to fix them](https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them) — Vercel blog, 2024. Rank 4. Backs: the losing side on fetching with Server Actions. [^mistakes]
 - [Next.js innovation vs stability: Server Actions still lack parallelism and abort capabilities (Discussion #84893)](https://github.com/vercel/next.js/discussions/84893) — GitHub discussion, 2025. Rank 6. Backs: harm of fetching with Server Actions. [^discussion]

@@ -73,7 +73,7 @@ Three actors take part:
 6. **Scope follows the component.** Fonts are scoped to the component they are used in; applying one to the whole app means adding it to the root layout ✅[^guide-font]. A loaded font is applied through its `className`, its `style` object, or a CSS variable named with the `variable` option ✅[^font].
 
 ## Worked example
-A responsive gallery from the Vercel Academy images lesson (Rank 4) ✅[^academy-img]:
+A responsive gallery from the Vercel Academy images lesson (Rank 1) ✅[^academy-img]:
 
 | Step | Value | Effect |
 |---|---|---|
@@ -135,8 +135,8 @@ A second run, for fonts, with the Font Module reference's CSS variable method �
 - [Font Optimization (Getting Started)](https://nextjs.org/docs/app/getting-started/fonts) — Vercel (Next.js docs), living. Rank 1. Backs: same-domain serving, variable fonts, local fonts, scope. [^guide-font]
 - [How to self-host your Next.js application](https://nextjs.org/docs/app/guides/self-hosting) — Vercel (Next.js docs), living. Rank 1. Backs: self-hosted Image Optimization. [^selfhost]
 - [How to upgrade to version 16](https://nextjs.org/docs/app/guides/upgrading/version-16) — Vercel (Next.js docs), living. Rank 1. Backs: local images with query strings, `images.domains` deprecation. [^upgrade]
-- [Images (next/image)](https://vercel.com/academy/nextjs-foundations/images-next-image) — Vercel Academy, living. Rank 4. Backs: Worked example, host-only pattern. [^academy-img]
-- [Fonts (next/font)](https://vercel.com/academy/nextjs-foundations/fonts-with-next-font) — Vercel Academy, living. Rank 4. Backs: Worked example, Tailwind 4 font wiring. [^academy-font]
+- [Images (next/image)](https://vercel.com/academy/nextjs-foundations/images-next-image) — Vercel Academy, living. Rank 1. Backs: Worked example, host-only pattern. [^academy-img]
+- [Fonts (next/font)](https://vercel.com/academy/nextjs-foundations/fonts-with-next-font) — Vercel Academy, living. Rank 1. Backs: Worked example, Tailwind 4 font wiring. [^academy-font]
 - [Next.js Image Optimization: The next/image Component](https://www.debugbear.com/blog/nextjs-image-optimization) — DebugBear, 2026. Rank 4. Backs: Edge cases, cost of a missing `sizes`, `images.domains`. [^debugbear]
 - [Next.js downloads from fonts.googleapis.com during build (discussion #68907)](https://github.com/vercel/next.js/discussions/68907) — vercel/next.js discussion, 2024. Rank 6. Backs: offline build failure, local-files workaround. [^disc-68907]
 - [Serving AI-Generated Images at Scale on Next.js: Formats, Cache and the App Router Traps](https://dev.to/casanovalabs/serving-ai-generated-images-at-scale-on-nextjs-formats-cache-and-the-app-router-traps-19c6) — CasaNova Labs on DEV Community, 2026. Rank 6. Backs: Edge cases, "`qualities` is required". [^devto]
