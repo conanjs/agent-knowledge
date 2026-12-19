@@ -240,6 +240,11 @@ Feature: Knowledge validator
     When the tool runs with "--urls"
     Then it passes with no warnings
 
+  Scenario: KB-3 a URL inside inline code is not probed
+    Given in "knowledge/demo/concept.md", `## Edge cases\nNone.` becomes `## Edge cases\nA request such as `GET http://127.0.0.1:9/closed` returns the item.`
+    When the tool runs with "--urls"
+    Then it passes with no warnings
+
   Scenario: KD-9 a status line in another wording fails
     Given in "knowledge/demo/concept.md", `- Verified: 1 claim (✅)` becomes `- Verified: 1 claim ✅`
     When the tool runs
