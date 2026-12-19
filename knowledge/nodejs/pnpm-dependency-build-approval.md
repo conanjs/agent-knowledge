@@ -22,12 +22,12 @@ ranked-sources: true
 
 **Needed:**
 - pnpm 11 or later. The settings `onlyBuiltDependencies`, `onlyBuiltDependenciesFile`, `neverBuiltDependencies`, `ignoredBuiltDependencies` and `ignoreDepScripts` were removed in v11 and replaced by `allowBuilds` ✅[^pnpm-build], so advice that names them is for older versions.
-- Write access to the workspace root's `pnpm-workspace.yaml`, where `allowBuilds` lives ✅[^pnpm-build].
+- Write access to `pnpm-workspace.yaml`, where `allowBuilds` lives ✅[^pnpm-build].
 - A decision on each package: does it need its build to work? A build script runs code from the package on your machine at install time, so approving it means trusting the package.
 
 ## Steps
 1. Run `pnpm install` and note each package the error names. Example from an app on pnpm 12.21.0: the install exited with code 1 and `ERR_PNPM_IGNORED_BUILDS` for `esbuild`, which came in through vite's optional `tsx` peer, while every package was linked and worked ✅[^app]. In a probe on pnpm 12.21.0 with default settings, a project with no `pnpm-workspace.yaml` whose only dependency was a local tarball package with a `postinstall` script gave the same: `pnpm install` exited with code 1 and printed `ERR_PNPM_IGNORED_BUILDS` with the package's name under "Ignored build scripts", and the package was still linked into `node_modules` and loaded, with its script not run ✅[^probe-02].
-2. Open `pnpm-workspace.yaml` if it exists; otherwise create it at the project root and add an `allowBuilds` map with the package keys from the error. The saved Build Settings page says that during install pnpm adds dependencies with ignored builds that are not yet listed in `allowBuilds` to `pnpm-workspace.yaml` with placeholder values for you to set to `true` or `false` (see the `crate:` exception in Summary) ✅[^pnpm-build]. It does not specify whether install creates a missing file, so do not rely on a file or placeholder being present. Exception: if the file already has a `permissions` setting, pnpm writes build decisions there (`<package>: { build: true }`), and a package's `permissions` entry outranks its `allowBuilds` entry ✅[^pnpm-build].
+2. Open `pnpm-workspace.yaml` if it exists; otherwise create it. Use the placeholder entries pnpm adds during install, or add an `allowBuilds` map with any missing package keys from the error (see the `crate:` exception in Summary) ✅[^pnpm-build]. If the file already has a `permissions` setting, put build decisions there instead (`<package>: { build: true }` to approve): pnpm writes them there, and a package's `permissions` entry outranks its `allowBuilds` entry ✅[^pnpm-build].
 3. Set each entry. `true` allows the build script to run; `false` disallows it ✅[^pnpm-build]. Packages not listed in `allowBuilds` are disallowed by default and treated as unreviewed; replace any placeholder value with `true` or `false` ✅[^pnpm-build]. The app approved `esbuild`:
    ```yaml
    allowBuilds:

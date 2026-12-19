@@ -86,3 +86,25 @@ On 2026-12-19 with Node.js 24.22.1:
 - Branch remains `codex/phase3-patches-2026-12-19`; tracker files have no diff.
 
 No pnpm install, verify-before-commit, URL probe or independent judge run. All requested patches are implemented; the coordinator's independent judge is still pending. The three unchanged checklist observations above are outside the requested patch list.
+
+## Round 4
+
+Follow-up to the independent Claude re-judge of `fdeb9fbd`, 2026-12-19. These are implementation checks, not an independent judge verdict. Paths below are under `knowledge/`.
+
+| Finding | Doc:line | Change | Saved evidence |
+|---|---|---|---|
+| D5-J1 CRITICAL_FAIL | `nodejs/pnpm-dependency-build-approval.md:30` | Dropped "at the project root" rather than adding a source. Also removed the unsupported root-location qualifier from the prerequisite at line 25; Build Settings still backs the filename and `allowBuilds`. | `[^pnpm-build]`; `research/nodejs/app-findings-judge-2026-12-19/cache/39e04c365a7e.txt:481–515` |
+| pnpm Steps SOFT_WARN | `nodejs/pnpm-dependency-build-approval.md:30` | Replaced comments about what the saved page says or omits with instructions to open or create the file, use placeholders or add missing keys, and use `permissions` when present. Manual creation remains an action, not a claim that install creates the file. Retained the `crate:` exception, placeholder handling and `permissions` precedence. | `[^pnpm-build]`; same saved Build Settings page, including its `permissions` section |
+| React Problem SOFT_WARN | `react/ui-libraries/primitives-in-server-components.md:22` | Changed the wrapper pointer from "How it works, step 3" to "Worked example, step 3". | Document's Worked example step 3; `[^rac-index]`; `research/react/primitives-in-server-components-2026-12-16/cache/572f9a930159.txt:108–109` |
+| React Summary SOFT_WARN | `react/ui-libraries/primitives-in-server-components.md:17` | Replaced "takes a different approach" with one sentence stating that version 1.23.0 rejects imports from Server Component files in frameworks like Next.js. The marker and citations support the finding; the module details remain in the canonical mechanism table. | `[^rac-index][^rac-button-entry]`; `572f9a930159.txt:76,108–109` and `b29c8ad71586.txt` in the same cache folder |
+
+Review-knowledge-doc steps 2–3: read both changed documents in full, including unchanged sections and References, and compared each changed unit with HEAD. Checked a–j for standalone prose, section purpose, duplication, example fit, citation scope, preservation, front matter, conditions and counter-cases. Step 3f used only the saved pages as V requested; no current-page or changelog fetch, runtime experiment, URL probe or independent judge run. Removed source commentary because the step must remain an instruction; the automatic-placeholder behavior remains both in the step and Troubleshooting. No further finding in the changed passages.
+
+Verification counts: pnpm 24 verified / 0 unverified, unchanged; React 104 verified / 0 unverified (103 + one newly explicit Summary marker). Version and lab conditions, verification dates and front-matter keys retained.
+
+Checks on 2026-12-19:
+
+- Direct validator: `& 'C:/Users/doqua/AppData/Local/Programs/node-lab/24.22.1/node.exe' frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs` — PASS, 35 warnings, none in the two changed documents. The default `node` shim could not find its runtime; an outside-sandbox approval request failed, so the existing Node.js 24.22.1 executable ran the validator inside the sandbox without changing the version manager.
+- `git diff --check` — exit 0, no output.
+- Both documents: exact marker counts match Verification status; LF endings and unchanged front-matter keys confirmed. This README also uses LF endings.
+- No commit or tracker edit; no requested patch remains undone.
