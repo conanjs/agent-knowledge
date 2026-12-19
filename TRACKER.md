@@ -68,9 +68,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: From the run reports in research/pytorch/*-2026-12-16/report.md: a DDP constructor-options reference, an ExecuTorch how-to (docs read were 1.5, PyPI had 1.6.0 on 2026-12-16), AOTInductor, SafeTensors and CVE-2025-32434 in serialization, data-loading gaps (padding collate example, /dev/shm, forkserver NumPy seeding), torch.func, FSDP; see knowledge/pytorch/learning-path.md 'Not covered here yet'
 - from: 2026-12-16
 
-### T-j1dc7e PyTorch runs: tool findings on sources.json, the cap check and the probe timeout
+### T-j1dc7e Research tools: CAP from the run, probe timeout, Windows-safe fetch-source lock
 - status: open
-- next: Three findings from the research/pytorch runs of 2026-12-16: (1) parallel research workers overwrote sources.json without a lock, already fixed on branch claude/kb-nextjs-react-f2bcd2 (commit c17a796): check it after that branch merges; (2) the ledger and stage1 checks default to cap 4, so CAP 5 runs need --cap 5 passed by hand: make the checks read the run's CAP; (3) the harness's 10-15 s probe timeout was too short under Docker load: raise it or make it configurable
+- next: (1) the sources.json lock is on main (PR #119); left: (2) make the ledger and stage1 checks read each profile's cap from the run's plan.md instead of --cap flags; (3) raise or make configurable the 10-15 s probe timeout; (4) fetch-source.mjs retries its 'wx' lock only on EEXIST, but on Windows a busy lock file can also give EPERM, EACCES or EBUSY (lock lab 2026-12-17: 547 of 800 increments, then a stale lock): retry on those too; add a scenario for each
 - from: 2026-12-16
 - updated: 2026-12-19
 
@@ -89,11 +89,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Six ⚖️ conflicts in knowledge/babylonjs/: Playground build version, localhost over HTTPS for WebXR, WebGL2 morph-target attribute limit, AssetsManager task count, maxSimultaneousLights ceiling, shadow filter default (docs vs 9.40.0 source). Settle each with one lab run or a source read, then edit the doc
 - from: 2026-12-16
 
-### T-8qe4kr fetch-source: parallel workers overwrite sources.json
-- status: open
-- next: frameworks/knowledge/tools fetch-source.mjs rewrites RUN/sources.json without a lock, so parallel workers lose entries (seen in the 2026-12-16 Babylon.js runs; one cache file cc165147ea06.txt has no entry). Add a lock or append-merge, plus a test scenario
-- from: 2026-12-16
-
 ### T-swtdwt Three.js: re-judge the textures-color-and-assets deep dive (draft)
 - status: open
 - next: knowledge/threejs/textures-color-and-assets/textures-color-and-assets-deep-dive.md is status draft after 3 FAIL rounds (4.0, 3.75, 4.25): fix its 3 warning claims from the saved cache in research/threejs/textures-color-and-assets-2026-12-16/, re-run the knowledge-judge once, set verified on PASS (the typed docs are already verified)
@@ -104,11 +99,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: knowledge/threejs/learning-path.md lists them (WebXR, physics, fog, text, lines, OffscreenCanvas, Setup, most Tips and Solutions); also settle the R3F legacy prop conflict (Canvas page says Enables, hooks page says Disables) from the @react-three/fiber 9.8.2 source; plan one research run per group with V's approval
 - from: 2026-12-16
 
-### T-mf6csp Research tooling: lock sources.json in fetch-source.mjs and per-profile ledger caps
-- status: open
-- next: fetch-source.mjs rewrites sources.json without a lock, so parallel research workers erased each other's entries (Three.js R8, 2026-12-16); the ledger check takes one --cap for all profiles, so ground-truth runs with cap 6 fail at the default 4: add a file lock and read each profile's cap from plan.md
-- from: 2026-12-16
-
 ### T-thgfey Vite KB: settle the open conflicts the research left
 - status: open
 - next: Each is marked in its doc: default build.target Baseline date (2026-01-01 vs 2025-05-01), optimizeDeps.entries default, handleHotUpdate per environment, whether the Environment API is recommended, runner.import return type, runInlinedModule, Node require(esm) on <=22, the Vitest browser provider; re-read the pages after the next Vite/Vitest minor or run a small lab probe
@@ -117,11 +107,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-a5s0na Vite lab: find why the dev-mode SSR script printed nothing
 - status: open
 - next: research/vite/lab-2026-12-16/ssr/dev.mjs (createServer middleware mode, ssrLoadModule and createServerModuleRunner) printed nothing in 90 s on vite 8.4.4; rerun with DEBUG=vite:* and a timeout, then add a dev-mode SSR claim to knowledge/vite/environments-and-ssr/server-side-rendering.md
-- from: 2026-12-16
-
-### T-578mta research tools: fetch-source overwrites sources.json when workers run in parallel
-- status: open
-- next: Seen in the Vite runs of 2026-12-16 (parallel research workers in one run folder); make fetch-source merge into sources.json under a lock or per-worker files, and add a scenario under frameworks/knowledge/tools/*/tests/
 - from: 2026-12-16
 
 ### T-3bepq6 Vite/Vitest KB: cover what the research left out
@@ -158,3 +143,13 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: Pick from the map in knowledge/vue/learning-path.md (Template Syntax, Event Handling, Forms, Custom Directives, Plugins, Testing, Security, Web Components...) and run a research run per group
 - from: 2026-12-16
+
+### T-b5xe9h Research: AI-agent app development process (idea to production)
+- status: open
+- next: V approves research/ai-agent-apps/research-plan.md decisions D1-D6, then start Phase 1 issue-catalog run
+- from: 2026-12-19 · carried over from 2026-12-16
+
+### T-921t1z Record findings from building the social network app in the knowledge base
+- status: open
+- next: Write up, with the review-knowledge-doc skill: a Server Component calling a function from a 'use client' module fails only at request time (Next.js 16.5.2); TypeORM 1.1.4 UPDATE/DELETE ... RETURNING returns [rows, count]; pnpm 12 allowBuilds for ERR_PNPM_IGNORED_BUILDS; session cookie and trusted origins behind a Next.js rewrite. Evidence: D:/Company/social-network-app/docs/DECISIONS.md
+- from: 2026-12-19 · carried over from 2026-12-16

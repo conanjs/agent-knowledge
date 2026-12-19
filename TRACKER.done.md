@@ -4,6 +4,24 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-mf6csp Research tooling: lock sources.json in fetch-source.mjs and per-profile ledger caps
+- status: done
+- next: fetch-source.mjs rewrites sources.json without a lock, so parallel research workers erased each other's entries (Three.js R8, 2026-12-16); the ledger check takes one --cap for all profiles, so ground-truth runs with cap 6 fail at the default 4: add a file lock and read each profile's cap from plan.md
+- from: 2026-12-16
+- closed: 2026-12-19 · lock and --cap <profile>=<n> on main through PR #119; reading caps from plan.md moved to T-j1dc7e
+
+### T-578mta research tools: fetch-source overwrites sources.json when workers run in parallel
+- status: done
+- next: Seen in the Vite runs of 2026-12-16 (parallel research workers in one run folder); make fetch-source merge into sources.json under a lock or per-worker files, and add a scenario under frameworks/knowledge/tools/*/tests/
+- from: 2026-12-16
+- closed: 2026-12-19 · same fix as T-8qe4kr: fetch-source.mjs lock, on main through PR #119
+
+### T-8qe4kr fetch-source: parallel workers overwrite sources.json
+- status: done
+- next: frameworks/knowledge/tools fetch-source.mjs rewrites RUN/sources.json without a lock, so parallel workers lose entries (seen in the 2026-12-16 Babylon.js runs; one cache file cc165147ea06.txt has no entry). Add a lock or append-merge, plus a test scenario
+- from: 2026-12-16
+- closed: 2026-12-19 · fetch-source.mjs merges sources.json under a lock file since c17a796, on main through PR #119
+
 ### T-sphxee Decide source-ranks rules proposed by the SSE research runs
 - status: done
 - next: Review the proposed rules (redis.io/docs/ 1, fastapi.tiangolo.com/ 1, starlette.dev/ 1, github.com/nestjs/nest/ 1, github.com/sysid/sse-starlette/ 1, mercure.rocks/docs/ 1, developers.cloudflare.com/ 1, bun.com/ 1, evilmartians.com/chronicles/ 4) in research/web-apis/sse-*-2026-12-16/report.md and add the approved ones to source-ranks.json
