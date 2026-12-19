@@ -1,0 +1,77 @@
+{
+ "sampled": true,
+ "note": "Phase 2 judge check of commit 55a0f674: every claim added, changed, or moved by commit 55a0f674 in the passages shown. earlier_finding names the prior judge finding it addresses, or null for an additional changed passage. doc_line is the line in the doc; line is the line in this doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "earlier_group": "react/g-data-fetching-r3-1",
+   "claims": 2,
+   "lines_kept": 4
+  },
+  "D2": {
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "earlier_group": "react/g-data-fetching-r3-2",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D3": {
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "earlier_group": "react/g-data-fetching-r3-3",
+   "claims": 2,
+   "lines_kept": 4
+  }
+ },
+ "sample_size": 5,
+ "claims": [
+  {
+   "id": "D1-P1",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 47,
+   "line": 10,
+   "heading": "## [D1] How it works",
+   "earlier_finding": null,
+   "claim": "5. **Stopping staleness-based refetches.** `staleTime: Infinity` prevents staleness-based refetches until manual invalidation; `staleTime: 'static'` also makes `queryClient.invalidateQueries()` ineffective and blocks `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` set to `\"always\"`. Periodic `refetchInterval` is independent of `staleTime` ✅[^D1-tq-defaults]",
+   "context": "5. **Stopping staleness-based refetches.** `staleTime: Infinity` prevents staleness-based refetches until manual invalidation; `staleTime: 'static'` also makes `queryClient.invalidateQueries()` ineffective and blocks `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` set to `\"always\"`. Periodic `refetchInterval` is independent of `staleTime` ✅[^D1-tq-defaults]."
+  },
+  {
+   "id": "D1-P2",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 94,
+   "line": 16,
+   "heading": "## [D1] Trade-offs",
+   "earlier_finding": "D1-S11",
+   "claim": "No staleness-based refetch until manual invalidation; `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` set to `\"always\"`, and `refetchInterval`, can still trigger refetches ✅[^D1-tq-defaults]",
+   "context": "| `staleTime: Infinity` | No staleness-based refetch until manual invalidation; `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` set to `\"always\"`, and `refetchInterval`, can still trigger refetches ✅[^D1-tq-defaults] | Use manual invalidation when a change should make this fresh data stale |"
+  },
+  {
+   "id": "D2-P1",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 147,
+   "line": 23,
+   "heading": "## [D2] Lookup notes",
+   "earlier_finding": "D1-S34",
+   "claim": "- **RTK Query: a list and its items.** A mutation that invalidates `{ type: 'Post', id: 1 }` does not invalidate a query that provides only `'Post'`; a mutation invalidating `'Post'` without an ID still refetches that query. If mutations invalidate single items by ID, a list query that should refetch when any item changes has to provide a tag for each item, or a tag with an ID such as `'LIST'` that mutations also invalidate ✅[^D2-rtk-refetching]",
+   "context": "- **RTK Query: a list and its items.** A mutation that invalidates `{ type: 'Post', id: 1 }` does not invalidate a query that provides only `'Post'`; a mutation invalidating `'Post'` without an ID still refetches that query. If mutations invalidate single items by ID, a list query that should refetch when any item changes has to provide a tag for each item, or a tag with an ID such as `'LIST'` that mutations also invalidate ✅[^D2-rtk-refetching]. `'LIST'` is an arbitrary string, and a custom ID must not be able to collide with an ID a query result returns ✅[^D2-rtk-refetching]."
+  },
+  {
+   "id": "D3-P1",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 131,
+   "line": 32,
+   "heading": "## [D3] Troubleshooting",
+   "earlier_finding": "D1-S13",
+   "claim": "In `PersistQueryClientProvider`, set `persistOptions={{ persister, dehydrateOptions: { shouldDehydrateQuery: defaultShouldDehydrateQuery } }}` so only successful queries persist ✅[^D3-tq-ssr]",
+   "context": "| With step 6 and the persist adapter, promises are saved to storage | Pending queries are dehydrated ✅[^D3-tq-ssr] | In `PersistQueryClientProvider`, set `persistOptions={{ persister, dehydrateOptions: { shouldDehydrateQuery: defaultShouldDehydrateQuery } }}` so only successful queries persist ✅[^D3-tq-ssr] |"
+  },
+  {
+   "id": "D3-P2",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 132,
+   "line": 33,
+   "heading": "## [D3] Troubleshooting",
+   "earlier_finding": "D1-S14",
+   "claim": "If you serialize non-JSON query results on the server, set `dehydrate.serializeData` and `hydrate.deserializeData` under `defaultOptions` in `makeQueryClient()`, using a transformer that supports those types. For streaming, also serialize the server `queryFn` result, as in `getPosts().then(serialize)` ✅[^D3-tq-ssr]",
+   "context": "| Non-JSON values such as Temporal objects arrive in a different format | The data crosses the server-to-client boundary | If you serialize non-JSON query results on the server, set `dehydrate.serializeData` and `hydrate.deserializeData` under `defaultOptions` in `makeQueryClient()`, using a transformer that supports those types. For streaming, also serialize the server `queryFn` result, as in `getPosts().then(serialize)` ✅[^D3-tq-ssr] |"
+  }
+ ]
+}

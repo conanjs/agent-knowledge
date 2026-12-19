@@ -1,0 +1,213 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Lookup notes",
+      "role": 5
+    },
+    {
+      "heading": "## [D2] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D2] Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## [D3] Edge cases",
+      "role": 6
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-ref-index]",
+      "url": "https://react.dev/reference/react",
+      "cache": "cache/2d498f66722d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-blog-19]",
+      "url": "https://react.dev/blog/2024/12/05/react-19",
+      "cache": "cache/97bbfe53cc07.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-compiler-install]",
+      "url": "https://react.dev/learn/react-compiler/installation",
+      "cache": "cache/f88049ce4071.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-compiler-incr]",
+      "url": "https://react.dev/learn/react-compiler/incremental-adoption",
+      "cache": "cache/339ec64f5675.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D3-blog-19]",
+      "url": "https://react.dev/blog/2024/12/05/react-19",
+      "cache": "cache/97bbfe53cc07.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D3-suspense]",
+      "url": "https://react.dev/reference/react/Suspense",
+      "cache": "cache/f8f3016ad77e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 2,
+    "checked_roles_1_5": 2,
+    "claims_role_6": 11,
+    "checked_role_6": 6,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-P1",
+      "section": "## [D1] Lookup notes",
+      "role": 5,
+      "claim": "**`use` is the exception to \"never in a condition\".** It may be called conditionally ✅[^D1-blog-19]",
+      "source": "[^D1-blog-19]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "The use API can only be called in render, similar to hooks. Unlike hooks, use can be called conditionally.",
+      "note": "The cited React v19 blog (line 429; also line 397 on conditional Context reads) supports that `use` may be called conditionally, unlike Hooks. However, calling `use` \"the exception to \\\"never in a condition\\\"\" implies uniqueness not stated on the page (it does not say `use` is the sole exception or quote that rule), and the claim drops the immediately preceding qualifier that `use` can only be called in render. Minor scope/qualifier overstatement in role 5 (no modal raised to MUST, no number/version/date/name gap), so WARN."
+    },
+    {
+      "id": "D1-P2",
+      "section": "## [D1] Lookup notes",
+      "role": 5,
+      "claim": "and it is listed under APIs, not Hooks ✅[^D1-ref-index]",
+      "source": "[^D1-ref-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "use",
+      "note": "In cache/2d498f66722d.txt (react@19.3 Overview), `use` appears at line 97 under the `APIs` heading (line 77) and does not appear under `Hooks` in `react@19.3` (lines 25-61) or `react-dom@19.3` (lines 105-107). It is the only standalone `use` entry on the page."
+    },
+    {
+      "id": "D2-P1",
+      "section": "## [D2] Edge cases",
+      "role": 6,
+      "claim": "That component or Hook is not optimized; the compiler continues optimizing other parts of the codebase ✅[^D2-compiler-install]",
+      "source": "[^D2-compiler-install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the compiler will skip optimizing that specific component or hook. This is safe: the compiler will continue optimizing other parts of your codebase.",
+      "note": "Direct match to cache/f88049ce4071.txt line 365 under ESLint Integration (\"When the ESLint rule reports an error, it means ...\"). No conflicting caveat elsewhere on the page."
+    },
+    {
+      "id": "D2-P2",
+      "section": "## [D2] Trade-offs",
+      "role": 6,
+      "claim": "Addressing Rules of React violations the compiler might find across the entire codebase at once, rather than systematically as coverage expands ✅[^D2-compiler-incr]",
+      "source": "[^D2-compiler-incr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Rules of React violations the compiler might find. Instead of fixing violations across your entire codebase at once, you can tackle them systematically as you expand compiler coverage.",
+      "note": "Direct paraphrase of cache/339ec64f5675.txt line 157 under Why Incremental Adoption? Preserves \"might find\" and the contrast with tackling violations systematically. Note that [^D2-compiler-install] line 365 separately clarifies you do not need to fix all violations immediately because skipping is safe; that does not contradict this trade-off framing."
+    },
+    {
+      "id": "D2-P3",
+      "section": "## [D2] Trade-offs",
+      "role": 6,
+      "claim": "A directive in every component you want optimized and every custom Hook; remember to add it to new components ✅[^D2-compiler-incr]",
+      "source": "[^D2-compiler-incr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Add \"use memo\" to every component you want optimized\n\nAdd \"use memo\" to every custom hook\n\nRemember to add it to new components",
+      "note": "Matches cache/339ec64f5675.txt lines 361-367 verbatim under Opt-in Mode with \"use memo\" (prefaced by \"With compilationMode: 'annotation', you must:\"). Line 303 notes annotation mode only compiles components and hooks that explicitly opt in with the \"use memo\" directive."
+    },
+    {
+      "id": "D2-P4",
+      "section": "## [D2] Trade-offs",
+      "role": 6,
+      "claim": "Controls compilation with feature flags so you can run A/B tests to measure real-world impact ✅[^D2-compiler-incr]",
+      "source": "[^D2-compiler-incr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The gating option enables you to control compilation at runtime using feature flags. This is useful for running A/B tests",
+      "note": "Matches cache/339ec64f5675.txt line 169 (\"Runtime gating - Control compilation with feature flags\"), line 373 (quoted above), and line 159 (\"run A/B tests to measure the real-world impact of the compiler's optimizations\"). The table row header supplies \"Runtime gating\" and the Costs cell notes the runtime check."
+    },
+    {
+      "id": "D3-P1",
+      "section": "## [D3] Edge cases",
+      "role": 6,
+      "claim": "The previous content stays visible while the next loads, unless a different `key` on the boundary or a component above it resets the boundary ✅[^D3-suspense]",
+      "source": "[^D3-suspense]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The key can go on the boundary itself or on a component above it.",
+      "note": "Supported by cache/f8f3016ad77e.txt lines 1006-1012 under Resetting Suspense boundaries on navigation: during a Transition React avoids hiding already revealed content (line 1006), a different key resets the boundary and can go on the boundary itself or on a component above it (line 1010), and removing the key leaves the previous bio visible while the next one loads (line 1012)."
+    },
+    {
+      "id": "D3-P2",
+      "section": "## [D3] Edge cases",
+      "role": 6,
+      "claim": "Pass a Promise from a Suspense-powered library or framework that supports caching Promises ✅[^D3-blog-19]",
+      "source": "[^D3-blog-19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To fix, you need to pass a promise from a Suspense powered library or framework that supports caching for promises.",
+      "note": "Matches cache/97bbfe53cc07.txt line 395 under New API: use (only minor hyphenation/capitalization differences). Row context in column 2 also matches lines 389 and 393 (\"A component was suspended by an uncached promise.\")."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## [D1] Lookup notes",
+      "rule": "grounding",
+      "evidence": "Claim D1-P1 writes \"`use` is the exception to \\\"never in a condition\\\". It may be called conditionally\", implying `use` is the sole exception and dropping the \"can only be called in render\" qualifier. Cited [^D1-blog-19] (line 429) says: \"The use API can only be called in render, similar to hooks. Unlike hooks, use can be called conditionally.\""
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Lookup notes",
+      "action": "Rewrite the lead-in and claim for D1-P1 so it does not assert `use` is the sole exception to \"never in a condition\" and retains the render-only qualifier supported by [^D1-blog-19] (https://react.dev/blog/2024/12/05/react-19): e.g., \"**`use` can be called conditionally in render, unlike Hooks.** It can only be called in render, similar to Hooks, and unlike Hooks it may be called conditionally ✅[^D1-blog-19], and it is listed under APIs, not Hooks ✅[^D1-ref-index].\""
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 8,
+    "claims": 8,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

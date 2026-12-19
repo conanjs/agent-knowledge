@@ -1,0 +1,156 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] How it works",
+      "role": 3
+    },
+    {
+      "heading": "## [D1] Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## [D2] Lookup notes",
+      "role": 5
+    },
+    {
+      "heading": "## [D3] Troubleshooting",
+      "role": 6
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-tq-defaults]",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults",
+      "cache": "cache/e0ee51f6ec83.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: tanstack.com/query/"
+    },
+    {
+      "ref": "[^D2-rtk-refetching]",
+      "url": "https://redux-toolkit.js.org/rtk-query/usage/automated-refetching",
+      "cache": "cache/2e52b3c140eb.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux-toolkit.js.org/"
+    },
+    {
+      "ref": "[^D3-tq-ssr]",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr",
+      "cache": "cache/e595a17845dd.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: tanstack.com/query/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 2,
+    "checked_roles_1_5": 2,
+    "claims_role_6": 3,
+    "checked_role_6": 3,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-P1",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "5. **Stopping staleness-based refetches.** `staleTime: Infinity` prevents staleness-based refetches until manual invalidation; `staleTime: 'static'` also makes `queryClient.invalidateQueries()` ineffective and blocks `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` set to `\"always\"`. Periodic `refetchInterval` is independent of `staleTime` ✅[^D1-tq-defaults]",
+      "source": "[^D1-tq-defaults]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "has no effect on staleTime: 'static'. refetchOnMount, refetchOnWindowFocus, and refetchOnReconnect set to \"always\" are also blocked by 'static'.",
+      "note": "Lines 339 and 343 of cache/e0ee51f6ec83.txt state both 'static' and Infinity prevent staleness-based refetches, queryClient.invalidateQueries() works on Infinity but has no effect on 'static', and the three \"always\" options are also blocked by 'static'. Line 355 states refetchInterval triggers periodic refetches independent of staleTime."
+    },
+    {
+      "id": "D1-P2",
+      "section": "## [D1] Trade-offs",
+      "role": 6,
+      "claim": "No staleness-based refetch until manual invalidation; `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` set to `\"always\"`, and `refetchInterval`, can still trigger refetches ✅[^D1-tq-defaults]",
+      "source": "[^D1-tq-defaults]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "'static' and Infinity both prevent staleness-based refetches, but 'static' is stricter:",
+      "note": "For row `staleTime: Infinity`, lines 339 and 343 state Infinity prevents staleness-based refetches until manual invalidation, and contrast 'static' as stricter by noting queryClient.invalidateQueries() works on Infinity and refetchOnMount, refetchOnWindowFocus, and refetchOnReconnect set to \"always\" are also blocked by 'static'. Line 355 states refetchInterval triggers refetches periodically independent of staleTime."
+    },
+    {
+      "id": "D2-P1",
+      "section": "## [D2] Lookup notes",
+      "role": 5,
+      "claim": "- **RTK Query: a list and its items.** A mutation that invalidates `{ type: 'Post', id: 1 }` does not invalidate a query that provides only `'Post'`; a mutation invalidating `'Post'` without an ID still refetches that query. If mutations invalidate single items by ID, a list query that should refetch when any item changes has to provide a tag for each item, or a tag with an ID such as `'LIST'` that mutations also invalidate ✅[^D2-rtk-refetching]",
+      "source": "[^D2-rtk-refetching]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "If cache data is being invalidated, it will either refetch the providing query (if components are still using that data) or remove the data from the cache.",
+      "note": "Line 955 of cache/2e52b3c140eb.txt matches all three clauses closely, including the shorthand \"A mutation that invalidates 'Post' without an ID still refetches it.\" However, lines 95, 97, 125, 133, 262, 727, and 751 on the same page qualify that invalidation refetches only when there is an active subscription (otherwise removing cached data), and line 957 refers details of what happens to invalidated entries to Request Behavior. Stating \"still refetches that query\" unqualified in a Role 5 lookup note drops that active-subscription condition."
+    },
+    {
+      "id": "D3-P1",
+      "section": "## [D3] Troubleshooting",
+      "role": 6,
+      "claim": "In `PersistQueryClientProvider`, set `persistOptions={{ persister, dehydrateOptions: { shouldDehydrateQuery: defaultShouldDehydrateQuery } }}` so only successful queries persist ✅[^D3-tq-ssr]",
+      "source": "[^D3-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This ensures that only successfully resolved queries are persisted to storage, preventing serialization issues with pending promises.",
+      "note": "Lines 876-891 of cache/e595a17845dd.txt show `<PersistQueryClientProvider>` configured with `persistOptions={{ persister, dehydrateOptions: { shouldDehydrateQuery: defaultShouldDehydrateQuery } }}` to persist only successfully resolved queries."
+    },
+    {
+      "id": "D3-P2",
+      "section": "## [D3] Troubleshooting",
+      "role": 6,
+      "claim": "If you serialize non-JSON query results on the server, set `dehydrate.serializeData` and `hydrate.deserializeData` under `defaultOptions` in `makeQueryClient()`, using a transformer that supports those types. For streaming, also serialize the server `queryFn` result, as in `getPosts().then(serialize)` ✅[^D3-tq-ssr]",
+      "source": "[^D3-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can specify the dehydrate.serializeData and hydrate.deserializeData options to serialize and deserialize the data on each side of the boundary",
+      "note": "Lines 805-825 of cache/e595a17845dd.txt show `hydrate: { deserializeData: deserialize }` and `dehydrate: { serializeData: serialize }` under `defaultOptions` in `makeQueryClient()`. Inside the Streaming with Server Components section, line 848 uses `queryFn: () => getPosts().then(serialize)`, and line 870 notes the transformer must support serializing and deserializing those data types (e.g., Temporal datetime objects)."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## [D2] Lookup notes",
+      "rule": "grounding",
+      "evidence": "D2-P1 states \"a mutation invalidating 'Post' without an ID still refetches that query\" without the active-subscription condition. While cache/2e52b3c140eb.txt line 955 uses that shorthand, lines 95, 97, 125, 133, 262, 727, and 751 narrow refetching to queries with active subscriptions (otherwise removing cached data), and line 957 defers details to Request Behavior."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D2] Lookup notes",
+      "action": "Qualify the second clause of the RTK Query bullet to state that a mutation invalidating `'Post'` without an ID still invalidates that query, refetching it if there is an active subscription (or removing it from the cache otherwise), citing [^D2-rtk-refetching] (lines 133 and 955)."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 5,
+    "claims": 5,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}
