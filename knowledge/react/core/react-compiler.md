@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: concept
 topic: react/core
 status: verified
-applies-to: ["react 19.0 to 19.3 (the compiler also supports React 17 and 18)", "babel-plugin-react-compiler (react.dev installation page, read 2026-12-16)", "eslint-plugin-react-hooks, preset recommended-latest", "@vitejs/plugin-react 6.0.0 or later for the Vite preset"]
+applies-to: ["react 19.0 to 19.3 (the compiler also supports React 17 and 18)", "babel-plugin-react-compiler (react.dev installation page, read 2026-12-16)", "eslint-plugin-react-hooks, preset recommended-latest", "@vitejs/plugin-react 6.0.0 or later for the Vite preset", "harness probe 2026-12-19: babel-plugin-react-compiler 1.0.0 with @babel/core 8.1.8, eslint-plugin-react-hooks 7.1.1 with eslint 10.17.0, react 19.3.1 (image kb-probe-reactlibs1:1.0.0)"]
 last-verified: 2026-12-16
 last-updated: 2026-12-19
 tags: [react, react-compiler, memoization, useMemo, useCallback, memo, babel, eslint-plugin-react-hooks, use-memo, use-no-memo]
@@ -48,30 +48,74 @@ Four actors take part:
 - **React at run time** — its job: provide the cache each compiled component uses, via `react/compiler-runtime`.
 
 1. **What it is.** The React Compiler is a build-time optimization tool that automatically memoizes React components and values ✅[^ref-index].
-2. **Where it runs.** It includes a Babel plugin that integrates with the build pipeline, and it must run first in the Babel plugin pipeline, because it needs the original source information and has to process the code before other transformations ✅[^compiler-install].
+2. **Where it runs.** It includes a Babel plugin that integrates with the build pipeline, and it must run first in the Babel plugin pipeline, because it needs the original source information and has to process the code before other transformations ✅[^compiler-install]. With Vite and version 6.0.0 or later of `@vitejs/plugin-react`, you can use its `reactCompilerPreset`, passed as a Babel preset through `@rolldown/plugin-babel`; `@vitejs/plugin-react` 6.0.0 removed the inline Babel option, which older versions can still use. For Next.js, the installation page refers to the Next.js docs ✅[^compiler-install].
 3. **What it requires.** The compiler is designed to work best with React 19 and also supports React 17 and 18; it is designed to work by default without any configuration, and options are for special circumstances such as targeting React versions below 19 ✅[^compiler-install]. The rules page ties automatic optimization to the Rules of React: in its words, purity in components and Hooks is what allows React to automatically optimize your code ✅[^rules].
 4. **What happens to code that breaks the rules.** The compiler includes an ESLint rule that helps identify code that cannot be optimized. When the rule reports an error, the compiler skips optimizing that specific component or Hook; this is safe, and the compiler continues optimizing other parts of the codebase, so violations do not all have to be fixed immediately ✅[^compiler-install]. The compiler rules are available in the `recommended-latest` preset of `eslint-plugin-react-hooks` ✅[^compiler-install].
 5. **What it emits.** The compiled code includes memoization logic that the compiler adds, as in the Artifact above, and components optimized by the compiler show a "Memo ✨" badge in React DevTools ✅[^compiler-install].
 6. **How to hold it back.** A component that causes issues after compilation can be opted out temporarily with the `"use no memo"` directive, which tells the compiler to skip that component; the underlying issue should be fixed and the directive removed ✅[^compiler-install]. For a gradual rollout there are three main approaches: Babel overrides (apply the compiler to specific directories), opt-in with `"use memo"` (only compile components that explicitly opt in), and runtime gating (control compilation with feature flags) ✅[^compiler-incr].
 
 ## Worked example
-Adding the compiler to a Babel-based build, with the values the installation page gives ✅[^compiler-install]:
+One recorded run of the installation page's Babel setup, in the harness probe `probe-01` on 2026-12-19: babel-plugin-react-compiler 1.0.0 run by @babel/core 8.1.8, eslint 10.17.0 with eslint-plugin-react-hooks 7.1.1, react 19.3.1, Node.js 24.22.1 on Linux, no network ✅[^probe-01]. The page installs both plugins with `npm install -D babel-plugin-react-compiler@latest` and `npm install -D eslint-plugin-react-hooks@latest` ✅[^compiler-install]; the probe's image has the pinned versions above installed at image build time, because probes run without network.
 
-1. Install the plugin: `npm install -D babel-plugin-react-compiler@latest`.
-2. Put it first in `babel.config.js`:
-   ```js
-   module.exports = {
-     plugins: [
-       'babel-plugin-react-compiler', // must run first!
-       // ... other plugins
-     ],
-   };
-   ```
-3. Install the lint plugin: `npm install -D eslint-plugin-react-hooks@latest`, and enable its `recommended-latest` preset.
-4. Run the app and open React DevTools: an optimized component has the "Memo ✨" badge next to its name.
-5. Open the build output of one component: it starts with `import { c as _c } from "react/compiler-runtime";`.
+Input, three files in one project:
+- `babel.config.js`, as the page writes it, with one other plugin after the compiler:
+  ```js
+  module.exports = {
+    plugins: [
+      'babel-plugin-react-compiler', // must run first!
+      '@babel/plugin-syntax-jsx', // another plugin: lets Babel parse JSX
+    ],
+  };
+  ```
+- `eslint.config.mjs`: the plugin README's flat-config form of the `recommended-latest` preset, `reactHooks.configs.flat['recommended-latest']`, plus JSX parsing for `src/**/*.jsx`.
+- `src/App.jsx`: a `MyApp` that returns `<div>Hello World</div>`, the component of the page's build-output example, and a `Counter` that writes `renders.current = renders.current + 1` during render, as the rule-breaking parents of the lab run in Edge cases do.
 
-With Vite and version 6.0.0 or later of `@vitejs/plugin-react`, step 2 uses `reactCompilerPreset` instead; `@vitejs/plugin-react` 6.0.0 removed the inline Babel option, which older versions can still use. For Next.js, the installation page refers to the Next.js docs ✅[^compiler-install].
+Commands, run by the probe: `transformFileAsync('src/App.jsx')` from @babel/core, which loads `babel.config.js` from the project root, then `node node_modules/eslint/bin/eslint.js src/App.jsx`. Output, trimmed:
+```text
+--- babel output of src/App.jsx
+import { c as _c } from "react/compiler-runtime";
+import { useRef, useState } from 'react';
+export default function MyApp() {
+  const $ = _c(1);
+  let t0;
+  if ($[0] === Symbol.for("react.memo_cache_sentinel")) {
+    t0 = <div>Hello World</div>;
+    $[0] = t0;
+  } else {
+    t0 = $[0];
+  }
+  return t0;
+}
+export function Counter() {
+  const [n, setN] = useState(0);
+  const renders = useRef(0);
+  renders.current = renders.current + 1;
+  return <button onClick={() => setN(n + 1)}>{n}</button>;
+}
+--- eslint src/App.jsx: exit 1
+/tmp/proj/src/App.jsx
+  10:3   error  Error: Cannot access refs during render
+…
+> 10 |   renders.current = renders.current + 1;
+     |   ^^^^^^^^^^^^^^^ Cannot update ref during render
+…
+  13 |                          react-hooks/refs
+  10:21  error  Error: Cannot access refs during render
+…
+     |                     ^^^^^^^^^^^^^^^ Cannot access ref value during render
+…
+  13 |  react-hooks/refs
+
+✖ 2 problems (2 errors, 0 warnings)
+```
+(`…` marks lines cut: ESLint's explanation paragraph and the rest of each code frame.)
+
+What the run shows, on these versions:
+- The compiled file started with `import { c as _c } from "react/compiler-runtime";`, and `MyApp` came out line for line as the page's "Check Build Output" example ✅[^compiler-install][^probe-01].
+- `Counter` was left as written, with no `_c` cache, and the transform did not fail ✅[^probe-01].
+- The `recommended-latest` preset reported that same component: ESLint exited with code 1 and two `react-hooks/refs` errors, "Cannot access refs during render", both on line 10 ✅[^probe-01].
+
+Not run: the page's other check, the "Memo ✨" badge that optimized components show in React DevTools ✅[^compiler-install], which needs a browser with the extension.
 
 ## Edge cases
 | Case | What happens | Why |
@@ -100,17 +144,18 @@ With Vite and version 6.0.0 or later of `@vitejs/plugin-react`, step 2 uses `rea
 - Do not treat "the compiler is on" as proof that manual memoization is never needed: the official pages differ, one field test found components the compiler skipped, and in a lab run a hand-written `memo` was what kept a child of a skipped component from re-rendering.
 
 ## Verification status
-- Verified: 36 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 41 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `react/core/react-core-deep-dive.md` — the deep dive this doc was distilled from (§2, §3.9, §5.5, §6.1, §6.4, §6.5).
 - `research/nextjs/lab-conflicts-2026-12-16/` — lab run on 2026-12-16 (commands and results in its `README.md`, run 2; raw output, with the compiler's logger events and the compiled code, in `out/2-compiler.txt`): babel-plugin-react-compiler 1.0.0 (the `latest` tag on npm that day) run by @babel/core 8.1.8 with default options plus a `logger`, react and react-dom 19.3.1 development build bundled with esbuild 0.28.2, headless Microsoft Edge 159 (Chromium 159) driven by playwright-core 1.66.0, Node.js 24.22.1 on Windows 11, no StrictMode. It counted a child's renders under a compiled parent, a skipped parent, and a skipped parent with `memo` written by hand. `panicThreshold`, the lint rule, React DevTools and a production build were not run. Backs: Edge cases (manual memoization). [^lab]
+- [`research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-01.js`](../../../research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-01.js) — the `probe-01` block of `research/judge-leftovers-2026-12-19/worked-react-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-reactlibs1:1.0.0` (babel-plugin-react-compiler 1.0.0, @babel/core 8.1.8, @babel/plugin-syntax-jsx 8.1.5, eslint 10.17.0, eslint-plugin-react-hooks 7.1.1, react 19.3.1, Node.js 24.22.1, no network). It writes `babel.config.js`, `eslint.config.mjs` and `src/App.jsx`, prints the Babel output and the ESLint report, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/worked-react-claude/verdicts/round-1.harness.json`. Backs: Worked example. [^probe-01]
 - [React Reference Overview](https://react.dev/reference/react) — React team (react.dev), react@19.3, living. Rank 1. Backs: How it works 1. [^ref-index]
 - [Render and Commit](https://react.dev/learn/render-and-commit) — React team (react.dev), living. Rank 1. Backs: Problem (nested components render by default). [^render-commit]
 - [Rules of React](https://react.dev/reference/rules) — React team (react.dev), living. Rank 1. Backs: How it works 3 (purity allows automatic optimization). [^rules]
 - [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect) — React team (react.dev), living. Rank 1. Backs: Problem (the 1 ms guidance), Edge cases (one side of the open conflict). [^no-effect]
 - [React Compiler](https://react.dev/learn/react-compiler) — React team (react.dev), living. Rank 1. Backs: Edge cases (one side of the open conflict). [^compiler]
-- [Installation](https://react.dev/learn/react-compiler/installation) — React team (react.dev, React Compiler section), living. Rank 1. Backs: Mental model artifact, How it works 2 to 6, Worked example, Edge cases. [^compiler-install]
+- [Installation](https://react.dev/learn/react-compiler/installation) — React team (react.dev, React Compiler section), living. Rank 1. Backs: Mental model artifact, How it works 2 to 6, Worked example (install commands, the build-output example, the DevTools badge), Edge cases. [^compiler-install]
 - [Incremental Adoption](https://react.dev/learn/react-compiler/incremental-adoption) — React team (react.dev, React Compiler section), living. Rank 1. Backs: How it works 6, Edge cases, Trade-offs. [^compiler-incr]
 - [How React Compiler Performs on Real Code](https://dev.to/adevnadia/how-react-compiler-performs-on-real-code-5gkf) — Nadia Makarevich (DEV Community), 2024. Rank 6. Backs: Edge cases (one field test). [^devto-compiler]
 
