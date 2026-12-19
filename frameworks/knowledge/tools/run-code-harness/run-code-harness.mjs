@@ -15,8 +15,9 @@
 // stdout:<text> (the output contains the text, whatever the exit code; verify only), uses=<lib id>[,<lib id>], repeat=<n> (a timing-dependent probe: passes when every run
 // passes, fails when every run fails, "mixed" otherwise).
 // Each run gets the sandbox's limits (10 s, 1 CPU, 512 MB, 128 processes, 64 MB /tmp), or those its runtime raises: an
-// app runtime (next16, typeorm1, pnpm12, nestauth1, reactlibs1, browser1) has its packages built into its image, and a build needs
-// more. browser1 adds Playwright's headless Chromium, in the same sandbox as every other runtime.
+// app runtime (next16, typeorm1, pnpm12, nestauth1, reactlibs1, browser1, reactbrowser1) has its packages built into its image,
+// and a build needs more. browser1 adds Playwright's headless Chromium, in the same sandbox as every other runtime;
+// reactbrowser1 is browser1 with React libraries added.
 // harness.json records each runtime's image, image id, limits and sandbox flags.
 // Exit codes: 0 every probe passed, 1 a probe failed or was mixed, 2 usage error or a bad tag, 3 Docker is not available
 // (every probe is not_run: the claims they back stay unverified).
@@ -45,6 +46,9 @@ export const RUNTIMES = {
   reactlibs1: { image: 'kb-probe-reactlibs1:1.0.0', ext: 'js', verify: (f) => `node ${f}`, syntax: (f) => `node --check ${f}`, limits: { timeout: 180, memory: '2g', pids: 1024, tmpfs: '1g' } },
   // A probe that drives a page with Playwright 1.66.1's headless Chromium, with the next16 and nestauth1 packages beside it.
   browser1: { image: 'kb-probe-browser1:1.66.1', ext: 'js', verify: (f) => `node ${f}`, syntax: (f) => `node --check ${f}`, limits: { timeout: 180, memory: '2g', pids: 1024, tmpfs: '1g' } },
+  // browser1 plus the React libraries of the knowledge/react/ worked examples that need a browser (TanStack Query, RTK Query
+  // with react-redux, Material UI, Mantine), at reactlibs1's versions.
+  reactbrowser1: { image: 'kb-probe-reactbrowser1:1.0.0', ext: 'js', verify: (f) => `node ${f}`, syntax: (f) => `node --check ${f}`, limits: { timeout: 180, memory: '2g', pids: 1024, tmpfs: '1g' } },
 };
 const MODES = ['verify', 'syntax-only', 'lib'];
 // The sandbox's limits for one probe run (timeout in seconds); a runtime's `limits` overrides some of them.
