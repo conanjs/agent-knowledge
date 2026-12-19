@@ -1,0 +1,1103 @@
+{
+  "profile": "practitioner",
+  "question": "Worked, official end-to-end examples for TensorFlow 2.22 / Keras 3.16 with real inputs and outputs: listing devices and logging placement (tf.debugging.set_log_device_placement), limiting memory on one GPU, a mixed_float16 Keras model with a float32 output layer, a custom loop with LossScaleOptimizer, a jit_compile=True function or model and the speed or recompilation it shows, MirroredStrategy with fit and with a custom loop (global batch = per-replica batch x replicas, loss averaged over the global batch), and how practitioners scale batch size and learning rate with the number of replicas (with the page that says so).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.tensorflow.org/tutorials/distribute/custom_training?hl=en",
+      "cache": "cache/d28b5ed5ae9b.txt",
+      "fetched": "2026-12-16T08:33:04Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official tutorial on tensorflow.org, facts about TensorFlow)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://keras.io/guides/distributed_training_with_tensorflow/",
+      "cache": "cache/a782f0505586.txt",
+      "fetched": "2026-12-16T08:33:05Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Keras official developer guide on keras.io, facts about Keras)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://openxla.org/xla/tf2xla/tutorials/jit_compile",
+      "cache": "cache/c18ae2d72454.txt",
+      "fetched": "2026-12-16T08:33:08Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (XLA project docs, the moved copy of the seed tensorflow.org/xla/tutorials/jit_compile)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://www.tensorflow.org/guide/gpu?hl=en",
+      "cache": "cache/2883c4c9c60b.txt",
+      "fetched": "2026-12-16T08:26:45Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official guide)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://www.tensorflow.org/guide/mixed_precision",
+      "cache": "cache/d349d4bae335.txt",
+      "fetched": "2026-12-16T08:26:05Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official guide)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://www.tensorflow.org/tutorials/distribute/keras?hl=en",
+      "cache": "cache/60bb36ad08d5.txt",
+      "fetched": "2026-12-16T08:34:44Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official tutorial)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://keras.io/examples/nlp/data_parallel_training_with_keras_hub/",
+      "cache": "cache/33e087b3ba04.txt",
+      "fetched": "2026-12-16T08:34:46Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (curated code example on keras.io written by a community author, not the Keras team; curated reference)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The custom-loop tutorial's notebook output prints TensorFlow version 2.21.0 (not 2.22).",
+      "quote": "print(tf.__version__) 2.21.0",
+      "loc": {
+        "heading": "Custom training with tf.distribute.Strategy",
+        "lines": [
+          460,
+          462
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "MirroredStrategy() with no device list auto-detects devices; the recorded run found 4 GPUs and printed num_replicas_in_sync = 4.",
+      "quote": "If the list of devices is not specified in `tf.distribute.MirroredStrategy` constructor, they will be auto-detected. strategy = tf.distribute.MirroredStrategy()",
+      "loc": {
+        "heading": "Create a strategy to distribute the variables and the graph",
+        "lines": [
+          497,
+          499
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Recorded output of the replica count in the custom-loop tutorial: 4 devices.",
+      "quote": "print('Number of devices: {}'.format(strategy.num_replicas_in_sync)) Number of devices&colon; 4",
+      "loc": {
+        "heading": "Create a strategy to distribute the variables and the graph",
+        "lines": [
+          503,
+          505
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The tutorial sets a per-replica batch of 64 and computes the global batch as per-replica batch times num_replicas_in_sync.",
+      "quote": "BATCH_SIZE_PER_REPLICA = 64 GLOBAL_BATCH_SIZE = BATCH_SIZE_PER_REPLICA * strategy.num_replicas_in_sync",
+      "loc": {
+        "heading": "Setup input pipeline",
+        "lines": [
+          511,
+          512
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The dataset is batched with GLOBAL_BATCH_SIZE and then passed to strategy.experimental_distribute_dataset.",
+      "quote": "train_dataset = tf.data.Dataset.from_tensor_slices((train_images, train_labels)).shuffle(BUFFER_SIZE).batch(GLOBAL_BATCH_SIZE)",
+      "loc": {
+        "heading": "Setup input pipeline",
+        "lines": [
+          518,
+          521
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Worked numbers: with 4 GPUs a global batch of 256 gives each replica 64 examples.",
+      "quote": "One batch of 256 input examples is distributed evenly across the 4 replicas, so each replica gets a batch of size 64: We have 256 = 4*64, or generally GLOBAL_BATCH_SIZE = num_replicas_in_sync * BATCH_SIZE_PER_REPLICA.",
+      "loc": {
+        "heading": "Define the loss function",
+        "lines": [
+          569,
+          569
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Each replica divides its summed prediction loss by GLOBAL_BATCH_SIZE, and divides regularization losses by num_replicas_in_sync.",
+      "quote": "Each replica computes the prediction loss for all examples distributed to it, sums up the results and divides them by num_replicas_in_sync * BATCH_SIZE_PER_REPLICA, or equivently, GLOBAL_BATCH_SIZE. Each replica compues the regularization loss(es) and divides them by num_replicas_in_sync.",
+      "loc": {
+        "heading": "Define the loss function",
+        "lines": [
+          575,
+          578
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Because gradients are summed across replicas, the optimizer sees the same gradients as a non-distributed run with GLOBAL_BATCH_SIZE; the page sends readers to the Keras tutorial for scaling the learning rate with a larger global batch.",
+      "quote": "In effect, the optimizer on each replica uses the same gradients as if a non-distributed computation with GLOBAL_BATCH_SIZE had happened. This is consistent with the distributed and undistributed behavior of Keras Model.fit. See the Distributed training with Keras tutorial on how a larger gloabl batch size enables to scale up the learning rate.",
+      "loc": {
+        "heading": "Define the loss function",
+        "lines": [
+          580,
+          580
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "In a custom loop the per-example losses should be summed and divided by the global batch size with tf.nn.compute_average_loss; Keras compile/fit does this automatically.",
+      "quote": "If you're writing a custom training loop, as in this tutorial, you should sum the per-example losses and divide the sum by the global batch size using tf.nn.compute_average_loss",
+      "loc": {
+        "heading": "How to do this in TensorFlow?",
+        "lines": [
+          584,
+          587
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "With tf.keras.losses classes in a custom loop the reduction must be NONE or SUM; AUTO and SUM_OVER_BATCH_SIZE are disallowed outside Model.fit.",
+      "quote": "If using tf.keras.losses classes (as in the example below), the loss reduction needs to be explicitly specified to be one of NONE or SUM. The default AUTO and SUM_OVER_BATCH_SIZE are disallowed outside Model.fit.",
+      "loc": {
+        "heading": "How to do this in TensorFlow?",
+        "lines": [
+          589,
+          589
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "Worked loss code: reduction NONE, then compute_average_loss, plus scale_regularization_loss over model.losses (tf.keras API).",
+      "quote": "reduction=tf.keras.losses.Reduction.NONE) def compute_loss(labels, predictions, model_losses): per_example_loss = loss_object(labels, predictions) loss = tf.nn.compute_average_loss(per_example_loss) if model_losses: loss += tf.nn.scale_regularization_loss(tf.add_n(model_losses))",
+      "loc": {
+        "heading": "How to do this in TensorFlow?",
+        "lines": [
+          603,
+          608
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "Batches shorter than GLOBAL_BATCH_SIZE cause corner cases; the page suggests Dataset.repeat().batch() with step-count epochs, or batch(drop_remainder=True).",
+      "quote": "Input batches shorter than GLOBAL_BATCH_SIZE create unpleasant corner cases in several places. In practice, it often works best to avoid them by allowing batches to span epoch boundaries using Dataset.repeat().batch() and defining approximate epochs by step counts, not dataset ends. Alternatively, Dataset.batch(drop_remainder=True) maintains the notion of epoch but drops the last few examples.",
+      "loc": {
+        "heading": "Special cases",
+        "lines": [
+          615,
+          615
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "By default the denominator is num_replicas_in_sync times the actual per-replica batch; many loops instead pass global_batch_size=GLOBAL_BATCH_SIZE, which before TF 2.13 was also needed to avoid NaNs on empty replica batches.",
+      "quote": "In practice, many custom training loops pass as a constant Python value into tf.nn.compute_average_loss(..., global_batch_size=GLOBAL_BATCH_SIZE) to use it as the denominator. This preserves the relative weighting of training examples between batches. Without it, the smaller denominator in short batches effectively upweights the examples in those. (Before TensorFlow 2.13, this was also needed to avoid NaNs in case some replica received an actual batch size of zero.)",
+      "loc": {
+        "heading": "Which denominator should be used by tf.nn.compute_average_loss()?",
+        "lines": [
+          621,
+          623
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "The model, the optimizer and the checkpoint must be created under strategy.scope().",
+      "quote": "# A model, an optimizer, and a checkpoint must be created under `strategy.scope`.",
+      "loc": {
+        "heading": "Training loop",
+        "lines": [
+          654,
+          654
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "The distributed step is a tf.function that calls strategy.run on the per-replica step and sums the per-replica losses with strategy.reduce(SUM).",
+      "quote": "def distributed_train_step(dataset_inputs): per_replica_losses = strategy.run(train_step, args=(dataset_inputs,)) return strategy.reduce(tf.distribute.ReduceOp.SUM, per_replica_losses, axis=None)",
+      "loc": {
+        "heading": "Training loop",
+        "lines": [
+          686,
+          690
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "The recorded run logs an NCCL all-reduce over 4 devices.",
+      "quote": "Collective all_reduce tensors&colon; 8 all_reduces, num_devices = 4, group_size = 4, implementation = CommunicationImplementation.NCCL, num_packs = 1",
+      "loc": {
+        "heading": "Training loop",
+        "lines": [
+          722,
+          722
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "Recorded output after 10 epochs on Fashion MNIST: train accuracy about 91.7%, test accuracy about 90.0%.",
+      "quote": "Epoch 10, Loss&colon; 0.2343423217535019, Accuracy&colon; 91.72166442871094, Test Loss&colon; 0.27237632870674133, Test Accuracy&colon; 90.02000427246094",
+      "loc": {
+        "heading": "Training loop",
+        "lines": [
+          751,
+          751
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "The Keras guide is Keras 3 code: it sets KERAS_BACKEND to tensorflow and imports the standalone keras package.",
+      "quote": "os.environ[\"KERAS_BACKEND\"] = \"tensorflow\" import tensorflow as tf import keras",
+      "loc": {
+        "heading": "Setup",
+        "lines": [
+          206,
+          209
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "The guide's page header gives its dates: created 2020/04/28, last modified 2023/06/29.",
+      "quote": "Date created: 2020/04/28 Last modified: 2023/06/29",
+      "loc": {
+        "heading": "Multi-GPU distributed training with TensorFlow",
+        "lines": [
+          169,
+          171
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "Worked numbers: a global batch of 512 on 8 replicas is split into 8 local batches of 64.",
+      "quote": "The current batch of data (called global batch) is split into 8 different sub-batches (called local batches). For instance, if the global batch has 512 samples, each of the 8 local batches will have 64 samples.",
+      "loc": {
+        "heading": "How it works",
+        "lines": [
+          221,
+          223
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "Create and compile the model inside strategy.scope(); since the first fit() call may also create variables, the guide says putting fit() in the scope is a good idea.",
+      "quote": "Typically, that means creating & compiling the model inside the distribution scope. In some cases, the first call to fit() may also create variables, so it's a good idea to put your fit() call in the scope as well.",
+      "loc": {
+        "heading": "How to use it",
+        "lines": [
+          246,
+          249
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "The guide recommends tf.data.Dataset objects for loading data in multi-device or distributed workflows.",
+      "quote": "Importantly, we recommend that you use tf.data.Dataset objects to load data in a multi-device or distributed workflow.",
+      "loc": {
+        "heading": "How to use it",
+        "lines": [
+          253,
+          254
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "The end-to-end example's recorded output ran on a single CPU device (1 replica), so it does not show multi-GPU numbers.",
+      "quote": "INFO:tensorflow:Using MirroredStrategy with devices ('/job:localhost/replica:0/task:0/device:CPU:0',) Number of devices: 1",
+      "loc": {
+        "heading": "How to use it",
+        "lines": [
+          332,
+          333
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "Recorded fit/evaluate output of the MNIST example: 1563 steps per epoch, val accuracy 0.9724 after 2 epochs, test accuracy 0.9673.",
+      "quote": "1563/1563 ━━━━━━━━━━━━━━━━━━━━ 9s 3ms/step - loss: 0.1068 - sparse_categorical_accuracy: 0.9671 - val_loss: 0.0894 - val_sparse_categorical_accuracy: 0.9724 313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - loss: 0.0988 - sparse_categorical_accuracy: 0.9673",
+      "loc": {
+        "heading": "How to use it",
+        "lines": [
+          337,
+          338
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "The guide says to batch the dataset with the global batch size: 8 GPUs at 64 samples each means a global batch of 512.",
+      "quote": "When creating your dataset, make sure it is batched with the global batch size. For instance, if each of your 8 GPUs is capable of running a batch of 64 samples, you call use a global batch size of 512.",
+      "loc": {
+        "heading": "Note about dataset batching",
+        "lines": [
+          411,
+          413
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "For fault tolerance the guide passes a ModelCheckpoint callback to fit() and restores the latest .keras checkpoint on restart.",
+      "quote": "The simplest way to handle this is to pass ModelCheckpoint callback to fit(), to save your model at regular intervals (e.g. every 100 batches or every epoch). You can then restart training from your saved model.",
+      "loc": {
+        "heading": "Using callbacks to ensure fault tolerance",
+        "lines": [
+          343,
+          346
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "To compile a training step with XLA, the tutorial puts it inside tf.function with jit_compile=True (tf.keras layer and optimizer).",
+      "quote": "In order to compile the computation using XLA, place it inside tf.function with jit_compile=True. @tf.function(jit_compile=True) def train_mnist(images, labels):",
+      "loc": {
+        "heading": "Define the training function",
+        "lines": [
+          386,
+          389
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "The example's inputs: MNIST, batches of 100, 1000 training steps, a single Dense(10) layer with Adam.",
+      "quote": "TRAIN_BATCH_SIZE = 100 Number of training steps to run TRAIN_STEPS = 1000",
+      "loc": {
+        "heading": "Use XLA with tf.function",
+        "lines": [
+          356,
+          358
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "The recorded output of the training loop is a single log line confirming XLA compiled the cluster; it is logged at most once per process.",
+      "quote": "Compiled cluster using XLA! This line is logged at most once for the lifetime of the process.",
+      "loc": {
+        "heading": "Train and test the model",
+        "lines": [
+          410,
+          410
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "The recorded accuracy after training is 0.8789; the page reports no timing or speed-up figure.",
+      "quote": "Prediction accuracy after training&colon; tf.Tensor(0.8789, shape=(), dtype=float32)",
+      "loc": {
+        "heading": "Train and test the model",
+        "lines": [
+          420,
+          420
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "The compiled HLO can be inspected with experimental_get_compiler_ir; stage values named are hlo, optimized_hlo and optimized_hlo_dot.",
+      "quote": "Using the introspection facilities, we can see the HLO code (other interesting possible values for \"stage\" are optimized_hlo for HLO after optimizations and optimized_hlo_dot for a Graphviz graph): print(train_mnist.experimental_get_compiler_ir(images, labels)(stage='hlo'))",
+      "loc": {
+        "heading": "Train and test the model",
+        "lines": [
+          422,
+          424
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "Listing GPUs with tf.config.list_physical_devices('GPU'); the recorded run shows 4.",
+      "quote": "print(\"Num GPUs Available: \", len(tf.config.list_physical_devices('GPU'))) Num GPUs Available&colon; 4",
+      "loc": {
+        "heading": "Setup",
+        "lines": [
+          434,
+          436
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "set_log_device_placement(True) should be the first statement of the program; it prints every tensor allocation and op.",
+      "quote": "put tf.debugging.set_log_device_placement(True) as the first statement of your program. Enabling device placement logging causes any Tensor allocations or operations to be printed.",
+      "loc": {
+        "heading": "Logging device placement",
+        "lines": [
+          454,
+          456
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "Recorded placement log for a 2x3 by 3x2 matmul: MatMul runs on GPU:0 and the result is [[22, 28], [49, 64]].",
+      "quote": "Executing op MatMul in device /job&colon;localhost/replica&colon;0/task&colon;0/device&colon;GPU&colon;0 tf.Tensor( [[22. 28.] [49. 64.]], shape=(2, 2), dtype=float32)",
+      "loc": {
+        "heading": "Logging device placement",
+        "lines": [
+          469,
+          472
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "With a and b created under tf.device('/CPU:0') and matmul outside it, the log shows MatMul on GPU:0; the runtime copies tensors between devices as needed.",
+      "quote": "You will see that now a and b are assigned to CPU:0. Since a device was not explicitly specified for the MatMul operation, the TensorFlow runtime will choose one based on the operation and available devices (GPU:0 in this example) and automatically copy tensors between devices if required.",
+      "loc": {
+        "heading": "Manual device placement",
+        "lines": [
+          504,
+          507
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Restricting to the first GPU with set_visible_devices; in the recorded run GPUs were already initialized, so it printed the RuntimeError text.",
+      "quote": "tf.config.set_visible_devices(gpus[0], 'GPU') logical_gpus = tf.config.list_logical_devices('GPU') print(len(gpus), \"Physical GPUs,\", len(logical_gpus), \"Logical GPU\") except RuntimeError as e: Visible devices must be set before GPUs have been initialized print(e) Visible devices cannot be modified after being initialized",
+      "loc": {
+        "heading": "Limiting GPU memory growth",
+        "lines": [
+          518,
+          525
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "Memory growth is enabled per GPU in a loop over all GPUs; the recorded run printed the 'Physical devices cannot be modified' error because GPUs were initialized.",
+      "quote": "# Currently, memory growth needs to be the same across GPUs for gpu in gpus: tf.config.experimental.set_memory_growth(gpu, True)",
+      "loc": {
+        "heading": "Limiting GPU memory growth",
+        "lines": [
+          534,
+          536
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "Hard 1 GB limit on the first GPU via set_logical_device_configuration with LogicalDeviceConfiguration(memory_limit=1024); the recorded output is the 'Virtual devices cannot be modified' error.",
+      "quote": "# Restrict TensorFlow to only allocate 1GB of memory on the first GPU try: tf.config.set_logical_device_configuration( gpus[0], [tf.config.LogicalDeviceConfiguration(memory_limit=1024)])",
+      "loc": {
+        "heading": "Limiting GPU memory growth",
+        "lines": [
+          551,
+          555
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "The page says a hard memory limit is common for local development when the GPU is shared with other applications.",
+      "quote": "This is useful if you want to truly bound the amount of GPU memory available to the TensorFlow process. This is common practice for local development when the GPU is shared with other applications such as a workstation GUI.",
+      "loc": {
+        "heading": "Limiting GPU memory growth",
+        "lines": [
+          564,
+          564
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "Recorded output of the 'invalid GPU' example shows ops placed on GPU:2, because the docs machine had 4 GPUs; the text says a missing device raises RuntimeError 'unknown device'.",
+      "quote": "Executing op MatMul in device /job&colon;localhost/replica&colon;0/task&colon;0/device&colon;GPU&colon;2",
+      "loc": {
+        "heading": "Using a single GPU on a multi-GPU system",
+        "lines": [
+          585,
+          587
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "One physical GPU can be split into two 1 GB logical GPUs to test multi-GPU code on a single-GPU machine.",
+      "quote": "# Create 2 virtual GPUs with 1GB memory each try: tf.config.set_logical_device_configuration( gpus[0], [tf.config.LogicalDeviceConfiguration(memory_limit=1024), tf.config.LogicalDeviceConfiguration(memory_limit=1024)])",
+      "loc": {
+        "heading": "Using multiple GPUs",
+        "lines": [
+          614,
+          619
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "The multi-GPU example passes the logical GPU list to MirroredStrategy and builds a tf.keras model inside its scope.",
+      "quote": "gpus = tf.config.list_logical_devices('GPU') strategy = tf.distribute.MirroredStrategy(gpus) with strategy.scope():",
+      "loc": {
+        "heading": "With tf.distribute.Strategy",
+        "lines": [
+          636,
+          638
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "The TF mixed precision guide uses the tf.keras API (Keras 2 names), imported from tensorflow.keras.",
+      "quote": "from tensorflow import keras from tensorflow.keras import layers from tensorflow.keras import mixed_precision",
+      "loc": {
+        "heading": "Setup",
+        "lines": [
+          435,
+          437
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "Setting the global policy with mixed_precision.set_global_policy prints a compatibility check; on the docs machine it reports OK for compute capability 7.0+.",
+      "quote": "mixed_precision.set_global_policy(policy) INFO&colon;tensorflow&colon;Mixed precision compatibility check (mixed_float16)&colon; OK Your GPUs will likely run quickly with dtype policy mixed_float16 as they all have compute capability of at least 7.0",
+      "loc": {
+        "heading": "Setting the dtype policy",
+        "lines": [
+          468,
+          471
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "Recorded output of the policy's dtypes: compute float16, variable float32.",
+      "quote": "Compute dtype&colon; float16 Variable dtype&colon; float32",
+      "loc": {
+        "heading": "Setting the dtype policy",
+        "lines": [
+          483,
+          484
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "The example uses two Dense layers of 4096 units on GPU because very small toy models do not benefit from mixed precision.",
+      "quote": "Very small toy models typically do not benefit from mixed precision, because overhead from the TensorFlow runtime typically dominates the execution time, making any performance improvement on the GPU negligible.",
+      "loc": {
+        "heading": "Building the model",
+        "lines": [
+          490,
+          490
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "Recorded output: a Dense layer under mixed_float16 outputs float16 tensors while its kernel stays float32.",
+      "quote": "<Policy \"mixed_float16\"> x.dtype&colon; float16 dense1.kernel.dtype&colon; float32",
+      "loc": {
+        "heading": "Building the model",
+        "lines": [
+          514,
+          516
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "Incorrect version: Dense(10, activation='softmax') under mixed_float16 gives a float16 output.",
+      "quote": "# INCORRECT: softmax and model output will be float16, when it should be float32 outputs = layers.Dense(10, activation='softmax', name='predictions')(x) print('Outputs dtype: %s' % outputs.dtype.name) Outputs dtype&colon; float16",
+      "loc": {
+        "heading": "Building the model",
+        "lines": [
+          520,
+          524
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "Correct version: a Dense logits layer followed by Activation('softmax', dtype='float32') gives a float32 output.",
+      "quote": "# CORRECT: softmax and model output are float32 x = layers.Dense(10, name='dense_logits')(x) outputs = layers.Activation('softmax', dtype='float32', name='predictions')(x) print('Outputs dtype: %s' % outputs.dtype.name) Outputs dtype&colon; float32",
+      "loc": {
+        "heading": "Building the model",
+        "lines": [
+          530,
+          535
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "Even without a final softmax, outputs should be float32; a linear Activation with dtype='float32' casts them.",
+      "quote": "Even if the model does not end in a softmax, the outputs should still be float32. While unnecessary for this specific model, the model outputs can be cast to float32 with the following:",
+      "loc": {
+        "heading": "Building the model",
+        "lines": [
+          543,
+          543
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "Recorded Model.fit output with batch_size=8192: about 130ms/step in epoch 1, about 68ms/step after, test accuracy 0.914 after 5 epochs.",
+      "quote": "6/6 [==============================] - 0s 68ms/step - loss&colon; 0.3741 - accuracy&colon; 0.8816 - val_loss&colon; 0.2773 - val_accuracy&colon; 0.9162 313/313 - 1s - loss&colon; 0.2863 - accuracy&colon; 0.9140 - 730ms/epoch - 2ms/step",
+      "loc": {
+        "heading": "Training the model with Model.fit",
+        "lines": [
+          588,
+          589
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "To measure the gain, switch the policy to float32 and rerun: on compute capability 7.x GPUs the time per step should rise significantly.",
+      "quote": "On GPUs with compute capability 7.X, you should see the time per step significantly increase, indicating mixed precision sped up the model.",
+      "loc": {
+        "heading": "Training the model with Model.fit",
+        "lines": [
+          595,
+          595
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S5",
+      "summary": "On Ampere (compute capability 8.0+) GPUs the toy model likely shows no gain because float32 matmuls already use TensorFloat-32.",
+      "quote": "On GPUs with compute capability of at least 8.0 (Ampere GPUs and above), you likely will see no performance improvement in the toy model in this guide when using mixed precision compared to float32. This is due to the use of TensorFloat-32",
+      "loc": {
+        "heading": "Training the model with Model.fit",
+        "lines": [
+          597,
+          597
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S5",
+      "summary": "Custom loop setup in the tf.keras guide: wrap the optimizer with mixed_precision.LossScaleOptimizer, which picks the loss scale dynamically by default.",
+      "quote": "optimizer = keras.optimizers.RMSprop() optimizer = mixed_precision.LossScaleOptimizer(optimizer)",
+      "loc": {
+        "heading": "Training the model with a custom training loop",
+        "lines": [
+          656,
+          657
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S5",
+      "summary": "The tf.keras train step scales the loss with get_scaled_loss and unscales gradients with get_unscaled_gradients before apply_gradients.",
+      "quote": "scaled_loss = optimizer.get_scaled_loss(loss) scaled_gradients = tape.gradient(scaled_loss, model.trainable_variables) gradients = optimizer.get_unscaled_gradients(scaled_gradients) optimizer.apply_gradients(zip(gradients, model.trainable_variables))",
+      "loc": {
+        "heading": "Training the model with a custom training loop",
+        "lines": [
+          681,
+          684
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S5",
+      "summary": "apply_gradients skips a step whose gradients have Infs or NaNs and halves the loss scale; the first few steps are likely skipped while the scale settles.",
+      "quote": "LossScaleOptimizer.apply_gradients will then apply gradients if none of them have Infs or NaNs. It will also update the loss scale, halving it if the gradients had Infs or NaNs and potentially increasing it otherwise.",
+      "loc": {
+        "heading": "Training the model with a custom training loop",
+        "lines": [
+          674,
+          674
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S5",
+      "summary": "The LossScaleOptimizer will likely skip the first few training steps because the loss scale starts high.",
+      "quote": "The LossScaleOptimizer will likely skip the first few steps at the start of training. The loss scale starts out high so that the optimal loss scale can quickly be determined.",
+      "loc": {
+        "heading": "Training the model with a custom training loop",
+        "lines": [
+          687,
+          687
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S5",
+      "summary": "Recorded custom-loop output: loss 2.22 at epoch 0, falling to 0.335 with test accuracy about 0.915 at epoch 4.",
+      "quote": "Epoch 0&colon; loss=2.222599506378174, test accuracy=0.5842000246047974",
+      "loc": {
+        "heading": "Training the model with a custom training loop",
+        "lines": [
+          713,
+          717
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S5",
+      "summary": "Practice tip: with mixed precision, try doubling the batch size if model quality is not affected, since float16 tensors use half the memory.",
+      "quote": "If it doesn't affect model quality, try running with double the batch size when using mixed precision. As float16 tensors use half the memory, this often allows you to double your batch size without running out of memory.",
+      "loc": {
+        "heading": "Increasing your batch size",
+        "lines": [
+          725,
+          725
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S5",
+      "summary": "The summary claims mixed precision improves performance by up to 3x on TPUs, NVIDIA GPUs with compute capability 7.0+, or Intel CPUs with AMX.",
+      "quote": "You should use mixed precision if you use TPUs, NVIDIA GPUs with at least compute capability 7.0, or Intel CPUs with support for AMX instructions, as it will improve performance by up to 3x.",
+      "loc": {
+        "heading": "Summary",
+        "lines": [
+          757,
+          757
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S5",
+      "summary": "A custom loop with mixed_bfloat16 needs only the global policy, with no loss scaling wrapper.",
+      "quote": "If you use a custom training loop with mixed_bfloat16, setting the global_policy mentioned above is sufficient.",
+      "loc": {
+        "heading": "Summary",
+        "lines": [
+          768,
+          768
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S6",
+      "summary": "The Keras fit tutorial builds the model with the tf.keras APIs and trains it with Model.fit.",
+      "quote": "You will use the tf.keras APIs to build the model and Model.fit for training it.",
+      "loc": {
+        "heading": "Overview",
+        "lines": [
+          455,
+          455
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S6",
+      "summary": "The tutorial's printed TensorFlow version is 2.21.0.",
+      "quote": "print(tf.__version__) 2.21.0",
+      "loc": {
+        "heading": "Setup",
+        "lines": [
+          471,
+          473
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S6",
+      "summary": "With multiple GPUs the tutorial advises raising the batch size to the largest that fits GPU memory and tuning the learning rate accordingly (no formula given).",
+      "quote": "When training a model with multiple GPUs, you can use the extra computing power effectively by increasing the batch size. In general, use the largest batch size that fits the GPU memory and tune the learning rate accordingly.",
+      "loc": {
+        "heading": "Set up the input pipeline",
+        "lines": [
+          500,
+          500
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S6",
+      "summary": "The fit tutorial computes the batch as 64 per replica times num_replicas_in_sync (4 GPUs in the recorded run).",
+      "quote": "BATCH_SIZE_PER_REPLICA = 64 BATCH_SIZE = BATCH_SIZE_PER_REPLICA * strategy.num_replicas_in_sync",
+      "loc": {
+        "heading": "Set up the input pipeline",
+        "lines": [
+          510,
+          511
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S6",
+      "summary": "The toy example keeps Adam's default learning rate 0.001; for larger datasets the page says more data per step allows a larger learning rate, within the limits of the model and dataset.",
+      "quote": "For larger datasets, the key benefit of distributed training is to learn more in each training step, because each step processes more training data in parallel, which allows for a larger learning rate (within the limits of the model and dataset).",
+      "loc": {
+        "heading": "Create the model and instantiate the optimizer",
+        "lines": [
+          546,
+          548
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S6",
+      "summary": "The tutorial uses a step-decay schedule via LearningRateScheduler: 1e-3 for epochs below 3, 1e-4 up to 7, then 1e-5.",
+      "quote": "def decay(epoch): if epoch < 3: return 1e-3 elif epoch >= 3 and epoch < 7: return 1e-4 else: return 1e-5",
+      "loc": {
+        "heading": "Define the callbacks",
+        "lines": [
+          573,
+          579
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S6",
+      "summary": "Recorded fit output on 4 GPUs: 235 steps per epoch at about 10ms/step, epoch 1 accuracy 0.9065.",
+      "quote": "235/235 ━━━━━━━━━━━━━━━━━━━━ 9s 11ms/step - accuracy&colon; 0.9065 - loss&colon; 0.3391 - learning_rate&colon; 0.0010",
+      "loc": {
+        "heading": "Train and evaluate",
+        "lines": [
+          635,
+          635
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S6",
+      "summary": "The recorded warning paths are in the keras/src package, i.e. tf.keras resolves to Keras 3 in this run.",
+      "quote": "site-packages/keras/src/trainers/epoch_iterator.py&colon;74&colon; UserWarning&colon; `shuffle=True` was passed, but will be ignored since the data `x` was provided as a tf.data.Dataset.",
+      "loc": {
+        "heading": "Train and evaluate",
+        "lines": [
+          603,
+          603
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S6",
+      "summary": "The fit call is the same whether training is distributed or not.",
+      "quote": "This step is the same whether you are distributing the training or not.",
+      "loc": {
+        "heading": "Train and evaluate",
+        "lines": [
+          597,
+          597
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S7",
+      "summary": "The KerasHub example is marked as Keras 3, written by a community author, dated 2023/07/07.",
+      "quote": "Author: Anshuman Mishra Date created: 2023/07/07 Last modified: 2023/07/07 Description: Data Parallel training with KerasHub and tf.distribute. ⓘ This example uses Keras 3",
+      "loc": {
+        "heading": "Data Parallel Training with KerasHub and tf.distribute",
+        "lines": [
+          181,
+          189
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S7",
+      "summary": "On a one-GPU Colab it splits the GPU into two logical devices of 15360 // 2 MB each so MirroredStrategy sees 2 devices.",
+      "quote": "tf.config.set_logical_device_configuration( physical_devices[0], [ tf.config.LogicalDeviceConfiguration(memory_limit=15360 // 2), tf.config.LogicalDeviceConfiguration(memory_limit=15360 // 2), ], )",
+      "loc": {
+        "heading": "Imports",
+        "lines": [
+          244,
+          250
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S7",
+      "summary": "Recorded output: MirroredStrategy uses GPU:0 and GPU:1, 2 replicas.",
+      "quote": "INFO:tensorflow:Using MirroredStrategy with devices ('/job:localhost/replica:0/task:0/device:GPU:0', '/job:localhost/replica:0/task:0/device:GPU:1') Number of devices: 2",
+      "loc": {
+        "heading": "Imports",
+        "lines": [
+          274,
+          275
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S7",
+      "summary": "The example scales both batch size (base 32) and learning rate (base 1e-4) linearly by num_replicas_in_sync.",
+      "quote": "base_batch_size = 32 base_learning_rate = 1e-4 Calculate scaled batch size and learning rate scaled_batch_size = base_batch_size * strategy.num_replicas_in_sync scaled_learning_rate = base_learning_rate * strategy.num_replicas_in_sync",
+      "loc": {
+        "heading": "Base batch size and learning rate",
+        "lines": [
+          279,
+          285
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S7",
+      "summary": "The model is compiled inside strategy.scope() with AdamW at scaled_learning_rate and jit_compile=False; the PolynomialDecay schedule defined earlier is not the value passed to the optimizer.",
+      "quote": "optimizer=tf.keras.optimizers.AdamW(learning_rate=scaled_learning_rate), weighted_metrics=[keras.metrics.SparseCategoricalAccuracy()], jit_compile=False,",
+      "loc": {
+        "heading": "Calculate scaled batch size and learning rate",
+        "lines": [
+          372,
+          374
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S7",
+      "summary": "Recorded output: the learning rate printed each epoch is 0.0002 (1e-4 x 2 replicas), with about 133ms/step.",
+      "quote": "Learning rate for epoch 1 is 0.00019999999494757503 239/239 ━━━━━━━━━━━━━━━━━━━━ 43s 136ms/step",
+      "loc": {
+        "heading": "Calculate scaled batch size and learning rate",
+        "lines": [
+          382,
+          383
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "how to change the learning rate when the global batch grows with the number of replicas",
+      "facts": [
+        "F64",
+        "F66",
+        "F74",
+        "F8"
+      ],
+      "note": "The TF fit tutorial says tune the learning rate, with a larger rate allowed only within the model's and dataset's limits (no formula); the keras.io KerasHub example multiplies it linearly by num_replicas_in_sync."
+    },
+    {
+      "id": "X2",
+      "topic": "is the fit() call inside or outside strategy.scope()",
+      "facts": [
+        "F21",
+        "F70"
+      ],
+      "note": "The Keras guide says putting fit() in the scope is a good idea since the first fit() may create variables; the TF tutorial says fit is called the usual way, the same as without distribution."
+    }
+  ]
+}

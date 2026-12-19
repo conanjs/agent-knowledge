@@ -1,0 +1,1071 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "Summary (claims take the strictest role they summarize: roles 3/5, ranks 1-4)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture (2.1-2.4)",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works (3.1-3.5)",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples (4.1-4.7)",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants (5.1-5.4)",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions (6.1-6.11)",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^tf-gpu]",
+      "url": "https://www.tensorflow.org/guide/gpu?hl=en",
+      "cache": "cache/2883c4c9c60b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "tier B rule 2: TensorFlow's own documentation site, claims about TensorFlow"
+    },
+    {
+      "ref": "[^tf-memgrowth]",
+      "url": "https://www.tensorflow.org/api_docs/python/tf/config/experimental/set_memory_growth?hl=en",
+      "cache": "cache/f023905e3782.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "tier B rule 2: TensorFlow's own API reference (page marked v2.22.0)"
+    },
+    {
+      "ref": "[^tf-mp]",
+      "url": "https://www.tensorflow.org/guide/mixed_precision",
+      "cache": "cache/d349d4bae335.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow (incl. tf.keras)",
+      "rank_basis": "tier B rule 2: TensorFlow's own guide"
+    },
+    {
+      "ref": "[^tf-dist]",
+      "url": "https://www.tensorflow.org/guide/distributed_training",
+      "cache": "cache/e37f007a4866.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "tier B rule 2: TensorFlow's own guide"
+    },
+    {
+      "ref": "[^tf-mirrored]",
+      "url": "https://www.tensorflow.org/api_docs/python/tf/distribute/MirroredStrategy?hl=en",
+      "cache": "cache/1041e2385927.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "tier B rule 2: TensorFlow's own API reference"
+    },
+    {
+      "ref": "[^tf-ctl]",
+      "url": "https://www.tensorflow.org/tutorials/distribute/custom_training?hl=en",
+      "cache": "cache/d28b5ed5ae9b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "tier B rule 2: TensorFlow's own tutorial"
+    },
+    {
+      "ref": "[^tf-kfit]",
+      "url": "https://www.tensorflow.org/tutorials/distribute/keras?hl=en",
+      "cache": "cache/60bb36ad08d5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "tier B rule 2: TensorFlow's own tutorial"
+    },
+    {
+      "ref": "[^xla-tf2xla]",
+      "url": "https://openxla.org/xla/tf2xla",
+      "cache": "cache/6cc9fe3a8216.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "XLA (incl. its TensorFlow integration)",
+      "rank_basis": "tier B rule 2: the OpenXLA project's own docs"
+    },
+    {
+      "ref": "[^xla-jit]",
+      "url": "https://openxla.org/xla/tf2xla/tutorials/jit_compile",
+      "cache": "cache/c18ae2d72454.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "XLA (incl. its TensorFlow integration)",
+      "rank_basis": "tier B rule 2: the OpenXLA project's own tutorial"
+    },
+    {
+      "ref": "[^k-policy]",
+      "url": "https://keras.io/api/mixed_precision/policy/",
+      "cache": "cache/2e7d3a95cfbb.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Keras",
+      "rank_basis": "tier B rule 2: Keras's own API docs (source link at tag v3.16.0)"
+    },
+    {
+      "ref": "[^k-lso]",
+      "url": "https://keras.io/api/optimizers/loss_scale_optimizer/",
+      "cache": "cache/0bee0cecfa4b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Keras",
+      "rank_basis": "tier B rule 2: Keras's own API docs"
+    },
+    {
+      "ref": "[^k-lso-src]",
+      "url": "https://github.com/keras-team/keras/blob/v3.16.0/keras/src/optimizers/loss_scale_optimizer.py",
+      "cache": "cache/481e04fbdbd2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Keras",
+      "rank_basis": "tier B rule 2 (and class: source code at a tag): Keras repo at v3.16.0"
+    },
+    {
+      "ref": "[^k-trainer-src]",
+      "url": "https://github.com/keras-team/keras/blob/v3.16.0/keras/src/trainers/trainer.py",
+      "cache": "cache/c37d66535e74.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Keras",
+      "rank_basis": "tier B rule 2 (and class: source code at a tag): Keras repo at v3.16.0"
+    },
+    {
+      "ref": "[^k-migrate]",
+      "url": "https://keras.io/guides/migrating_to_keras_3/",
+      "cache": "cache/a781a4d71dd5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Keras (incl. Keras 3 packaging in TensorFlow)",
+      "rank_basis": "tier B rule 2: Keras's own guide; the TF 2.16 packaging claim it backs sits in role 1, where any rank 1-5 is allowed even outside scope"
+    },
+    {
+      "ref": "[^k-dist]",
+      "url": "https://keras.io/guides/distributed_training_with_tensorflow/",
+      "cache": "cache/a782f0505586.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Keras",
+      "rank_basis": "tier B rule 2: Keras's own guide (author line: fchollet)"
+    },
+    {
+      "ref": "[^k-hub]",
+      "url": "https://keras.io/examples/nlp/data_parallel_training_with_keras_hub/",
+      "cache": "cache/33e087b3ba04.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "tier B rule 4 class: curated keras.io example written by an outside author (page shows 'Author: Anshuman Mishra'); rule 2 could give 1, but when two ranks fit the higher number is taken. Cited only in role 6."
+    },
+    {
+      "ref": "[^hf-xla]",
+      "url": "https://huggingface.co/blog/tf-xla-generate",
+      "cache": "cache/9434f54286f1.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B rule 4 class: a company engineering blog (Hugging Face); not the XLA or TensorFlow project's own home"
+    },
+    {
+      "ref": "[^gh-37130]",
+      "url": "https://github.com/tensorflow/tensorflow/issues/37130",
+      "cache": "cache/b804a5772583.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^forum-lr]",
+      "url": "https://discuss.ai.google.dev/t/effective-learning-rate-when-using-tf-distribute-mirroredstrategy-one-host-multi-gpu/30686",
+      "cache": "cache/d3d499bc79fa.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B rule 4 class: community forum thread; the page does not show the answerer's role"
+    },
+    {
+      "ref": "[^forum-batch]",
+      "url": "https://discuss.ai.google.dev/t/effective-batch-size-using-tf-distribute-mirroredstrategy/31913",
+      "cache": "cache/affafde2354d.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B rule 4 class: community forum thread; the page does not show the answerer's role"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 52,
+    "checked_roles_1_5": 52,
+    "claims_role_6": 28,
+    "checked_role_6": 18,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "By default TensorFlow runs an op on the GPU when the op has a GPU kernel and maps nearly all memory of every visible GPU into the process; memory growth and memory limits change that only if they are set before the GPUs are initialized",
+      "source": "[^tf-gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the GPU device is prioritized when the operation is assigned ... By default, TensorFlow maps nearly all of the GPU memory of all GPUs ... # Memory growth must be set before GPUs have been initialized",
+      "note": ""
+    },
+    {
+      "id": "S2",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "Mixed precision speeds up only recent NVIDIA GPUs, Cloud TPUs and recent Intel CPUs",
+      "source": "[^tf-mp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "While mixed precision will run on most hardware, it will only speed up models on recent NVIDIA GPUs, Cloud TPUs and recent Intel CPUs.",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "XLA compiles a function again for each new input shape, dtype or non-tensor argument",
+      "source": "[^hf-xla]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you call the function with a different shape or type in an input tensor, or if you use a different non-tensor argument, then a new costly compilation step will take place.",
+      "note": "Rank 4 allowed: the claim summarizes role 3 (§3.4)."
+    },
+    {
+      "id": "S4",
+      "section": "## Summary",
+      "role": 2,
+      "claim": "synchronous tf.distribute strategies such as MirroredStrategy mirror the model's variables on every replica and split each batch across the replicas",
+      "source": "[^tf-dist]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "tf.distribute.experimental.CentralStorageStrategy does synchronous training as well. Variables are not mirrored, instead they are placed on the CPU and operations are replicated across all local GPUs.",
+      "note": "Wider scope. The cited guide says mirroring for MirroredStrategy, MultiWorkerMirroredStrategy (copies on each device) and TPUStrategy, but names a synchronous strategy, CentralStorageStrategy, whose variables are not mirrored. The doc's own §2.4 table says the same. The batch-split half is supported ('each batch of the given input is divided equally among the multiple replicas')."
+    },
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "an op with both CPU and GPU kernels runs on the GPU, an op with no GPU kernel falls back to the CPU, and TensorFlow maps nearly all GPU memory of all visible GPUs to reduce memory fragmentation",
+      "source": "[^tf-gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a TensorFlow operation has no corresponding GPU implementation, then the operation falls back to the CPU device. ... by reducing memory fragmentation.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "XLA is a compiler whose most important optimization is fusion: several ops become one GPU kernel that keeps intermediate values in registers instead of writing them to memory",
+      "source": "[^xla-tf2xla]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this fused operation does not write out the intermediate values ... entirely in GPU registers. Fusion is XLA's single most important optimization.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "tf.distribute.Strategy is the TensorFlow API that distributes training across several GPUs, several machines, or TPUs",
+      "source": "[^tf-dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "tf.distribute.Strategy is a TensorFlow API to distribute training across multiple GPUs, multiple machines, or TPUs.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "From TensorFlow 2.16, pip install tensorflow installs Keras 3, and tf.keras is Keras 3 by default",
+      "source": "[^k-migrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Starting with TensorFlow 2.16, doing pip install tensorflow will install Keras 3. When you have TensorFlow >= 2.16 and Keras 3, then by default from tensorflow import keras (tf.keras) will be Keras 3.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture / 2.1",
+      "role": 2,
+      "claim": "Device name strings; list_physical_devices, set_logical_device_configuration / list_logical_devices, set_visible_devices restrict GPUs, set_soft_device_placement(True) falls back to an existing supported device",
+      "source": "[^tf-gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"/job:localhost/replica:0/task:0/device:GPU:1\": Fully qualified name of the second GPU ... automatically choose an existing and supported device ... call tf.config.set_soft_device_placement(True).",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture / 2.1",
+      "role": 2,
+      "claim": "Three GPU memory modes: default (subject to CUDA_VISIBLE_DEVICES); memory growth via set_memory_growth or TF_FORCE_GPU_ALLOW_GROWTH=true (platform specific); a hard limit via a virtual GPU with memory_limit that truly bounds memory",
+      "source": "[^tf-gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "set the environmental variable TF_FORCE_GPU_ALLOW_GROWTH to true. This configuration is platform specific. ... useful if you want to truly bound the amount of GPU memory",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture / 2.2",
+      "role": 2,
+      "claim": "A dtype policy sets a layer's computation and variable dtype; every layer has one; dtype argument overrides; keras.config.set_dtype_policy sets the global one; mixed_float16/mixed_bfloat16 make compute float16/bfloat16 and keep variables float32",
+      "source": "[^k-policy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A dtype policy determines a layer's computation and variable dtypes. Each layer has a policy. ... which causes the compute dtype to be float16 or bfloat16 and the variable dtype to be float32.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture / 2.2",
+      "role": 2,
+      "claim": "LossScaleOptimizer wraps another optimizer and applies dynamic loss scaling: multiplies the loss by the loss scale so intermediate float16 gradients do not underflow, and divides the final gradients back",
+      "source": "[^k-lso]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "LossScaleOptimizer wraps another optimizer and applies dynamic loss scaling to it.",
+      "note": "Multiply/divide also in the same page's preceding paragraph."
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture / 2.3",
+      "role": 2,
+      "claim": "Explicit compilation with tf.function(jit_compile=True) gives fine-grained control (also compiled when a function in its call stack has jit_compile=True); Keras model.compile takes jit_compile=True; auto-clustering finds clusters with no code changes",
+      "source": "[^xla-tf2xla]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Explicit compilation API offers a fine-grained control for choosing which functions should be compiled. ... automatically finds clusters (connected subgraphs) within the TensorFlow functions",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture / 2.4",
+      "role": 2,
+      "claim": "Strategy table: MirroredStrategy, TPUStrategy, MultiWorkerMirroredStrategy, ParameterServerStrategy, CentralStorageStrategy, OneDeviceStrategy / Default Strategy, with training style and variable placement (All rows)",
+      "source": "[^tf-dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It creates one replica per GPU device. Each variable in the model is mirrored across all the replicas. ... Variables are not mirrored, instead they are placed on the CPU",
+      "note": "Each row checked: MWMS copies on each device; PS variables on parameter servers with ClusterCoordinator; CentralStorage single-GPU case; Default Strategy pass-through."
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture / 2.4",
+      "role": 2,
+      "claim": "Sync aggregates gradients each step (typically all-reduce), async updates independently (typically parameter servers); TF_CONFIG gives each worker the cluster; MirroredStrategy one replica per GPU; num_replicas_in_sync; global batch = per-replica batch x replicas",
+      "source": "[^tf-dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Typically sync training is supported via all-reduce and async through parameter server architecture. ... global_batch_size = (BATCH_SIZE_PER_REPLICA * mirrored_strategy.num_replicas_in_sync)",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 3. How it works / 3.1",
+      "role": 3,
+      "claim": "Runtime picks GPU for an op with a GPU kernel and CPU otherwise; tf.device context pins ops; runtime copies tensors if required; nonexistent device raises RuntimeError (.../device:GPU:2 unknown device)",
+      "source": "[^tf-gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "all the operations within that context will run on the same designated device. ... If the device you have specified does not exist, you will get a RuntimeError: .../device:GPU:2 unknown device.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works / 3.2",
+      "role": 3,
+      "claim": "No setting maps nearly all memory; memory growth starts with very little and extends, not released because releasing can fragment; logical device configuration gives a hard limit",
+      "source": "[^tf-gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it starts out allocating very little memory ... the GPU memory region is extended for the TensorFlow process. Memory is not released since it can lead to memory fragmentation.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works / 3.2",
+      "role": 3,
+      "claim": "If memory growth is enabled, runtime initialization does not allocate all memory; after initialization set_memory_growth raises RuntimeError ('Runtime is already initialized')",
+      "source": "[^tf-memgrowth]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If memory growth is enabled for a PhysicalDevice, the runtime initialization will not allocate all memory on the device. ... RuntimeError | Runtime is already initialized.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works / 3.3",
+      "role": 3,
+      "claim": "Each layer casts floating-point inputs to its compute dtype, mixed_float16 layer outputs float16, float32 variables cast to float16 when called; dtype='float32' layer computes in float32",
+      "source": "[^tf-mp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Their variables are float32 and will be cast to float16 when the layers are called ... as each layer casts floating-point inputs to its compute dtype.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works / 3.3",
+      "role": 3,
+      "claim": "In fit, if auto_scale_loss is True (default) and dtype policy is mixed_float16, Keras 3.16 wraps the optimizer in a LossScaleOptimizer unless it already is one",
+      "source": "[^k-trainer-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "auto_scale_loss and self.dtype_policy.name == \"mixed_float16\" and self.optimizer and not isinstance(self.optimizer, LossScaleOptimizer)",
+      "note": "Default auto_scale_loss=True in the compile signature at v3.16.0."
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works / 3.3",
+      "role": 3,
+      "claim": "the TensorFlow guide says bfloat16 needs no loss scaling",
+      "source": "[^tf-mp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note: When using mixed_bfloat16 policy, there is no need to do loss scaling.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works / 3.3",
+      "role": 3,
+      "claim": "On a nonfinite gradient the LossScaleOptimizer halves the scale and skips the step; after dynamic_growth_steps finite steps it doubles",
+      "source": "[^k-lso]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if a nonfinite gradient is encountered, the loss scale is halved, and the train step is skipped.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works / 3.3",
+      "role": 3,
+      "claim": "In Keras 3.16 scale_loss(loss) multiplies by the scale, and apply divides finite gradients by the scale before passing them to the inner optimizer",
+      "source": "[^k-lso-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "unscaled_grads = self._unscale_grads(grads, tvs) self.inner_optimizer.apply( unscaled_grads, ... def scale_loss(self, loss): ... return backend.ops.numpy.multiply(loss, scale)",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works / 3.4",
+      "role": 3,
+      "claim": "jit_compile=True has must-compile semantics (else errors.InvalidArgumentError); non-inferrable dimensions (tf.unique) do not compile; compiled if any function in call stack has jit_compile=True",
+      "source": "[^xla-tf2xla]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The jit_compile API has must-compile semantics: either the entire function is compiled with XLA, or an errors.InvalidArgumentError exception is thrown.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works / 3.4",
+      "role": 3,
+      "claim": "The compiled binary can be reused for the same shapes, dtypes and non-tensor arguments; a different one triggers a new, costly compilation",
+      "source": "[^hf-xla]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "every time it is called with the same tensor shape and type (with ANY tensor data) and the same non-tensor arguments, the compiled function can be reused.",
+      "note": "Rank 4 allowed in role 3."
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works / 3.4",
+      "role": 3,
+      "claim": "In Keras 3.16 compile(jit_compile='auto') resolves with the TF backend to no XLA when run_eagerly=True, on CPU-only machines and under any tf.distribute strategy, otherwise to XLA if the model supports it",
+      "source": "[^k-trainer-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# Disable XLA on CPU-only machines. ... if self._distribute_strategy or tf.distribute.has_strategy(): # Disable XLA with tf.distribute return False",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works / 3.5",
+      "role": 3,
+      "claim": "Variables created inside strategy.scope() are intercepted: synchronous strategies replicate them on each replica, ParameterServerStrategy creates them on the parameter servers",
+      "source": "[^tf-mirrored]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Variable creation inside scope is intercepted by the strategy. ... Sync strategies like MirroredStrategy, TPUStrategy and MultiWorkerMiroredStrategy create variables replicated on each replica",
+      "note": "The page itself generalizes over 'sync strategies like ...'."
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works / 3.5",
+      "role": 3,
+      "claim": "With fit and compile Keras handles distribution; in a custom loop experimental_distribute_dataset rebatches a global-batched dataset into global size / replicas",
+      "source": "[^tf-mirrored]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "rebatches dataset to a new batch size that is equal to the global batch size divided by the number of replicas in sync.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works / 3.5",
+      "role": 3,
+      "claim": "compute_average_loss sums per-example losses and divides by global batch size because gradients are summed across replicas; apply_gradients in scope sums over replicas; MirroredStrategy uses NCCL all-reduce by default",
+      "source": "[^tf-dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "tf.nn.compute_average_loss sums the per example loss and divides the sum by the global batch size. ... they are aggregated across the replicas by summing them.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works / 3.5",
+      "role": 3,
+      "claim": "For parameter-server training, the coordinator creates resources, dispatches training tasks, writes checkpoints and handles task failures",
+      "source": "[^tf-dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The coordinator creates resources, dispatches training tasks, writes checkpoints, and deals with task failures.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 4. Worked examples / 4.1",
+      "role": 4,
+      "claim": "2x3 by 3x2 matmul logs MatMul on GPU:0, result [[22. 28.] [49. 64.]], and Created device GPU:0 with 13638 MB memory for a Tesla T4 of compute capability 7.5",
+      "source": "[^tf-gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Created device /job:localhost/replica:0/task:0/device:GPU:0 with 13638 MB memory: -> device: 0, name: Tesla T4, pci bus id: 0000:00:05.0, compute capability: 7.5",
+      "note": "Saved text encodes ':' as '&colon;'."
+    },
+    {
+      "id": "C28",
+      "section": "## 4. Worked examples / 4.2",
+      "role": 4,
+      "claim": "One memory_limit=1024 entry restricts TensorFlow to 1 GB on the first GPU; two entries create two 1 GB virtual GPUs for testing multi-GPU code on one GPU",
+      "source": "[^tf-gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# Restrict TensorFlow to only allocate 1GB of memory on the first GPU ... # Create 2 virtual GPUs with 1GB memory each",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 4. Worked examples / 4.3",
+      "role": 4,
+      "claim": "mixed_float16 prints Compute float16 / Variable float32; Dense softmax output float16 (INCORRECT), Activation softmax float32 fixes it; fit(batch_size=8192) 5 epochs: 130 ms/step then 68-69 ms/step, test accuracy 0.914",
+      "source": "[^tf-mp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Epoch 1/5 6/6 ... 2s 130ms/step ... 0s 68ms/step ... Test accuracy: 0.9139999747276306",
+      "note": "Outputs dtype float16 then float32 also printed."
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples / 4.3",
+      "role": 4,
+      "claim": "In Keras 3 names the policy line is keras.config.set_dtype_policy(\"mixed_float16\")",
+      "source": "[^k-policy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ">>> keras.config.set_dtype_policy(\"mixed_float16\")",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples / 4.4",
+      "role": 4,
+      "claim": "The sketch relies on scale_loss and on apply, which unscales the gradients itself; with the TensorFlow backend, apply raises ValueError in a cross-replica context",
+      "source": "[^k-lso-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if tf.distribute.in_cross_replica_context(): raise ValueError(\"apply() must be called in a replica context.\")",
+      "note": "Labelled honestly as a sketch, not a recorded run."
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples / 4.5",
+      "role": 4,
+      "claim": "OpenXLA tutorial trains one Dense(10) on MNIST in batches of 100 for 1000 steps in @tf.function(jit_compile=True); log says Compiled cluster using XLA!; accuracy 0.8789, no timing",
+      "source": "[^xla-jit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Compiled cluster using XLA! This line is logged at most once ... Prediction accuracy after training: tf.Tensor(0.8789, shape=(), dtype=float32)",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples / 4.5",
+      "role": 4,
+      "claim": "On a 3090: GPT-2 next-token 48.8 ms eager, 3951.0 ms first XLA call, 1.6 ms second; max_plus_constant 520.4 ms first, 0.6 ms same shape, 24.9-27.1 ms for new dtype/shape/non-tensor arg",
+      "source": "[^hf-xla]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# Note: execution times are deeply dependent on hardware -- a 3090 was used here. ... # > Execution time -- 3951.0 ms",
+      "note": "Searched all values: 48.8, 1.6, 520.4, 0.6, 27.1, 25.5, 24.9 all present."
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples / 4.6",
+      "role": 4,
+      "claim": "BATCH_SIZE_PER_REPLICA=64, GLOBAL_BATCH_SIZE formula, 256 over 4 replicas; prediction loss / GLOBAL_BATCH_SIZE, regularization / num_replicas_in_sync; NCCL all-reduce over 4 devices; epoch 10 at 91.72 % train, 90.02 % test",
+      "source": "[^tf-ctl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Epoch 10, Loss: 0.2343423217535019, Accuracy: 91.72166442871094, Test Loss: 0.27237632870674133, Test Accuracy: 90.02000427246094",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples / 4.7",
+      "role": 4,
+      "claim": "BATCH_SIZE = 64 x num_replicas_in_sync, model built and compiled inside strategy.scope(), epoch 1 235 steps at about 10-11 ms/step accuracy 0.9065, notebook printed 2.21.0",
+      "source": "[^tf-kfit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "235/235 ━━━━━━━━━━━━━━━━━━━━ 9s 11ms/step - accuracy: 0.9065 - loss: 0.3391 - learning_rate: 0.0010",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants / 5.1",
+      "role": 5,
+      "claim": "Visible devices, memory growth and virtual devices must be set before GPUs are initialized; the three error strings; memory growth currently needs to be the same across GPUs",
+      "source": "[^tf-gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# Currently, memory growth needs to be the same across GPUs ... # Virtual devices must be set before GPUs have been initialized",
+      "note": "All three printed errors found."
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants / 5.1",
+      "role": 5,
+      "claim": "set_memory_growth raises ValueError for invalid PhysicalDevice and RuntimeError when initialized; cannot be configured on a device with virtual devices (v2.22.0)",
+      "source": "[^tf-memgrowth]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Memory growth cannot be configured on a PhysicalDevice with virtual devices configured. ... ValueError | Invalid PhysicalDevice specified.",
+      "note": "Page header: TensorFlow v2.22.0."
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants / 5.2",
+      "role": 5,
+      "claim": "NVIDIA CC >= 7.0 gain most (Tensor Cores), older GPUs no math speedup but possible memory/bandwidth savings; 4th Gen Xeon (Sapphire Rapids) AMX bfloat16 needs TF 2.12+; TPUs and CPUs should use mixed_bfloat16",
+      "source": "[^tf-mp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "accelerate bfloat16 computations using AMX instructions (requires Tensorflow 2.12 or later). ... For TPUs and CPUs, the mixed_bfloat16 policy should be used instead.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants / 5.2",
+      "role": 5,
+      "claim": "A softmax at the end should be float32, whatever the model ends in the output should be float32; Tensor Cores require certain dimensions to be a multiple of 8",
+      "source": "[^tf-mp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If your model ends in softmax, make sure it is float32. And regardless of what your model ends in, make sure the output is float32.",
+      "note": "Modal kept at 'should'."
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants / 5.2",
+      "role": 5,
+      "claim": "LossScaleOptimizer(inner_optimizer, initial_scale=32768.0, dynamic_growth_steps=2000, name=None, **kwargs)",
+      "source": "[^k-lso]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "keras.optimizers.LossScaleOptimizer( inner_optimizer, initial_scale=32768.0, dynamic_growth_steps=2000, name=None, **kwargs )",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants / 5.2",
+      "role": 5,
+      "claim": "dynamic=False raises ValueError; for a fixed scale set loss_scale_factor on the inner optimizer",
+      "source": "[^k-lso-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"LossScaleOptimizer no longer supports `dynamic=False`. \" \"Instead, simply set `loss_scale_factor` directly on the \"",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants / 5.3",
+      "role": 5,
+      "claim": "Auto-clustering on GPU TF_XLA_FLAGS=--tf_xla_auto_jit=2, on CPU also --tf_xla_cpu_global_jit; CPU and multi-GPU experimental; in TF2 only code inside tf.function is clustered",
+      "source": "[^xla-tf2xla]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note: Auto-clustering support on CPU and on multi-GPU environments is experimental.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants / 5.3",
+      "role": 5,
+      "claim": "compile defaults jit_compile='auto', auto_scale_loss=True; explicit True turned off with a warning under a multi-replica non-TPU strategy or run_eagerly; no XLA support if a layer lacks it, op determinism (TF), or TF GPU on Apple-silicon macOS",
+      "source": "[^k-trainer-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"`jit_compile=True` is not supported with a multi-replica \" \"`tf.distribute` strategy. Proceeding with \" ... # XLA not supported with TF on MacOS GPU",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants / 5.3",
+      "role": 5,
+      "claim": "Unsupported ops can fail with 'Detected unsupported operations when trying to compile graph ... on XLA_GPU_JIT'; fix is jit_compile=False in compile or on the model",
+      "source": "[^k-migrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "How to fix it: set jit_compile=False in model.compile(..., jit_compile=False), or set the jit_compile attribute to False",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants / 5.4",
+      "role": 5,
+      "claim": "MirroredStrategy(devices=None, cross_device_ops=None) defaults; NcclAllReduce default; variable-creating code must be in scope, Models/Optimizers/Metrics should always be initialized in it; compile/fit/evaluate/predict/save in or out; model(...) does not enter captured scope",
+      "source": "[^tf-mirrored]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Anything that creates variables that should be distributed variables must be called in a strategy.scope. ... WARNING: Simply calling model(..) does not automatically enter the captured scope",
+      "note": "Modals preserved (must / should always)."
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants / 5.4",
+      "role": 5,
+      "claim": "MWMS RING/NCCL/AUTO; TF_CONFIG cluster and task; roles chief, worker, ps, evaluator; no ps job except PSS; fit and custom loops Supported for MS/TPUS/MWMS, Experimental for CSS/PSS",
+      "source": "[^tf-dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Valid roles in a cluster are \"chief\", \"worker\", \"ps\", and \"evaluator\". There should be no \"ps\" job except when using tf.distribute.experimental.ParameterServerStrategy.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants / 5.4",
+      "role": 5,
+      "claim": "compute_average_loss default denominator tf.get_strategy().num_replicas_in_sync * tf.shape(per_example_loss)[0]; override with global_batch_size=",
+      "source": "[^tf-dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, the global batch size is taken to be tf.get_strategy().num_replicas_in_sync * tf.shape(per_example_loss)[0]. It can also be specified explicitly as a keyword argument global_batch_size=.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants / 5.4",
+      "role": 5,
+      "claim": "A custom loop using tf.keras.losses classes must set reduction NONE or SUM; AUTO and SUM_OVER_BATCH_SIZE disallowed outside Model.fit",
+      "source": "[^tf-ctl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the loss reduction needs to be explicitly specified to be one of NONE or SUM. The default AUTO and SUM_OVER_BATCH_SIZE are disallowed outside Model.fit.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 6. Trade-offs / 6.1",
+      "role": 6,
+      "claim": "By default TensorFlow maps nearly all GPU memory of all visible GPUs, and even with memory growth on, memory once taken is not released",
+      "source": "[^tf-gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Memory is not released since it can lead to memory fragmentation.",
+      "note": "Sample #1 of role 6."
+    },
+    {
+      "id": "C50",
+      "section": "## 6. Trade-offs / 6.2",
+      "role": 6,
+      "claim": "set_memory_growth raises RuntimeError once the runtime is initialized",
+      "source": "[^tf-memgrowth]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "RuntimeError | Runtime is already initialized.",
+      "note": "Sample #3."
+    },
+    {
+      "id": "C51",
+      "section": "## 6. Trade-offs / 6.3",
+      "role": 6,
+      "claim": "Harm: mixed_float16 on any x86 CPU and mixed_bfloat16 on CPUs without AMX run significantly slower, P100 (CC 6.0) no significant speedup, CC >= 8.0 toy model likely no gain because of TensorFloat-32",
+      "source": "[^tf-mp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "mixed_bfloat16 on CPUs without AMX instructions and mixed_float16 on all x86 CPUs will run significantly slower.",
+      "note": "Sample #5."
+    },
+    {
+      "id": "C52",
+      "section": "## 6. Trade-offs / 6.3",
+      "role": 6,
+      "claim": "User report on TF 2.1 with RTX 2080 Ti: almost 10 times slower and NaN; a TensorFlow contributor reproduced the slowness on 2.1 but not on 2.2rc0",
+      "source": "[^gh-37130]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I could reproduce the slowness on TF 2.1 but not TF 2.2rc0, so I'm assuming the issue has been fixed.",
+      "note": "Rank 6 source, checked in full; commenter labelled 'Contributor'."
+    },
+    {
+      "id": "C53",
+      "section": "## 6. Trade-offs / 6.4",
+      "role": 6,
+      "claim": "Guide marks a float16 softmax output INCORRECT; float16/bfloat16 tensor from final softmax to loss may cause numeric issues; middle softmax fine; split into Dense + Activation('softmax', dtype='float32'), cast others with Activation('linear', dtype='float32')",
+      "source": "[^tf-mp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Adding a float16 softmax in the middle of a model is fine ... if the intermediate tensor flowing from the softmax to the loss is float16 or bfloat16, numeric issues may occur.",
+      "note": "Sample #7."
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs / 6.5",
+      "role": 6,
+      "claim": "Functions with non-inferrable dimensions fail to compile, and auto-clustering on CPU and multi-GPU is experimental",
+      "source": "[^xla-tf2xla]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "XLA can not currently compile functions where dimensions are not inferrable",
+      "note": "Sample #9."
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs / 6.6",
+      "role": 6,
+      "claim": "You typically increase the batch size as you add accelerators, and you will need to re-tune the learning rate, depending on the model",
+      "source": "[^tf-dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Typically, you would want to increase your batch size as you add more accelerators ... You will also need to re-tune your learning rate, depending on the model.",
+      "note": "Sample #11."
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs / 6.6",
+      "role": 6,
+      "claim": "with 8 GPUs and batch size 8, each GPU receives 1 example per step",
+      "source": "[^forum-batch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In your case if you use 8 GPUs and set the batch size as 8 each gpu will receive 1 input example for each step.",
+      "note": "Rank 6, checked in full; consistent with the Rank 1 guide's 10-on-2-GPUs example."
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs / 6.7",
+      "role": 6,
+      "claim": "SUM_OVER_BATCH_SIZE is disallowed because it would divide only by the per-replica batch size and leave the division by the number of replicas to the user, which might be easy to miss",
+      "source": "[^tf-ctl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "SUM_OVER_BATCH_SIZE is disallowed because currently it would only divide by per replica batch size, and leave the dividing by number of replicas to the user, which might be easy to miss.",
+      "note": "Sample #13."
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs / 6.8",
+      "role": 6,
+      "claim": "For larger datasets more data per step allows a larger learning rate within the limits of model and dataset; use the largest batch that fits GPU memory and tune the learning rate",
+      "source": "[^tf-kfit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In general, use the largest batch size that fits the GPU memory and tune the learning rate accordingly.",
+      "note": "Records the disagreement; Rank 1 governs."
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs / 6.8",
+      "role": 6,
+      "claim": "KerasHub example multiplies batch size and learning rate by num_replicas_in_sync; prints about 0.0002 for 1e-4 on 2 replicas",
+      "source": "[^k-hub]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "scaled_learning_rate = base_learning_rate * strategy.num_replicas_in_sync ... Learning rate for epoch 1 is 0.00019999999494757503",
+      "note": "Number of devices: 2 printed."
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs / 6.8",
+      "role": 6,
+      "claim": "A forum answer says start from the single-GPU learning rate and treat scaling as a heuristic that needs experiments",
+      "source": "[^forum-lr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You start with the same learning rate as for a single GPU and adjust based on your observations. Scaling the learning rate is a heuristic that may help but requires experimentation.",
+      "note": "Rank 6, role 6 only."
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs / 6.9",
+      "role": 6,
+      "claim": "The TF mixed-precision guide uses tf.keras.mixed_precision.Policy, set_global_policy, and a custom loop with get_scaled_loss and get_unscaled_gradients",
+      "source": "[^tf-mp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To use mixed precision in Keras, you need to create a tf.keras.mixed_precision.Policy ... scaled_loss = optimizer.get_scaled_loss(loss)",
+      "note": "Sample #15."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs / 6.9",
+      "role": 6,
+      "claim": "Since TF 2.16 tf.keras is Keras 3 by default; keeping Keras 2 takes installing tf_keras and setting TF_USE_LEGACY_KERAS=1 before any import tensorflow",
+      "source": "[^k-migrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Export the environment variable TF_USE_LEGACY_KERAS=1. ... These lines would need to be before any import tensorflow statement.",
+      "note": "Sample #17."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs / 6.10",
+      "role": 6,
+      "claim": "The Keras migration guide says jit_compile is True by default on GPU in Keras 3",
+      "source": "[^k-migrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The default value of the jit_compile argument to the Model constructor has been set to True on GPU in Keras 3.",
+      "note": "Records a disagreement with the v3.16.0 source ('auto'); the Rank 1 source code governs roles 3 and 5."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs / 6.10",
+      "role": 6,
+      "claim": "The OpenXLA page says XLA:GPU works with MirroredStrategy or MultiWorkerMirroredStrategy by annotating the step function with jit_compile=True",
+      "source": "[^xla-tf2xla]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "XLA:GPU can be used with TF distributed strategy (MirroredStrategy or MultiWorkerMirroredStrategy) by annotating step function with jit_compile=True",
+      "note": "Example uses strategy.run, matching the doc's custom-loop reading."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs / 6.11",
+      "role": 6,
+      "claim": "A variable created outside strategy.scope() is not distributed and may have performance implications",
+      "source": "[^tf-mirrored]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Any variable that is created outside scope will not be distributed and may have performance implications.",
+      "note": "Sample #19."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs / 6.11",
+      "role": 6,
+      "claim": "LossScaleOptimizer will likely skip the first few steps, not affecting training quality; mixed precision often lets you double the batch size because float16 tensors take half the memory",
+      "source": "[^tf-mp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The LossScaleOptimizer will likely skip the first few steps at the start of training. ... does not affect training quality.",
+      "note": "Sample #21."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Learning-rate scaling with more replicas",
+      "winner": "[^tf-kfit] rank 1",
+      "loser": "[^k-hub] rank 3 (linear scaling recipe); [^forum-lr] rank 6 (start from single-GPU rate)",
+      "where_loser_is": "## 6. Trade-offs / 6.8",
+      "ok": true
+    },
+    {
+      "topic": "Keras 3 jit_compile default (True on GPU vs 'auto')",
+      "winner": "[^k-trainer-src] rank 1 (source at tag v3.16.0)",
+      "loser": "[^k-migrate] rank 1 (looser prose)",
+      "where_loser_is": "## 6. Trade-offs / 6.10",
+      "ok": true
+    },
+    {
+      "topic": "XLA with MirroredStrategy (OpenXLA: works via jit_compile step fn; Keras compile: disables jit_compile under multi-replica strategy)",
+      "winner": "[^k-trainer-src] rank 1 for the Keras compile path; [^xla-tf2xla] rank 1 for the strategy.run path",
+      "loser": "none: different code paths, reconciled in role 6",
+      "where_loser_is": "## 6. Trade-offs / 6.10",
+      "ok": true
+    },
+    {
+      "topic": "Mixed-precision custom-loop API (Keras 2 get_scaled_loss in TF guide vs Keras 3.16 scale_loss)",
+      "winner": "[^k-lso-src] rank 1 (v3.16.0) for roles 3-4",
+      "loser": "[^tf-mp] rank 1 (Keras 2 names)",
+      "where_loser_is": "## 6. Trade-offs / 6.9",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "S4: 'synchronous tf.distribute strategies such as MirroredStrategy mirror the model's variables on every replica' is wider than [^tf-dist], which says CentralStorageStrategy 'does synchronous training as well. Variables are not mirrored'. The doc's own §2.4 table agrees with the guide, not with the Summary."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Summary",
+      "action": "Narrow the last TL;DR clause to the strategies the guide says mirror, e.g. 'MirroredStrategy (and likewise TPUStrategy and MultiWorkerMirroredStrategy) mirrors the model's variables on every replica and splits each batch across the replicas ✅[^tf-dist]'. Per [^tf-dist], CentralStorageStrategy is synchronous but keeps variables on the CPU."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 70,
+    "claims": 70,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

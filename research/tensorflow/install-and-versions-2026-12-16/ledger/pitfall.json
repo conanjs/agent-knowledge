@@ -1,0 +1,719 @@
+{
+  "profile": "pitfall",
+  "question": "What goes wrong when installing TensorFlow 2.22 and the six target misconceptions, each with a refuting source and the harm the source states: (1) pip install tensorflow gives GPU support on native Windows; (2) any CUDA version works; (3) tensorflow-gpu is the GPU package; (4) tf.keras and keras are different libraries; (5) TensorFlow Lite is gone; (6) every old minor release gets patch releases. Plus the error messages of a mismatch and what official pages or project GitHub issues say causes them; the status of TensorFlow Addons, Estimators and TensorFlow.js from their own repos and release notes.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://github.com/tensorflow/addons",
+      "cache": "cache/262f25b1ffb8.txt",
+      "fetched": "2026-12-16T08:32:43Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (tensorflow/addons repository README, facts about TensorFlow Addons)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://github.com/tensorflow/tfjs/releases",
+      "cache": "cache/2047eb0ad0b8.txt",
+      "fetched": "2026-12-16T08:32:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (tensorflow/tfjs release notes, facts about TensorFlow.js)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://raw.githubusercontent.com/tensorflow/tensorflow/v2.22.0/RELEASE.md",
+      "cache": "cache/1c18c453addf.txt",
+      "fetched": "2026-12-16T08:35:36Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (tensorflow release notes at tag v2.22.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://www.tensorflow.org/install/pip?hl=en",
+      "cache": "cache/121bfe00a47f.txt",
+      "fetched": "2026-12-16T08:25:50Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (tensorflow.org official install docs)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/tensorflow/tensorflow/issues/62412",
+      "cache": "cache/177d476824a3.txt",
+      "fetched": "2026-12-16T08:39:42Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/tensorflow/models/security/policy",
+      "cache": "cache/ec4b93eafc32.txt",
+      "fetched": "2026-12-16T08:43:50Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow security policy as published in the tensorflow org's models repository)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The tensorflow/addons repository is archived (since Mar 11, 2026) and read-only.",
+      "quote": "This repository was archived by the owner on Mar 11, 2026. It is now read-only.",
+      "loc": {
+        "heading": "GitHub - tensorflow/addons: Useful extra functionality for TensorFlow 2.x maintained by SIG-addons · GitHub",
+        "lines": [
+          161,
+          161
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "TensorFlow Addons stopped new development, went to minimal maintenance with a planned end of life in May 2024, and tells downstream libraries to move to other community repos such as Keras, Keras-CV, Keras-NLP.",
+      "quote": "TensorFlow Addons (TFA) has ended development and introduction of new features. TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024. Please modify downstream libraries to take dependencies from other repositories in our TensorFlow community (e.g. Keras, Keras-CV, and Keras-NLP)",
+      "loc": {
+        "heading": "GitHub - tensorflow/addons: Useful extra functionality for TensorFlow 2.x maintained by SIG-addons · GitHub",
+        "lines": [
+          563,
+          567
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Addons wheels are on PyPI only for Linux and macOS; Windows support was dropped because of TF 2.15 wheel packaging.",
+      "quote": "TensorFlow Addons is available on PyPI for Linux & macOS (Windows support was dropped due to inconsistent TF2.15 whl packaging).",
+      "loc": {
+        "heading": "Stable Builds",
+        "lines": [
+          624,
+          625
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Addons only guarantees compatibility with the TensorFlow versions it was tested against and warns on import when the TF version does not match.",
+      "quote": "we can only guarantee compatibility with the TensorFlow versions which it was tested against. Warnings will be emitted when importing tensorflow_addons if your TensorFlow version does not match what it was tested against.",
+      "loc": {
+        "heading": "Python Op Compatility",
+        "lines": [
+          646,
+          648
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The last Addons release in the matrix, 0.22.0, was tested against TensorFlow 2.12-2.14 and Python 3.9-3.11.",
+      "quote": "tensorflow-addons-0.22.0 | 2.12, 2.13, 2.14 | 3.9, 3.10, 3.11 |",
+      "loc": {
+        "heading": "Python Op Compatibility Matrix",
+        "lines": [
+          660,
+          662
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "The Addons README still says install extras exist for the tensorflow-gpu package.",
+      "quote": "Similar extras exist for the tensorflow-gpu and tensorflow-cpu packages.",
+      "loc": {
+        "heading": "Stable Builds",
+        "lines": [
+          635,
+          635
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "The latest TensorFlow.js release on the releases page is tfjs-v4.22.0, released 21 Oct (the page shows no year).",
+      "quote": "dbcp1 released this 21 Oct 21:21 tfjs-v4.22.0",
+      "loc": {
+        "heading": "Releases · tensorflow/tfjs",
+        "lines": [
+          243,
+          249
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "tfjs-v4.22.0 is marked Latest on the releases page.",
+      "quote": "tfjs-v4.22.0 Latest",
+      "loc": {
+        "heading": "Releases · tensorflow/tfjs",
+        "lines": [
+          217,
+          219
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "The 4.22.0 release notes for Core list only a monorepo version bump and documentation typo fixes.",
+      "quote": "Core (4.21.0 ==> 4.22.0) Misc Update monorepo to 4.22.0. (#8419). Thanks, @dbcp1. Fix typos in the documentation strings of the tfjs-core directory (#8413).",
+      "loc": {
+        "heading": "Releases · tensorflow/tfjs",
+        "lines": [
+          261,
+          267
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S3",
+      "summary": "TF 2.12.0 removed the redundant tensorflow-gpu and tf-nightly-gpu packages, replacing them with packages that tell users to switch to tensorflow / tf-nightly; since TF 2.1 the two sets differed only in name.",
+      "quote": "Removed redundant packages `tensorflow-gpu` and `tf-nightly-gpu`. These packages were removed and replaced with packages that direct users to switch to `tensorflow` or `tf-nightly` respectively. Since TensorFlow 2.1, the only difference between these two sets of packages was their names, so there is no loss of functionality or GPU support.",
+      "loc": {
+        "heading": "Release 2.12.0",
+        "lines": [
+          829,
+          829
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S3",
+      "summary": "TF 2.16.1 removed the tf.estimator API (a breaking change).",
+      "quote": "The tf.estimator API is removed.",
+      "loc": {
+        "heading": "Release 2.16.1",
+        "lines": [
+          341,
+          341
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S3",
+      "summary": "From TF 2.16 Keras 3.0 is the default Keras version and scripts may need updating.",
+      "quote": "Keras 3.0 will be the default Keras version. You may need to update your script to use Keras 3.0.",
+      "loc": {
+        "heading": "Release 2.16.1",
+        "lines": [
+          343,
+          344
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "To keep Keras 2, install tf-keras~=2.16 and set TF_USE_LEGACY_KERAS=1 so tf.keras uses tf-keras; the variable applies to every package in the Python runtime.",
+      "quote": "Install tf-keras via pip install tf-keras~=2.16 … To switch tf.keras to use Keras 2 (tf-keras), set the environment variable TF_USE_LEGACY_KERAS=1 directly or in your python program by import os;os.environ[\"TF_USE_LEGACY_KERAS\"]=1. Please note that this will set it for all packages in your Python runtime program",
+      "loc": {
+        "heading": "Release 2.16.1",
+        "lines": [
+          351,
+          356
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "Apple Silicon users who installed tensorflow-macos must switch to pip install tensorflow; Mac x86 pip packages stop from TF 2.17.",
+      "quote": "If you previously installed TensorFlow using `pip install tensorflow-macos`, please update your installation method. Use `pip install tensorflow` from now on. … Mac x86 builds are being deprecated and will no longer be released as a Pip package from TF 2.17 onwards.",
+      "loc": {
+        "heading": "Release 2.16.1",
+        "lines": [
+          361,
+          365
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "TF 2.22.0 still ships tf.lite changes, e.g. new QUI4 support in the Dequantize operator.",
+      "quote": "Adds support for QUI4 (Quantized Unsigned 4-bit) in Dequantize operator.",
+      "loc": {
+        "heading": "Release 2.22.0",
+        "lines": [
+          27,
+          27
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "TF 2.20 notes say the LiteRT code base will decouple from the TensorFlow repo, tf.lite will be removed in a future TensorFlow Python package, and users should migrate to LiteRT.",
+      "quote": "Additionally, LiteRT code base will decouple from TensorFlow repository, and `tf.lite` will be removed in future TensorFlow Python package. … Migrate to LiteRT for continued updates; the new repo can be found at https://github.com/google-ai-edge/LiteRT.",
+      "loc": {
+        "heading": "Release 2.20.0",
+        "lines": [
+          146,
+          147
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "TF 2.19 made tf.lite.Interpreter emit a deprecation warning pointing to ai_edge_litert.interpreter, stating it will be deleted in TF 2.20.",
+      "quote": "`tf.lite.Interpreter` gives deprecation warning redirecting to its new location at `ai_edge_litert.interpreter`, as the API `tf.lite.Interpreter` will be deleted in TF 2.20.",
+      "loc": {
+        "heading": "Release 2.19.0",
+        "lines": [
+          176,
+          178
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "In TF 2.22 TensorBoard is no longer installed by default; tf.summary.* or tf.keras.callbacks.TensorBoard users must pip install tensorboard or get an ImportError.",
+      "quote": "The TensorBoard dependency is no longer included by default. If you use `tf.summary.*` APIs or `tf.keras.callbacks.TensorBoard`, please install the `tensorboard` package separately (`pip install tensorboard`). Otherwise, TensorFlow will raise an ImportError.",
+      "loc": {
+        "heading": "Release 2.22.0",
+        "lines": [
+          13,
+          13
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "Python 3.9 support was removed starting with TF 2.21; TF 2.22 added Python 3.14.",
+      "quote": "Support for Python 3.9 has been removed starting with TF 2.21.",
+      "loc": {
+        "heading": "Release 2.21.0",
+        "lines": [
+          103,
+          103
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "TF 2.15.0 requested tensorrt packages that pip could not find, so pip install tensorflow[and-cuda] either installed TF 2.14 instead or failed; 2.15.0.post1 fixed it for Linux x86_64.",
+      "quote": "TensorFlow 2.15.0 Python package was requesting `tensorrt`-related packages that cannot be found unless the user installs them beforehand or provides additional installation flags. … Depending on the installation method, TensorFlow 2.14 would be installed instead of 2.15, or users could receive an installation error due to those missing dependencies.",
+      "loc": {
+        "heading": "Release 2.15.0.post1",
+        "lines": [
+          478,
+          485
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Pinning tensorflow[and-cuda]==2.15.0 does not pick up the .post1 fix; the notes say to pin ==2.15.0.post1 or ==2.15.*.",
+      "quote": "under Python's version specification rules, `tensorflow[and-cuda]==2.15.0` will not install this fixed version. Please use `==2.15.0.post1` to specify this exact version on Linux platforms, or a fuzzy version specification, such as `==2.15.*`",
+      "loc": {
+        "heading": "Release 2.15.0.post1",
+        "lines": [
+          496,
+          499
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "TF 2.14 added the Linux-only tensorflow[and-cuda] install method that pulls NVIDIA CUDA libraries via pip, provided the NVIDIA driver is already installed.",
+      "quote": "The `tensorflow` pip package has a new, optional installation method for Linux that installs necessary Nvidia CUDA libraries through pip. As long as the Nvidia driver is already installed on the system, you may now run `pip install tensorflow[and-cuda]`",
+      "loc": {
+        "heading": "Release 2.14.0",
+        "lines": [
+          638,
+          638
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "For 1.15 the project promised vulnerability patch releases for at least one year; 1.15.5 was stated as the last 1.x patch release.",
+      "quote": "This is the last 1.x release for TensorFlow. We do not expect to update the 1.x branch with features, although we will issue patch releases to fix vulnerabilities for at least one year.",
+      "loc": {
+        "heading": "Release 1.15.0",
+        "lines": [
+          7905,
+          7908
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "TF 1.15.5 is declared the last patch release of the 1.x series.",
+      "quote": "Note that this is the last patch release for the TensorFlow 1.x series.",
+      "loc": {
+        "heading": "Release 1.15.5",
+        "lines": [
+          5984,
+          5984
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "TF 2.10 was the last release with GPU support on native Windows; from 2.11 users must use WSL2 or install tensorflow/tensorflow-cpu and optionally try the DirectML plugin.",
+      "quote": "Caution: TensorFlow 2.10 was the last TensorFlow release that supported GPU on native-Windows. Starting with TensorFlow 2.11, you will need to install TensorFlow in WSL2, or install tensorflow or tensorflow-cpu and, optionally, try the TensorFlow-DirectML-Plugin",
+      "loc": {
+        "heading": "Windows Native",
+        "lines": [
+          307,
+          312
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "The native-Windows GPU recipe pins CUDA toolkit 11.2, cuDNN 8.1.0 and tensorflow<2.11, noting anything above 2.10 has no GPU on native Windows.",
+      "quote": "conda install -c conda-forge cudatoolkit=11.2 cudnn=8.1.0 … Anything above 2.10 is not supported on the GPU on Windows Native … python -m pip install \"tensorflow<2.11\"",
+      "loc": {
+        "heading": "Windows Native",
+        "lines": [
+          314,
+          316
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "System requirements list native Windows 7+ 64-bit with no GPU support after TF 2.10.",
+      "quote": "Windows Native - Windows 7 or higher (64-bit) (no GPU support after TF 2.10)",
+      "loc": {
+        "heading": "System requirements",
+        "lines": [
+          394,
+          394
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "GPU support needs specific NVIDIA versions: driver >= 525.60.13 (Linux) / >= 528.33 (WSL), CUDA Toolkit 12.3 and cuDNN SDK 8.9.7.",
+      "quote": ">= 525.60.13 for Linux … >= 528.33 for WSL on Windows … CUDA® Toolkit 12.3. … cuDNN SDK 8.9.7.",
+      "loc": {
+        "heading": "Software requirements",
+        "lines": [
+          414,
+          420
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "The page's software requirements section still lists Python 3.9-3.12.",
+      "quote": "Software requirements Python 3.9–3.12",
+      "loc": {
+        "heading": "Software requirements",
+        "lines": [
+          400,
+          402
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "The package-location section warns that from TF 2.21 Python 3.9 is unsupported and to use 3.10-3.14.",
+      "quote": "Warning: As of TensorFlow 2.21, Python 3.9 is no longer supported. Please use a supported Python version (e.g., 3.10-3.14).",
+      "loc": {
+        "heading": "Python version support",
+        "lines": [
+          744,
+          744
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "Since TF 2.1.0 native Windows needs msvcp140_1.dll from the MSVC 2015/2017/2019 redistributable, which older redistributables may lack; long paths must be enabled.",
+      "quote": "Starting with the TensorFlow 2.1.0 version, the msvcp140_1.dll file is required from this package (which may not be provided from older redistributable packages).",
+      "loc": {
+        "heading": "2. Install Microsoft Visual C++ Redistributable",
+        "lines": [
+          597,
+          599
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "The Windows steps also require long paths to be enabled.",
+      "quote": "Make sure long paths are enabled on Windows.",
+      "loc": {
+        "heading": "2. Install Microsoft Visual C++ Redistributable",
+        "lines": [
+          610,
+          612
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "Packages carry PTX only for the latest CUDA architecture, so TF fails to load on older GPUs with CUDA_FORCE_PTX_JIT=1; the error 'Status: device kernel image is invalid' means no PTX for that architecture.",
+      "quote": "Packages do not contain PTX code except for the latest supported CUDA® architecture; therefore, TensorFlow fails to load on older GPUs when CUDA_FORCE_PTX_JIT=1 is set. … Note: The error message \"Status: device kernel image is invalid\" indicates that the TensorFlow package does not contain PTX for your architecture.",
+      "loc": {
+        "heading": "Hardware requirements",
+        "lines": [
+          378,
+          386
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "When the GPU check fails after pip install, the page names undetected components or conflict with an existing system CUDA install as the most likely cause.",
+      "quote": "If the GPU test in the last section was unsuccessful, the most likely cause is that components aren't being detected, and/or conflict with the existing system CUDA installation.",
+      "loc": {
+        "heading": "6. [GPU only] Virtual environment configuration",
+        "lines": [
+          507,
+          508
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "The page warns against installing TensorFlow with conda because TensorFlow is officially released only to PyPI.",
+      "quote": "Note: Do not install TensorFlow with conda. It may not have the latest stable version. pip is recommended since TensorFlow is only officially released to PyPI.",
+      "loc": {
+        "heading": "4. Install TensorFlow",
+        "lines": [
+          486,
+          486
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "There is no official GPU support on macOS.",
+      "quote": "# There is currently no official GPU support for MacOS.",
+      "loc": {
+        "heading": "MacOS",
+        "lines": [
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "Reporter: the TF 2.15.0 GPU Docker image does not find GPU drivers although nvidia-smi sees the GPUs; the same machine works with a TF 2.14 image.",
+      "quote": "Running TensorFlow 2.15.0 from within Docker image does not find GPU drivers. nvidia-smi reports the GPUs as available. This works as intended with a TF 2.14 image in the same machine.",
+      "loc": {
+        "heading": "Current behavior?",
+        "lines": [
+          263,
+          267
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "The log shows the 'Could not find cuda drivers' message, then 'Cannot dlopen some GPU libraries' and GPU registration is skipped (empty device list).",
+      "quote": "Could not find cuda drivers on your machine, GPU will not be used. … Cannot dlopen some GPU libraries. Please make sure the missing libraries mentioned above are installed properly if you would like to use GPU.",
+      "loc": {
+        "heading": "Relevant log output",
+        "lines": [
+          305,
+          313
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "A TensorFlow contributor suggested using TF 2.14 if 2.15 was not specifically needed.",
+      "quote": "If you are not using TF v2.15 specifically then, could you try to use TF v2.14 which willl work fine with TF GPU drivers.",
+      "loc": {
+        "heading": "sushreebarsa commented on Nov 17, 2023",
+        "lines": [
+          351,
+          351
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "A contributor's workaround for Colab on 2.15: install tensorflow[and-cuda] with NVIDIA's extra index URL.",
+      "quote": "pip install --extra-index-url https://pypi.nvidia.com tensorflow[and-cuda] works for upgrading to TF 2.15 and detects GPU in Colab.",
+      "loc": {
+        "heading": "sachinprasadhs commented on Nov 27, 2023",
+        "lines": [
+          523,
+          523
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "A user reports the same failure with the 2.18.0-gpu image (2.17.1-gpu works), fixed by adding tensorflow[and-cuda] to requirements.",
+      "quote": "wish to confirm that issue still exists with 2.18.0-gpu (while in 2.17.1-gpu all is OK): … adding to Dockerfile's requirements.txt tensorflow[and-cuda] on 2.18.0-gpu results in all running as expected",
+      "loc": {
+        "heading": "chanangaza commented on Nov 6, 2024",
+        "lines": [
+          611,
+          629
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "A user traced the failure on TF 2.19 / 2.20 nightly images to a cuDNN mismatch: TF tries to load cuDNN 9 while the image ships cuDNN 8; installing cudnn9-cuda-12 fixed it.",
+      "quote": "This may relate to the linking library mismatch, and that's why sudo apt-get -y install cudnn9-cuda-12 will make it works.",
+      "loc": {
+        "heading": "keeper commented on Apr 19, 2025",
+        "lines": [
+          689,
+          689
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "The strace in that comment shows TF looking for cuDNN 9 while the image has libcudnn8.",
+      "quote": "By using strace, turns out the library tries to load cuDNN 9: … But the image uses cuDNN 8:",
+      "loc": {
+        "heading": "keeper commented on Apr 19, 2025",
+        "lines": [
+          702,
+          713
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "Security fixes are prepared, where possible, only for branches of TensorFlow releases at most one year old.",
+      "quote": "Wherever possible, the fix is also prepared for the branches corresponding to all releases of TensorFlow at most one year old.",
+      "loc": {
+        "heading": "Reporting vulnerabilities",
+        "lines": [
+          404,
+          405
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "Patch releases go out for all fixed released versions, with a notice to discuss@tensorflow.org and a published advisory.",
+      "quote": "Patch releases are published for all fixed released versions, a notification is sent to discuss@tensorflow.org, and the advisory is published.",
+      "loc": {
+        "heading": "Reporting vulnerabilities",
+        "lines": [
+          408,
+          409
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "Patch releases are mostly for security, and each TensorFlow version is supported for only 1 year after release.",
+      "quote": "Note that we mostly do patch releases for security reasons and each version of TensorFlow is supported for only 1 year after the release.",
+      "loc": {
+        "heading": "Reporting vulnerabilities",
+        "lines": [
+          411,
+          412
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "supported Python versions for current TensorFlow",
+      "facts": [
+        "F29",
+        "F30",
+        "F19"
+      ],
+      "note": "the pip page's software requirements still say 3.9-3.12, while its own package-location warning and the 2.21 release notes drop 3.9 (and 2.22 adds 3.14)"
+    },
+    {
+      "id": "X2",
+      "topic": "which cuDNN version TensorFlow GPU builds expect",
+      "facts": [
+        "F28",
+        "F43"
+      ],
+      "note": "the pip page lists cuDNN SDK 8.9.7; an issue comment (Rank 6) finds TF 2.19 images loading libcudnn.so.9"
+    },
+    {
+      "id": "X3",
+      "topic": "is tf.lite still in the TensorFlow Python package",
+      "facts": [
+        "F17",
+        "F16",
+        "F15"
+      ],
+      "note": "2.19 notes say tf.lite.Interpreter will be deleted in 2.20 and 2.20 notes say tf.lite will be removed in a future package, yet 2.22 notes still list tf.lite operator additions"
+    },
+    {
+      "id": "X4",
+      "topic": "does a tensorflow-gpu package still exist",
+      "facts": [
+        "F6",
+        "F10"
+      ],
+      "note": "the Addons README still mentions tensorflow-gpu extras; TF 2.12 release notes say tensorflow-gpu was removed"
+    }
+  ]
+}

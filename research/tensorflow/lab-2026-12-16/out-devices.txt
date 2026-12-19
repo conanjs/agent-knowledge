@@ -1,0 +1,17 @@
+[p30] GPUs: [] | built with CUDA: False
+[p31] logical CPUs after split: ['/device:CPU:0', '/device:CPU:1']
+[p31] tensor device: /job:localhost/replica:0/task:0/device:CPU:0
+[p31-after-init] RuntimeError: Virtual devices cannot be modified after being initialized
+[p31-visible-after-init] no error -> None
+[p32] tf.device('/GPU:0') with no GPU: op ran on /job:localhost/replica:0/task:0/device:CPU:0 | soft placement: True
+[p32-hard-placement] InvalidArgumentError: Could not satisfy device specification '/job:localhost/replica:0/task:0/device:GPU:0'. enable_soft_placement=0. Supported device types [CPU]. All available devices [/job:localhost/replica:0/task:0/device:CPU:0, /job:localhost/replica:0/task:0/device:CPU:1].
+[p33] replicas in sync: 2
+[p33] global batch 8 -> PerReplica per-replica sizes: [4, 4]
+[p33] variable created in scope: MirroredVariable | outside scope: ResourceVariable
+[p33] compute_average_loss(per-replica 4 examples, global_batch_size=8): 1.25 | plain mean: 2.5
+[p33] sum over 2 replicas of averaged losses: 2.5
+[p34] policy: mixed_float16 | Dense output dtype: <dtype: 'float16'> | kernel dtype: float32 | layer.compute_dtype: float16 | variable_dtype: float32
+[p34] softmax output dtype by default: float16 | with dtype='float32': float32
+[p34] optimizer after compile under mixed_float16: LossScaleOptimizer | inner: SGD
+[p34] float16 limits: max = 65504.0 | tiny = 6.103515625e-05 | float16(1e-8) = 0.0 | float16(70000) = inf
+[p35-xla] no error -> 8.0

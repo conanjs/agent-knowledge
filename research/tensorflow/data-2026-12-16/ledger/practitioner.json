@@ -1,0 +1,756 @@
+{
+  "profile": "practitioner",
+  "question": "How do practitioners measure and tune a tf.data pipeline (TensorFlow 2.22), with real numbers? Benchmark method and measured timings (naive, prefetch, parallel interleave, parallel map, cache, vectorized map); Profiler input pipeline analyzer and data_performance_analysis steps for input-bound and slow-stage diagnosis; TFRecord write-then-read workflow; autotune options (RAM budget, CPU budget).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.tensorflow.org/guide/data_performance_analysis?hl=en",
+      "cache": "cache/37ea0fcbb8bc.txt",
+      "fetched": "2026-12-16T08:32:40Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official guide, about tf.data)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://www.tensorflow.org/tutorials/load_data/tfrecord?hl=en",
+      "cache": "cache/6def9512eafa.txt",
+      "fetched": "2026-12-16T08:27:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official tutorial, about TFRecord and tf.train.Example)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://www.tensorflow.org/guide/data_performance?hl=en",
+      "cache": "cache/162e7bf3a470.txt",
+      "fetched": "2026-12-16T08:27:50Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official guide, tf.data performance)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://www.tensorflow.org/api_docs/python/tf/data/experimental/AutotuneOptions?hl=en",
+      "cache": "cache/002b62b4af1a.txt",
+      "fetched": "2026-12-16T08:32:41Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow v2.22.0 API reference)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://www.tensorflow.org/guide/profiler?hl=en",
+      "cache": "cache/dcfb229f7836.txt",
+      "fetched": "2026-12-16T08:32:42Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official Profiler guide)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S3",
+      "summary": "The performance guide builds an artificial example because CPU load, network traffic and caches make benchmarks hard to reproduce.",
+      "quote": "Making reproducible performance benchmarks can be difficult. Different factors affecting reproducibility include: … To get a reproducible benchmark, you will build an artificial example.",
+      "loc": {
+        "heading": "Setup",
+        "lines": [
+          443,
+          451
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S3",
+      "summary": "ArtificialDataset is built with from_generator, yields 3 samples by default, sleeps 0.03 s once to simulate opening a file and 0.015 s per sample to simulate reading.",
+      "quote": "Generates num_samples samples (default is 3) … Sleeps for some time before the first item to simulate opening a file … Sleeps for some time before producing each item to simulate reading data from a file",
+      "loc": {
+        "heading": "The dataset",
+        "lines": [
+          458,
+          462
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S3",
+      "summary": "The simulated latencies in the generator are time.sleep(0.03) for opening the file and time.sleep(0.015) per record read.",
+      "quote": "time.sleep(0.03) … for sample_idx in range(num_samples): … time.sleep(0.015)",
+      "loc": {
+        "heading": "The dataset",
+        "lines": [
+          466,
+          471
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S3",
+      "summary": "The benchmark loop times 2 epochs with time.perf_counter and simulates each training step with time.sleep(0.01).",
+      "quote": "def benchmark(dataset, num_epochs=2): start_time = time.perf_counter() … time.sleep(0.01) print(\"Execution time:\", time.perf_counter() - start_time)",
+      "loc": {
+        "heading": "The training loop",
+        "lines": [
+          489,
+          495
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S3",
+      "summary": "The naive pipeline measured about 0.323 s; in it, step time is the sum of opening, reading and training because the model and pipeline wait on each other.",
+      "quote": "benchmark(ArtificialDataset()) Execution time&colon; 0.32297856399964076",
+      "loc": {
+        "heading": "The naive approach",
+        "lines": [
+          505,
+          507
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S3",
+      "summary": "In the naive synchronous pipeline the training step time equals the sum of opening, reading and training times.",
+      "quote": "However, in a naive synchronous implementation like here, while your pipeline is fetching the data, your model is sitting idle. Conversely, while your model is training, the input pipeline is sitting idle. The training step time is thus the sum of opening, reading and training times.",
+      "loc": {
+        "heading": "The naive approach",
+        "lines": [
+          519,
+          521
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S3",
+      "summary": "Prefetch makes the step time the maximum rather than the sum of training and data-extraction time; the buffer should be at least the number of batches one step consumes, or tf.data.AUTOTUNE.",
+      "quote": "Doing so reduces the step time to the maximum (as opposed to the sum) of the training and the time it takes to extract the data. … The number of elements to prefetch should be equal to (or possibly greater than) the number of batches consumed by a single training step. You could either manually tune this value, or set it to tf.data.AUTOTUNE, which will prompt the tf.data runtime to tune the value dynamically at runtime.",
+      "loc": {
+        "heading": "Prefetching",
+        "lines": [
+          529,
+          536
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S3",
+      "summary": "With .prefetch(tf.data.AUTOTUNE) the same benchmark measured about 0.307 s.",
+      "quote": "benchmark( ArtificialDataset() .prefetch(tf.data.AUTOTUNE) ) Execution time&colon; 0.30692474600073183",
+      "loc": {
+        "heading": "Prefetching",
+        "lines": [
+          540,
+          545
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S3",
+      "summary": "Sequential interleave over two ArtificialDatasets measured about 0.503 s and the guide says it gives no performance improvement.",
+      "quote": "Execution time&colon; 0.5031276180015993 This data execution time plot allows to exhibit the behavior of the interleave transformation, fetching samples alternatively from the two datasets available. However, no performance improvement is involved here.",
+      "loc": {
+        "heading": "Sequential interleave",
+        "lines": [
+          574,
+          577
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S3",
+      "summary": "Parallel interleave with num_parallel_calls=tf.data.AUTOTUNE measured about 0.421 s, reading the two datasets in parallel.",
+      "quote": "num_parallel_calls=tf.data.AUTOTUNE ) ) Execution time&colon; 0.4207317330001388",
+      "loc": {
+        "heading": "Parallel interleave",
+        "lines": [
+          588,
+          592
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S3",
+      "summary": "The map benchmark's preprocessing is simulated by tf.py_function sleeping 0.03 s; the right num_parallel_calls depends on hardware, data, map cost and other CPU load, with CPU core count as a simple heuristic or AUTOTUNE.",
+      "quote": "Choosing the best value for the num_parallel_calls argument depends on your hardware, characteristics of your training data (such as its size and shape), the cost of your map function, and what other processing is happening on the CPU at the same time. A simple heuristic is to use the number of available CPU cores.",
+      "loc": {
+        "heading": "Parallelizing data transformation",
+        "lines": [
+          603,
+          604
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S3",
+      "summary": "Sequential map measured about 0.517 s; parallel map with num_parallel_calls=tf.data.AUTOTUNE measured about 0.395 s.",
+      "quote": "Execution time&colon; 0.5173776820010971 … Execution time&colon; 0.3951358150006854",
+      "loc": {
+        "heading": "Sequential mapping",
+        "lines": [
+          621,
+          637
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "Map then cache, benchmarked over 5 epochs, measured about 0.411 s; operations before cache run only in the first epoch.",
+      "quote": "Execution time&colon; 0.4108134379966941 Here, the data execution time plot shows that when you cache a dataset, the transformations before the cache one (like the file opening and data reading) are executed only during the first epoch.",
+      "loc": {
+        "heading": "Caching",
+        "lines": [
+          655,
+          657
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "Cache after an expensive map only when the result still fits in memory or local storage; otherwise cache before it or preprocess offline.",
+      "quote": "If the user-defined function passed into the map transformation is expensive, apply the cache transformation after the map transformation as long as the resulting dataset can still fit into memory or local storage. If the user-defined function increases the space required to store the dataset beyond the cache capacity, either apply it after the cache transformation or consider pre-processing your data before your training job to reduce resource usage.",
+      "loc": {
+        "heading": "Caching",
+        "lines": [
+          660,
+          661
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "Per-call scheduling overhead of a map function is about 10 microseconds, so the vectorization demo uses Dataset.range(10000) and a loop with no simulated training.",
+      "quote": "The scheduling delay is around 10 microseconds (10e-6 seconds), far less than the tens of milliseconds used in the ArtificialDataset, and thus its impact is hard to see.",
+      "loc": {
+        "heading": "Vectorizing mapping",
+        "lines": [
+          669,
+          669
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "Scalar map then batch(256) measured about 0.203 s; batch(256) then map (vectorized) measured about 0.060 s.",
+      "quote": "Execution time&colon; 0.20340575299997 … Execution time&colon; 0.059638222999637946",
+      "loc": {
+        "heading": "Scalar mapping",
+        "lines": [
+          695,
+          711
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "Splitting a map into a time-consuming part before cache and a memory-consuming part after it is the recommended trade-off.",
+      "quote": "dataset.map(time_consuming_mapping).cache().map(memory_consuming_mapping) This way, the time consuming part is only executed during the first epoch, and you avoid using too much cache space.",
+      "loc": {
+        "heading": "Caching partial computations",
+        "lines": [
+          726,
+          728
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "In the figure-reproduction code, the naive timelined pipeline (flat_map, map, batch, unbatch) over 5 epochs measured about 13.69 s.",
+      "quote": "Execution time&colon; 13.68723273499927",
+      "loc": {
+        "heading": "Naive",
+        "lines": [
+          973,
+          973
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S3",
+      "summary": "The optimized timelined pipeline (parallel interleave, batch, parallel map, cache, second parallel map, prefetch) over 5 epochs measured about 7.13 s.",
+      "quote": ".prefetch( # Overlap producer and consumer works tf.data.AUTOTUNE ) .unbatch(), 5 ) Execution time&colon; 7.132911634998891",
+      "loc": {
+        "heading": "Optimized",
+        "lines": [
+          1020,
+          1027
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "The analysis workflow uses the Profiler's trace viewer; tf.data events appear on the host CPU timeline.",
+      "quote": "The analysis workflow detailed below focuses on the trace viewer tool in the Profiler. … In general, tf.data events will appear on the host CPU timeline.",
+      "loc": {
+        "heading": "Overview",
+        "lines": [
+          427,
+          433
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "Step 1: look for IteratorGetNext::DoCompute ops (IteratorGetNextAsOptional::DoCompute under a distribution strategy, as of TF 2.3); calls returning in 50 microseconds or less mean the input pipeline is not the bottleneck.",
+      "quote": "To do so, look for IteratorGetNext::DoCompute ops in the trace viewer. … If the calls return quickly (<= 50 us), this means that your data is available when it is requested. The input pipeline is not your bottleneck",
+      "loc": {
+        "heading": "1. Is your tf.data pipeline producing data fast enough?",
+        "lines": [
+          447,
+          459
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "Step 2: a prefetch at the end of the pipeline is the stated best practice; it shows as an Iterator::Prefetch slice on the same thread as IteratorGetNext::DoCompute.",
+      "quote": "The best practice for input pipeline performance is to insert a tf.data.Dataset.prefetch transformation at the end of your tf.data pipeline. … If you’re prefetching data, you should see a Iterator::Prefetch slice on the same thread as the IteratorGetNext::DoCompute op.",
+      "loc": {
+        "heading": "2. Are you prefetching data?",
+        "lines": [
+          468,
+          474
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "Step 3: check CPU utilization (sar, htop, cloud monitoring); low utilization points to the performance guide's best practices, high utilization calls for more efficiency or offloading.",
+      "quote": "If your utilization is low, this suggests that your input pipeline may not be taking full advantage of the host CPU. … If your utilization is approaching the resource limit, in order to improve performance further, you need to either improve the efficiency of your input pipeline (for example, avoiding unnecessary computation) or offload computation.",
+      "loc": {
+        "heading": "3. Are you reaching high CPU utilization?",
+        "lines": [
+          492,
+          501
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "Disabling intra-op parallelism via options.experimental_threading.max_intra_op_parallelism = 1 may raise efficiency by more than 10%.",
+      "quote": "disabling intra-op parallelism in tf.data has the potential to increase efficiency by > 10%, and can be done by setting the following option on your input pipeline: dataset = ... options = tf.data.Options() options.experimental_threading.max_intra_op_parallelism = 1",
+      "loc": {
+        "heading": "3. Are you reaching high CPU utilization?",
+        "lines": [
+          508,
+          514
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "Each tf.data Profiler event is named Iterator::<Dataset> with a long name listing downstream transformations, e.g. Iterator::BatchV2::FiniteRepeat::Map.",
+      "quote": "Each tf.data event in the Profiler has the name Iterator::<Dataset>, where <Dataset> is the name of the dataset source or transformation. Each event also has the long name Iterator::<Dataset_1>::...::<Dataset_n>",
+      "loc": {
+        "heading": "Understanding tf.data events in the Profiler",
+        "lines": [
+          524,
+          526
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S1",
+      "summary": "Synchronous transformations show upstream events on the same thread; asynchronous ones (Prefetch, ParallelMap, ParallelInterleave, MapAndBatch) put them on a different thread.",
+      "quote": "For asynchronous transformations (such as Prefetch, ParallelMap, ParallelInterleave and MapAndBatch) events from upstream transformations will be on a different thread.",
+      "loc": {
+        "heading": "Synchronous and asynchronous transformations",
+        "lines": [
+          550,
+          552
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S1",
+      "summary": "To find the slow stage, walk from the outermost transformation to the source; the slow one has long events but short input events.",
+      "quote": "Starting from the final transformation in your pipeline, recurse into upstream transformations until you find a slow transformation or reach a source dataset, such as TFRecord. … In general, a slow transformation corresponds to one whose events are long, but whose input events are short.",
+      "loc": {
+        "heading": "Identifying the bottleneck",
+        "lines": [
+          574,
+          581
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S1",
+      "summary": "The outermost host event is usually Iterator::Model, which the tf.data runtime adds for instrumentation and autotuning.",
+      "quote": "Note that the final (outermost) transformation in most host input pipelines is the Iterator::Model event. The Model transformation is introduced automatically by the tf.data runtime and is used for instrumenting and autotuning the input pipeline performance.",
+      "loc": {
+        "heading": "Identifying the bottleneck",
+        "lines": [
+          583,
+          586
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S1",
+      "summary": "Example 1: a TFRecordDataset.map(parse_record) pipeline where Iterator::Map events are long and Iterator::FlatMap inputs are short shows the sequential Map is the bottleneck.",
+      "quote": "In the screenshot, observe that (1) Iterator::Map events are long, but (2) its input events (Iterator::FlatMap) return quickly. This suggests that the sequential Map transformation is the bottleneck.",
+      "loc": {
+        "heading": "Example 1",
+        "lines": [
+          606,
+          608
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S1",
+      "summary": "A slow source is fixed by sharding data across files and interleaving with num_parallel_calls=AUTOTUNE, plus deterministic=False (as of TF 2.2) if order does not matter; shards should be large enough to amortize opening cost.",
+      "quote": "ensure that your data is sharded across multiple files and use tf.data.Dataset.interleave with the num_parallel_calls parameter set to tf.data.AUTOTUNE. If determinism is not important to your program, you can further improve performance by setting the deterministic=False flag on tf.data.Dataset.interleave as of TF 2.2.",
+      "loc": {
+        "heading": "Source datasets",
+        "lines": [
+          634,
+          638
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S1",
+      "summary": "Inherently sequential transformations (Filter, Unbatch, Batch) can be parallelized by outer parallelism: run copies of the pipeline over shards and interleave them.",
+      "quote": "Other transformations, such as Filter, Unbatch, and Batch are inherently sequential; you can parallelize them by introducing “outer parallelism”.",
+      "loc": {
+        "heading": "Transformation datasets",
+        "lines": [
+          659,
+          661
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "The input pipeline analyzer is opened from Profile via the input_pipeline_analyzer tool and has Summary, Device-side analysis and Host-side analysis sections.",
+      "quote": "To open the input pipeline analyzer, select Profile, then select input_pipeline_analyzer from the Tools dropdown. The dashboard contains three sections:",
+      "loc": {
+        "heading": "Input pipeline dashboard",
+        "lines": [
+          584,
+          587
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "An application is input bound when it spends a significant share of time in the input pipeline; the Summary reports the percentage of device time waiting for host input.",
+      "quote": "The Summary reports if your program is input bound by presenting the percentage of device time spent on waiting for input from the host.",
+      "loc": {
+        "heading": "Input pipeline summary",
+        "lines": [
+          601,
+          602
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "In the device-side step-time graph, red is device time idle waiting for host input and green is time the device was working; step statistics give average, standard deviation and min/max.",
+      "quote": "The red area corresponds to the portion of the step time the devices were sitting idle waiting for input data from the host. The green area shows how much of the time the device was actually working.",
+      "loc": {
+        "heading": "Device-side analysis",
+        "lines": [
+          615,
+          617
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "Host-side analysis splits tf.data time into reading on demand, reading in advance, preprocessing and enqueuing to device, with per-op Input Op Statistics.",
+      "quote": "The host-side analysis reports a breakdown of the input processing time (the time spent on tf.data API ops) on the host into several categories:",
+      "loc": {
+        "heading": "Host-side analysis",
+        "lines": [
+          624,
+          625
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "The experimental tf.data bottleneck analysis tool finds the most input-bound host, its slowest pipeline, reconstructs the graph, and names the slowest transformation on the critical path.",
+      "quote": "Find the most input bound host. Find the slowest execution of a tf.data input pipeline. Reconstruct the input pipeline graph from the profiler trace. Find the critical path in the input pipeline graph. Identify the slowest transformation on the critical path as a bottleneck.",
+      "loc": {
+        "heading": "tf.data bottleneck analysis",
+        "lines": [
+          991,
+          999
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "A profile can be collected with the TensorBoard Keras callback over a batch range (profile_batch='10, 15') or with tf.profiler.experimental.start/stop.",
+      "quote": "# Profile from batches 10 to 15 tb_callback = tf.keras.callbacks.TensorBoard(log_dir=log_dir, profile_batch='10, 15')",
+      "loc": {
+        "heading": "Programmatic mode using the TensorBoard Keras Callback",
+        "lines": [
+          1088,
+          1090
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "The Profiler guide advises benchmarking only the data loader, without training and backpropagation, and running the model on synthetic data to check whether input is the bottleneck.",
+      "quote": "While optimizing the input data pipeline, benchmark only the data loader without the training and backpropagation steps to quantify the effect of the optimizations independently. Try running your model with synthetic data to check if the input pipeline is a performance bottleneck.",
+      "loc": {
+        "heading": "Optimize the input data pipeline",
+        "lines": [
+          1280,
+          1286
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "The guide advises sharding early for multi-GPU training, sharding the list of TFRecord files rather than their contents, and limiting from_generator and tf.py_function.",
+      "quote": "Use tf.data.Dataset.shard for multi-GPU training. Ensure you shard very early on in the input loop to prevent reductions in throughput. When working with TFRecords, ensure you shard the list of TFRecords and not the contents of the TFRecords.",
+      "loc": {
+        "heading": "Optimize the input data pipeline",
+        "lines": [
+          1287,
+          1290
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "Autotuning is configured through tf.data.Options().autotune and applied with Dataset.with_options, e.g. options.autotune.enabled = False.",
+      "quote": "options = tf.data.Options() options.autotune.enabled = False dataset = dataset.with_options(options)",
+      "loc": {
+        "heading": "tf.data.experimental.AutotuneOptions",
+        "lines": [
+          10997,
+          10999
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "AutotuneOptions.enabled defaults to True when left as None.",
+      "quote": "Whether to automatically tune performance knobs. If None, defaults to True.",
+      "loc": {
+        "heading": "Attributes",
+        "lines": [
+          11019,
+          11019
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "cpu_budget defaults to the number of schedulable CPU cores; larger values are allowed but may cause CPU contention.",
+      "quote": "When autotuning is enabled (through autotune), determines the CPU budget to use. Values greater than the number of schedulable CPU cores are allowed but may result in CPU contention. If None, defaults to the number of schedulable CPU cores.",
+      "loc": {
+        "heading": "Attributes",
+        "lines": [
+          11013,
+          11013
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "ram_budget defaults to half of available RAM in bytes; values above available RAM may cause OOM.",
+      "quote": "When autotuning is enabled (through autotune), determines the RAM budget to use. Values greater than the available RAM in bytes may result in OOM. If None, defaults to half of the available RAM in bytes.",
+      "loc": {
+        "heading": "Attributes",
+        "lines": [
+          11037,
+          11037
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "initial_parallelism defaults to 16 and can temporarily exceed ram_budget before autotune runs; memory-sensitive datasets should consider 1.",
+      "quote": "The initial parallelism to use for parallel transformations before autotune has a chance to run. A higher value can help with quick startup, but may cause the ram_budget to temporarily be exceeded. Memory-sensitive datasets should consider setting this to 1 to avoid running out of memory. Defaults to 16.",
+      "loc": {
+        "heading": "Attributes",
+        "lines": [
+          11025,
+          11025
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "min_parallelism sets a floor on threads for map and batch with num_parallel_calls=AUTOTUNE; autotune_algorithm selects the tuning algorithm.",
+      "quote": "When true, .map(num_parallel_calls=AUTOTUNE) and .batch(num_parallel_calls=AUTOTUNE) will be at least parallelized by min_parallelism threads.",
+      "loc": {
+        "heading": "Attributes",
+        "lines": [
+          11031,
+          11031
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S2",
+      "summary": "The tutorial says TFRecords are optional and only worth adopting when using tf.data and reading is still the training bottleneck.",
+      "quote": "There is no need to convert existing code to use TFRecords, unless you are using tf.data and reading data is still the bottleneck to training.",
+      "loc": {
+        "heading": "Download notebook",
+        "lines": [
+          459,
+          459
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S2",
+      "summary": "Shard rule of thumb: at least 10 files per reading host, each at least 10 MB and ideally 100 MB, i.e. about 10*N files for N hosts.",
+      "quote": "The rule of thumb is to have at least 10 times as many files as there will be hosts reading data. At the same time, each file should be large enough (at least 10 MB+ and ideally 100 MB+) so that you can benefit from I/O prefetching.",
+      "loc": {
+        "heading": "Download notebook",
+        "lines": [
+          461,
+          461
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S2",
+      "summary": "Each value is wrapped by _int64_feature, _bytes_feature or _float_feature, put in a dict, made into tf.train.Example and serialized with SerializeToString.",
+      "quote": "example_proto = tf.train.Example(features=tf.train.Features(feature=feature)) return example_proto.SerializeToString()",
+      "loc": {
+        "heading": "Creating a tf.train.Example message",
+        "lines": [
+          630,
+          631
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S2",
+      "summary": "Writing uses tf.io.TFRecordWriter to write 10,000 serialized observations to test.tfrecord, which du reports as 984K.",
+      "quote": "with tf.io.TFRecordWriter(filename) as writer: for i in range(n_observations): example = serialize_example(feature0[i], feature1[i], feature2[i], feature3[i]) writer.write(example.numpy()) du -sh {filename} 984K test.tfrecord",
+      "loc": {
+        "heading": "Writing a TFRecord file",
+        "lines": [
+          715,
+          722
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S2",
+      "summary": "TFRecordDataset yields serialized tf.train.Example messages as scalar string tensors (element_spec TensorSpec(shape=(), dtype=tf.string)).",
+      "quote": "<TFRecordDatasetV2 element_spec=TensorSpec(shape=(), dtype=tf.string, name=None)> At this point the dataset contains serialized tf.train.Example messages. When iterated over it returns these as scalar string tensors.",
+      "loc": {
+        "heading": "Reading a TFRecord file Using tf.data",
+        "lines": [
+          811,
+          813
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S2",
+      "summary": "Parsing in tf.data needs a feature_description of tf.io.FixedLenFeature entries because datasets use graph execution; tf.io.parse_single_example is applied with Dataset.map.",
+      "quote": "Note that the feature_description is necessary here because tf.data.Datasets use graph-execution, and need this description to build their shape and type signature:",
+      "loc": {
+        "heading": "Reading a TFRecord file Using tf.data",
+        "lines": [
+          833,
+          833
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S2",
+      "summary": "The parse function returns tf.io.parse_single_example(example_proto, feature_description) and is mapped over the raw dataset.",
+      "quote": "return tf.io.parse_single_example(example_proto, feature_description) Alternatively, use tf.parse_example to parse the whole batch at once. Apply this function to each item in the dataset using the tf.data.Dataset.map method: parsed_dataset = raw_dataset.map(_parse_function)",
+      "loc": {
+        "heading": "Reading a TFRecord file Using tf.data",
+        "lines": [
+          845,
+          849
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "should a tf.data benchmark include the training step?",
+      "facts": [
+        "F4",
+        "F37"
+      ],
+      "note": "the performance guide's benchmark loop simulates a training step with sleep(0.01); the Profiler guide says to benchmark only the data loader without training and backpropagation"
+    }
+  ]
+}

@@ -74,6 +74,11 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: V decides: vite.dev/, github.com/vitejs/ and raw.githubusercontent.com/vitejs/ (issues and pulls stay 6), rolldown.rs/, v6/v7.vite.dev/guide/, vitest.dev/, github.com/vitest-dev/vitest/ -> Rank 1; voidzero.dev/posts/, offsec.com/blog/, mercedes-benz.io/blog/ -> Rank 4; the judges ranked these by hand in research/vite/*/verdicts/
 - from: 2026-12-16
 - closed: 2026-12-19 · rank rules committed in de7fd1a
+### T-216 TensorFlow KB: decide source-rank rules for tensorflow.org, keras.io, ai.google.dev/edge/litert, openxla.org, github.com/tensorflow and github.com/keras-team/keras
+- status: done
+- next: V reads the proposed rules in research/tensorflow/*/report.md and approves or rejects each; none was added
+- from: 2026-12-16
+- closed: 2026-12-19 · rank rules committed in 978d5fa
 
 ### T-215 Validator: stripFences misses indented code fences
 - status: done

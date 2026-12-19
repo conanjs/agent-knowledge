@@ -1,0 +1,1236 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 1
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^pip]",
+      "url": "https://www.tensorflow.org/install/pip?hl=en",
+      "cache": "cache/121bfe00a47f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "rule 2: tensorflow.org is the project's own docs site (PyPI metadata names https://www.tensorflow.org/ as Homepage); claims are about TensorFlow"
+    },
+    {
+      "ref": "[^src]",
+      "url": "https://www.tensorflow.org/install/source?hl=en",
+      "cache": "cache/71caccd277dc.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^srcwin]",
+      "url": "https://www.tensorflow.org/install/source_windows?hl=en",
+      "cache": "cache/2a9a742418b1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^ver]",
+      "url": "https://www.tensorflow.org/guide/versions",
+      "cache": "cache/b4860eddbd8e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^rel]",
+      "url": "https://github.com/tensorflow/tensorflow/blob/v2.22.0/RELEASE.md",
+      "cache": "cache/72eed18527dc.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "rule 2: the project's own release notes in its repository at tag v2.22.0"
+    },
+    {
+      "ref": "[^sec]",
+      "url": "https://github.com/tensorflow/tensorflow/blob/v2.22.0/SECURITY.md",
+      "cache": "cache/b364bfcf3cad.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "rule 2: the project's own repository file at tag v2.22.0"
+    },
+    {
+      "ref": "[^readme]",
+      "url": "https://github.com/tensorflow/tensorflow/blob/v2.22.0/README.md",
+      "cache": "cache/5e597d2ee058.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "rule 2: the project's own repository file at tag v2.22.0"
+    },
+    {
+      "ref": "[^pypi]",
+      "url": "https://pypi.org/pypi/tensorflow/2.22.0/json",
+      "cache": "cache/a5780b4ba291.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the tensorflow 2.22.0 package metadata",
+      "rank_basis": "rule 2: release metadata uploaded by the project (author Google Inc., packages@tensorflow.org) to the channel the pip guide calls TensorFlow's only official release channel"
+    },
+    {
+      "ref": "[^docker]",
+      "url": "https://www.tensorflow.org/install/docker",
+      "cache": "cache/ade934404681.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^tfkeras]",
+      "url": "https://github.com/keras-team/tf-keras",
+      "cache": "cache/0886f4cdcf3a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TF-Keras and keras-team's statements about its Keras line",
+      "rank_basis": "rule 2: the TF-Keras project's own repository"
+    },
+    {
+      "ref": "[^litert]",
+      "url": "https://github.com/google-ai-edge/LiteRT",
+      "cache": "cache/6f594d846823.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "LiteRT",
+      "rank_basis": "rule 2: the LiteRT project's own repository"
+    },
+    {
+      "ref": "[^litertmig]",
+      "url": "https://ai.google.dev/edge/litert/migration?hl=en",
+      "cache": "cache/e67a3587f366.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "LiteRT, formerly TensorFlow Lite",
+      "rank_basis": "rule 2: LiteRT's own docs; the page says TensorFlow Lite is now LiteRT, so its TFLite package status is in scope"
+    },
+    {
+      "ref": "[^addons]",
+      "url": "https://github.com/tensorflow/addons",
+      "cache": "cache/262f25b1ffb8.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow Addons",
+      "rank_basis": "rule 2: the Addons project's own repository"
+    },
+    {
+      "ref": "[^tfjs]",
+      "url": "https://github.com/tensorflow/tfjs/releases",
+      "cache": "cache/2047eb0ad0b8.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow.js",
+      "rank_basis": "rule 2: the TensorFlow.js project's own release page"
+    },
+    {
+      "ref": "[^modsec]",
+      "url": "https://github.com/tensorflow/models/security/policy",
+      "cache": "cache/ec4b93eafc32.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "tensorflow/models",
+      "rank_basis": "rule 2: the tensorflow/models repository's own security policy; cited only in role 6, where any rank is allowed"
+    },
+    {
+      "ref": "[^issue62412]",
+      "url": "https://github.com/tensorflow/tensorflow/issues/62412",
+      "cache": "cache/177d476824a3.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 51,
+    "checked_roles_1_5": 51,
+    "claims_role_6": 28,
+    "checked_role_6": 28,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "TensorFlow is officially released only to PyPI, and each release is tested against one Python range and, for GPU builds, one cuDNN and CUDA pair: for 2.22.0 that is Python 3.10-3.14 with cuDNN 9.10 and CUDA 12.5, or cuDNN 9.12 and CUDA 13.0 in the separate tensorflow-cuda13 build",
+      "source": "[^pip][^src]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "[^pip]: \"pip is recommended since TensorFlow is only officially released to PyPI.\" [^src] GPU table: \"tensorflow-cuda13-2.22.0 | 3.11-3.14 | Clang 18.1.8 | Bazel 7.7.0 | 9.12 | 13.0\"",
+      "note": "PyPI part and both cuDNN/CUDA pairs match. Two gaps: the sentence gives 2.22.0 one Python range (3.10-3.14) and attaches the CUDA 13 pair to it, while the table gives the cuda13 build 3.11-3.14; and the table lists one row per minor version (no 2.16.2, 2.17.1, 2.19.1 rows), not every release. Dropped qualifier / wider scope."
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "the project lists for every release the Python versions, compiler and build tool it was tested with, plus the cuDNN and CUDA versions for GPU builds",
+      "source": "[^src]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"Tested build configurations ... Version | Python version | Compiler | Build tools | cuDNN | CUDA |\" with rows tensorflow-2.22.0 ... tensorflow-2.16.1, tensorflow-2.15.0 ...",
+      "note": "The table has one row per minor version; patch releases present in RELEASE.md (2.16.2, 2.17.1, 2.19.1) are not listed. 'every release' is wider than the page."
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The guide recommends pip \"since TensorFlow is only officially released to PyPI\", and says not to install TensorFlow with conda, which may not have the latest stable version",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Do not install TensorFlow with conda. It may not have the latest stable version. pip is recommended since TensorFlow is only officially released to PyPI.\"",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Its 2.22.0 wheels cover CPython 3.10 to 3.14 on macOS arm64, Linux x86_64 and aarch64 (tagged manylinux_2_27) and Windows x86_64 (win_amd64), uploaded on 2026-11-30",
+      "source": "[^pypi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "20 files cp310..cp314 x {macosx_12_0_arm64, manylinux_2_27_aarch64, manylinux_2_27_x86_64, win_amd64}, upload_time 2026-11-30T17:40:57 .. 17:44:58",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "tensorflow[and-cuda]: An optional install method for Linux, added in 2.14, that installs the necessary NVIDIA CUDA libraries through pip, as long as the NVIDIA driver is already installed; aside from the driver, no other pre-existing NVIDIA CUDA packages are necessary",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Release 2.14.0: \"new, optional installation method for Linux that installs necessary Nvidia CUDA libraries through pip. As long as the Nvidia driver is already installed\"",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "tensorflow-cpu is the CPU-only build and tf-nightly the preview (nightly) build; for Linux x86, 2.22.0 also has a separate tensorflow_cuda13 wheel labelled \"GPU support (CUDA 13)\", listed for Python 3.11 to 3.14",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"For the preview build (nightly), use the pip package named tf-nightly ... For the CPU-only build, use the pip package named tensorflow-cpu.\" \"Linux x86 (CUDA 13) | Python 3.11 GPU support (CUDA 13)\" .. 3.14",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Since 2.10, Windows CPU builds for x86/x64 are built, maintained, tested and released by Intel; installing the Windows-native tensorflow or tensorflow-cpu package installs Intel's tensorflow-intel package, provided as-is",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Starting with TensorFlow 2.10, Windows CPU-builds for x86/x64 processors are built, maintained, tested and released by a third party: Intel.\"",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "tensorflow-gpu, tensorflow-macos: Retired. 2.12 removed tensorflow-gpu and tf-nightly-gpu and replaced them with packages that direct users to switch to tensorflow or tf-nightly; the 2.16.1 notes tell Apple Silicon users who installed tensorflow-macos to use pip install tensorflow from now on",
+      "source": "[^rel]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"If you previously installed TensorFlow using pip install tensorflow-macos, please update your installation method. Use pip install tensorflow from now on.\"",
+      "note": "Supported for tensorflow-gpu (removed in 2.12). For tensorflow-macos the notes only tell users to switch; they do not say the package was retired or removed. The label 'Retired' is wider than the page for that package."
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "from TensorFlow 2.16, Keras 3.0 is the default Keras version",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Release 2.16.1: \"Keras 3.0 will be the default Keras version. You may need to update your script to use Keras 3.0.\"",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "the tensorflow 2.22.0 package depends on keras>=3.12.0",
+      "source": "[^pypi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "requires_dist: \"keras>=3.12.0\"",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "TF-Keras: \"a pure TensorFlow implementation of Keras, based on the legacy tf.keras codebase\"; the README adds that the \"main\" version of Keras is now Keras 3, a multi-backend implementation supporting JAX, PyTorch and TensorFlow",
+      "source": "[^tfkeras]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"It is a pure TensorFlow implementation of Keras, based on the legacy tf.keras codebase. Note that the \"main\" version of Keras is now Keras 3\"",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "\"TensorFlow Lite is now LiteRT\": existing .tflite models run on LiteRT without changes; in Python, tflite-runtime is replaced by ai-edge-litert; on the web, @tensorflow/tfjs-tflite is replaced by @litertjs/core (LiteRT.js); and TensorFlow Lite Micro stays at tensorflow/tflite-micro",
+      "source": "[^litertmig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"TensorFlow Lite is now LiteRT. ... Your existing .tflite models run on LiteRT without changes.\" \"Web (@tensorflow/tfjs-tflite) | @litertjs/core | Move to LiteRT.js\"",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Public API: all the documented Python functions and classes in the tensorflow module and its submodules, except private symbols and experimental and tf.contrib symbols; a reachable but undocumented symbol is not public; also covers tf.compat (deprecated, no fixes other than for vulnerabilities), the C API in tensorflow/c/c_api.h and a listed set of protocol buffer files",
+      "source": "[^ver]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"we will not add any features, and we will not fix bugs other than to fix vulnerabilities), but they do fall under our compatibility guarantees.\"",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "a SavedModel contains one or more graphs encoded as GraphDefs and a checkpoint with the saved tensor values of variables; each GraphDef carries a version number separate from the TensorFlow version",
+      "source": "[^ver]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"SavedModels contain two parts: One or more graphs encoded as GraphDefs and a Checkpoint.\" \"each GraphDef has a version number separate from the TensorFlow version\"",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The tensorflow 2.22.0 release declares requires_python >=3.10",
+      "source": "[^pypi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"requires_python\":\">=3.10\"",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "For tensorflow[and-cuda], release 2.22.0 adds CUDA 12 pip packages: nvidia-cublas-cu12 ... nvidia-cuda-runtime-cu12 (each at least a 12.5 release and below 13.0), nvidia-cudnn-cu12 (>=9.10.2.21, <10.0), cufft, curand, cusolver, cusparse, nvidia-nccl-cu12 (>=2.30.7, <3.0), nvjitlink and nvshmem",
+      "source": "[^pypi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"nvidia-cublas-cu12<13.0,>=12.5.3.2; extra == \\\"and-cuda\\\"\" ... \"nvidia-cudnn-cu12<10.0,>=9.10.2.21\" ... \"nvidia-nccl-cu12<3.0,>=2.30.7\"",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In 2.22.0 the TensorBoard dependency is no longer included by default: users of tf.summary.* or tf.keras.callbacks.TensorBoard must pip install tensorboard, otherwise TensorFlow raises an ImportError",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The TensorBoard dependency is no longer included by default. ... please install the tensorboard package separately ... Otherwise, TensorFlow will raise an ImportError.\"",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Install the NVIDIA GPU driver and check it with nvidia-smi; create and activate a venv; upgrade pip; run pip install tensorflow[and-cuda]; then check that tf.config.list_physical_devices('GPU') returns a list of GPU devices",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Install the NVIDIA GPU driver if you have not ... nvidia-smi\"; \"python3 -m venv tf\"; \"pip install --upgrade pip\"; \"If a list of GPU devices is returned, you've installed TensorFlow successfully.\"",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "If that check fails, the guide says the most likely cause is that components aren't being detected and/or conflict with the existing system CUDA installation, and fixes it by symlinking the NVIDIA shared libraries ... and linking ptxas into the venv",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"the most likely cause is that components aren't being detected, and/or conflict with the existing system CUDA installation. So you need to add some symbolic links\"",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Native Windows: TensorFlow 2.10 was the last release that supported GPU on native Windows; from 2.11 you install TensorFlow in WSL2, or install tensorflow or tensorflow-cpu and optionally try the TensorFlow-DirectML-Plugin",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Starting with TensorFlow 2.11, you will need to install TensorFlow in WSL2, or install tensorflow or tensorflow-cpu and, optionally, try the TensorFlow-DirectML-Plugin\"",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "WSL2: GPU access is supported on Windows 10 19044 or higher (version 21H2), and the install commands are pip install tensorflow[and-cuda] for GPU, pip install tensorflow for CPU",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"TensorFlow with GPU access is supported for WSL2 on Windows 10 19044 or higher. This corresponds to Windows 10 version 21H2\"; \"# For GPU users pip install tensorflow[and-cuda]\"",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "macOS: no official GPU support; TensorFlow 2.16 was the last release that supported macOS x86, and the 2.22.0 macOS wheels are arm64 (macosx_12_0_arm64)",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"There is currently no official GPU support for MacOS.\" \"TensorFlow 2.16 was the last TensorFlow release that supported macOS x86\"; tensorflow-2.22.0-cp310-cp310-macosx_12_0_arm64.whl",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Docker is the easiest way to get GPU support on Linux because only the NVIDIA GPU driver is required on the host, not the CUDA Toolkit; GPU support in Docker needs the NVIDIA Container Toolkit, and nvidia-container-runtime is only available for Linux",
+      "source": "[^docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Docker is the easiest way to enable TensorFlow GPU support on Linux since only the NVIDIA GPU driver is required\"; \"nvidia-container-runtime is only available for Linux\"",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Docker versions earlier than 19.03 need nvidia-docker2 and --runtime=nvidia; 19.03 and later use the nvidia-container-toolkit package and --gpus all",
+      "source": "[^docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Versions earlier than 19.03 require nvidia-docker2 and the --runtime=nvidia flag. On versions including and after 19.03, you will use the nvidia-container-toolkit package and the --gpus all flag.\"",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The images live in the tensorflow/tensorflow Docker Hub repository and are tested for each release: latest, nightly, a version tag, and -gpu and -jupyter variants that can be combined, such as latest-gpu-jupyter",
+      "source": "[^docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The TensorFlow Docker images are tested for each release.\" \"You can use multiple variants at once.\" \"tensorflow/tensorflow:latest-gpu-jupyter\"",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "If a list of GPU devices is returned, the install succeeded; if not, the guide continues with the symlink step of 3.2",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"If a list of GPU devices is returned, you've installed TensorFlow successfully. If not continue to the next step.\"",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "These are the guide's Windows CPU commands; the verification prints a tensor",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"python3 -m pip install tensorflow # Verify the installation: python3 -c \\\"import tensorflow as tf; print(tf.reduce_sum(...))\\\"\"; \"If a tensor is returned\"",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "This is the page's GPU example; the GPU image can take a while to set up, and docker exec can reuse a container for repeated runs",
+      "source": "[^docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"It can take a while to set up the GPU-enabled image. If repeatedly running GPU-based scripts, you can use docker exec to reuse a container.\"",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The 2.16.1 notes give three steps: pip install tf-keras~=2.16; set TF_USE_LEGACY_KERAS=1 (directly or with os.environ) which applies to all packages in the Python runtime; change import tensorflow.keras as keras and import keras to import tf_keras as keras",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Install tf-keras via pip install tf-keras~=2.16\"; \"Please note that this will set it for all packages in your Python runtime program\"",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "This replaces the tflite-runtime package; the CompiledModel API is imported from the same package (ai_edge_litert.compiled_model)",
+      "source": "[^litertmig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"replace the pip package from tflite-runtime to ai-edge-litert\"; \"from ai_edge_litert.compiled_model import CompiledModel\"",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Tested build configurations table, Linux, 2.16.1 to 2.22.0 (Python, Compiler, Bazel, cuDNN, CUDA per row)",
+      "source": "[^src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"tensorflow-2.22.0 | 3.10-3.14 | Clang 18.1.8 | Bazel 7.7.0 | 9.10 | 12.5\" ... \"tensorflow-2.16.1 | 3.9-3.12 | Clang 17.0.6 | Bazel 6.5.0 | 8.9 | 12.3\"",
+      "note": "All eight rows checked cell by cell against the GPU table (lines 744-758)."
+    },
+    {
+      "id": "C32",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "On Windows, the tested CPU configuration of 2.22.0 is Python 3.10-3.14, CLANG 18.1.4, Bazel 7.7.0, and the last Windows GPU row is tensorflow_gpu-2.10.0 (Python 3.7-3.10, MSVC 2019, cuDNN 8.1, CUDA 11.2)",
+      "source": "[^srcwin]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"tensorflow-2.22.0 | 3.10-3.14 | CLANG 18.1.4 | Bazel 7.7.0\"; \"tensorflow_gpu-2.10.0 | 3.7-3.10 | MSVC 2019 | Bazel 5.1.1 | 8.1 | 11.2\"",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "support for Python 3.9 was removed starting with TF 2.21, and 2.22.0 added support for Python 3.14",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Support for Python 3.9 has been removed starting with TF 2.21.\"; Release 2.22.0: \"Support for Python 3.14 has been added.\"",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Ubuntu 16.04 or higher (64-bit), TensorFlow only officially supports Ubuntu among Linux distributions; macOS 12.0 or higher; native Windows 7 or higher (no GPU after TF 2.10); WSL2 on Windows 10 19044 or higher; pip 19.0+ on Linux and Windows, 20.3+ on macOS",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"TensorFlow only officially supports Ubuntu.\" \"Windows Native - Windows 7 or higher (64-bit) (no GPU support after TF 2.10)\" \"pip version 20.3 or higher for macOS.\"",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Native Windows: the Microsoft Visual C++ Redistributable for VS 2015, 2017 and 2019 (msvcp140_1.dll required starting with TF 2.1.0, older redistributables may not provide it), and long paths enabled",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Starting with the TensorFlow 2.1.0 version, the msvcp140_1.dll file is required from this package (which may not be provided from older redistributable packages).\"",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "TensorFlow binaries use AVX instructions, which may not run on older CPUs; supported GPUs have CUDA architectures 3.5, 5.0, 6.0, 7.0, 7.5, 8.0 and higher; the NVIDIA driver must be 525.60.13 or higher on Linux and 528.33 or higher for WSL",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The following NVIDIA software are only required for GPU support. NVIDIA GPU drivers >= 525.60.13 for Linux >= 528.33 for WSL on Windows\"",
+      "note": "The driver minimum is listed in the same block as CUDA 12.3 / cuDNN 8.9.7 that 6.3 calls stale; no cached page gives another driver minimum, so it stands as written."
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "TensorFlow mostly follows Semantic Versioning 2.0 for its public API: MAJOR may break code and data; MINOR keeps code and data on the non-experimental public API working, though breaking changes happen in minor releases \"where the impact is expected to be minor\"; PATCH is backwards compatible bug fixes",
+      "source": "[^ver]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Note that TensorFlow sometimes makes breaking changes in new minor releases, where the impact is expected to be minor.\" \"PATCH: Backwards compatible bug fixes.\"",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Not covered by any compatibility guarantee: tf.contrib symbols, symbols whose name contains experimental/Experimental or whose fully qualified name includes an experimental module, class or package, and APIs in languages other than Python and C",
+      "source": "[^ver]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"the following are not covered by any compatibility guarantees: any symbol in the tf.contrib module\"; \"Other languages: TensorFlow APIs in languages other than Python and C\"",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "SavedModels written with one version load and evaluate in a later version with the same major release; a SavedModel created only with non-deprecated, non-experimental, non-compatibility APIs in major version N loads and runs in N+1, unmodified",
+      "source": "[^ver]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Any SavedModel supported in TensorFlow major version N can be loaded and executed with TensorFlow major version N+1\"; \"this guarantee only applies to the unmodified SavedModel\"",
+      "note": "Stated as a guarantee on the page."
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Each TF version supports an interval of GraphDef versions constant across patch releases, only growing across minor releases, cut only at a major release; covers serialized graphs only, and checkpoint-reading code may not read checkpoints from a different TF version",
+      "source": "[^ver]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"This interval will be constant across patch releases, and will only grow across minor releases. Dropping support for a GraphDef version will only occur for a major release\"",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "SECURITY.md at v2.22.0 says vulnerabilities will, in general, be batched to be fixed at the same time as a quarterly release, and that it is important to keep TensorFlow up to date with the latest security patches",
+      "source": "[^sec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Vulnerabilities will, in general, be batched to be fixed at the same time as a quarterly release.\"",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "It treats using untrusted models or graphs as equivalent to running untrusted code, and does not treat as vulnerabilities issues with security impact only in a discouraged use such as running untrusted models or checkpoints",
+      "source": "[^sec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"using untrusted models or graphs is equivalent to running untrusted code\"; \"(e.g. running untrusted models or checkpoints ...) are not treated as vulnerabilities\"",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "To patch a version yourself, the README says to switch to that version's release branch (e.g. r2.8), cherry-pick the changes, run the TensorFlow tests and build the pip package from source",
+      "source": "[^readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"switch to the appropriate branch for your desired version—for example, r2.8 for version 2.8.\" \"Run TensorFlow tests and ensure they pass.\"",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Keras 2 (tf-keras): the repository describes it as the TensorFlow-specific implementation of the Keras API \"which was the default Keras from 2019 to 2023\"",
+      "source": "[^tfkeras]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The TensorFlow-specific implementation of the Keras API, which was the default Keras from 2019 to 2023.\"",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "TensorFlow Lite packages: in maintenance mode, receiving only critical security and stability updates; new features and performance work go to LiteRT and its CompiledModel API",
+      "source": "[^litertmig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The TensorFlow Lite packages are in maintenance mode and receive only critical security and stability updates.\"",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "LiteRT provides nightly builds and targets stable releases on a 6-8 week cadence",
+      "source": "[^litert]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"LiteRT provides nightly builds and targets stable releases on a 6-8 week cadence.\"",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The 2.20 notes say the LiteRT code base will decouple from the TensorFlow repository and tf.lite will be removed in a future TensorFlow Python package, and tell users to migrate to LiteRT",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"LiteRT code base will decouple from TensorFlow repository, and tf.lite will be removed in future TensorFlow Python package.\"",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The tf.estimator API was removed in 2.16.1",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Release 2.16.1: \"The tf.estimator API is removed.\"",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "TensorFlow Addons: ended development and entered a minimal maintenance and release mode until a planned end of life in May 2024; the repository was archived by the owner on Mar 11, 2026 and is read-only",
+      "source": "[^addons]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"TFA has entered a minimal maintenance and release mode until a planned end of life in May 2024.\" \"This repository was archived by the owner on Mar 11, 2026. It is now read-only.\"",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The releases page marks tfjs-v4.22.0 as Latest, released \"21 Oct\" (no year shown), and its Core notes list only the monorepo version bump and documentation typo fixes",
+      "source": "[^tfjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"released this 21 Oct 21:21 tfjs-v4.22.0\"; Core: \"Update monorepo to 4.22.0\", \"Fix typos in the documentation strings of the tfjs-core directory\"",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ai-edge-litert: Needs Python 3.11 or later: the LiteRT Python packages are dropping Python 3.10",
+      "source": "[^litertmig]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"Note: Use Python 3.11 or later with ai-edge-litert, litert-torch, litert-quantizer, and the LiteRT CLI. These packages are dropping Python 3.10\"",
+      "note": "The page gives an instruction (use 3.11+) and says the drop is in progress ('are dropping'); it does not say the package requires or refuses 3.10. 'Needs' turns an ongoing deprecation into a hard requirement."
+    },
+    {
+      "id": "C52",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "TensorFlow 2.10 was the last release that supported GPU on native Windows; the Windows GPU recipe pins tensorflow<2.11 with the comment \"Anything above 2.10 is not supported on the GPU on Windows Native\", and the Windows-native tensorflow package installs Intel's CPU build, tensorflow-intel",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"# Anything above 2.10 is not supported on the GPU on Windows Native python -m pip install \\\"tensorflow<2.11\\\"\"",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The README at v2.22.0 still says the current release \"includes support for CUDA-enabled GPU cards (Ubuntu and Windows)\"",
+      "source": "[^readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"To install the current release, which includes support for CUDA-enabled GPU cards (Ubuntu and Windows)\"",
+      "note": "Records a disagreement; see violation on the following unmarked sentence."
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the and-cuda extra of 2.22.0 accepts only CUDA 12 packages below 13.0 and cuDNN 9 from 9.10.2.21",
+      "source": "[^pypi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"nvidia-cudnn-cu12<10.0,>=9.10.2.21; extra == \\\"and-cuda\\\"\"; all and-cuda entries are -cu12 packages",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "in GitHub issue 62412 a TensorFlow 2.19 GPU image tried to load cuDNN 9 (libcudnn.so.9) while the image shipped cuDNN 8, so TensorFlow printed \"Cannot dlopen some GPU libraries\" and skipped registering the GPU devices",
+      "source": "[^issue62412]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Tested with both tensorflow/tensorflow:latest-gpu (tensorflow 2.19.0)\"; \"By using strace, turns out the library tries to load cuDNN 9\"; \"But the image uses cuDNN 8\"",
+      "note": "Rank 6, cited in role 6 only."
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "False since 2.12: tensorflow-gpu and tf-nightly-gpu were removed and replaced with packages that direct users to switch to tensorflow or tf-nightly; since 2.1 the only difference was their names, \"so there is no loss of functionality or GPU support\"",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"These packages were removed and replaced with packages that direct users to switch to tensorflow or tf-nightly respectively. Since TensorFlow 2.1, the only difference ... was their names\"",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the TensorFlow Addons README still says extras exist for the tensorflow-gpu package",
+      "source": "[^addons]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Similar extras exist for the tensorflow-gpu and tensorflow-cpu packages.\"",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "from TensorFlow 2.16 on: Keras 3 is the default Keras version, and to keep Keras 2 the notes tell you to replace both import tensorflow.keras as keras and import keras with import tf_keras as keras",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"import tensorflow.keras as keras and import keras to import tf_keras as keras\"",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The library that is really separate is TF-Keras (Keras 2), built on the legacy tf.keras codebase, while the main Keras is Keras 3",
+      "source": "[^tfkeras]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"based on the legacy tf.keras codebase. Note that the \"main\" version of Keras is now Keras 3\"",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "scripts written for Keras 2 may need to be updated to use Keras 3, and TF_USE_LEGACY_KERAS=1 applies to all packages in the Python runtime",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"You may need to update your script to use Keras 3.0.\"; \"this will set it for all packages in your Python runtime program\"",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "TensorFlow Lite is now LiteRT, existing .tflite models run on LiteRT without changes, and because the Interpreter API is supported on the CPU in LiteRT 2.x you only swap the package, with no code changes",
+      "source": "[^litertmig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The Interpreter API is supported on the CPU in LiteRT 2.x, so you only swap your TensorFlow Lite package for the matching LiteRT package. No code changes are required.\"",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the TensorFlow Lite packages are in maintenance mode, so a program that stays on them gets only critical security and stability updates",
+      "source": "[^litertmig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"in maintenance mode and receive only critical security and stability updates\"",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the 2.11.1 notes say security vulnerability fixes will no longer be patched to that version, and that you can update to the latest version (recommended) or patch the vulnerabilities yourself",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Security vulnerability fixes will no longer be patched to this Tensorflow version. ... You can update to the latest version (recommended) or patch security vulnerabilities yourself\"",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The older policy text still shown for tensorflow/models says a fix is prepared, wherever possible, for the branches of all releases at most one year old, and that each TensorFlow version is supported for only 1 year after the release",
+      "source": "[^modsec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Wherever possible, the fix is also prepared for the branches corresponding to all releases of TensorFlow at most one year old.\" \"each version of TensorFlow is supported for only 1 year after the release.\"",
+      "note": "Records a disagreement with SECURITY.md and the 2.11.1 notes; kept in role 6."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "TensorFlow 2.15.0 requested tensorrt packages that pip could not find, so pip install tensorflow[and-cuda] installed 2.14 instead or failed; 2.15.0.post1 fixed it for Linux x86_64, but tensorflow[and-cuda]==2.15.0 does not install the fix: use ==2.15.0.post1 or ==2.15.*",
+      "source": "[^rel]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"requesting tensorrt-related packages that cannot be found unless the user installs them beforehand or provides additional installation flags.\"",
+      "note": "Dropped condition: the packages were findable if installed beforehand or with extra install flags."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The packages contain no PTX code except for the latest supported CUDA architecture, so TensorFlow fails to load on older GPUs when CUDA_FORCE_PTX_JIT=1 is set; \"Status: device kernel image is invalid\" means no PTX for your architecture",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Packages do not contain PTX code except for the latest supported CUDA architecture; therefore, TensorFlow fails to load on older GPUs when CUDA_FORCE_PTX_JIT=1 is set.\"",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In issue 62412, the 2.15.0-gpu-jupyter image printed \"Could not find cuda drivers on your machine, GPU will not be used.\" and returned an empty device list while nvidia-smi reported the GPU, and the same machine worked with a TF 2.14 image",
+      "source": "[^issue62412]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"nvidia-smi reports the GPUs as available. This works as intended with a TF 2.14 image in the same machine.\"; output \"[]\"",
+      "note": "Rank 6, role 6 only."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The pip guide still lists \"Python 3.9–3.12\" under Software requirements, and its macOS steps say macOS 10.12.6 and \"Requires Python 3.9–3.11\"",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Software requirements Python 3.9–3.12\"; \"macOS 10.12.6 (Sierra) or higher (64-bit)\"; \"Note: Requires Python 3.9–3.11, and pip >= 20.3 for MacOS.\"",
+      "note": "Conflict settled for 2.22 by [^rel], [^pypi] and the guide's own 2.21 warning."
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The pip guide still lists CUDA Toolkit 12.3 and cuDNN SDK 8.9.7",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"CUDA® Toolkit 12.3.\" \"cuDNN SDK 8.9.7.\"",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "those are the versions the 2.16 notes say the pip packages were built with",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Release 2.16.1: \"TensorFlow pip packages are now built with CUDA 12.3 and cuDNN 8.9.7\"",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The pip guide says installing tensorflow on an ARM machine installs AWS's tensorflow-cpu-aws package",
+      "source": "[^pip]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Installing the tensorflow package on an ARM machine installs AWS's tensorflow-cpu-aws package.\"",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The 2.16.1 notes say full aarch64 Linux and Arm64 macOS wheels are now published to the tensorflow PyPI repository and no longer redirect to a separate package",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Full aarch64 Linux and Arm64 macOS wheels are now published to the tensorflow pypi repository and no longer redirect to a separate package.\"",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The versions guide, last updated 2025-02-22, says TensorFlow Lite is currently distributed as a part of TensorFlow and reserves the right to move it into a separate source distribution or repository",
+      "source": "[^ver]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Currently TensorFlow Lite is distributed as a part of TensorFlow. However, we reserve the right ... to move TensorFlow Lite into a separate source distribution\"; \"Last updated 2025-02-22 UTC.\"",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the 2.22.0 notes still list tf.lite changes, such as QUI4 support in the Dequantize operator",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Release 2.22.0: \"tf.lite * Adds support for QUI4 (Quantized Unsigned 4-bit) in Dequantize operator.\"",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The 2.19.0 notes say tf.lite.Interpreter gives a deprecation warning redirecting to ai_edge_litert.interpreter and \"will be deleted in TF 2.20\"",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"tf.lite.Interpreter gives deprecation warning redirecting to its new location at ai_edge_litert.interpreter, as the API tf.lite.Interpreter will be deleted in TF 2.20.\"",
+      "note": "Open conflict, marked."
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The 2.20.0 notes say only that tf.lite \"will be removed in future TensorFlow Python package\"",
+      "source": "[^rel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"tf.lite will be removed in future TensorFlow Python package. More details to follow in future release notes.\"",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The Windows source guide says Clang will be the preferred compiler for Windows CPU wheels starting with TF 2.16.1 and \"The currently supported version is LLVM/clang 17.0.6\"",
+      "source": "[^srcwin]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Clang will be the preferred compiler to build TensorFlow CPU wheels on the Windows Platform starting with TF 2.16.1 The currently supported version is LLVM/clang 17.0.6.\"",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "its own tested table lists CLANG 18.1.4 for 2.19.0 to 2.22.0",
+      "source": "[^srcwin]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"tensorflow-2.19.0 | 3.9-3.12 | CLANG 18.1.4 | Bazel 6.5.0\" ... \"tensorflow-2.22.0 | 3.10-3.14 | CLANG 18.1.4 | Bazel 7.7.0\"",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The Docker page's verification command passes both --runtime=nvidia and --gpus all, although its note says nvidia-docker v2 uses --runtime=nvidia instead of --gpus all; its version-tag example is 2.8.3, and the page was last updated on 2025-06-14",
+      "source": "[^docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"docker run --rm --runtime=nvidia --gpus all ubuntu nvidia-smi\"; \"nvidia-docker v2 uses --runtime=nvidia instead of --gpus all\"; \"Last updated 2025-06-14 UTC.\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Supported Python range for current TensorFlow",
+      "winner": "[^rel] rank 1 (2.21 drops 3.9, 2.22 adds 3.14) with [^pypi] rank 1 (requires_python >=3.10)",
+      "loser": "[^pip] rank 1, Software requirements 'Python 3.9–3.12' and macOS 'Requires Python 3.9–3.11'",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3)",
+      "ok": true
+    },
+    {
+      "topic": "CUDA and cuDNN versions for current GPU builds",
+      "winner": "[^src] rank 1 tested table and [^pypi] rank 1 pins (CUDA 12.5, cuDNN 9.10 for 2.22.0)",
+      "loser": "[^pip] rank 1, CUDA Toolkit 12.3 and cuDNN SDK 8.9.7",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3)",
+      "ok": true
+    },
+    {
+      "topic": "Linux ARM package",
+      "winner": "[^rel] rank 1 (2.16.1 aarch64 wheels on the tensorflow repository) and [^pypi] rank 1 (manylinux_2_27_aarch64 wheels)",
+      "loser": "[^pip] rank 1, ARM installs tensorflow-cpu-aws",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3)",
+      "ok": true
+    },
+    {
+      "topic": "macOS minimum version",
+      "winner": "[^pip] rank 1 system requirements (macOS 12.0) and [^pypi] macosx_12_0_arm64 tag",
+      "loser": "[^pip] rank 1 macOS steps (macOS 10.12.6)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3)",
+      "ok": true
+    },
+    {
+      "topic": "GPU support on native Windows",
+      "winner": "[^pip], [^srcwin], [^rel] 2.11.1 notes, rank 1",
+      "loser": "[^readme] rank 1 ('Ubuntu and Windows'); the pip guide's own note 'GPU support is available for Ubuntu and Windows' is stale too but not named",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.1, Misconception 1)",
+      "ok": true
+    },
+    {
+      "topic": "When tf.lite.Interpreter is removed",
+      "winner": "open conflict: [^rel] 2.19.0 notes rank 1 vs [^rel] 2.20.0 notes rank 1",
+      "loser": "open conflict, both sides cited",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3, marked ⚖️ open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "Supported Clang version on Windows",
+      "winner": "open conflict: [^srcwin] note (clang 17.0.6) vs [^srcwin] table (CLANG 18.1.4), rank 1",
+      "loser": "open conflict, both sides cited; role 5 states only the tested table",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3, marked ⚖️ open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "Security patch window",
+      "winner": "[^rel] 2.11.1 notes and [^sec] rank 1 (TensorFlow repository)",
+      "loser": "[^modsec] rank 1 for tensorflow/models (one-year window text)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.1, Misconception 6)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "C1: the sentence gives 2.22.0 one Python range, 3.10-3.14, and attaches the CUDA 13 pair to it; [^src] lists tensorflow-cuda13-2.22.0 as 3.11-3.14. 'each release' is also wider than the table, which has one row per minor version."
+    },
+    {
+      "severity": "WARN",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "Unmarked, uncited sentence 'native Windows has had no GPU support since 2.10' reads as excluding 2.10; [^pip] says 'TensorFlow 2.10 was the last TensorFlow release that supported GPU on native-Windows' and 'no GPU support after TF 2.10'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 1. Mental model",
+      "rule": "grounding",
+      "evidence": "C2: 'for every release' — [^src] lists one row per minor version; patch releases such as 2.16.2, 2.17.1, 2.19.1 have no row."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 2. Concept architecture",
+      "rule": "grounding",
+      "evidence": "C8: the row labels tensorflow-macos 'Retired'; [^rel] 2.16.1 only tells Apple Silicon users to 'Use pip install tensorflow from now on'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C51: 'Needs Python 3.11 or later'; [^litertmig] says 'Use Python 3.11 or later ... These packages are dropping Python 3.10' (an ongoing drop, not a stated hard requirement)."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C65: 'tensorrt packages that pip could not find' drops the page's condition 'unless the user installs them beforehand or provides additional installation flags'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "KB-17",
+      "evidence": "Misconception 1 says the install guide contradicts the README's 'Ubuntu and Windows' GPU line, but [^pip] itself also keeps 'Note: GPU support is available for Ubuntu and Windows with CUDA®-enabled cards.' under System requirements; the doc does not mention this stale line in the guide."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "The worked examples give commands and paraphrase the expected result ('If a list of GPU devices is returned', 'prints a tensor') but show no captured output from a real run; no probe backs any of them (harness.json has no probes)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Summary",
+      "action": "Rewrite the first sentence's second half as: 'each minor release in the tested build configurations table lists one Python range and, for GPU builds, one cuDNN and CUDA pair: for 2.22.0 that is Python 3.10-3.14 with cuDNN 9.10 and CUDA 12.5, and, for the separate tensorflow-cuda13 build, Python 3.11-3.14 with cuDNN 9.12 and CUDA 13.0' ✅[^pip][^src]."
+    },
+    {
+      "section": "## Summary",
+      "action": "Change 'native Windows has had no GPU support since 2.10' to 'native Windows has had no GPU support after 2.10, the last release with it' and cite [^pip] ('TensorFlow 2.10 was the last TensorFlow release that supported GPU on native-Windows')."
+    },
+    {
+      "section": "## 1. Mental model",
+      "action": "Change 'the project lists for every release' to 'the project lists for each minor release (one row per version, for example tensorflow-2.22.0)', citing [^src]."
+    },
+    {
+      "section": "## 2. Concept architecture",
+      "action": "In the 2.1 table row for tensorflow-gpu and tensorflow-macos, replace 'Retired.' with 'tensorflow-gpu removed; tensorflow-macos superseded.' so the label matches [^rel] (2.12 removal of tensorflow-gpu; 2.16.1 tells Apple Silicon users to use pip install tensorflow)."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In the 5.5 ai-edge-litert row, replace 'Needs Python 3.11 or later' with 'The migration guide says to use Python 3.11 or later; the LiteRT Python packages are dropping Python 3.10' ✅[^litertmig]. Soften the matching 6.2 bullet ('needs 3.11 or later') the same way."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In 6.2 first bullet, write 'requested tensorrt packages that cannot be found unless the user installs them beforehand or provides additional installation flags' ✅[^rel]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In Misconception 1, add that the pip guide itself still carries the stale note 'GPU support is available for Ubuntu and Windows with CUDA®-enabled cards' under System requirements ✅[^pip], so the README is not the only out-of-date line."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optionally add captured output from a real run (with version and date) for at least one example, for example the tensor printed by the CPU check, or label the blocks as the guide's commands without a recorded run."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 79,
+    "claims": 79,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -118,4 +118,17 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-220 Vite/Vitest KB: cover what the research left out
 - status: open
 - next: Not covered: CVE-2026-39364, Preview and Worker options pages, Getting Started scaffolding; Vitest 5.0 -> 5.1.2 changes, mockReset/restoreMocks defaults, browser provider pages, the CLI flag list; lab probes suggested: vitest.config without mergeConfig drops define, nested vi.mock error, DEBUG=vitest:projects shared vs own server
+### T-217 TensorFlow KB: run the GPU, TensorFlow Serving and tensorflowjs_converter behaviours in a lab
+- status: open
+- next: On a Linux or WSL2 machine with an NVIDIA GPU and Docker, run one probe per documentation-only statement (memory growth, memory_limit, mixed precision speed, XLA, Serving REST call, tfjs conversion) and record it in knowledge/tensorflow/lab-setup.md
+- from: 2026-12-16
+
+### T-218 TensorFlow KB: patch the judge's remaining warnings in the six promoted deep dives
+- status: open
+- next: Apply the warnings listed in research/tensorflow/*/verdicts/ to knowledge/tensorflow/*/*-deep-dive.md; the typed docs already carry the corrected wording
+- from: 2026-12-16
+
+### T-219 TensorFlow KB: settle the open conflicts and unsourced points
+- status: open
+- next: Work through the open conflicts in each doc's pitfalls section (map parallelism default, tf.lite.Interpreter removal version, ai-edge-litert minimum Python, reset_states vs reset_state, REST regress result key) and the gaps in research/tensorflow/*/report.md
 - from: 2026-12-16
