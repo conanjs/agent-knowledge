@@ -1,0 +1,414 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Upgrading React 18 to 19: breaking changes, removals and codemods",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Scope",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] Catalog",
+      "role": 5
+    },
+    {
+      "heading": "## [D1] Lookup notes",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Takeaways",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-changelog]",
+      "url": "https://github.com/react/react/blob/v19.3.1/CHANGELOG.md",
+      "cache": "cache/0e6b9a5d32d6.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/react/react/"
+    },
+    {
+      "ref": "[^D1-blog-19]",
+      "url": "https://react.dev/blog/2024/12/05/react-19",
+      "cache": "cache/97bbfe53cc07.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-upgrade]",
+      "url": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "cache": "cache/7b644db758cb.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 21,
+    "checked_roles_1_5": 21,
+    "claims_role_6": 6,
+    "checked_role_6": 6,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-S1",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Required in React 19; without it React logs a warning that the app or one of its dependencies is using an outdated JSX transform ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"New JSX Transform is now required\" \"If the new transform is not enabled, you will see this warning:\" \"Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S2",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`npx codemod@latest react/19/migration-recipe`; it runs `replace-reactdom-render`, `replace-string-ref`, `replace-act-import`, `replace-use-form-state` and `prop-types-typescript`, and does not include the TypeScript changes ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"npx codemod@latest react/19/migration-recipe\" \"This will run the following codemods from react-codemod:\" \"replace-reactdom-render\" \"replace-string-ref\" \"replace-act-import\" \"replace-use-form-state\" \"prop-types-typescript\" \"This does not include the TypeScript changes.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S3",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`npx types-react-codemod@latest preset-19 ./path-to-app`; with a lot of unsound access to `element.props`, also `npx types-react-codemod@latest react-element-default-any-props ./path-to-your-react-ts-files` ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"npx types-react-codemod@latest preset-19 ./path-to-app\" \"If you have a lot of unsound access to element.props, you can run this additional codemod:\" \"npx types-react-codemod@latest react-element-default-any-props ./path-to-your-react-ts-files\" \"You should only need it if you have a lot of legacy code relying on unsound access of element props.\"",
+      "note": "Drops the optional modal 'you can run' (turning an optional extra codemod into an unqualified instruction under 'Run the type codemods') and omits 'legacy code' from the later explanation."
+    },
+    {
+      "id": "D1-S4",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`propTypes` checks: using them is silently ignored ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"PropTypes were deprecated in April 2017 (v15.5.0).\" \"removing the propType checks from the React package, and using them will be silently ignored.\" \"npx codemod@latest react/prop-types-typescript\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S5",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`defaultProps` on function components ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"We’re also removing defaultProps from function components in place of ES6 default parameters. Class components will continue to support defaultProps since there is no ES6 alternative.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S6",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Legacy Context (`contextTypes`, `getChildContext`) ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Removed: Legacy Context using contextTypes and getChildContext\" \"Legacy Context was deprecated in October 2018 (v16.6.0).\" \"you’ll need to migrate to the new contextType API:\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S7",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Module pattern factories ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Removed: Module pattern factories\" \"Module pattern factories were deprecated in August 2019 (v16.9.0).\" \"removing support for module pattern factories, and you’ll need to migrate to regular functions:\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S8",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`React.createFactory` ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Removed: React.createFactory\" \"createFactory was deprecated in February 2020 (v16.13.0).\" \"removing createFactory and you’ll need to migrate to JSX:\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S9",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`react-test-renderer/shallow` ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Removed: react-test-renderer/shallow\" \"npm install react-shallow-renderer --save-dev\" \"We recommend migrating your tests to @testing-library/react or @testing-library/react-native.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S10",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`ReactDOM.render` ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Removed: ReactDOM.render\" \"ReactDOM.render was deprecated in March 2022 (v18.0.0).\" \"import {createRoot} from 'react-dom/client';\" \"npx codemod@latest react/19/replace-reactdom-render\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S11",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`ReactDOM.hydrate` ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Removed: ReactDOM.hydrate\" \"ReactDOM.hydrate was deprecated in March 2022 (v18.0.0).\" \"import {hydrateRoot} from 'react-dom/client';\" \"npx codemod@latest react/19/replace-reactdom-render\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S12",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`ReactDOM.unmountComponentAtNode` ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Removed: unmountComponentAtNode\" \"ReactDOM.unmountComponentAtNode was deprecated in March 2022 (v18.0.0). In React 19, you’ll need to migrate to using root.unmount().\" \"npx codemod@latest react/19/replace-reactdom-render\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S13",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`ReactDOM.findDOMNode` ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Removed: ReactDOM.findDOMNode\" \"ReactDOM.findDOMNode was deprecated in October 2018 (v16.6.0).\" \"You can replace ReactDOM.findDOMNode with DOM refs:\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S14",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "UMD builds ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"UMD builds removed\" \"To load React 19 with a script tag, we recommend using an ESM-based CDN such as esm.sh.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S15",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Caught and rethrown; in development also logged to `console.error`, giving duplicate logs ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"In previous versions of React, errors thrown during render were caught and rethrown. In DEV, we would also log to console.error, resulting in duplicate error logs.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S16",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Not re-thrown: errors not caught by an Error Boundary are reported to `window.reportError`, and caught ones to `console.error`; `createRoot` and `hydrateRoot` accept `onUncaughtError` and `onCaughtError` for custom handling ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"In React 19, we’ve improved how errors are handled to reduce duplication by not re-throwing:\" \"Errors that are not caught by an Error Boundary are reported to window.reportError.\" \"Errors that are caught by an Error Boundary are reported to console.error.\" \"we’ve added new methods to createRoot and hydrateRoot for custom error handling:\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S17",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Suffix renamed to `_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE`; libraries that depend on internals may block the upgrade ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Libraries depending on React internals may block upgrades\" \"we have renamed the SECRET_INTERNALS suffix to:\" \"_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S18",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "A ref callback may only return a cleanup function; any other return value is rejected ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Due to the introduction of ref cleanup functions, returning anything else from a ref callback will now be rejected by TypeScript.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S19",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`useRef` requires an argument; all refs are mutable; `MutableRefObject` is deprecated in favour of a single `RefObject` type ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"We’ve changed the types so that useRef now requires an argument.\" \"This now also means that all refs are mutable.\" \"MutableRefObject is now deprecated in favor of a single RefObject type which useRef will always return:\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S20",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "The props of a `ReactElement` default to `unknown` instead of `any` ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The props of React elements now default to unknown instead of any if the element is typed as ReactElement.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S21",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`useReducer` no longer accepts the full reducer type as a type parameter ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"useReducer doesn’t accept the full reducer type as a type parameter\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S22",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "- **How much breaks.** The guide's own estimate is that the breaking changes are not expected to impact most apps ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"we don’t expect the changes to impact most apps.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S23",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "The 19.0.0 changelog repeats the advice with a patch number: upgrade to 18.3.1 first ✅[^D1-changelog]",
+      "source": "[^D1-changelog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"## 19.0.0 (December 5, 2024)\" \"We recommend upgrading to React 18.3.1 first to help identify any issues before upgrading to React 19.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S24",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "- **One codemod, three removals.** `react/19/replace-reactdom-render` covers `ReactDOM.render`, `ReactDOM.hydrate` and `unmountComponentAtNode` ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Codemod ReactDOM.render to ReactDOMClient.createRoot:\" \"Codemod ReactDOM.hydrate to ReactDOMClient.hydrateRoot:\" \"Codemod unmountComponentAtNode to root.unmount:\" \"npx codemod@latest react/19/replace-reactdom-render\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S25",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "- **Error reporting in production.** The guide says the error change should not impact most apps, but an app whose production error reporting relies on errors being re-thrown may need to update its error handling ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"This change should not impact most apps, but if your production error reporting relies on errors being re-thrown, you may need to update your error handling.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S26",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "- **Tests.** Shallow rendering depends on React internals and can block future upgrades ✅[^D1-upgrade]",
+      "source": "[^D1-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Shallow rendering depends on React internals and can block you from future upgrades.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S27",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "- **Dates on the two posts.** The release post was first published on 04/25/2024 and updated on 12/05/2024 with the stable release ✅[^D1-blog-19]",
+      "source": "[^D1-blog-19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Note: this post was originally published 04/25/2024 and has been updated to 12/05/2024 with the stable release.\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## [D1] Catalog",
+      "rule": "grounding",
+      "evidence": "D1-S3: drops the source's optional modal 'you can run' (and 'legacy code' from the ReactElement section) for react-element-default-any-props under 'Run the type codemods'."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Catalog",
+      "action": "In Order of work row 6 (D1-S3), restore the optional modal and legacy-code qualifier: e.g. 'if you have a lot of legacy code with unsound access to `element.props`, you can also run `npx types-react-codemod@latest react-element-default-any-props ./path-to-your-react-ts-files`'."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 27,
+    "claims": 27,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

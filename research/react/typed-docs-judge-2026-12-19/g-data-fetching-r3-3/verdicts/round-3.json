@@ -1,0 +1,285 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Prefetch in a Server Component and hydrate with TanStack Query in the App Router",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Goal & prerequisites",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] Steps",
+      "role": 3
+    },
+    {
+      "heading": "## [D1] Verify",
+      "role": 4
+    },
+    {
+      "heading": "## [D1] Troubleshooting",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Takeaways",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-tq-ssr]",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr",
+      "cache": "cache/e595a17845dd.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: tanstack.com/query/"
+    },
+    {
+      "ref": "[^D1-tq-disc-9314]",
+      "url": "https://github.com/TanStack/query/discussions/9314",
+      "cache": "cache/3193dea868e0.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^D1-lab]",
+      "url": "research/nextjs/lab-2026-12-16/",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local artifact referenced in doc.md (lab run; no claims in claims.json cite it)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 8,
+    "checked_roles_1_5": 8,
+    "claims_role_6": 6,
+    "checked_role_6": 6,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-S1",
+      "section": "## [D1] Summary",
+      "role": 1,
+      "claim": "**TL;DR:** Put a `QueryClientProvider` in a `'use client'` providers file, prefetch in the Server Component of the route with its own `QueryClient`, and pass `dehydrate(queryClient)` to a `HydrationBoundary` around the Client Component that calls `useQuery` with the same key ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Since QueryClientProvider relies on useContext under the hood, we have to put 'use client' on top\" ... \"<HydrationBoundary state={dehydrate(queryClient)}>\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S2",
+      "section": "## [D1] Steps",
+      "role": 3,
+      "claim": "**Prefetch in the route's Server Component.** Create a `QueryClient` inside the component, await the query, and pass the dehydrated state to `HydrationBoundary`, which is a Client Component, so hydration happens there ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"const queryClient = new QueryClient()\" ... \"HydrationBoundary is a Client Component, so hydration will happen there.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S3",
+      "section": "## [D1] Steps",
+      "role": 3,
+      "claim": "**Read the query in a Client Component with the same key.** The `useQuery` can sit in `Posts` or in any deeper child; the data is available immediately either way ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"This useQuery could just as well happen in some deeper\" ... \"child to <Posts>, data will be available immediately either way\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S4",
+      "section": "## [D1] Steps",
+      "role": 3,
+      "claim": "To avoid a server-side waterfall between a page and a nested Server Component, prefetch in `layout.tsx` or in a parallel route, which Next.js fetches in parallel ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"you can also do it in layout.tsx, and in parallel routes. Because these are all part of the routing, Next.js knows how to fetch them all in parallel.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S5",
+      "section": "## [D1] Steps",
+      "role": 3,
+      "claim": "**Repeat step 3 for every route that prefetches.** With Server Components a `HydrationBoundary` is needed in each route, and it is fine to use it in several places and to create and dehydrate several `QueryClient`s ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"having <HydrationBoundary> in every route. This is not possible with Server Components.\" ... \"perfectly fine to use <HydrationBoundary> in multiple places, and create and dehydrate multiple queryClient\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S6",
+      "section": "## [D1] Steps",
+      "role": 3,
+      "claim": "**Optional: stream without awaiting (v5.40.0 or later).** Move `getQueryClient()` out of `app/providers.tsx` into its own file, because the Server Component and the client provider both use it, and tell the client to dehydrate pending queries too ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"As of React Query v5.40.0\" ... \"instruct the queryClient to also dehydrate pending Queries\" ... \"move the getQueryClient() function out of our app/providers.tsx file\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S7",
+      "section": "## [D1] Steps",
+      "role": 3,
+      "claim": "In the page, call `getQueryClient()`, start the query with `void queryClient.query({ … }).catch(noop)` without `await` (the function no longer needs to be `async`), and keep the `HydrationBoundary` ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"the function doesn't need to be `async` because we don't `await` anything\" ... \"const queryClient = getQueryClient()\" ... \"void queryClient\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S8",
+      "section": "## [D1] Verify",
+      "role": 4,
+      "claim": "That query does not start fetching until it is on the client; mixing both patterns is fine ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"This query was not prefetched on the server and will not start\" ... \"fetching until on the client, both patterns are fine to mix.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S9",
+      "section": "## [D1] Troubleshooting",
+      "role": 6,
+      "claim": "Set a default `staleTime` above 0 in `makeQueryClient()` (step 1) ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"With SSR, we usually want to set some default staleTime\" ... \"above 0 to avoid refetching immediately on the client\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S10",
+      "section": "## [D1] Troubleshooting",
+      "role": 6,
+      "claim": "Update both, or as a temporary workaround add `{/* @ts-expect-error Server Component */}` where the component is used ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"update to the latest versions of both. Alternatively, you can use the temporary workaround of adding {/* @ts-expect-error Server Component */} when calling this component inside another.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S11",
+      "section": "## [D1] Troubleshooting",
+      "role": 6,
+      "claim": "A Server Action reference was passed to `queryFn` instead of being called ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Passing a Server Action reference to queryFn can also fail with Only plain objects, and a few built-ins, can be passed to Server Actions...\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S12",
+      "section": "## [D1] Troubleshooting",
+      "role": 6,
+      "claim": "The page awaits its query before rendering the nested component: a server-side waterfall ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"because we are awaiting getPosts before rendering CommentsServerComponent this would lead to a server side waterfall\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S13",
+      "section": "## [D1] Troubleshooting",
+      "role": 6,
+      "claim": "Give the persister `dehydrateOptions: { shouldDehydrateQuery: defaultShouldDehydrateQuery }` so only successful queries persist ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"<PersistQueryClientProvider\" ... \"persistOptions={{\" ... \"persister,\" ... \"dehydrateOptions: { shouldDehydrateQuery: defaultShouldDehydrateQuery },\"",
+      "note": "Misstates where dehydrateOptions is passed: in the saved code it is a sibling of persister inside PersistQueryClientProvider's persistOptions prop, not an option on the persister object itself (the prose loosely says 'configure the persister')."
+    },
+    {
+      "id": "D1-S14",
+      "section": "## [D1] Troubleshooting",
+      "role": 6,
+      "claim": "Set `dehydrate.serializeData` and `hydrate.deserializeData` in `makeQueryClient()` ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"If you're using non-JSON data types and serialize the query results on the server, you can specify the dehydrate.serializeData and hydrate.deserializeData options\" ... \"getPosts().then(serialize)\"",
+      "note": "Drops the page's condition/step for streaming (serializing the query results on the server via queryFn, e.g. getPosts().then(serialize)), omits that the options sit under defaultOptions, and omits the assumption that the transformer supports those types."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Troubleshooting",
+      "rule": "grounding",
+      "evidence": "D1-S13 says 'Give the persister dehydrateOptions: { shouldDehydrateQuery: defaultShouldDehydrateQuery }', but cache/e595a17845dd.txt lines 880-886 pass dehydrateOptions inside PersistQueryClientProvider's persistOptions alongside persister."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Troubleshooting",
+      "rule": "grounding",
+      "evidence": "D1-S14 omits defaultOptions nesting, the transformer requirement, and the server-side queryFn serialization step (getPosts().then(serialize)) shown in cache/e595a17845dd.txt lines 805-870."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Troubleshooting",
+      "action": "Update D1-S13's fix cell to specify passing `dehydrateOptions: { shouldDehydrateQuery: defaultShouldDehydrateQuery }` inside `persistOptions` on `<PersistQueryClientProvider>` (as a sibling of `persister`), rather than giving it to the persister object."
+    },
+    {
+      "section": "## [D1] Troubleshooting",
+      "action": "Update D1-S14's fix cell to specify setting `defaultOptions.dehydrate.serializeData` and `defaultOptions.hydrate.deserializeData` in `makeQueryClient()`, noting that the transformer must support those types and that the guide's streaming example also serializes in `queryFn` (e.g., `getPosts().then(serialize)`)."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 14,
+    "claims": 14,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

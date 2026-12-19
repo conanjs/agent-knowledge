@@ -5,7 +5,7 @@ topic: react/data-fetching
 status: verified
 applies-to: ["@tanstack/react-query v5 (docs marked v5 latest, read 2026-12-16; pending-query streaming since 5.40.0)", "swr 2.x (SWR docs read 2026-12-16; cacheData needs 2.5.0-beta.1 or later)", "RTK Query in @reduxjs/toolkit (docs read 2026-12-16; the pages state no version)", "@apollo/client 4 (docs marked v4 latest, read 2026-12-16)", "@apollo/client-integration-nextjs 0.14.5", "Next.js App Router"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 derived-from: [react/data-fetching/data-fetching-libraries-deep-dive.md]
 tags: [react, tanstack-query, react-query, server-state, cache, query-key, stale-time, gc-time, stale-while-revalidate, invalidation, optimistic-updates]
 ranked-sources: true
@@ -14,7 +14,7 @@ ranked-sources: true
 # The client server-state cache: keys, staleness, refetching and invalidation
 
 ## Summary
-**TL;DR:** A client server-state cache stores each server answer under a key, hands the stored copy to every component that asks for that key, and decides when to fetch it again. In TanStack Query 5 a cached answer is stale at once by default, and a stale query is refetched in the background when a new instance mounts, the window is refocused or the network reconnects ✅[^tq-defaults]. `staleTime` sets how long data counts as fresh, `gcTime` sets how long an unused entry stays in memory, and a mutation either invalidates a key or writes the expected result into the cache before the server answers ✅[^tq-defaults][^tq-optimistic].
+**TL;DR:** A client server-state cache stores each server answer under a key, hands the stored copy to every component that asks for that key, and decides when to fetch it again. In TanStack Query 5 a cached answer is stale at once by default, and a stale query is refetched in the background when a new instance mounts, the window is refocused or the network reconnects ✅[^tq-defaults]. `staleTime` sets how long data counts as fresh, `gcTime` sets how long an unused entry stays in memory, and you can update the UI optimistically before a mutation has completed (by rendering the mutation's returned `variables` or writing the expected result into the cache in `onMutate`) and invalidate a key in `onSettled` after error or success ✅[^tq-defaults][^tq-optimistic].
 **Use this when:** you set `staleTime` or `gcTime`, wonder why a request was or was not sent, decide how a mutation should update what is on screen, or review code that copies fetched data into component state.
 **Not this doc:** the same settings in SWR, RTK Query and Apollo Client → `react/data-fetching/libraries-compared.md`; the cache next to Next.js Server Components → `react/data-fetching/client-cache-with-nextjs-app-router.md`; state that never leaves the browser → `react/state-management/`.
 

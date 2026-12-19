@@ -1,0 +1,149 @@
+{
+ "doc_claims": 78,
+ "pool": 18,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 18,
+ "seed": 20261219,
+ "strata": {
+  "## Scope": [
+   2,
+   2
+  ],
+  "## Catalog": [
+   14,
+   14
+  ],
+  "## Lookup notes": [
+   2,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 22,
+   "heading": "## Scope",
+   "claim": "Versions the pages name: the React reference shows react@19.3 ✅[^rd-uses]",
+   "context": "Five stores as their own docs described them on 2026-12-16, used from React 19 function components. Versions the pages name: the React reference shows react@19.3 ✅[^rd-uses]; the Jotai pages are the Jotai v3 documentation ✅[^jotai-docs]; the MobX site links \"Migrating to MobX 7\", and `observer` for function components comes from the `mobx-react-lite` package (`mobx-react` adds class component support) ✅[^mobx-readme][^mobx-react]; the `@xstate/react` and actors pages are marked \"XState v5 stable\" ✅[^xstate-react][^xstate-actors]; the Zustand pages describe behaviour \"since v5\" ✅[^z-shallow]. The Redux pages name no version. Not covered: Valtio, Recoil, signals, data-fetching libraries (RTK Query, TanStack Query, SWR), and exact package versions."
+  },
+  {
+   "id": "S2",
+   "line": 22,
+   "heading": "## Scope",
+   "claim": "; the Zustand pages describe behaviour \"since v5\" ✅[^z-shallow]",
+   "context": "Five stores as their own docs described them on 2026-12-16, used from React 19 function components. Versions the pages name: the React reference shows react@19.3 ✅[^rd-uses]; the Jotai pages are the Jotai v3 documentation ✅[^jotai-docs]; the MobX site links \"Migrating to MobX 7\", and `observer` for function components comes from the `mobx-react-lite` package (`mobx-react` adds class component support) ✅[^mobx-readme][^mobx-react]; the `@xstate/react` and actors pages are marked \"XState v5 stable\" ✅[^xstate-react][^xstate-actors]; the Zustand pages describe behaviour \"since v5\" ✅[^z-shallow]. The Redux pages name no version. Not covered: Valtio, Recoil, signals, data-fetching libraries (RTK Query, TanStack Query, SWR), and exact package versions."
+  },
+  {
+   "id": "S3",
+   "line": 38,
+   "heading": "## Catalog",
+   "claim": "A value it selects changes ✅[^z-compare]",
+   "context": "| Redux Toolkit with React-Redux | One immutable store ✅[^z-compare]; a standard Redux app should only have a single store instance, used by the whole application ✅[^redux-style] | The hooks `useSelector` and `useDispatch`, which the style guide prefers as the default way to interact with the store ✅[^redux-style] | A value it selects changes ✅[^z-compare] | Needed ✅[^z-compare]: the store should be passed to the tree through `<Provider>` or referenced indirectly through middleware such as thunks; ideally no app logic imports it directly ✅[^redux-style] |"
+  },
+  {
+   "id": "S4",
+   "line": 39,
+   "heading": "## Catalog",
+   "claim": "A value it selects changes ✅[^z-compare]",
+   "context": "| Zustand | One immutable store ✅[^z-compare] | The hook that `create` returns, which should take a selector function as its only argument ✅[^z-create] | A value it selects changes ✅[^z-compare]; the default equality check on a selector's result is `Object.is` ✅[^z-shallow] | Not needed ✅[^z-compare] |"
+  },
+  {
+   "id": "S5",
+   "line": 40,
+   "heading": "## Catalog",
+   "claim": "Using the atom in the component; `useAtom` is one of the four core categories the docs list (`atom`, `useAtom`, Store, `Provider`) ✅[^jotai-docs]",
+   "context": "| Jotai | Composable atoms ✅[^z-compare]; an atom config is an immutable object that holds no value, and the atom value exists in a store ✅[^jotai-atom] | Using the atom in the component; `useAtom` is one of the four core categories the docs list (`atom`, `useAtom`, Store, `Provider`) ✅[^jotai-docs] | An atom it uses changes ✅[^z-compare] | Not needed ✅[^z-compare]: without a `Provider` an atom uses the default state (\"provider-less mode\"); a `Provider` provides state for a component subtree ✅[^jotai-provider] |"
+  },
+  {
+   "id": "S6",
+   "line": 41,
+   "heading": "## Catalog",
+   "claim": "Observable state, updated by actions that events invoke ✅[^mobx-readme]",
+   "context": "| MobX | Observable state, updated by actions that events invoke ✅[^mobx-readme] | The `observer` wrapper, which subscribes the component to the observables used during its rendering ✅[^mobx-react] | An observable it read while rendering changes; observables it can reach but does not read never cause a re-render ✅[^mobx-react] | Optional: using observables directly works, but it typically introduces module state, which might complicate unit testing, so MobX recommends React Context ✅[^mobx-react] |"
+  },
+  {
+   "id": "S7",
+   "line": 41,
+   "heading": "## Catalog",
+   "claim": "Optional: using observables directly works, but it typically introduces module state, which might complicate unit testing, so MobX recommends React Context ✅[^mobx-react]",
+   "context": "| MobX | Observable state, updated by actions that events invoke ✅[^mobx-readme] | The `observer` wrapper, which subscribes the component to the observables used during its rendering ✅[^mobx-react] | An observable it read while rendering changes; observables it can reach but does not read never cause a re-render ✅[^mobx-react] | Optional: using observables directly works, but it typically introduces module state, which might complicate unit testing, so MobX recommends React Context ✅[^mobx-react] |"
+  },
+  {
+   "id": "S8",
+   "line": 42,
+   "heading": "## Catalog",
+   "claim": "Optional: `createActorContext(logic)` returns a React Context object that creates an actor and makes it available through context ✅[^xstate-react]",
+   "context": "| XState | An actor: a running state machine with internal state that only the actor itself can update ✅[^xstate-actors] | `useActor`, `useActorRef` or `useSelector` from `@xstate/react` ✅[^xstate-react] | `useActor` flushes each update from the machine to the component; with `useSelector`, it re-renders only when the selected value changes; `useActorRef` returns a static reference that does not re-render when the actor's state changes ✅[^xstate-react] | Optional: `createActorContext(logic)` returns a React Context object that creates an actor and makes it available through context ✅[^xstate-react] |"
+  },
+  {
+   "id": "S9",
+   "line": 48,
+   "heading": "## Catalog",
+   "claim": "`configureStore` includes a middleware that catches mutations during development, and `createSlice` uses Immer so that state updates cannot accidentally mutate the real data ✅[^redux-style]",
+   "context": "| Redux Toolkit | `configureStore` includes a middleware that catches mutations during development, and `createSlice` uses Immer so that state updates cannot accidentally mutate the real data ✅[^redux-style] |"
+  },
+  {
+   "id": "S10",
+   "line": 54,
+   "heading": "## Catalog",
+   "claim": "Primitive atoms are always writable; derived atoms are writable if the write function is specified ✅[^jotai-atom]",
+   "context": "| Jotai | Primitive atoms are always writable; derived atoms are writable if the write function is specified ✅[^jotai-atom] |"
+  },
+  {
+   "id": "S11",
+   "line": 56,
+   "heading": "## Catalog",
+   "claim": "`observer` automatically applies `memo`, so `observer` components never need to be wrapped in `memo` ✅[^mobx-react]",
+   "context": "| MobX | `observer` automatically applies `memo`, so `observer` components never need to be wrapped in `memo` ✅[^mobx-react] |"
+  },
+  {
+   "id": "S12",
+   "line": 59,
+   "heading": "## Catalog",
+   "claim": "An actor's snapshot can be read synchronously with `actor.getSnapshot()` or subscribed to with `actor.subscribe(observer)` ✅[^xstate-actors]",
+   "context": "| XState | An actor's snapshot can be read synchronously with `actor.getSnapshot()` or subscribed to with `actor.subscribe(observer)` ✅[^xstate-actors] |"
+  },
+  {
+   "id": "S13",
+   "line": 72,
+   "heading": "## Catalog",
+   "claim": "Keep the data in the store as minimal as possible and derive additional values from it as needed ✅[^redux-style]",
+   "context": "| Redux | Keep the data in the store as minimal as possible and derive additional values from it as needed ✅[^redux-style] | \"whenever possible\" |"
+  },
+  {
+   "id": "S14",
+   "line": 77,
+   "heading": "## Catalog",
+   "claim": "Treat objects stored in state as immutable: to update one, create a new object or a copy and set the state to it ✅[^z-create]",
+   "context": "| Zustand | Treat objects stored in state as immutable: to update one, create a new object or a copy and set the state to it ✅[^z-create] | \"should\" |"
+  },
+  {
+   "id": "S15",
+   "line": 89,
+   "heading": "## Catalog",
+   "claim": "Designed \"module first, and context second\" ✅[^jotai-compare]",
+   "context": "| Zustand | You want a simple module state, or you prefer Redux DevTools (as Jotai's comparison puts it) ✅[^jotai-compare] | Designed \"module first, and context second\" ✅[^jotai-compare] |"
+  },
+  {
+   "id": "S16",
+   "line": 91,
+   "heading": "## Catalog",
+   "claim": "Its README says tracking all uses of your data at runtime means computations such as React components run only when strictly needed, with no need to optimize components by hand with memoization and selectors, and that MobX lets you manage application state outside of any UI framework ✅[^mobx-readme]",
+   "context": "| MobX | Its README says tracking all uses of your data at runtime means computations such as React components run only when strictly needed, with no need to optimize components by hand with memoization and selectors, and that MobX lets you manage application state outside of any UI framework ✅[^mobx-readme] | Works best when object references are passed down and their properties are read as late as possible, only inside the `observer` component that renders them ✅[^mobx-react] |"
+  },
+  {
+   "id": "S17",
+   "line": 95,
+   "heading": "## Lookup notes",
+   "claim": "- **Where the first table's classification comes from.** \"One immutable store\", \"composable atoms\", the render-optimization column and \"provider needed\" are from Zustand's comparison page, which describes Redux and Jotai as well as itself ✅[^z-compare]",
+   "context": "- **Where the first table's classification comes from.** \"One immutable store\", \"composable atoms\", the render-optimization column and \"provider needed\" are from Zustand's comparison page, which describes Redux and Jotai as well as itself ✅[^z-compare]. The same page says the Recoil repository was archived in January 2025 and the library is no longer maintained ✅[^z-compare], which is why Recoil is out of scope."
+  },
+  {
+   "id": "S18",
+   "line": 97,
+   "heading": "## Lookup notes",
+   "claim": "- **Selectors that return a new object or array.** Since Zustand v5, a selector that returns a new reference on every call triggers an infinite update loop, because the default equality check is `Object.is`; the fixes are `useShallow` or one selector per value ✅[^z-shallow]",
+   "context": "- **Selectors that return a new object or array.** Since Zustand v5, a selector that returns a new reference on every call triggers an infinite update loop, because the default equality check is `Object.is`; the fixes are `useShallow` or one selector per value ✅[^z-shallow]. A user who upgraded from v4 to v5 reported such a loop in code that had worked on v4, and a maintainer answered that v5 exposes errors that were hidden on v4 and that stable selector results matter because v5 uses `useSyncExternalStore` ✅[^z-2790]. The Redux form of the same mistake is rule `JB-F2` in `javascript/best-practices/browser-component-frameworks.md`; the worked loop is in `react/state-management/state-management-deep-dive.md` §4.2."
+  }
+ ]
+}

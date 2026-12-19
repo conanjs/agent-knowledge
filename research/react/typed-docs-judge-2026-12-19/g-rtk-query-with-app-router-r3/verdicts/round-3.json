@@ -1,0 +1,220 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Redux Toolkit and RTK Query in a Next.js App Router app: what runs where",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Problem",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] How it works",
+      "role": 3
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Takeaways",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-rdx-next]",
+      "url": "https://redux.js.org/usage/nextjs",
+      "cache": "cache/d66cc5715c71.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux.js.org/"
+    },
+    {
+      "ref": "[^D1-rtkq-ssr]",
+      "url": "https://redux-toolkit.js.org/rtk-query/usage/server-side-rendering",
+      "cache": "cache/59cb8a19ac69.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux-toolkit.js.org/"
+    },
+    {
+      "ref": "[^D1-rtkq-refetch]",
+      "url": "https://redux-toolkit.js.org/rtk-query/usage/automated-refetching",
+      "cache": "cache/2e52b3c140eb.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux-toolkit.js.org/"
+    },
+    {
+      "ref": "[^D1-next-mutating]",
+      "url": "https://nextjs.org/docs/app/getting-started/mutating-data",
+      "cache": "cache/71e1d57d6ade.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-gh-4251]",
+      "url": "https://github.com/reduxjs/redux-toolkit/discussions/4251",
+      "cache": "cache/2f4cc7ec2c3a.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^D1-gh-3508]",
+      "url": "https://github.com/reduxjs/redux-toolkit/issues/3508",
+      "cache": "cache/a2bb72405a11.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^D1-gh-4181]",
+      "url": "https://github.com/reduxjs/redux-toolkit/issues/4181",
+      "cache": "cache/58031b8256cb.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^D1-gh-5489]",
+      "url": "https://github.com/reduxjs/redux-toolkit/issues/5489",
+      "cache": "cache/8f032f469da4.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 5,
+    "checked_roles_1_5": 5,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-S1",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "With no store variable exported, the `AppStore`, `RootState` and `AppDispatch` types are inferred from the return type of `makeStore`, and `lib/hooks.ts` exports pre-typed `useAppDispatch`, `useAppSelector` and `useAppStore` built with `.withTypes` ✅[^D1-rdx-next]",
+      "source": "[^D1-rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"export type AppStore = ReturnType<typeof makeStore>\" ... \"infer the RootState and AppDispatch types from the return type of makeStore.\" ... \"lib/hooks.ts\" ... \"useDispatch.withTypes<AppDispatch>()\" ... \"useSelector.withTypes<RootState>()\" ... \"useStore.withTypes<AppStore>()\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S2",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "; it refetches when there is an active subscription ✅[^D1-rtkq-refetch]",
+      "source": "[^D1-rtkq-refetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"consider its cached data invalid, and re-fetch the data if there is an active subscription.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S3",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "A Client Component renders and calls `useGetPostsQuery()`, subscribing to the `getPosts` endpoint's cached data ✅[^D1-rtkq-refetch]",
+      "source": "[^D1-rtkq-refetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"A component is rendered which is using the useGetPostsQuery() hook to subscribe to that endpoint's cached data\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S4",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The form calls the Server Function `createPost`, which mutates data, calls `revalidatePath('/posts')` and then `redirect('/posts')` ✅[^D1-next-mutating]",
+      "source": "[^D1-next-mutating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"<form action={createPost}>\" ... \"calling redirect within the Server Function.\" ... \"export async function createPost(formData: FormData)\" ... \"// Mutate data\" ... \"revalidatePath('/posts')\" ... \"redirect('/posts')\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S5",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Expected: the data on the original route is updated ✅[^D1-rdx-next]",
+      "source": "[^D1-rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"navigating away from the route and back to the original route to ensure that the data is updated.\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "RTK Query invalidatesTags refetch after await someMutation() followed by router.push(...)",
+      "winner": "unresolved (both sides Rank 6)",
+      "loser": "[^D1-gh-4181] rank 6",
+      "where_loser_is": "## [D1] Edge cases",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 5,
+    "claims": 5,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

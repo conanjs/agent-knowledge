@@ -1,0 +1,133 @@
+{
+ "doc_claims": 72,
+ "pool": 14,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 14,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   2,
+   2
+  ],
+  "## Problem": [
+   1,
+   1
+  ],
+  "## How it works": [
+   2,
+   2
+  ],
+  "## Worked example": [
+   1,
+   1
+  ],
+  "## Edge cases": [
+   5,
+   5
+  ],
+  "## Trade-offs": [
+   3,
+   3
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "Runtime engines lean on React context, which Server Components do not have ✅[^mui-pigment]",
+   "context": "**TL;DR:** A UI library either generates its CSS while the application runs (runtime CSS-in-JS, for example Emotion, which Material UI uses by default ✅[^mui-sc]) or has it ready before the application runs: CSS files that the library ships and the app imports ✅[^mantine-next], Tailwind's utilities, generated when the CSS is compiled ✅[^tw-utility], or build-time CSS-in-JS such as Pigment CSS ✅[^mui-pigment]. Runtime engines lean on React context, which Server Components do not have ✅[^mui-pigment], so in the Next.js App Router their components run as Client Components and a style registry collects the CSS of each server render and puts it into the HTML ✅[^next-cssinjs]. Static CSS needs no registry, but a library can still need Client Components for another reason: Mantine ships CSS files and still cannot be used as Server Components, because its components need context ✅[^mantine-next]."
+  },
+  {
+   "id": "S2",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "Static CSS needs no registry, but a library can still need Client Components for another reason: Mantine ships CSS files and still cannot be used as Server Components, because its components need context ✅[^mantine-next]",
+   "context": "**TL;DR:** A UI library either generates its CSS while the application runs (runtime CSS-in-JS, for example Emotion, which Material UI uses by default ✅[^mui-sc]) or has it ready before the application runs: CSS files that the library ships and the app imports ✅[^mantine-next], Tailwind's utilities, generated when the CSS is compiled ✅[^tw-utility], or build-time CSS-in-JS such as Pigment CSS ✅[^mui-pigment]. Runtime engines lean on React context, which Server Components do not have ✅[^mui-pigment], so in the Next.js App Router their components run as Client Components and a style registry collects the CSS of each server render and puts it into the HTML ✅[^next-cssinjs]. Static CSS needs no registry, but a library can still need Client Components for another reason: Mantine ships CSS files and still cannot be used as Server Components, because its components need context ✅[^mantine-next]."
+  },
+  {
+   "id": "S3",
+   "line": 24,
+   "heading": "## Problem",
+   "claim": "The symptoms are concrete: a library component that throws when a Server Component file uses it ✅[^mantine-next]",
+   "context": "The symptoms are concrete: a library component that throws when a Server Component file uses it ✅[^mantine-next], an error about passing functions to Client Components ✅[^mui-nextjs], or styles that land in `<body>` instead of `<head>` ✅[^mui-nextjs]. Each has a known cause once you know where the library makes its CSS and why it needs the client."
+  },
+  {
+   "id": "S4",
+   "line": 66,
+   "heading": "## How it works",
+   "claim": "The entry points of all `@mantine/*` packages already have the `'use client'` directive, so you do not add it to your own pages, layouts and components ✅[^mantine-next]",
+   "context": "3. **Context is the constraint, not CSS generation.** All Mantine components require context to support default props and the Styles API, so they cannot be used as Server Components and render on both the server and the client ✅[^mantine-next]. The entry points of all `@mantine/*` packages already have the `'use client'` directive, so you do not add it to your own pages, layouts and components ✅[^mantine-next]."
+  },
+  {
+   "id": "S5",
+   "line": 72,
+   "heading": "## How it works",
+   "claim": "The registry is a Client Component at the top of the tree on purpose: Next.js says this avoids re-generating styles on subsequent server renders and prevents them from being sent in the Server Component payload ✅[^next-cssinjs]",
+   "context": "With the registry in place the CSS rules are part of the server-rendered HTML, which prevents a flash of unstyled content (FOUC) on page load ✅[^next-cssinjs]. In the guide's styled-components example, styles from each chunk are collected and appended to the existing styles during streaming, and after client-side hydration the library takes over and injects any further dynamic styles ✅[^next-cssinjs]. The registry is a Client Component at the top of the tree on purpose: Next.js says this avoids re-generating styles on subsequent server renders and prevents them from being sent in the Server Component payload ✅[^next-cssinjs]."
+  },
+  {
+   "id": "S6",
+   "line": 81,
+   "heading": "## Worked example",
+   "claim": "A procedure, not a run: Material UI 9.6.0 in a Next.js App Router project, following Material UI's Next.js integration page ✅[^mui-nextjs]",
+   "context": "A procedure, not a run: Material UI 9.6.0 in a Next.js App Router project, following Material UI's Next.js integration page ✅[^mui-nextjs] (the build and its output were not run for this doc):"
+  },
+  {
+   "id": "S7",
+   "line": 113,
+   "heading": "## Edge cases",
+   "claim": "The server HTML omits that subtree, and the content appears only after the client hydrates, which often causes layout shift; Material UI recommends a fallback whose size and structure approximate the final UI ✅[^mui-nextjs]",
+   "context": "| `fallback={null}` on the `<Suspense>` around a URL-driven toolbar | The server HTML omits that subtree, and the content appears only after the client hydrates, which often causes layout shift; Material UI recommends a fallback whose size and structure approximate the final UI ✅[^mui-nextjs] | With no boundary at all around a component that calls `useSearchParams()`, Next.js may fail the build or report a missing Suspense boundary, depending on its version and on static versus dynamic rendering ✅[^mui-nextjs] |"
+  },
+  {
+   "id": "S8",
+   "line": 113,
+   "heading": "## Edge cases",
+   "claim": "With no boundary at all around a component that calls `useSearchParams()`, Next.js may fail the build or report a missing Suspense boundary, depending on its version and on static versus dynamic rendering ✅[^mui-nextjs]",
+   "context": "| `fallback={null}` on the `<Suspense>` around a URL-driven toolbar | The server HTML omits that subtree, and the content appears only after the client hydrates, which often causes layout shift; Material UI recommends a fallback whose size and structure approximate the final UI ✅[^mui-nextjs] | With no boundary at all around a component that calls `useSearchParams()`, Next.js may fail the build or report a missing Suspense boundary, depending on its version and on static versus dynamic rendering ✅[^mui-nextjs] |"
+  },
+  {
+   "id": "S9",
+   "line": 114,
+   "heading": "## Edge cases",
+   "claim": "Rules have to be emitted before the HTML they belong to, chunk by chunk ✅[^react18-cssinjs]",
+   "context": "| Collecting every rule into one `<style>` tag for the HTML | The React 18 working group's upgrade guide for CSS-in-JS libraries (a GitHub discussion, Rank 6) says this does not work for streaming, because not all style tags exist up front ✅[^react18-cssinjs] | Rules have to be emitted before the HTML they belong to, chunk by chunk ✅[^react18-cssinjs] |"
+  },
+  {
+   "id": "S10",
+   "line": 119,
+   "heading": "## Edge cases",
+   "claim": "Automatic detection ignores what `.gitignore` lists, such as `node_modules` ✅[^tw-v4]",
+   "context": "| A UI library in `node_modules` styled with Tailwind classes | Its files are not scanned by default; add the path with `@source` in the CSS file ✅[^tw-v4] | Automatic detection ignores what `.gitignore` lists, such as `node_modules` ✅[^tw-v4] |"
+  },
+  {
+   "id": "S11",
+   "line": 119,
+   "heading": "## Edge cases",
+   "claim": "Its files are not scanned by default; add the path with `@source` in the CSS file ✅[^tw-v4]",
+   "context": "| A UI library in `node_modules` styled with Tailwind classes | Its files are not scanned by default; add the path with `@source` in the CSS file ✅[^tw-v4] | Automatic detection ignores what `.gitignore` lists, such as `node_modules` ✅[^tw-v4] |"
+  },
+  {
+   "id": "S12",
+   "line": 132,
+   "heading": "## Trade-offs",
+   "claim": "; a registry or cache provider has to be wired into the root layout ✅[^next-cssinjs]",
+   "context": "| Runtime CSS-in-JS (Emotion in Material UI and Chakra UI v3) | Chakra kept it to reduce the breaking-change surface and preserve the dynamic styling benefits ✅[^chakra-v3] | Theming through context keeps components on the client ✅[^mui-pigment]; a registry or cache provider has to be wired into the root layout ✅[^next-cssinjs] |"
+  },
+  {
+   "id": "S13",
+   "line": 132,
+   "heading": "## Trade-offs",
+   "claim": "Theming through context keeps components on the client ✅[^mui-pigment]",
+   "context": "| Runtime CSS-in-JS (Emotion in Material UI and Chakra UI v3) | Chakra kept it to reduce the breaking-change surface and preserve the dynamic styling benefits ✅[^chakra-v3] | Theming through context keeps components on the client ✅[^mui-pigment]; a registry or cache provider has to be wired into the root layout ✅[^next-cssinjs] |"
+  },
+  {
+   "id": "S14",
+   "line": 133,
+   "heading": "## Trade-offs",
+   "claim": "Early alpha when announced, and an opt-in, not Material UI's default (see Edge cases) ✅[^mui-pigment]",
+   "context": "| Build-time CSS-in-JS (Pigment CSS) | For the same Material UI app built with Next.js, MUI observed First Load JS of 131 kB with Emotion against 104 kB with Pigment CSS (-20%), and total blocking time of 280 ms against 210 ms (-25%) ✅[^mui-pigment] | Early alpha when announced, and an opt-in, not Material UI's default (see Edge cases) ✅[^mui-pigment] |"
+  }
+ ]
+}

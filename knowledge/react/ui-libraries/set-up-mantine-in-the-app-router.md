@@ -5,7 +5,7 @@ topic: react/ui-libraries
 status: verified
 applies-to: ["Mantine 9.9.1", "Next.js 16 App Router (docs 16.5.2)", "React Server Components", "lab run 2026-12-16: next 16.5.2 (Turbopack), react and react-dom 19.3.1, @mantine/core and @mantine/hooks 9.9.1, Node.js 24.22.1 on Windows 11"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, ui-libraries, mantine, nextjs, app-router, postcss, server-components, setup]
 derived-from: [react/ui-libraries/ui-libraries-deep-dive.md]
 ranked-sources: true
@@ -14,7 +14,7 @@ ranked-sources: true
 # Setting up Mantine in the Next.js App Router
 
 ## Summary
-**TL;DR:** Mantine's own Next.js guide (v9.9.1) sets the library up in the App Router in six steps: create the application, install `@mantine/core` and `@mantine/hooks`, install the PostCSS preset, write its config file, put the styles import, `ColorSchemeScript` and `MantineProvider` into `app/layout.tsx`, and start the development server ✅[^mantine-next]. No `'use client'` is needed in your own files, because the entry points of all `@mantine/*` packages already have it ✅[^mantine-next]; what the guide says cannot be used in a Server Component file is the dotted form of a compound component such as `Popover.Target` ✅[^mantine-next]. A lab run on these versions also got an error for the flat form when its child was bare text (see Verify) ✅[^lab].
+**TL;DR:** Mantine's own Next.js guide (v9.9.1) sets the library up in the App Router in six steps: create the application, install `@mantine/core` and `@mantine/hooks`, install the PostCSS preset, write its config file, put the styles import, `ColorSchemeScript` and `MantineProvider` into `app/layout.tsx`, and start the development server ✅[^mantine-next]. You do not need to add `'use client'` to your pages, layouts or components for Mantine's sake, because the entry points of all `@mantine/*` packages already have it ✅[^mantine-next]; what the guide says cannot be used in a Server Component file is the dotted form of a compound component such as `Popover.Target` ✅[^mantine-next]. A lab run on these versions also got an error for the flat form when its child was bare text (see Verify) ✅[^lab].
 **Use this when:** you add Mantine to a Next.js project that uses the App Router (the `app/` directory), or a Mantine component throws inside a Server Component file.
 **Not this doc:** why Mantine's components run on the client although its styles are static CSS → `react/ui-libraries/styling-and-server-components.md`; Mantine's styling rules and version → `react/ui-libraries/ui-libraries-compared.md`.
 

@@ -1,0 +1,121 @@
+{
+ "doc_claims": 30,
+ "pool": 14,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 14,
+ "seed": 20261219,
+ "strata": {
+  "## How it works": [
+   4,
+   4
+  ],
+  "## Edge cases": [
+   7,
+   7
+  ],
+  "## Trade-offs": [
+   3,
+   3
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 48,
+   "heading": "## How it works",
+   "claim": "A linter configured for React enforces it, and only Hooks and components can call other Hooks ✅[^hooks]",
+   "context": "1. **Naming.** Hook names must start with `use` followed by a capital letter, such as `useState` or `useOnlineStatus` ✅[^hooks]. The convention lets a reader see where state and Effects might hide: a `getColor()` call cannot contain React state, while a `useOnlineStatus()` call most likely calls other Hooks ✅[^hooks]. A linter configured for React enforces it, and only Hooks and components can call other Hooks ✅[^hooks]."
+  },
+  {
+   "id": "S2",
+   "line": 48,
+   "heading": "## How it works",
+   "claim": "The convention lets a reader see where state and Effects might hide: a `getColor()` call cannot contain React state, while a `useOnlineStatus()` call most likely calls other Hooks ✅[^hooks]",
+   "context": "1. **Naming.** Hook names must start with `use` followed by a capital letter, such as `useState` or `useOnlineStatus` ✅[^hooks]. The convention lets a reader see where state and Effects might hide: a `getColor()` call cannot contain React state, while a `useOnlineStatus()` call most likely calls other Hooks ✅[^hooks]. A linter configured for React enforces it, and only Hooks and components can call other Hooks ✅[^hooks]."
+  },
+  {
+   "id": "S3",
+   "line": 49,
+   "heading": "## How it works",
+   "claim": "React does not technically enforce this, and the page allows one exception: a function that does not call Hooks yet but will, such as a `useAuth` that returns a test user for now ✅[^hooks]",
+   "context": "2. **When the prefix belongs.** A function that calls no Hooks should avoid the `use` prefix and be a regular function, which can then be called anywhere, including inside conditions; a function that uses at least one Hook should get the prefix ✅[^hooks]. React does not technically enforce this, and the page allows one exception: a function that does not call Hooks yet but will, such as a `useAuth` that returns a test user for now ✅[^hooks]."
+  },
+  {
+   "id": "S4",
+   "line": 50,
+   "heading": "## How it works",
+   "claim": "Calling `useOnlineStatus()` in two components works the same way as writing the `useState` and `useEffect` pair in each of them ✅[^hooks]",
+   "context": "3. **What is shared.** Custom Hooks let components share stateful logic but not state itself: each call to a Hook is completely independent from every other call to the same Hook ✅[^hooks]. Calling `useOnlineStatus()` in two components works the same way as writing the `useState` and `useEffect` pair in each of them ✅[^hooks]."
+  },
+  {
+   "id": "S5",
+   "line": 81,
+   "heading": "## Edge cases",
+   "claim": "Some duplication is fine; not every small duplicated piece needs a Hook ✅[^hooks]",
+   "context": "| A `useFormInput` Hook that wraps a single `useState` call | Probably unnecessary ✅[^hooks] | Some duplication is fine; not every small duplicated piece needs a Hook ✅[^hooks] |"
+  },
+  {
+   "id": "S6",
+   "line": 82,
+   "heading": "## Edge cases",
+   "claim": "Avoid: name it `getSorted` ✅[^hooks]",
+   "context": "| A `useSorted(items)` that calls no Hooks | Avoid: name it `getSorted` ✅[^hooks] | A regular function can be called conditionally; a Hook cannot (How it works 2) |"
+  },
+  {
+   "id": "S7",
+   "line": 84,
+   "heading": "## Edge cases",
+   "claim": "They synchronize two different things, so they should not be merged into one Effect ✅[^hooks]",
+   "context": "| Two Effects in one component fetch different things (cities, then areas) | Keep them as separate Effects; extract their shared code into one Hook (`useData(url)`) that is called twice ✅[^hooks] | They synchronize two different things, so they should not be merged into one Effect ✅[^hooks] |"
+  },
+  {
+   "id": "S8",
+   "line": 84,
+   "heading": "## Edge cases",
+   "claim": "Keep them as separate Effects; extract their shared code into one Hook (`useData(url)`) that is called twice ✅[^hooks]",
+   "context": "| Two Effects in one component fetch different things (cities, then areas) | Keep them as separate Effects; extract their shared code into one Hook (`useData(url)`) that is called twice ✅[^hooks] | They synchronize two different things, so they should not be merged into one Effect ✅[^hooks] |"
+  },
+  {
+   "id": "S9",
+   "line": 85,
+   "heading": "## Edge cases",
+   "claim": "The Effect may be too coupled to the rest of the component, and not yet ready to be extracted ✅[^hooks]",
+   "context": "| No clear name comes to mind for the Hook | The Effect may be too coupled to the rest of the component, and not yet ready to be extracted ✅[^hooks] | Ideally, the name is clear enough that even a person who does not write code often could guess what the Hook does, takes and returns ✅[^hooks] |"
+  },
+  {
+   "id": "S10",
+   "line": 85,
+   "heading": "## Edge cases",
+   "claim": "Ideally, the name is clear enough that even a person who does not write code often could guess what the Hook does, takes and returns ✅[^hooks]",
+   "context": "| No clear name comes to mind for the Hook | The Effect may be too coupled to the rest of the component, and not yet ready to be extracted ✅[^hooks] | Ideally, the name is clear enough that even a person who does not write code often could guess what the Hook does, takes and returns ✅[^hooks] |"
+  },
+  {
+   "id": "S11",
+   "line": 87,
+   "heading": "## Edge cases",
+   "claim": "The chat re-connects on every re-render while the handler is a dependency ✅[^hooks]",
+   "context": "| An event handler such as `onReceiveMessage` passed into a Hook | The chat re-connects on every re-render while the handler is a dependency ✅[^hooks] | Wrap it in an Effect Event (How it works 5) |"
+  },
+  {
+   "id": "S12",
+   "line": 92,
+   "heading": "## Trade-offs",
+   "claim": "; hiding the Effect also keeps others from adding unnecessary dependencies to it ✅[^hooks]",
+   "context": "| Wrap an Effect in a custom Hook named after its purpose (`useChatRoom`, `useImpressionLog`) | The data flow in and out is explicit, components show intent instead of implementation, and when React adds new features the Effect can be removed without changing any component ✅[^hooks]; hiding the Effect also keeps others from adding unnecessary dependencies to it ✅[^hooks] | An abstract Hook API that does not constrain its use cases is likely, in the long run, to introduce more problems than it solves ✅[^hooks] |"
+  },
+  {
+   "id": "S13",
+   "line": 92,
+   "heading": "## Trade-offs",
+   "claim": "An abstract Hook API that does not constrain its use cases is likely, in the long run, to introduce more problems than it solves ✅[^hooks]",
+   "context": "| Wrap an Effect in a custom Hook named after its purpose (`useChatRoom`, `useImpressionLog`) | The data flow in and out is explicit, components show intent instead of implementation, and when React adds new features the Effect can be removed without changing any component ✅[^hooks]; hiding the Effect also keeps others from adding unnecessary dependencies to it ✅[^hooks] | An abstract Hook API that does not constrain its use cases is likely, in the long run, to introduce more problems than it solves ✅[^hooks] |"
+  },
+  {
+   "id": "S14",
+   "line": 93,
+   "heading": "## Trade-offs",
+   "claim": "What the page recommends as the starting point when writing an Effect ✅[^hooks]",
+   "context": "| Keep the raw `useEffect` calls in the component | What the page recommends as the starting point when writing an Effect ✅[^hooks] | Repeated code across components until a clear purpose and name emerge |"
+  }
+ ]
+}

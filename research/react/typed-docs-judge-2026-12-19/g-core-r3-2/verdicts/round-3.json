@@ -1,0 +1,649 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] React Compiler: automatic memoization at build time",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Problem",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] How it works",
+      "role": 3
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Takeaways",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] React 19 APIs, minor releases and the Rules of React",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] Scope",
+      "role": 1
+    },
+    {
+      "heading": "## [D2] Catalog",
+      "role": 5
+    },
+    {
+      "heading": "## [D2] Lookup notes",
+      "role": 6
+    },
+    {
+      "heading": "## [D2] Takeaways",
+      "role": 6
+    },
+    {
+      "heading": "## [D2] Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-lab]",
+      "url": "research/nextjs/lab-conflicts-2026-12-16/",
+      "cache": "",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local lab artifact (not a probe in INPUT)"
+    },
+    {
+      "ref": "[^D1-ref-index]",
+      "url": "https://react.dev/reference/react",
+      "cache": "cache/2d498f66722d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-render-commit]",
+      "url": "https://react.dev/learn/render-and-commit",
+      "cache": "cache/4da7647e12f3.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-rules]",
+      "url": "https://react.dev/reference/rules",
+      "cache": "cache/917a52181ad3.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-no-effect]",
+      "url": "https://react.dev/learn/you-might-not-need-an-effect",
+      "cache": "cache/8b892800e16f.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-compiler]",
+      "url": "https://react.dev/learn/react-compiler",
+      "cache": "cache/62371402a593.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-compiler-install]",
+      "url": "https://react.dev/learn/react-compiler/installation",
+      "cache": "cache/f88049ce4071.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-compiler-incr]",
+      "url": "https://react.dev/learn/react-compiler/incremental-adoption",
+      "cache": "cache/339ec64f5675.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-devto-compiler]",
+      "url": "https://dev.to/adevnadia/how-react-compiler-performs-on-real-code-5gkf",
+      "cache": "cache/b575c907a48e.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: dev.to/ (comments from line 603 are Rank 6)"
+    },
+    {
+      "ref": "[^D2-ref-index]",
+      "url": "https://react.dev/reference/react",
+      "cache": "cache/2d498f66722d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-changelog]",
+      "url": "https://github.com/react/react/blob/v19.3.1/CHANGELOG.md",
+      "cache": "cache/0e6b9a5d32d6.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/react/react/"
+    },
+    {
+      "ref": "[^D2-rel-1930]",
+      "url": "https://github.com/react/react/releases/tag/v19.3.0",
+      "cache": "cache/8a7cf4293a31.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/react/react/"
+    },
+    {
+      "ref": "[^D2-blog-19]",
+      "url": "https://react.dev/blog/2024/12/05/react-19",
+      "cache": "cache/97bbfe53cc07.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-rules]",
+      "url": "https://react.dev/reference/rules",
+      "cache": "cache/917a52181ad3.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-queueing]",
+      "url": "https://react.dev/learn/queueing-a-series-of-state-updates",
+      "cache": "cache/0cb6df4c9036.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-useeffect]",
+      "url": "https://react.dev/reference/react/useEffect",
+      "cache": "cache/4d23b49b0284.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-usetransition]",
+      "url": "https://react.dev/reference/react/useTransition",
+      "cache": "cache/a045255777f9.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-no-effect]",
+      "url": "https://react.dev/learn/you-might-not-need-an-effect",
+      "cache": "cache/8b892800e16f.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-useoptimistic]",
+      "url": "https://github.com/reactjs/react.dev/blob/3d9862bce9612a3aefb110d6e1f623e907e8bce2/src/content/reference/react/useOptimistic.md",
+      "cache": "cache/449076476f49.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/reactjs/react.dev/"
+    },
+    {
+      "ref": "[^D2-hooks-paper]",
+      "url": "https://arxiv.org/html/2610.32925",
+      "cache": "cache/dde5adcbc8ad.txt",
+      "tier": "A",
+      "rank": 2,
+      "rank_basis": "tier A: arxiv.org/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 14,
+    "checked_roles_1_5": 14,
+    "claims_role_6": 14,
+    "checked_role_6": 14,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-S1",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "**Where it runs.** It includes a Babel plugin that integrates with the build pipeline, and it must run first in the Babel plugin pipeline, because it needs the original source information and has to process the code before other transformations",
+      "source": "[^D1-compiler-install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"includes a Babel plugin\" ... \"must run first in your Babel plugin pipeline.\" ... \"needs the original source information\" ... \"before other transformations.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S2",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "The rules page ties automatic optimization to the Rules of React: in its words, purity in components and Hooks is what allows React to automatically optimize your code",
+      "source": "[^D1-rules]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Purity in Components and Hooks is a key rule of React that makes your app predictable, easy to debug, and allows React to automatically optimize your code.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S3",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "When the rule reports an error, the compiler skips optimizing that specific component or Hook; this is safe, and the compiler continues optimizing other parts of the codebase, so violations do not all have to be fixed immediately",
+      "source": "[^D1-compiler-install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"the compiler will skip optimizing that specific component or hook. This is safe: the compiler will continue optimizing other parts of your codebase.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S4",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "**What it emits.** The compiled code includes memoization logic that the compiler adds, as in the Artifact above, and components optimized by the compiler show a \"Memo ✨\" badge in React DevTools",
+      "source": "[^D1-compiler-install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The compiled code will include automatic memoization logic that the compiler adds automatically.\" ... \"Components optimized by React Compiler will show a “Memo ✨” badge in React DevTools:\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S5",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "**How to hold it back.** A component that causes issues after compilation can be opted out temporarily with the \"use no memo\" directive, which tells the compiler to skip that component; the underlying issue should be fixed and the directive removed",
+      "source": "[^D1-compiler-install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"temporarily opt it out using the \"use no memo\" directive:\" ... \"skip optimization for this specific component. You should fix the underlying issue and remove the directive\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S6",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "For Next.js, the installation page refers to the Next.js docs",
+      "source": "[^D1-compiler-install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Next.js\" ... \"Please refer to the Next.js docs for more information.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S7",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "That component or Hook is not optimized; everything else still is",
+      "source": "[^D1-compiler-install]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"the compiler will skip optimizing that specific component or hook. This is safe: the compiler will continue optimizing other parts of your codebase.\"",
+      "note": "Widens 'continue optimizing other parts of your codebase' to 'everything else still is', which implies all other components/Hooks are optimized even if others also violate rules or opt out."
+    },
+    {
+      "id": "D1-S8",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "`overrides` lets Babel apply different plugins to different parts of a codebase",
+      "source": "[^D1-compiler-incr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Babel’s overrides option lets you apply different plugins to different parts of your codebase.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S9",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "The compiler applies only to that directory; compiler options can also be set per override",
+      "source": "[^D1-compiler-incr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Start by applying the compiler to a specific directory:\" ... \"test: './src/modern/**/*.{js,jsx,ts,tsx}',\" ... \"You can also configure compiler options per override:\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S10",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "Supported; the installation page sends you to the compiler options reference (for a build that targets React 17 or 18)",
+      "source": "[^D1-compiler-install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"also supports React 17 and 18.\" ... \"to target React versions below 19), refer to the compiler options reference.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S11",
+      "section": "## [D1] Trade-offs",
+      "role": 6,
+      "claim": "Nothing to annotate; the compiler is designed to optimize an entire codebase automatically",
+      "source": "[^D1-compiler-incr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"designed to optimize your entire codebase automatically\" ... \"Opt-in with “use memo” - Only compile components that explicitly opt in\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S12",
+      "section": "## [D1] Trade-offs",
+      "role": 6,
+      "claim": "Every Rules of React violation surfaces at once",
+      "source": "[^D1-compiler-incr]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"any Rules of React violations the compiler might find. Instead of fixing violations across your entire codebase at once\"",
+      "note": "Widens 'any Rules of React violations the compiler might find' to 'Every Rules of React violation', and turns 'fixing violations across your entire codebase at once' into 'surfaces at once'."
+    },
+    {
+      "id": "D1-S13",
+      "section": "## [D1] Trade-offs",
+      "role": 6,
+      "claim": "Violations are fixed directory by directory, which keeps the migration manageable",
+      "source": "[^D1-compiler-incr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"you can tackle them systematically as you expand compiler coverage. This keeps the migration manageable\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S14",
+      "section": "## [D1] Trade-offs",
+      "role": 6,
+      "claim": "A directive in every function, and new components are not compiled until someone adds it",
+      "source": "[^D1-compiler-incr]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"Add \"use memo\" to every component you want optimized\" ... \"Add \"use memo\" to every custom hook\" ... \"Remember to add it to new components\"",
+      "note": "Broadens 'every component you want optimized' and 'every custom hook' to 'every function', dropping the qualifier 'you want optimized' and sweeping in non-component/non-hook functions."
+    },
+    {
+      "id": "D1-S15",
+      "section": "## [D1] Trade-offs",
+      "role": 6,
+      "claim": "Maximum control over single components and Hooks",
+      "source": "[^D1-compiler-incr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"For maximum control, you can use compilationMode: 'annotation' to only compile components and hooks that explicitly opt in with the \"use memo\" directive.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S16",
+      "section": "## [D1] Trade-offs",
+      "role": 6,
+      "claim": "Measures real-world impact with feature flags",
+      "source": "[^D1-compiler-incr]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"you can also run A/B tests to measure the real-world impact\" ... \"enables you to control compilation at runtime using feature flags.\"",
+      "note": "Runtime gating does not measure impact itself; it enables controlling compilation with feature flags so you can run A/B tests to measure impact."
+    },
+    {
+      "id": "D2-S1",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "Actions: `startTransition` can accept async functions; `useActionState`; `useOptimistic`; `use`; `ref` as a prop; the `<form>` `action` prop and the `formAction` prop of `<button>` and `<input>`; `useFormStatus` (19.0.0, December 5, 2024)",
+      "source": "[^D2-changelog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"## 19.0.0 (December 5, 2024)\" ... \"Actions: `startTransition` can now accept async functions.\" ... \"`<form> action` prop:\" ... \"`<button> and <input> formAction` prop:\" ... \"`useFormStatus`: is a new hook\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S2",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "Suspense sibling pre-warming: the nearest boundary's fallback commits immediately, and the suspended siblings render afterwards",
+      "source": "[^D2-changelog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"React will immediately commit the fallback of the nearest Suspense boundary\" ... \"After the fallback commits, React will schedule another render for the suspended siblings\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S3",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "Rules of React table: Wording on react.dev (all 9 rules and their modal verbs)",
+      "source": "[^D2-rules]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Components must be idempotent\" ... \"Side effects should not run in render\" ... \"Never mutate them directly.\" ... \"Only call Hooks at the top level\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S4",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "`useEffect` dependencies: The list **must** have a constant number of items and be written inline; every reactive value used by the Effect's code **must** be declared",
+      "source": "[^D2-useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"must have a constant number of items and be written inline\" ... \"Every reactive value used by your Effect’s code must be declared as a dependency.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S5",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "Effect Events (`useEffectEvent`): Not reactive; **must always** be omitted from the dependencies of an Effect",
+      "source": "[^D2-useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Effect Events are not reactive and must always be omitted from dependencies of your Effect.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S6",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "`use`: Can **only** be called in render, like Hooks; unlike Hooks it can be called conditionally",
+      "source": "[^D2-blog-19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The use API can only be called in render, similar to hooks. Unlike hooks, use can be called conditionally.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S7",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "Set function during render: React **only** lets a component update its own state during a render; updating another component's state is an error",
+      "source": "[^D2-no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"React only lets you update the same component’s state during a render. If you update another component’s state during a render, you’ll see an error.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S8",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "Updater functions: **Must** be pure and only return the result",
+      "source": "[^D2-queueing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Updater functions run during rendering, so updater functions must be pure and only return the result.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S9",
+      "section": "## [D2] Lookup notes",
+      "role": 6,
+      "claim": "**A linter cannot prove the rules hold.** A 2026 paper on hook-indexed state notes that React's linter plugin can help catch rule violations but, as a linter, cannot guarantee soundness",
+      "source": "[^D2-hooks-paper]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"arXiv:2610.32925v2 [cs.PL] 26 Oct 2026\" ... \"React has a linter plugin (Meta Platforms, Inc., 2026b) that can help catch\" ... \"Rule violations but which, as a linter, cannot guarantee soundness.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S10",
+      "section": "## [D2] Lookup notes",
+      "role": 6,
+      "claim": "**`use` is the exception to \"never in a condition\".** It may be called conditionally, and it is listed under APIs, not Hooks",
+      "source": "[^D2-ref-index]",
+      "verdict": "unsupported",
+      "severity": "SOFT_WARN",
+      "page_says": "Not found (searched 'condit', 'except', 'allow', 'never')",
+      "note": "The cited source [^D2-ref-index] lists `use` under APIs rather than Hooks, but does not state that `use` may be called conditionally or is an exception to 'never in a condition'. (That fact is in [^D2-blog-19] and [^D2-changelog], which are not cited on this claim.)"
+    },
+    {
+      "id": "D2-S11",
+      "section": "## [D2] Lookup notes",
+      "role": 6,
+      "claim": "**Where 19.3.0 is documented.** The changelog file read for this catalog, at tag v19.3.1, has 19.2.7 as its newest entry, so the 19.3.0 row comes from the GitHub release page",
+      "source": "[^D2-changelog][^D2-rel-1930]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"SOURCE: https://github.com/react/react/blob/v19.3.1/CHANGELOG.md\" ... \"## 19.2.7 (June 1, 2026)\" ... \"19.3.0 (September 9, 2026)\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S12",
+      "section": "## [D2] Lookup notes",
+      "role": 6,
+      "claim": "**`experimental_` names.** The two taint APIs carry the `experimental_` prefix in the 19.3 list itself",
+      "source": "[^D2-ref-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"react@19.3\" ... \"experimental_taintObjectReference\" ... \"experimental_taintUniqueValue\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Whether React Compiler removes the need for manual memoization always vs in many cases",
+      "winner": "none (open conflict: [^D1-compiler] rank 1 vs [^D1-no-effect] rank 1)",
+      "loser": "none (both Rank 1, recorded neutrally in role 6)",
+      "where_loser_is": "## [D1] Edge cases",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Edge cases",
+      "rule": "grounding",
+      "evidence": "D1-S7 (overstates): says 'everything else still is', whereas [^D1-compiler-install] says 'the compiler will continue optimizing other parts of your codebase'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Trade-offs",
+      "rule": "grounding",
+      "evidence": "D1-S12 (overstates): says 'Every Rules of React violation surfaces at once', whereas [^D1-compiler-incr] refers to 'any Rules of React violations the compiler might find' and 'fixing violations across your entire codebase at once'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Trade-offs",
+      "rule": "grounding",
+      "evidence": "D1-S14 (overstates): says 'A directive in every function', whereas [^D1-compiler-incr] says to add '\"use memo\"' to 'every component you want optimized' and 'every custom hook'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Trade-offs",
+      "rule": "grounding",
+      "evidence": "D1-S16 (overstates): says 'Measures real-world impact with feature flags', whereas [^D1-compiler-incr] says runtime gating enables controlling compilation with feature flags so 'you can also run A/B tests to measure the real-world impact'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D2] Lookup notes",
+      "rule": "grounding",
+      "evidence": "D2-S10 (unsupported): cites only [^D2-ref-index], which lists `use` under APIs (not Hooks) but does not mention calling `use` conditionally."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Edge cases",
+      "action": "Change D1-S7 ('everything else still is') to 'other parts of the codebase continue to be optimized'."
+    },
+    {
+      "section": "## [D1] Trade-offs",
+      "action": "Change D1-S12 ('Every Rules of React violation surfaces at once') to 'Violations the compiler finds must be fixed across the whole codebase rather than incrementally' (or 'Any Rules of React violations the compiler might find come up across the whole codebase at once')."
+    },
+    {
+      "section": "## [D1] Trade-offs",
+      "action": "Change D1-S14 ('A directive in every function') to 'A directive in every component you want optimized and every custom Hook'."
+    },
+    {
+      "section": "## [D1] Trade-offs",
+      "action": "Change D1-S16 ('Measures real-world impact with feature flags') to 'Enables A/B tests with feature flags to measure real-world impact'."
+    },
+    {
+      "section": "## [D2] Lookup notes",
+      "action": "Add [^D2-blog-19] (or [^D2-changelog]) to the citation on D2-S10 so the statement that `use` may be called conditionally is supported."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 28,
+    "claims": 28,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

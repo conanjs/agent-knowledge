@@ -1,0 +1,60 @@
+{
+ "sampled": true,
+ "note": "Round 3: every added claim (per analyze.mjs) that rounds 1 and 2 did not judge (excluding Task B patch-round-2 sentence in primitives-in-server-components.md). doc_line is the line in that doc; line is the line in the joined doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_claims": 69,
+   "pool": 5,
+   "judged_now": 5
+  }
+ },
+ "sample_size": 5,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 53,
+   "line": 46,
+   "heading": "## [D1] How it works",
+   "claim": "With no store variable exported, the `AppStore`, `RootState` and `AppDispatch` types are inferred from the return type of `makeStore`, and `lib/hooks.ts` exports pre-typed `useAppDispatch`, `useAppSelector` and `useAppStore` built with `.withTypes` ✅[^D1-rdx-next]",
+   "context": "1. **A store factory.** `lib/store.ts` exports `makeStore = () => configureStore({ reducer: {} })` instead of a store instance ✅[^D1-rdx-next]. With no store variable exported, the `AppStore`, `RootState` and `AppDispatch` types are inferred from the return type of `makeStore`, and `lib/hooks.ts` exports pre-typed `useAppDispatch`, `useAppSelector` and `useAppStore` built with `.withTypes` ✅[^D1-rdx-next]. Why a factory at all is the general rule in `react/state-management/stores-with-server-components.md`."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 60,
+   "line": 53,
+   "heading": "## [D1] How it works",
+   "claim": "; it refetches when there is an active subscription ✅[^D1-rtkq-refetch]",
+   "context": "- *RTK Query:* a tag is a label attached to cached data, read after a mutation to decide whether the mutation affects that data ✅[^D1-rtkq-refetch]. A query's `providesTags` determines which tags are attached to its cached data, and a mutation's `invalidatesTags` makes the matching cached data either refetched or removed from the cache ✅[^D1-rtkq-refetch]; it refetches when there is an active subscription ✅[^D1-rtkq-refetch]."
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 70,
+   "line": 63,
+   "heading": "## [D1] Worked example",
+   "claim": "A Client Component renders and calls `useGetPostsQuery()`, subscribing to the `getPosts` endpoint's cached data ✅[^D1-rtkq-refetch]",
+   "context": "| 1 | A Client Component renders and calls `useGetPostsQuery()`, subscribing to the `getPosts` endpoint's cached data ✅[^D1-rtkq-refetch] | No cached data exists yet, so a request is sent ✅[^D1-rtkq-refetch]: `/posts` returns posts 1, 2 and 3 ✅[^D1-rtkq-refetch] | RTK Query |"
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 74,
+   "line": 67,
+   "heading": "## [D1] Worked example",
+   "claim": "The form calls the Server Function `createPost`, which mutates data, calls `revalidatePath('/posts')` and then `redirect('/posts')` ✅[^D1-next-mutating]",
+   "context": "| 5 | The form calls the Server Function `createPost`, which mutates data, calls `revalidatePath('/posts')` and then `redirect('/posts')` ✅[^D1-next-mutating] | The Next.js cache for `/posts` is revalidated before the redirect. The order matters: `redirect` throws a framework-handled control-flow exception, and no code after it runs ✅[^D1-next-mutating] | Next.js |"
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 75,
+   "line": 68,
+   "heading": "## [D1] Worked example",
+   "claim": "Expected: the data on the original route is updated ✅[^D1-rdx-next]",
+   "context": "| 6 | The guide's \"Mutations\" check: perform a mutation, navigate away from the route and back ✅[^D1-rdx-next] | Expected: the data on the original route is updated ✅[^D1-rdx-next] | Both |"
+  }
+ ]
+}

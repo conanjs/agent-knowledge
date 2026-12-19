@@ -27,7 +27,7 @@ Radix Primitives, Base UI, React Aria Components, Headless UI, shadcn/ui, Materi
 | Library | Family | Package or command on the project's page | Version shown |
 |---|---|---|---|
 | Radix Primitives | Unstyled primitives | `radix-ui`, or one package per primitive such as `@radix-ui/react-dialog` ✅[^radix-intro] | Not shown |
-| Base UI | Unstyled primitives | `@base-ui/react`, imported per component as in `@base-ui/react/menu` ✅[^baseui-styling] | npm 1.9.0 ✅[^baseui-about] |
+| Base UI | Unstyled primitives | `@base-ui/react` (for example, `import { Menu } from '@base-ui/react/menu'`) ✅[^baseui-styling] | npm 1.9.0 ✅[^baseui-about] |
 | React Aria Components | Unstyled primitives | `react-aria-components` ✅[^react-aria] | Not shown |
 | Headless UI | Unstyled primitives | Not shown | The Tailwind blog lists "Headless UI v2.1" for React, dated June 21, 2024 ✅[^tw-blog] |
 | shadcn/ui | Open code | The `shadcn` CLI, for example `pnpm dlx shadcn init` ✅[^shadcn-baseui] | Not shown |
@@ -57,7 +57,7 @@ Radix Primitives, Base UI, React Aria Components, Headless UI, shadcn/ui, Materi
 | Radix Primitives | WAI-ARIA (Web Accessibility Initiative, Accessible Rich Internet Applications) design patterns "where possible" ✅[^radix-intro] | The single `radix-ui` package is recommended as the way to prevent version conflicts or duplication and to manage updates easily ✅[^radix-intro] |
 | Base UI | ARIA and role attributes, pointer interactions, keyboard navigation, focus management; the visible focus indicator is the developer's responsibility ✅[^baseui-a11y] | Not shown |
 | React Aria Components | Focus contained within overlays and restored on close; focus rings only when the keyboard is used ✅[^react-aria] | Not shown |
-| shadcn/ui | Comes from the primitive library under each component (Base UI by default, Radix supported) ✅[^shadcn-baseui] | You own the code. A move from Radix to Base UI is optional and done with an agent skill, `pnpm dlx skills add shadcn/ui` ✅[^shadcn-baseui] |
+| shadcn/ui | Not stated directly for shadcn/ui on the saved pages; new projects default to Base UI and Radix stays fully supported ✅[^shadcn-baseui] (their own rows are above) | You own the code. A move from Radix to Base UI is optional, and shadcn/ui built an agent skill for it (`pnpm dlx skills add shadcn/ui`) ✅[^shadcn-baseui] |
 | Material UI | v9 updates keyboard navigation, focus management and DOM structure of core components ✅[^mui-v9] | An upgrade guide (v7 to v9) with codemods for removed APIs ✅[^mui-v9] |
 | Mantine | Not shown | Not shown |
 | Chakra UI | Not shown | Not shown |
@@ -78,22 +78,22 @@ Radix Primitives, Base UI, React Aria Components, Headless UI, shadcn/ui, Materi
 
 | Project | Rule | Condition or detail |
 |---|---|---|
-| Radix | Install the `radix-ui` package and import the primitives you need ✅[^radix-intro] | The package is tree-shakeable, so you should only ship the components you use ✅[^radix-intro] |
+| Radix | Radix recommends installing the `radix-ui` package and importing the primitives you need (alternatively, install each primitive individually) ✅[^radix-intro] | The package is tree-shakeable, so you should only ship the components you use ✅[^radix-intro] |
 | Radix | Update all Radix packages together ✅[^radix-intro] | When primitives are installed separately; prevents duplication of shared dependencies and keeps bundle size down ✅[^radix-intro] |
 | Base UI | React 17 and newer are supported ✅[^baseui-about] | Browsers: those implementing features that are Baseline Widely Available at the last major release ✅[^baseui-about] |
 | shadcn/ui | Add `-b radix` to `shadcn init` ✅[^shadcn-baseui] | For scripts or CI (continuous integration) jobs that run it non-interactively and expect Radix, since new projects default to Base UI ✅[^shadcn-baseui] |
 | shadcn/ui | Base UI is recommended for something new; an app that works on Radix does not need to migrate ✅[^shadcn-baseui] | Every update and new component ships for both libraries, unless a component only exists in Base UI ✅[^shadcn-baseui] |
 | Material UI | Upgrade companion packages to compatible v9 versions ✅[^mui-v9] | `@mui/icons-material`, `@mui/system`, `@mui/material-nextjs`, `@mui/styled-engine`, `@mui/styled-engine-sc` and `@mui/utils` to 9.0.0; `@mui/lab` to the latest v9 beta ✅[^mui-v9] |
 | Material UI | Default bundle targets in v9: Chrome 117, Edge 121, Firefox 121, Safari 17.0 on macOS and iOS ✅[^mui-v9] | Up from Chrome 109, Firefox 115 and Safari 15.4 ✅[^mui-v9] |
-| Material UI | APIs deprecated earlier are removed in v9 ✅[^mui-v9] | Codemods exist per removal, for example `npx @mui/codemod@latest deprecations/accordion-props <path>`; the removed `paragraph` Typography CSS class is replaced by hand with `.MuiTypography-root:where(p)` ✅[^mui-v9] |
+| Material UI | APIs deprecated earlier are removed in v9 ✅[^mui-v9] | Codemods exist for some removals, for example `npx @mui/codemod@latest deprecations/accordion-props <path>`; other removals have manual replacements with no codemod, such as the removed `paragraph` Typography CSS class (replaced with `.MuiTypography-root:where(p)`) ✅[^mui-v9] |
 | Material UI | Use the same major version of `@mui/styled-engine-sc` as the Material UI packages ✅[^mui-sc] | For example `@mui/styled-engine-sc@9.x` with `@mui/material@9.x` ✅[^mui-sc] |
 | Material UI | Avoid setting `typography.fontFamily` to `var(--font-roboto)` in the theme ✅[^mui-nextjs] | Roboto-specific letter-spacing is applied only when `fontFamily` exactly matches the default font stack; for another font, load it as a CSS variable and set `typography.fontFamily` ✅[^mui-nextjs] |
 | Mantine | In most cases, changing component props is the most optimal way to customize a component ✅[^mantine-styles] | Props such as `color` and `variant` control several CSS properties at once ✅[^mantine-styles] |
-| Mantine | Apply most styles with CSS modules ✅[^mantine-styles] | Mantine calls them the most performant and flexible way ✅[^mantine-styles] |
+| Mantine | CSS modules are the recommended way to apply most styles to Mantine components ✅[^mantine-styles] | Mantine calls them the most performant and flexible way ✅[^mantine-styles] |
 | Mantine | In most cases limit style props to 3-4 per component ✅[^mantine-styles] | Style props are set in the `style` attribute and cannot be overridden with CSS without `!important`; they were never intended as the primary way of styling ✅[^mantine-styles] |
 | Tailwind CSS | Stay on v3.4 if you need older browsers ✅[^tw-upgrade] | v4.0 targets Safari 16.4, Chrome 111 and Firefox 128, depends on `@property` and `color-mix()` and will not work in older browsers ✅[^tw-upgrade] |
 | Tailwind CSS | Run the upgrade tool in a new branch, then review the diff and test in the browser ✅[^tw-upgrade] | The tool requires Node.js 20 or higher; for most projects it automates updating dependencies, migrating the configuration file to CSS and changing template files ✅[^tw-upgrade] |
-| Tailwind CSS | Import Tailwind with a regular CSS `@import`, not the v3 `@tailwind` directives ✅[^tw-upgrade] | Customizations can be written in the CSS file that imports Tailwind instead of `tailwind.config.js` ✅[^tw-v4]; a JavaScript config file is still supported but no longer detected automatically, and is loaded with `@config` ✅[^tw-upgrade] |
+| Tailwind CSS | Import Tailwind with a regular CSS `@import`, not the v3 `@tailwind` directives ✅[^tw-upgrade] | Customizations can be written in the CSS file that imports Tailwind instead of `tailwind.config.js` ✅[^tw-v4]; a JavaScript config file is still supported for backward compatibility (loaded explicitly with `@config`, not detected automatically), except that `corePlugins`, `safelist` and `separator` are not supported in v4.0 ✅[^tw-upgrade] |
 | Tailwind CSS | In general, never add two conflicting classes to the same element ✅[^tw-utility] | Of two classes that target the same CSS property, the one later in the stylesheet wins, whatever the order in the `class` attribute ✅[^tw-utility] |
 | Tailwind CSS | In component-based libraries, avoiding conflicting classes often means exposing specific props for styling customizations instead of letting consumers add extra classes ✅[^tw-utility] | Extra classes added by consumers from outside a component will often conflict ✅[^tw-utility] |
 | Tailwind CSS | Use inline styles for values from a dynamic source such as a database or API ✅[^tw-utility] | Inline styles cannot target hover or focus states or use media queries, which variants can ✅[^tw-utility] |

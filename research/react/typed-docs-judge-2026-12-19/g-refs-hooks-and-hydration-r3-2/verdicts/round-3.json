@@ -1,0 +1,545 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] React refs and DOM access: `useRef`, ref callbacks, `ref` as a prop and imperative handles",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Problem",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] How it works",
+      "role": 3
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Takeaways",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] React server rendering and hydration APIs: entry points, options and returns",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] Scope",
+      "role": 1
+    },
+    {
+      "heading": "## [D2] Catalog",
+      "role": 5
+    },
+    {
+      "heading": "## [D2] Lookup notes",
+      "role": 5
+    },
+    {
+      "heading": "## [D2] Takeaways",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-lab]",
+      "url": "local: research/nextjs/lab-gaps-2026-12-16/",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local lab run artifact (not cited in sampled claims)"
+    },
+    {
+      "ref": "[^D1-useref]",
+      "url": "https://react.dev/reference/react/useRef",
+      "cache": "cache/1b61fba5c5c8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-refvalues]",
+      "url": "https://react.dev/learn/referencing-values-with-refs",
+      "cache": "cache/c07e154cf9ea.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-domrefs]",
+      "url": "https://react.dev/learn/manipulating-the-dom-with-refs",
+      "cache": "cache/2472a2b152e1.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-common]",
+      "url": "https://react.dev/reference/react-dom/components/common",
+      "cache": "cache/fa183dea181b.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-imph]",
+      "url": "https://react.dev/reference/react/useImperativeHandle",
+      "cache": "cache/e3a44becc279.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-r19]",
+      "url": "https://react.dev/blog/2024/12/05/react-19",
+      "cache": "cache/97bbfe53cc07.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-hydrate]",
+      "url": "https://react.dev/reference/react-dom/client/hydrateRoot",
+      "cache": "cache/f814c0e28d2b.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-rrs]",
+      "url": "https://react.dev/reference/react-dom/server/renderToReadableStream",
+      "cache": "cache/504c8078f754.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-rps]",
+      "url": "https://react.dev/reference/react-dom/server/renderToPipeableStream",
+      "cache": "cache/87026ec90e17.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-static]",
+      "url": "https://react.dev/reference/react-dom/static",
+      "cache": "cache/afc883c6c56d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-prerender]",
+      "url": "https://react.dev/reference/react-dom/static/prerender",
+      "cache": "cache/c4786aca3b7b.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-resume]",
+      "url": "https://react.dev/reference/react-dom/server/resume",
+      "cache": "cache/3e2fbacc02e4.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-r19]",
+      "url": "https://react.dev/blog/2024/12/05/react-19",
+      "cache": "cache/97bbfe53cc07.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-r192]",
+      "url": "https://react.dev/blog/2025/10/01/react-19-2",
+      "cache": "cache/f7f3198f9716.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 15,
+    "checked_roles_1_5": 15,
+    "claims_role_6": 9,
+    "checked_role_6": 9,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-S1",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "**Creating the ref.** `useRef(initialValue)` returns an object with a single property, `current`, set at first to `initialValue`; on the next renders it returns the same object, and the argument is ignored after the initial render ✅[^D1-useref]",
+      "source": "[^D1-useref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"This argument is ignored after the initial render.\" ... \"useRef returns an object with a single property:\" ... \"On the next renders, useRef will return the same object.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S2",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "The new value is there at once: after `ref.current = 5`, `console.log(ref.current)` prints 5, unlike state, which acts like a snapshot for every render ✅[^D1-refvalues]",
+      "source": "[^D1-refvalues]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"state acts like a snapshot for every render and doesn’t update synchronously. But when you mutate the current value of a ref, it changes immediately:\" ... \"console.log(ref.current); // 5\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S3",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": ", and they also work for refs to class components and for `useImperativeHandle` ✅[^D1-r19]",
+      "source": "[^D1-r19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"When the component unmounts, React will call the cleanup function returned from the ref callback. This works for DOM refs, refs to class components, and useImperativeHandle.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S4",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "Setting `ref.current` does not trigger a re-render; information used for rendering belongs in state ✅[^D1-useref]",
+      "source": "[^D1-useref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"This is because setting ref.current does not trigger a re-render. Information that’s used for rendering should be state instead.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S5",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "Your own components do not expose refs to their inner DOM nodes until they pass `ref` on (How it works 6) ✅[^D1-useref]",
+      "source": "[^D1-useref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"By default, your own components don’t expose refs to the DOM nodes inside them.\" ... \"pass ref as a prop to the relevant child built-in component\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S6",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "The console can show `TypeError: Cannot read properties of null` ✅[^D1-useref]",
+      "source": "[^D1-useref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"You might get an error in the console:\" ... \"TypeError: Cannot read properties of null\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S7",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "Ref callbacks run twice ✅[^D1-domrefs]",
+      "source": "[^D1-domrefs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"When Strict Mode is enabled, ref callbacks will run twice in development.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S8",
+      "section": "## [D1] Trade-offs",
+      "role": 6,
+      "claim": "; if much of the logic relies on refs, react.dev suggests rethinking the approach ✅[^D1-refvalues]",
+      "source": "[^D1-refvalues]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"If much of your application logic and data flow relies on refs, you might want to rethink your approach.\"",
+      "note": "Drops the qualifiers 'application' and 'and data flow' (the page says 'your application logic and data flow', not 'the logic')."
+    },
+    {
+      "id": "D1-S9",
+      "section": "## [D1] Trade-offs",
+      "role": 6,
+      "claim": "Changing it does not re-render; it can be changed outside rendering ✅[^D1-refvalues]",
+      "source": "[^D1-refvalues]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Doesn’t trigger re-render when you change it.\" ... \"Mutable—you can modify and update current’s value outside of the rendering process.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S10",
+      "section": "## [D1] Trade-offs",
+      "role": 6,
+      "claim": "Each render has its own snapshot of state, which does not update synchronously ✅[^D1-refvalues]",
+      "source": "[^D1-refvalues]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"state acts like a snapshot for every render and doesn’t update synchronously.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S11",
+      "section": "## [D1] Trade-offs",
+      "role": 6,
+      "claim": "Changing it re-renders, and it can be read at any time ✅[^D1-refvalues]",
+      "source": "[^D1-refvalues]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Triggers re-render when you change it.\" ... \"You can read state at any time.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S12",
+      "section": "## [D1] Trade-offs",
+      "role": 6,
+      "claim": "The parent can also do anything else to the node ✅[^D1-domrefs]",
+      "source": "[^D1-domrefs]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"However, this also lets the parent component do something else—for example, change its CSS styles.\"",
+      "note": "Widens 'do something else—for example, change its CSS styles' to 'do anything else to the node' (the Edge cases table uses 'do something else')."
+    },
+    {
+      "id": "D2-S1",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "Web Streams; on Node.js the page points to `resumeToPipeableStream` ✅[^D2-resume]",
+      "source": "[^D2-resume]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"This API depends on Web Streams. For Node.js, use resumeToPipeableStream instead.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S2",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "A Promise that resolves to a Readable Web Stream if a shell was produced and rejects with the error if the shell fails; the stream has `allReady` ✅[^D2-resume]",
+      "source": "[^D2-resume]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"If resume successfully produced a shell, that Promise will resolve to a Readable Web Stream.\" ... \"If an error happens in the shell, the Promise will reject with that error.\" ... \"allReady:\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S3",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "Web Streams: browsers, Deno and some modern edge runtimes; Node.js has it for compatibility, but it is not recommended there due to worse performance ✅[^D2-static]",
+      "source": "[^D2-static]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"These methods are only available in the environments with Web Streams, which includes browsers, Deno, and some modern edge runtimes:\" ... \"not recommended due to worse performance.\"",
+      "note": "Drops 'which includes', turning an example/non-exhaustive list into a closed-looking colon list."
+    },
+    {
+      "id": "D2-S4",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "A Promise of `{ prelude, postponed }`; rejected if rendering fails ✅[^D2-prerender]",
+      "source": "[^D2-prerender]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"prerender returns a Promise:\" ... \"prelude:\" ... \"postponed:\" ... \"If rendering fails, the Promise will be rejected.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S5",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "In the 19.2 post's example, an object with `prelude`, the complete HTML for SSG ✅[^D2-r192]",
+      "source": "[^D2-r192]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Or you can call resumeAndPrerender to resume to get static HTML for SSG:\" ... \"const { prelude } = await resumeAndPrerender(<App />, postponedState);\" ... \"// Send complete HTML prelude to CDN.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S6",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "The prefix of the IDs `useId` generates; must be the same prefix as passed to `hydrateRoot` ✅[^D2-rps]",
+      "source": "[^D2-rps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"A string prefix React uses for IDs generated by useId.\" ... \"Must be the same prefix as passed to hydrateRoot.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S7",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "✅[^D2-resume]",
+      "source": "[^D2-resume]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"A callback that fires whenever there is a server error, whether recoverable or not. By default, this only calls console.error.\" ... \"make sure that you still call console.error.\"",
+      "note": "Backs the first clause of the onError cell (the status-code clause is cited solely to [^D2-rrs])."
+    },
+    {
+      "id": "D2-S8",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "Fires when all rendering is complete, shell and other content; for crawlers and static generation, at the cost of progressive loading ✅[^D2-rps]",
+      "source": "[^D2-rps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"fires when all rendering is complete, including both the shell and all additional content.\" ... \"for crawlers and static generation.\" ... \"you won’t get any progressive loading.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S9",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "An abort signal: aborting stops server rendering (or prerendering) and leaves the rest to the client ✅[^D2-rrs]",
+      "source": "[^D2-rrs][^D2-prerender]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"lets you abort server rendering and render the rest on the client.\" ... \"lets you abort prerendering and render the rest on the client.\"",
+      "note": "Doc line 174 cites both [^D2-rrs] (server rendering) and [^D2-prerender] (prerendering) at the end of this sentence."
+    },
+    {
+      "id": "D2-S10",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "A Web Stream of HTML, sent in chunks or read into a string ✅[^D2-prerender]",
+      "source": "[^D2-prerender]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"prelude: a Web Stream of HTML. You can use this stream to send a response in chunks, or you can read the entire stream into a string.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S11",
+      "section": "## [D2] Catalog",
+      "role": 5,
+      "claim": "An Error Boundary catches an error; called with the error and an `errorInfo` holding the `componentStack` ✅[^D2-hydrate]",
+      "source": "[^D2-hydrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"when React catches an error in an Error Boundary. Called with the error caught by the Error Boundary, and an errorInfo object containing the componentStack.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-S12",
+      "section": "## [D2] Lookup notes",
+      "role": 5,
+      "claim": "- **One `hydrateRoot` per app.** An app will likely have only one `hydrateRoot` call, and a framework may make it for you ✅[^D2-hydrate]",
+      "source": "[^D2-hydrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"You’ll likely have only one hydrateRoot call in your app. If you use a framework, it might do this call for you.\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Future of calling a ref callback with null when no cleanup function is returned",
+      "winner": "tie: [^D1-common] rank 1 vs [^D1-r19] rank 1",
+      "loser": "both retained as open conflict (removed vs deprecated)",
+      "where_loser_is": "## [D1] Edge cases",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Trade-offs",
+      "rule": "grounding",
+      "evidence": "D1-S8 overstates: writes 'if much of the logic relies on refs' where [^D1-refvalues] says 'If much of your application logic and data flow relies on refs'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Trade-offs",
+      "rule": "grounding",
+      "evidence": "D1-S12 overstates: writes 'The parent can also do anything else to the node' where [^D1-domrefs] says 'do something else—for example, change its CSS styles'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## [D2] Catalog",
+      "rule": "grounding",
+      "evidence": "D2-S3 overstates: writes 'Web Streams: browsers, Deno and some modern edge runtimes' where [^D2-static] says 'environments with Web Streams, which includes browsers, Deno, and some modern edge runtimes'."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Trade-offs",
+      "action": "In the first row (Costs), change 'if much of the logic relies on refs' to 'if much of your application logic and data flow relies on refs' to match [^D1-refvalues]."
+    },
+    {
+      "section": "## [D1] Trade-offs",
+      "action": "In the third row (Costs), change 'The parent can also do anything else to the node' to 'The parent can also do something else to the node (such as changing its CSS styles)' to match [^D1-domrefs]."
+    },
+    {
+      "section": "## [D2] Catalog",
+      "action": "In the `prerender` row (`Runs where`), add 'including' after 'Web Streams:' ('Web Streams, including browsers, Deno and some modern edge runtimes') to match [^D2-static]."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 24,
+    "claims": 24,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

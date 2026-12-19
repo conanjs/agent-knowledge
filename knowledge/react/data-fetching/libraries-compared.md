@@ -29,7 +29,7 @@ The catalog covers TanStack Query 5, SWR 2.x, RTK Query (the data-fetching part 
 | TanStack Query | A `QueryClient` provided with `QueryClientProvider` ✅[^tq-overview] | The `queryKey`, an array such as `['repoData']`, passed to `useQuery` with a `queryFn` ✅[^tq-overview] | One entry per key; instances with the same key share its data and status ✅[^tq-caching] |
 | SWR | `useSWR(key, fetcher, options)` returns `data`, `error`, `isLoading`, `isValidating` and `mutate` ✅[^swr-api] | The `key`: a unique string for the request, or a function, array or `null` ✅[^swr-api] | One entry per key; the fetcher is a function that returns a Promise ✅[^swr-api] |
 | RTK Query | `createApi` defines "endpoints" and generates an "API slice" holding Redux logic and, optionally, React hooks; endpoint types are `query`, `infiniteQuery` and `mutation` ✅[^rtk-createapi] | The endpoint plus its serialized parameters, stored as a `queryCacheKey` ✅[^rtk-cache-behavior] | One entry per endpoint and parameter combination; a later request with the same `queryCacheKey` is de-duped against the first and shares its data ✅[^rtk-cache-behavior] |
-| Apollo Client | A local, normalized, in-memory cache of GraphQL results (`InMemoryCache`) ✅[^apollo-cache] | A cache ID per object: by default `__typename` and `id` (or `_id`) joined by a colon, such as `Planet:cGxhbmV0czox` ✅[^apollo-cache] | A flat lookup table of objects that can reference each other; a query for already-cached data is answered without a network request ✅[^apollo-cache] |
+| Apollo Client | A local, normalized, in-memory cache of GraphQL results (`InMemoryCache`) ✅[^apollo-cache] | A cache ID per object: by default `__typename` and `id` (or `_id`) joined by a colon, such as `Planet:cGxhbmV0czox` ✅[^apollo-cache] | A flat lookup table of objects that can reference each other, which enables Apollo Client to respond to queries for already-cached data without a network request (see `fetchPolicy` below) ✅[^apollo-cache] |
 
 How Apollo Client normalizes a response:
 
@@ -51,7 +51,7 @@ How Apollo Client normalizes a response:
 | TanStack Query | structural sharing | on: an unchanged result keeps its data reference; JSON-compatible values only ✅[^tq-defaults] |
 | SWR | `dedupingInterval` | `2000`: requests with the same key in that many milliseconds are deduplicated ✅[^swr-api] |
 | SWR | `revalidateIfStale` / `revalidateOnFocus` / `revalidateOnReconnect` / `refreshInterval` | `true` / `true` / `true` / `0` (polling off) ✅[^swr-api] |
-| SWR | `focusThrottleInterval` / `shouldRetryOnError` / `errorRetryInterval` | `5000` ms / `true` / `5000` ms ✅[^swr-api] |
+| SWR | `focusThrottleInterval` / `shouldRetryOnError` / `errorRetryInterval` | `5000` ms / `true` / `5000` ms (`10` s under a slow network, 2G, `<= 70Kbps`) ✅[^swr-api] |
 | SWR | `mutate` options `revalidate` / `populateCache` / `rollbackOnError` / `throwOnError` | all `true` ✅[^swr-mutation] |
 | SWR | `useSWRMutation` option `populateCache` | `false`; its other options default like `mutate`'s ✅[^swr-mutation] |
 | RTK Query | `keepUnusedDataFor` | `60` seconds after the last component unsubscribes ✅[^rtk-createapi] |
@@ -96,7 +96,7 @@ Apollo Client's query fetch policies:
 | RTK Query | `tagTypes`, `providesTags`, `invalidatesTags` | `tagTypes` names the tag types; query endpoints attach tags with `providesTags`, and mutation endpoints use `invalidatesTags` to say which cached data is refetched or removed ✅[^rtk-createapi] |
 | RTK Query | Tag matching | A tag with only a type, such as `'Post'`, invalidates every provided tag of that type; a tag with a type and an ID, such as `{ type: 'Post', id: 1 }`, invalidates only that exact type and ID ✅[^rtk-refetching]. IDs are compared as strings, so `1` and `'1'` match ✅[^rtk-refetching] |
 | Apollo Client | A mutation response that contains the changed objects | Apollo caches each by its key, for example `Todo:5`, and overwrites the fields the response includes ✅[^apollo-mutations] |
-| Apollo Client | `update` function with `cache.modify` | Needed when a list must change: a newly cached object is not automatically added to list fields that should now include it ✅[^apollo-mutations] |
+| Apollo Client | `update` function with `cache.modify` | One way to update a cached list directly without refetching: a newly cached object is not automatically added to list fields that should now include it, so you can define an `update` function (alternatively, `refetchQueries`, or `cache.writeQuery` / `cache.writeFragment` inside `update`) ✅[^apollo-mutations] |
 | Apollo Client | `refetchQueries` | Refetches the named queries after the mutation; each must be an active query, and an inactive or unknown one logs a console warning ✅[^apollo-mutations] |
 
 ### Mutation and optimistic-update API
@@ -125,7 +125,7 @@ The mechanism behind these rows is in `react/data-fetching/client-cache-with-nex
 |---|---|---|
 | TanStack Query | Do not use Next.js Server Actions to fetch data in a `queryFn`; fetch from an API route or an RPC (remote procedure call) layer, and keep Server Actions for `useMutation` ✅[^tq-ssr] | Called from the client, Server Actions run serially, which can leave queries stuck pending or the action never running ✅[^tq-ssr] |
 | TanStack Query | Avoid `useState` for the browser `QueryClient` when no Suspense boundary sits between it and code that may suspend ✅[^tq-ssr] | React throws the client away if the initial render suspends ✅[^tq-ssr] |
-| TanStack Query | Avoid rendering the result of `queryClient.query` on the server or passing it to another component, even a Client Component (a rule of thumb) ✅[^tq-ssr] | Server Components are a place to prefetch, nothing more ✅[^tq-ssr] |
+| TanStack Query | Avoid rendering the result of `queryClient.query` on the server or passing it to another component, even a Client Component (a rule of thumb) ✅[^tq-ssr] | From the React Query perspective, treat Server Components as a place to prefetch data, nothing more (Server Components may still own other data) ✅[^tq-ssr] |
 | TanStack Query | A new `QueryClient` for each Server Component that prefetches is the recommended approach; the alternative is one per request through React's `cache()` ✅[^tq-ssr] | `cache()` is scoped per request, "so we don't leak data between requests" ✅[^tq-ssr] |
 | SWR | `cacheData` is supported only by `SWRConfig`; it cannot be passed to `useSWR` ✅[^swr-nextjs] | — |
 | RTK Query | In most cases use `createApi` once per app, with "one API slice per base URL" as the rule of thumb ✅[^rtk-overview] | Tag invalidation does not cross slices, and every `createApi` adds its own middleware (Lookup notes) |

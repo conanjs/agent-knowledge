@@ -1,0 +1,97 @@
+{
+ "doc_claims": 56,
+ "pool": 10,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 10,
+ "seed": 20261219,
+ "strata": {
+  "## How it works": [
+   4,
+   4
+  ],
+  "## Worked example": [
+   2,
+   2
+  ],
+  "## Edge cases": [
+   1,
+   1
+  ],
+  "## Trade-offs": [
+   3,
+   3
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 48,
+   "heading": "## How it works",
+   "claim": "With the `app` directory, that SSR run of Client Components executes after the React Server Components have been rendered ✅[^apollo-nextjs-readme]",
+   "context": "1. **Where each component runs.** Server Components run only on the server, but Client Components can run in both places, because they also render during the initial server-rendering pass ✅[^tq-ssr]. With the `app` directory, that SSR run of Client Components executes after the React Server Components have been rendered ✅[^apollo-nextjs-readme]. TanStack Query's guide tells readers to think of Server Components as \"just\" another framework loader ✅[^tq-ssr]."
+  },
+  {
+   "id": "S2",
+   "line": 49,
+   "heading": "## How it works",
+   "claim": "SWR's `preload(key, fetcher)` in a Server Component returns a request-scoped `CacheData` object ✅[^swr-nextjs]",
+   "context": "2. **A client per request on the server.** TanStack Query's `getQueryClient()` always makes a new `QueryClient` on the server; in the browser it makes one only if none exists, so a client is not re-made when React suspends during the initial render ✅[^tq-ssr]. Apollo's `registerApolloClient(makeClient)` gives all Server Components of one request a shared client so they do not make duplicate requests ✅[^apollo-nextjs-readme]. SWR's `preload(key, fetcher)` in a Server Component returns a request-scoped `CacheData` object ✅[^swr-nextjs]."
+  },
+  {
+   "id": "S3",
+   "line": 55,
+   "heading": "## How it works",
+   "claim": "**Streaming.** The App Router streams any part of the application that is ready to the browser along `<Suspense>` boundary lines, and a `loading.tsx` file creates such a boundary behind the scenes ✅[^tq-ssr]",
+   "context": "5. **Streaming.** The App Router streams any part of the application that is ready to the browser along `<Suspense>` boundary lines, and a `loading.tsx` file creates such a boundary behind the scenes ✅[^tq-ssr]."
+  },
+  {
+   "id": "S4",
+   "line": 58,
+   "heading": "## How it works",
+   "claim": "- With SWR's `preload` and `cacheData`, only the UI boundaries that consume the data, such as the nearest Suspense boundary or Next.js layout, are blocked during streaming SSR ✅[^swr-nextjs]",
+   "context": "- With SWR's `preload` and `cacheData`, only the UI boundaries that consume the data, such as the nearest Suspense boundary or Next.js layout, are blocked during streaming SSR ✅[^swr-nextjs]."
+  },
+  {
+   "id": "S5",
+   "line": 67,
+   "heading": "## Worked example",
+   "claim": "One `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^tq-ssr]",
+   "context": "One `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^tq-ssr]:"
+  },
+  {
+   "id": "S6",
+   "line": 73,
+   "heading": "## Worked example",
+   "claim": "The user switches back to the tab; the query is stale, so the window refocus refetches it ✅[^tq-defaults]",
+   "context": "| 90 s | Someone else added a post. The user switches back to the tab; the query is stale, so the window refocus refetches it ✅[^tq-defaults] | The list shows 11 posts, the count still says `Nr of posts: 10`: out of sync (step 7) ✅[^tq-ssr] |"
+  },
+  {
+   "id": "S7",
+   "line": 88,
+   "heading": "## Edge cases",
+   "claim": "Promises can end up in storage unless the persister is configured to persist only successful queries (`defaultShouldDehydrateQuery`) ✅[^tq-ssr]",
+   "context": "| The persist adapter together with streamed pending queries | Promises can end up in storage unless the persister is configured to persist only successful queries (`defaultShouldDehydrateQuery`) ✅[^tq-ssr] | Pending queries are dehydrated too |"
+  },
+  {
+   "id": "S8",
+   "line": 99,
+   "heading": "## Trade-offs",
+   "claim": "No manual prefetching, and results still stream ✅[^tq-ssr]",
+   "context": "| `@tanstack/react-query-next-experimental` (no prefetch, `useSuspenseQuery` only) | No manual prefetching, and results still stream ✅[^tq-ssr] | Experimental; flattens waterfalls only on the initial page load, and page navigations get the deep waterfall back ✅[^tq-ssr] |"
+  },
+  {
+   "id": "S9",
+   "line": 99,
+   "heading": "## Trade-offs",
+   "claim": "Experimental; flattens waterfalls only on the initial page load, and page navigations get the deep waterfall back ✅[^tq-ssr]",
+   "context": "| `@tanstack/react-query-next-experimental` (no prefetch, `useSuspenseQuery` only) | No manual prefetching, and results still stream ✅[^tq-ssr] | Experimental; flattens waterfalls only on the initial page load, and page navigations get the deep waterfall back ✅[^tq-ssr] |"
+  },
+  {
+   "id": "S10",
+   "line": 102,
+   "heading": "## Trade-offs",
+   "claim": "Fetching starts as early as possible on the server, without awaiting in the layout ✅[^swr-nextjs]",
+   "context": "| SWR `preload` with `cacheData` | Fetching starts as early as possible on the server, without awaiting in the layout ✅[^swr-nextjs] | `cacheData` is experimental and needs SWR 2.5.0-beta.1 or later ✅[^swr-nextjs] |"
+  }
+ ]
+}

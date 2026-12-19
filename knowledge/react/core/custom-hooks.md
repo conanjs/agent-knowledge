@@ -5,7 +5,7 @@ topic: react/core
 status: verified
 applies-to: ["react 19.0 to 19.3", "react-dom 19.0 to 19.3"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, react-19, custom-hooks, hooks, naming, use-prefix, reuse, useEffectEvent, useSyncExternalStore]
 derived-from: [react/core/refs-hooks-and-hydration-deep-dive.md]
 ranked-sources: true
@@ -46,7 +46,7 @@ export function useOnlineStatus() {           // "use" + capital letter: a Hook
 
 ## How it works
 1. **Naming.** Hook names must start with `use` followed by a capital letter, such as `useState` or `useOnlineStatus` ✅[^hooks]. The convention lets a reader see where state and Effects might hide: a `getColor()` call cannot contain React state, while a `useOnlineStatus()` call most likely calls other Hooks ✅[^hooks]. A linter configured for React enforces it, and only Hooks and components can call other Hooks ✅[^hooks].
-2. **When the prefix belongs.** A function that calls no Hooks should avoid the `use` prefix and be a regular function, which can then be called anywhere, including inside conditions; a function that uses at least one Hook should get the prefix ✅[^hooks]. React does not technically enforce this, and the page allows one exception: a function that does not call Hooks yet but will, such as a `useAuth` that returns a test user for now ✅[^hooks].
+2. **When the prefix belongs.** A function that calls no Hooks should avoid the `use` prefix and be a regular function, which can then be called anywhere, including inside conditions; a function that uses at least one Hook should get the prefix ✅[^hooks]. React does not technically enforce this, and the page notes rare cases where the prefix may still be helpful—for example, a function such as `useAuth` that does not call Hooks yet when you plan to add Hook calls to it later ✅[^hooks].
 3. **What is shared.** Custom Hooks let components share stateful logic but not state itself: each call to a Hook is completely independent from every other call to the same Hook ✅[^hooks]. Calling `useOnlineStatus()` in two components works the same way as writing the `useState` and `useEffect` pair in each of them ✅[^hooks].
 4. **When the code runs.** The code inside a custom Hook re-runs during every re-render of its component, so, like components, custom Hooks need to be pure ✅[^hooks]. Because they re-render together with the component, they always receive the latest props and state ✅[^hooks].
 5. **Event handlers passed in.** If a custom Hook receives an event handler and lists it in its Effect's dependencies, the Effect re-connects every time the component re-renders; the page wraps the handler in an Effect Event (`useEffectEvent`) to remove it from the dependencies ✅[^hooks]. How Effect Events work is in `react/core/effects.md`.

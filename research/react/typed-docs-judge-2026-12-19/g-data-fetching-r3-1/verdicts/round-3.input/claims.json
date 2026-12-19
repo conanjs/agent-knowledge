@@ -1,0 +1,210 @@
+{
+ "sampled": true,
+ "note": "Round 3: every added claim (per analyze.mjs) that rounds 1 and 2 did not judge (excluding Task B patch-round-2 sentence in primitives-in-server-components.md). doc_line is the line in that doc; line is the line in the joined doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_claims": 37,
+   "pool": 11,
+   "judged_now": 11
+  },
+  "D2": {
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_claims": 56,
+   "pool": 10,
+   "judged_now": 10
+  }
+ },
+ "sample_size": 21,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 17,
+   "line": 10,
+   "heading": "## [D1] Summary",
+   "claim": "`staleTime` sets how long data counts as fresh, `gcTime` sets how long an unused entry stays in memory, and a mutation either invalidates a key or writes the expected result into the cache before the server answers ✅[^D1-tq-defaults][^D1-tq-optimistic]",
+   "context": "**TL;DR:** A client server-state cache stores each server answer under a key, hands the stored copy to every component that asks for that key, and decides when to fetch it again. In TanStack Query 5 a cached answer is stale at once by default, and a stale query is refetched in the background when a new instance mounts, the window is refocused or the network reconnects ✅[^D1-tq-defaults]. `staleTime` sets how long data counts as fresh, `gcTime` sets how long an unused entry stays in memory, and a mutation either invalidates a key or writes the expected result into the cache before the server answers ✅[^D1-tq-defaults][^D1-tq-optimistic]."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 44,
+   "line": 37,
+   "heading": "## [D1] How it works",
+   "claim": "**One entry per key.** A second `useQuery` with the same key gets the cached data at once, and because both instances share the key, the status of both (including `isFetching` and `isPending`) is updated together, whether or not their query functions are identical ✅[^D1-tq-caching]",
+   "context": "2. **One entry per key.** A second `useQuery` with the same key gets the cached data at once, and because both instances share the key, the status of both (including `isFetching` and `isPending`) is updated together, whether or not their query functions are identical ✅[^D1-tq-caching]."
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 49,
+   "line": 42,
+   "heading": "## [D1] How it works",
+   "claim": "**Failures.** A failed query is silently retried with exponential backoff before the error is shown in the user interface (UI); the count is in the defaults table of `react/data-fetching/libraries-compared.md` ✅[^D1-tq-defaults]",
+   "context": "7. **Failures.** A failed query is silently retried with exponential backoff before the error is shown in the user interface (UI); the count is in the defaults table of `react/data-fetching/libraries-compared.md` ✅[^D1-tq-defaults]."
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 50,
+   "line": 43,
+   "heading": "## [D1] How it works",
+   "claim": "This works only with JSON-compatible values; any other value type always counts as changed ✅[^D1-tq-defaults]",
+   "context": "8. **Unchanged data keeps its reference.** Query results are structurally shared by default: if the data has not actually changed, the data reference stays the same, which helps `useMemo` and `useCallback`. This works only with JSON-compatible values; any other value type always counts as changed ✅[^D1-tq-defaults]."
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 51,
+   "line": 44,
+   "heading": "## [D1] How it works",
+   "claim": "**After a mutation: invalidate.** `queryClient.invalidateQueries({ queryKey: ['todos'] })` called in a mutation's `onSettled` refetches after error or success; returning its Promise keeps the mutation in the `pending` state until the refetch is finished ✅[^D1-tq-optimistic]",
+   "context": "9. **After a mutation: invalidate.** `queryClient.invalidateQueries({ queryKey: ['todos'] })` called in a mutation's `onSettled` refetches after error or success; returning its Promise keeps the mutation in the `pending` state until the refetch is finished ✅[^D1-tq-optimistic]."
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 52,
+   "line": 45,
+   "heading": "## [D1] How it works",
+   "claim": "**After a mutation: optimistic update.** React Query offers two ways to update the UI before a mutation has completed: update the cache directly in `onMutate`, or render the mutation's returned `variables` ✅[^D1-tq-optimistic]",
+   "context": "10. **After a mutation: optimistic update.** React Query offers two ways to update the UI before a mutation has completed: update the cache directly in `onMutate`, or render the mutation's returned `variables` ✅[^D1-tq-optimistic]. The cache recipe for adding a todo ✅[^D1-tq-optimistic]:"
+  },
+  {
+   "id": "D1-S7",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 83,
+   "line": 76,
+   "heading": "## [D1] Edge cases",
+   "claim": "No refetch when the variable changes: a refetch is triggered when the query key changes, so the maintainer puts every such variable into the key ✅[^D1-tkdodo-practical]",
+   "context": "| A variable used by the `queryFn` is left out of the key | No refetch when the variable changes: a refetch is triggered when the query key changes, so the maintainer puts every such variable into the key ✅[^D1-tkdodo-practical] | The maintainer compares the key to a `useEffect` dependency array ✅[^D1-tkdodo-practical] |"
+  },
+  {
+   "id": "D1-S8",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 84,
+   "line": 77,
+   "heading": "## [D1] Edge cases",
+   "claim": "No refetch: `'static'` also blocks `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` set to `\"always\"` ✅[^D1-tq-defaults]",
+   "context": "| `staleTime: 'static'` together with `refetchOnMount: \"always\"` | No refetch: `'static'` also blocks `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` set to `\"always\"` ✅[^D1-tq-defaults] | `'static'` is meant for data that cannot change while the app is running ✅[^D1-tq-defaults] |"
+  },
+  {
+   "id": "D1-S9",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 84,
+   "line": 77,
+   "heading": "## [D1] Edge cases",
+   "claim": "`'static'` is meant for data that cannot change while the app is running ✅[^D1-tq-defaults]",
+   "context": "| `staleTime: 'static'` together with `refetchOnMount: \"always\"` | No refetch: `'static'` also blocks `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` set to `\"always\"` ✅[^D1-tq-defaults] | `'static'` is meant for data that cannot change while the app is running ✅[^D1-tq-defaults] |"
+  },
+  {
+   "id": "D1-S10",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 93,
+   "line": 86,
+   "heading": "## [D1] Trade-offs",
+   "claim": "Fewer refetches ✅[^D1-tq-defaults]",
+   "context": "| Longer `staleTime` | Fewer refetches ✅[^D1-tq-defaults] | Data on screen can be older by up to that time |"
+  },
+  {
+   "id": "D1-S11",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 94,
+   "line": 87,
+   "heading": "## [D1] Trade-offs",
+   "claim": "No refetch until manual invalidation ✅[^D1-tq-defaults]",
+   "context": "| `staleTime: Infinity` | No refetch until manual invalidation ✅[^D1-tq-defaults] | Every change has to be invalidated by your own code |"
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 48,
+   "line": 137,
+   "heading": "## [D2] How it works",
+   "claim": "With the `app` directory, that SSR run of Client Components executes after the React Server Components have been rendered ✅[^D2-apollo-nextjs-readme]",
+   "context": "1. **Where each component runs.** Server Components run only on the server, but Client Components can run in both places, because they also render during the initial server-rendering pass ✅[^D2-tq-ssr]. With the `app` directory, that SSR run of Client Components executes after the React Server Components have been rendered ✅[^D2-apollo-nextjs-readme]. TanStack Query's guide tells readers to think of Server Components as \"just\" another framework loader ✅[^D2-tq-ssr]."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 49,
+   "line": 138,
+   "heading": "## [D2] How it works",
+   "claim": "SWR's `preload(key, fetcher)` in a Server Component returns a request-scoped `CacheData` object ✅[^D2-swr-nextjs]",
+   "context": "2. **A client per request on the server.** TanStack Query's `getQueryClient()` always makes a new `QueryClient` on the server; in the browser it makes one only if none exists, so a client is not re-made when React suspends during the initial render ✅[^D2-tq-ssr]. Apollo's `registerApolloClient(makeClient)` gives all Server Components of one request a shared client so they do not make duplicate requests ✅[^D2-apollo-nextjs-readme]. SWR's `preload(key, fetcher)` in a Server Component returns a request-scoped `CacheData` object ✅[^D2-swr-nextjs]."
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 55,
+   "line": 144,
+   "heading": "## [D2] How it works",
+   "claim": "**Streaming.** The App Router streams any part of the application that is ready to the browser along `<Suspense>` boundary lines, and a `loading.tsx` file creates such a boundary behind the scenes ✅[^D2-tq-ssr]",
+   "context": "5. **Streaming.** The App Router streams any part of the application that is ready to the browser along `<Suspense>` boundary lines, and a `loading.tsx` file creates such a boundary behind the scenes ✅[^D2-tq-ssr]."
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 58,
+   "line": 147,
+   "heading": "## [D2] How it works",
+   "claim": "- With SWR's `preload` and `cacheData`, only the UI boundaries that consume the data, such as the nearest Suspense boundary or Next.js layout, are blocked during streaming SSR ✅[^D2-swr-nextjs]",
+   "context": "- With SWR's `preload` and `cacheData`, only the UI boundaries that consume the data, such as the nearest Suspense boundary or Next.js layout, are blocked during streaming SSR ✅[^D2-swr-nextjs]."
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 67,
+   "line": 156,
+   "heading": "## [D2] Worked example",
+   "claim": "One `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^D2-tq-ssr]",
+   "context": "One `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^D2-tq-ssr]:"
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 73,
+   "line": 162,
+   "heading": "## [D2] Worked example",
+   "claim": "The user switches back to the tab; the query is stale, so the window refocus refetches it ✅[^D2-tq-defaults]",
+   "context": "| 90 s | Someone else added a post. The user switches back to the tab; the query is stale, so the window refocus refetches it ✅[^D2-tq-defaults] | The list shows 11 posts, the count still says `Nr of posts: 10`: out of sync (step 7) ✅[^D2-tq-ssr] |"
+  },
+  {
+   "id": "D2-S7",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 88,
+   "line": 177,
+   "heading": "## [D2] Edge cases",
+   "claim": "Promises can end up in storage unless the persister is configured to persist only successful queries (`defaultShouldDehydrateQuery`) ✅[^D2-tq-ssr]",
+   "context": "| The persist adapter together with streamed pending queries | Promises can end up in storage unless the persister is configured to persist only successful queries (`defaultShouldDehydrateQuery`) ✅[^D2-tq-ssr] | Pending queries are dehydrated too |"
+  },
+  {
+   "id": "D2-S8",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 99,
+   "line": 188,
+   "heading": "## [D2] Trade-offs",
+   "claim": "No manual prefetching, and results still stream ✅[^D2-tq-ssr]",
+   "context": "| `@tanstack/react-query-next-experimental` (no prefetch, `useSuspenseQuery` only) | No manual prefetching, and results still stream ✅[^D2-tq-ssr] | Experimental; flattens waterfalls only on the initial page load, and page navigations get the deep waterfall back ✅[^D2-tq-ssr] |"
+  },
+  {
+   "id": "D2-S9",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 99,
+   "line": 188,
+   "heading": "## [D2] Trade-offs",
+   "claim": "Experimental; flattens waterfalls only on the initial page load, and page navigations get the deep waterfall back ✅[^D2-tq-ssr]",
+   "context": "| `@tanstack/react-query-next-experimental` (no prefetch, `useSuspenseQuery` only) | No manual prefetching, and results still stream ✅[^D2-tq-ssr] | Experimental; flattens waterfalls only on the initial page load, and page navigations get the deep waterfall back ✅[^D2-tq-ssr] |"
+  },
+  {
+   "id": "D2-S10",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 102,
+   "line": 191,
+   "heading": "## [D2] Trade-offs",
+   "claim": "Fetching starts as early as possible on the server, without awaiting in the layout ✅[^D2-swr-nextjs]",
+   "context": "| SWR `preload` with `cacheData` | Fetching starts as early as possible on the server, without awaiting in the layout ✅[^D2-swr-nextjs] | `cacheData` is experimental and needs SWR 2.5.0-beta.1 or later ✅[^D2-swr-nextjs] |"
+  }
+ ]
+}

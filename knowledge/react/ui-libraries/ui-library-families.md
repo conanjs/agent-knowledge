@@ -5,7 +5,7 @@ topic: react/ui-libraries
 status: verified
 applies-to: ["@base-ui/react 1.9.0", "@mui/material 9.6.0", "Mantine 9.9.1", "Tailwind CSS 4.3", "Chakra UI v3", "radix-ui (version not confirmed)", "React Aria Components (version not confirmed)", "shadcn/ui CLI (version not confirmed)", "Next.js 16 App Router (docs 16.5.2)", "React Server Components"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, ui-libraries, headless, unstyled-primitives, radix-ui, base-ui, react-aria, headless-ui, shadcn-ui, material-ui, mantine, chakra-ui, tailwind-css, accessibility]
 derived-from: [react/ui-libraries/ui-libraries-deep-dive.md]
 ranked-sources: true
@@ -46,7 +46,7 @@ Who owns which layer:
 | Layer | Unstyled primitives | Open code (shadcn/ui) | Component library | Utility CSS (Tailwind CSS) |
 |---|---|---|---|---|
 | Behaviour and accessibility wiring | The library: Radix handles many of the difficult accessibility details, including aria and role attributes, focus management and keyboard navigation ✅[^radix-intro] | The primitive library underneath: Base UI by default for new projects, Radix still fully supported ✅[^shadcn-baseui] | The library: Material UI v9's upgrade guide describes updates to keyboard navigation, focus management and DOM structure in its core components ✅[^mui-v9] | Not its layer: Tailwind styles things by combining utility classes in the markup ✅[^tw-utility] |
-| Look | You: components ship without styles and can be styled with any styling solution ✅[^radix-intro] | Default styles chosen by shadcn/ui, in code you can modify ✅[^shadcn-intro] | The library: Material UI implements Google's Material Design and adds customization options on top ✅[^mui-overview] | Styles picked from a predefined design system rather than free values ✅[^tw-utility] |
+| Look | You: components ship without styles and can be styled with any styling solution ✅[^radix-intro] | Default styles chosen by shadcn/ui, in code you can modify ✅[^shadcn-intro] | The library: Material UI implements Google's Material Design and adds customization options on top ✅[^mui-overview] | Many utilities are driven by theme variables from a predefined design system (one-off values outside the theme use square-bracket arbitrary-value syntax) ✅[^tw-utility] |
 | Source code | A package in `node_modules`, for example `npm install radix-ui` ✅[^radix-intro] | Files in your project: the CLI installs the component code, which is then yours to edit ✅[^shadcn-intro] | A package, for example `@mui/material` ✅[^mui-nextjs] | Classes in your own markup ✅[^tw-utility] |
 
 1. **Unstyled primitives ("headless").** Both words name one idea: the component brings behaviour and markup structure, the project brings all the CSS.
@@ -66,7 +66,7 @@ Who owns which layer:
 | Unstyled primitives | Radix: use the components as the base layer of your design system, or adopt them incrementally ✅[^radix-intro]. Base UI: you retain complete control over your application's CSS layer, with Tailwind, CSS Modules, plain CSS, CSS-in-JS or another styling engine ✅[^baseui-about]. React Aria: build custom designs to fit your application or design system using any styling and animation solution ✅[^react-aria] |
 | Open code | shadcn/ui: full control to customize and extend the components to your needs, with the top layer of the component code open for modification ✅[^shadcn-intro] |
 | Component library | Material UI: comprehensive and usable in production out of the box ✅[^mui-overview] |
-| Utility CSS | Tailwind: its listed benefits (faster work, safer changes, CSS that stops growing) are, in its words, even more valuable for teams working on long-running projects at scale ✅[^tw-utility] |
+| Utility CSS | Tailwind: its five listed benefits (getting things done faster, changes feeling safer, CSS that stops growing, easier maintenance of old projects, more portable code) are, in its words, even more valuable for teams working on long-running projects at scale ✅[^tw-utility] |
 
 These are the projects' statements about themselves; this knowledge base ran no comparison of its own and ranks none of them.
 
@@ -101,10 +101,10 @@ What the four steps did not produce is a focus indicator. Base UI manages focus,
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| Unstyled primitives | Complete control over the look and feel, with many of the difficult accessibility implementation details handled ✅[^radix-intro] | Every style is yours to write, including the focus indicator ✅[^baseui-a11y] |
-| Open code (shadcn/ui) | You see how each component is built and can modify any part of it ✅[^shadcn-intro] | Updates are manual work on files you may have changed (see Edge cases) ✅[^shadcn-790] |
+| Unstyled primitives | Complete control over the look and feel, with many of the difficult accessibility implementation details handled ✅[^radix-intro] | No styles ship with the components ✅[^baseui-about][^radix-intro], and Base UI states the visible focus indicator is the developer's responsibility ✅[^baseui-a11y] |
+| Open code (shadcn/ui) | You see how each component is built and can modify any part of it ✅[^shadcn-intro] | Users report in a discussion that updates are manual work on files you may have changed; comments also note overwrite-all flags and an experimental diff command (see Edge cases) ✅[^shadcn-790] |
 | Component library | Prebuilt components ready for production use ✅[^mui-overview] | A major upgrade removes deprecated APIs: Material UI's guide for v9 lists breaking changes and the removed APIs ✅[^mui-v9] |
-| Utility CSS | No class names to invent, and adding or removing a utility class only ever affects that element ✅[^tw-utility] | By Tailwind's own account the approach contradicts a lot of traditional best practices, and repeated class lists need loops, multi-cursor editing or components to stay manageable ✅[^tw-utility] |
+| Utility CSS | No class names to invent; Tailwind says adding or removing a utility class only affects that element (while also showing `group-hover:*` reacting to a parent with `group`, and arbitrary variants that target other elements directly) ✅[^tw-utility] | By Tailwind's own account the approach contradicts a lot of traditional best practices; for repeated class lists it lists strategies including loops, multi-cursor editing, components, template partials and custom CSS ✅[^tw-utility] |
 
 ## Takeaways
 - Before adopting a library, write down who owns behaviour, look and source code; the layers the library leaves out are scheduled work.
@@ -114,7 +114,7 @@ What the four steps did not produce is a focus indicator. Base UI manages focus,
 - Pair Tailwind CSS with components (your own, primitives or open code); it styles elements and brings no behaviour.
 
 ## Verification status
-- Verified: 60 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 61 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `react/ui-libraries/ui-libraries-deep-dive.md` — the deep dive this doc was distilled from (research run of 2026-12-16; its saved source pages are under `research/react/ui-libraries-2026-12-16/cache/`).

@@ -1,0 +1,156 @@
+{
+ "doc_claims": 51,
+ "pool": 19,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 19,
+ "seed": 20261219,
+ "strata": {
+  "## How it works": [
+   3,
+   3
+  ],
+  "## Edge cases": [
+   13,
+   13
+  ],
+  "## Trade-offs": [
+   3,
+   3
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 56,
+   "heading": "## How it works",
+   "claim": "The whole tree inside a boundary is treated as a single unit by default: if one component in it suspends, all of them together are replaced by the fallback ✅[^suspense]",
+   "context": "1. **A boundary switches to its fallback.** When `children` suspends while rendering, the Suspense boundary switches to rendering `fallback`, and switches back to `children` when the data is ready; if the fallback itself suspends, the closest parent Suspense boundary is activated. The whole tree inside a boundary is treated as a single unit by default: if one component in it suspends, all of them together are replaced by the fallback ✅[^suspense]."
+  },
+  {
+   "id": "S2",
+   "line": 62,
+   "heading": "## How it works",
+   "claim": "If the function passed to `startTransition` throws an error or returns a rejected Promise, the closest error boundary around the component that calls `useTransition` shows its fallback ✅[^usetransition]",
+   "context": "7. **An Action.** The function passed to `startTransition` is called an \"Action\", and it can be synchronous or asynchronous ✅[^usetransition]. React 19.0.0 is the release in which `startTransition` began to accept async functions, and its changelog also calls the functions passed to `startTransition` Actions ✅[^changelog]. With `useTransition`, `isPending` switches to `true` at the first call to `startTransition` and stays `true` until all Actions complete and the final state is shown to the user. If the function passed to `startTransition` throws an error or returns a rejected Promise, the closest error boundary around the component that calls `useTransition` shows its fallback ✅[^usetransition]."
+  },
+  {
+   "id": "S3",
+   "line": 66,
+   "heading": "## How it works",
+   "claim": "Without a framework, a Promise can be read with `use` directly as long as it is cached so that the same instance is reused across renders ✅[^suspense]",
+   "context": "11. **`use`.** Reading a Promise with `use` makes React suspend until the Promise resolves; `use` also reads a context. Like Hooks it can only be called in render, and unlike Hooks it can be called conditionally ✅[^blog-19]. Without a framework, a Promise can be read with `use` directly as long as it is cached so that the same instance is reused across renders ✅[^suspense]."
+  },
+  {
+   "id": "S4",
+   "line": 85,
+   "heading": "## Edge cases",
+   "claim": "Wrap the navigation's set call in `startTransition` and React keeps showing the previous page ✅[^suspense]",
+   "context": "| A navigation makes a component suspend and the closest boundary is near the root | The whole layout is replaced by the big fallback ✅[^suspense] | The closest parent boundary shows its fallback. Wrap the navigation's set call in `startTransition` and React keeps showing the previous page ✅[^suspense] |"
+  },
+  {
+   "id": "S5",
+   "line": 85,
+   "heading": "## Edge cases",
+   "claim": "The whole layout is replaced by the big fallback ✅[^suspense]",
+   "context": "| A navigation makes a component suspend and the closest boundary is near the root | The whole layout is replaced by the big fallback ✅[^suspense] | The closest parent boundary shows its fallback. Wrap the navigation's set call in `startTransition` and React keeps showing the previous page ✅[^suspense] |"
+  },
+  {
+   "id": "S6",
+   "line": 87,
+   "heading": "## Edge cases",
+   "claim": "With a different key React treats it as different content and resets the boundary, so the fallback shows ✅[^suspense]",
+   "context": "| Navigating to different content of the same kind (another user's profile) inside a Transition | The previous content stays visible while the next loads, unless the boundary has a `key` ✅[^suspense] | With a different key React treats it as different content and resets the boundary, so the fallback shows ✅[^suspense] |"
+  },
+  {
+   "id": "S7",
+   "line": 87,
+   "heading": "## Edge cases",
+   "claim": "The previous content stays visible while the next loads, unless the boundary has a `key` ✅[^suspense]",
+   "context": "| Navigating to different content of the same kind (another user's profile) inside a Transition | The previous content stays visible while the next loads, unless the boundary has a `key` ✅[^suspense] | With a different key React treats it as different content and resets the boundary, so the fallback shows ✅[^suspense] |"
+  },
+  {
+   "id": "S8",
+   "line": 88,
+   "heading": "## Edge cases",
+   "claim": "The results for \"a\" are replaced by the loading fallback ✅[^suspense]",
+   "context": "| A search box types \"a\", waits, then \"ab\" | The results for \"a\" are replaced by the loading fallback ✅[^suspense] | The update is urgent. Passing the query through `useDeferredValue` keeps the previous results until the new ones are ready ✅[^suspense] |"
+  },
+  {
+   "id": "S9",
+   "line": 88,
+   "heading": "## Edge cases",
+   "claim": "Passing the query through `useDeferredValue` keeps the previous results until the new ones are ready ✅[^suspense]",
+   "context": "| A search box types \"a\", waits, then \"ab\" | The results for \"a\" are replaced by the loading fallback ✅[^suspense] | The update is urgent. Passing the query through `useDeferredValue` keeps the previous results until the new ones are ready ✅[^suspense] |"
+  },
+  {
+   "id": "S10",
+   "line": 89,
+   "heading": "## Edge cases",
+   "claim": "React loses the scope of the async context, a JavaScript limitation that react.dev expects to remove when AsyncContext is available ✅[^usetransition]",
+   "context": "| A state update after an `await` inside an Action | It is not marked as a Transition unless it is wrapped in another `startTransition` ✅[^usetransition] | React loses the scope of the async context, a JavaScript limitation that react.dev expects to remove when AsyncContext is available ✅[^usetransition] |"
+  },
+  {
+   "id": "S11",
+   "line": 91,
+   "heading": "## Edge cases",
+   "claim": "Keep one state for the input (updated synchronously) and a second one, or a deferred value, for the slow part ✅[^usetransition]",
+   "context": "| A text input controlled by state that is updated in a Transition | Not supported: Transition updates cannot be used to control text inputs ✅[^usetransition] | Keep one state for the input (updated synchronously) and a second one, or a deferred value, for the slow part ✅[^usetransition] |"
+  },
+  {
+   "id": "S12",
+   "line": 92,
+   "heading": "## Edge cases",
+   "claim": "Earlier requests can finish after later ones, and the state updates out of order ✅[^usetransition]",
+   "context": "| The same Action is started several times quickly | Earlier requests can finish after later ones, and the state updates out of order ✅[^usetransition] | Actions within a Transition do not guarantee execution order; `useActionState` and `<form>` actions handle ordering ✅[^usetransition] |"
+  },
+  {
+   "id": "S13",
+   "line": 92,
+   "heading": "## Edge cases",
+   "claim": "Actions within a Transition do not guarantee execution order; `useActionState` and `<form>` actions handle ordering ✅[^usetransition]",
+   "context": "| The same Action is started several times quickly | Earlier requests can finish after later ones, and the state updates out of order ✅[^usetransition] | Actions within a Transition do not guarantee execution order; `useActionState` and `<form>` actions handle ordering ✅[^usetransition] |"
+  },
+  {
+   "id": "S14",
+   "line": 94,
+   "heading": "## Edge cases",
+   "claim": "Each render creates a new Promise; pass one from a library or framework that caches Promises ✅[^blog-19]",
+   "context": "| A Promise is created during render and passed to `use` | React warns that the component was suspended by an uncached promise ✅[^blog-19] | Each render creates a new Promise; pass one from a library or framework that caches Promises ✅[^blog-19] |"
+  },
+  {
+   "id": "S15",
+   "line": 94,
+   "heading": "## Edge cases",
+   "claim": "React warns that the component was suspended by an uncached promise ✅[^blog-19]",
+   "context": "| A Promise is created during render and passed to `use` | React warns that the component was suspended by an uncached promise ✅[^blog-19] | Each render creates a new Promise; pass one from a library or framework that caches Promises ✅[^blog-19] |"
+  },
+  {
+   "id": "S16",
+   "line": 95,
+   "heading": "## Edge cases",
+   "claim": "React keeps no state for that render and retries rendering the suspended tree from scratch once it has loaded ✅[^suspense]",
+   "context": "| A component suspends before it has mounted for the first time | React keeps no state for that render and retries rendering the suspended tree from scratch once it has loaded ✅[^suspense] | Nothing was committed yet |"
+  },
+  {
+   "id": "S17",
+   "line": 105,
+   "heading": "## Trade-offs",
+   "claim": "Keeps revealed content; marks the whole update as non-urgent, which is why frameworks and routers typically use it for navigation ✅[^suspense]",
+   "context": "| `startTransition` / `useTransition` | Keeps revealed content; marks the whole update as non-urgent, which is why frameworks and routers typically use it for navigation ✅[^suspense] | Needs access to the set function; cannot drive a text input ✅[^usetransition] |"
+  },
+  {
+   "id": "S18",
+   "line": 106,
+   "heading": "## Trade-offs",
+   "claim": "Lets one part of the UI lag behind the rest, mostly useful in application code ✅[^suspense]",
+   "context": "| `useDeferredValue` | Lets one part of the UI lag behind the rest, mostly useful in application code ✅[^suspense] | The lagging part shows stale content for a while ✅[^suspense] |"
+  },
+  {
+   "id": "S19",
+   "line": 106,
+   "heading": "## Trade-offs",
+   "claim": "The lagging part shows stale content for a while ✅[^suspense]",
+   "context": "| `useDeferredValue` | Lets one part of the UI lag behind the rest, mostly useful in application code ✅[^suspense] | The lagging part shows stale content for a while ✅[^suspense] |"
+  }
+ ]
+}

@@ -1,0 +1,273 @@
+{
+ "sampled": true,
+ "note": "Round 3: every added claim (per analyze.mjs) that rounds 1 and 2 did not judge (excluding Task B patch-round-2 sentence in primitives-in-server-components.md). doc_line is the line in that doc; line is the line in the joined doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_claims": 36,
+   "pool": 16,
+   "judged_now": 16
+  },
+  "D2": {
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_claims": 32,
+   "pool": 12,
+   "judged_now": 12
+  }
+ },
+ "sample_size": 28,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 51,
+   "line": 44,
+   "heading": "## [D1] How it works",
+   "claim": "**Where it runs.** It includes a Babel plugin that integrates with the build pipeline, and it must run first in the Babel plugin pipeline, because it needs the original source information and has to process the code before other transformations ✅[^D1-compiler-install]",
+   "context": "2. **Where it runs.** It includes a Babel plugin that integrates with the build pipeline, and it must run first in the Babel plugin pipeline, because it needs the original source information and has to process the code before other transformations ✅[^D1-compiler-install]."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 52,
+   "line": 45,
+   "heading": "## [D1] How it works",
+   "claim": "The rules page ties automatic optimization to the Rules of React: in its words, purity in components and Hooks is what allows React to automatically optimize your code ✅[^D1-rules]",
+   "context": "3. **What it requires.** The compiler is designed to work best with React 19 and also supports React 17 and 18; it is designed to work by default without any configuration, and options are for special circumstances such as targeting React versions below 19 ✅[^D1-compiler-install]. The rules page ties automatic optimization to the Rules of React: in its words, purity in components and Hooks is what allows React to automatically optimize your code ✅[^D1-rules]."
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 53,
+   "line": 46,
+   "heading": "## [D1] How it works",
+   "claim": "When the rule reports an error, the compiler skips optimizing that specific component or Hook; this is safe, and the compiler continues optimizing other parts of the codebase, so violations do not all have to be fixed immediately ✅[^D1-compiler-install]",
+   "context": "4. **What happens to code that breaks the rules.** The compiler includes an ESLint rule that helps identify code that cannot be optimized. When the rule reports an error, the compiler skips optimizing that specific component or Hook; this is safe, and the compiler continues optimizing other parts of the codebase, so violations do not all have to be fixed immediately ✅[^D1-compiler-install]. The compiler rules are available in the `recommended-latest` preset of `eslint-plugin-react-hooks` ✅[^D1-compiler-install]."
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 54,
+   "line": 47,
+   "heading": "## [D1] How it works",
+   "claim": "**What it emits.** The compiled code includes memoization logic that the compiler adds, as in the Artifact above, and components optimized by the compiler show a \"Memo ✨\" badge in React DevTools ✅[^D1-compiler-install]",
+   "context": "5. **What it emits.** The compiled code includes memoization logic that the compiler adds, as in the Artifact above, and components optimized by the compiler show a \"Memo ✨\" badge in React DevTools ✅[^D1-compiler-install]."
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 55,
+   "line": 48,
+   "heading": "## [D1] How it works",
+   "claim": "**How to hold it back.** A component that causes issues after compilation can be opted out temporarily with the `\"use no memo\"` directive, which tells the compiler to skip that component; the underlying issue should be fixed and the directive removed ✅[^D1-compiler-install]",
+   "context": "6. **How to hold it back.** A component that causes issues after compilation can be opted out temporarily with the `\"use no memo\"` directive, which tells the compiler to skip that component; the underlying issue should be fixed and the directive removed ✅[^D1-compiler-install]. For a gradual rollout there are three main approaches: Babel overrides (apply the compiler to specific directories), opt-in with `\"use memo\"` (only compile components that explicitly opt in), and runtime gating (control compilation with feature flags) ✅[^D1-compiler-incr]."
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 74,
+   "line": 67,
+   "heading": "## [D1] Worked example",
+   "claim": "For Next.js, the installation page refers to the Next.js docs ✅[^D1-compiler-install]",
+   "context": "With Vite and version 6.0.0 or later of `@vitejs/plugin-react`, step 2 uses `reactCompilerPreset` instead; `@vitejs/plugin-react` 6.0.0 removed the inline Babel option, which older versions can still use. For Next.js, the installation page refers to the Next.js docs ✅[^D1-compiler-install]."
+  },
+  {
+   "id": "D1-S7",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 81,
+   "line": 74,
+   "heading": "## [D1] Edge cases",
+   "claim": "That component or Hook is not optimized; everything else still is ✅[^D1-compiler-install]",
+   "context": "| The lint rule reports an error in a component | That component or Hook is not optimized; everything else still is ✅[^D1-compiler-install] | Skipping is the compiler's safe default (How it works 4) |"
+  },
+  {
+   "id": "D1-S8",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 83,
+   "line": 76,
+   "heading": "## [D1] Edge cases",
+   "claim": "`overrides` lets Babel apply different plugins to different parts of a codebase ✅[^D1-compiler-incr]",
+   "context": "| A Babel `overrides` entry with `test: './src/modern/**/*.{js,jsx,ts,tsx}'` | The compiler applies only to that directory; compiler options can also be set per override ✅[^D1-compiler-incr] | `overrides` lets Babel apply different plugins to different parts of a codebase ✅[^D1-compiler-incr] |"
+  },
+  {
+   "id": "D1-S9",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 83,
+   "line": 76,
+   "heading": "## [D1] Edge cases",
+   "claim": "The compiler applies only to that directory; compiler options can also be set per override ✅[^D1-compiler-incr]",
+   "context": "| A Babel `overrides` entry with `test: './src/modern/**/*.{js,jsx,ts,tsx}'` | The compiler applies only to that directory; compiler options can also be set per override ✅[^D1-compiler-incr] | `overrides` lets Babel apply different plugins to different parts of a codebase ✅[^D1-compiler-incr] |"
+  },
+  {
+   "id": "D1-S10",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 85,
+   "line": 78,
+   "heading": "## [D1] Edge cases",
+   "claim": "Supported; the installation page sends you to the compiler options reference ✅[^D1-compiler-install]",
+   "context": "| A build that targets React 17 or 18 | Supported; the installation page sends you to the compiler options reference ✅[^D1-compiler-install] | Options exist for special circumstances such as targeting React versions below 19 ✅[^D1-compiler-install] |"
+  },
+  {
+   "id": "D1-S11",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 90,
+   "line": 83,
+   "heading": "## [D1] Trade-offs",
+   "claim": "Nothing to annotate; the compiler is designed to optimize an entire codebase automatically ✅[^D1-compiler-incr]",
+   "context": "| Enable for the whole codebase | Nothing to annotate; the compiler is designed to optimize an entire codebase automatically ✅[^D1-compiler-incr] | Every Rules of React violation surfaces at once ✅[^D1-compiler-incr] |"
+  },
+  {
+   "id": "D1-S12",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 90,
+   "line": 83,
+   "heading": "## [D1] Trade-offs",
+   "claim": "Every Rules of React violation surfaces at once ✅[^D1-compiler-incr]",
+   "context": "| Enable for the whole codebase | Nothing to annotate; the compiler is designed to optimize an entire codebase automatically ✅[^D1-compiler-incr] | Every Rules of React violation surfaces at once ✅[^D1-compiler-incr] |"
+  },
+  {
+   "id": "D1-S13",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 91,
+   "line": 84,
+   "heading": "## [D1] Trade-offs",
+   "claim": "Violations are fixed directory by directory, which keeps the migration manageable ✅[^D1-compiler-incr]",
+   "context": "| Babel overrides per directory | Violations are fixed directory by directory, which keeps the migration manageable ✅[^D1-compiler-incr] | Coverage depends on folder layout |"
+  },
+  {
+   "id": "D1-S14",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 92,
+   "line": 85,
+   "heading": "## [D1] Trade-offs",
+   "claim": "A directive in every function, and new components are not compiled until someone adds it ✅[^D1-compiler-incr]",
+   "context": "| `\"use memo\"` annotation mode | Maximum control over single components and Hooks ✅[^D1-compiler-incr] | A directive in every function, and new components are not compiled until someone adds it ✅[^D1-compiler-incr] |"
+  },
+  {
+   "id": "D1-S15",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 92,
+   "line": 85,
+   "heading": "## [D1] Trade-offs",
+   "claim": "Maximum control over single components and Hooks ✅[^D1-compiler-incr]",
+   "context": "| `\"use memo\"` annotation mode | Maximum control over single components and Hooks ✅[^D1-compiler-incr] | A directive in every function, and new components are not compiled until someone adds it ✅[^D1-compiler-incr] |"
+  },
+  {
+   "id": "D1-S16",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 93,
+   "line": 86,
+   "heading": "## [D1] Trade-offs",
+   "claim": "Measures real-world impact with feature flags ✅[^D1-compiler-incr]",
+   "context": "| Runtime gating | Measures real-world impact with feature flags ✅[^D1-compiler-incr] | The optimized code sits behind a runtime check, and you write and maintain the gating function ✅[^D1-compiler-incr] |"
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 51,
+   "line": 138,
+   "heading": "## [D2] Catalog",
+   "claim": "Actions: `startTransition` can accept async functions; `useActionState`; `useOptimistic`; `use`; `ref` as a prop; the `<form>` `action` prop and the `formAction` prop of `<button>` and `<input>`; `useFormStatus` ✅[^D2-changelog]",
+   "context": "| 19.0.0 | December 5, 2024 | Actions: `startTransition` can accept async functions; `useActionState`; `useOptimistic`; `use`; `ref` as a prop; the `<form>` `action` prop and the `formAction` prop of `<button>` and `<input>`; `useFormStatus` ✅[^D2-changelog] | Suspense sibling pre-warming: the nearest boundary's fallback commits immediately, and the suspended siblings render afterwards ✅[^D2-changelog] |"
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 51,
+   "line": 138,
+   "heading": "## [D2] Catalog",
+   "claim": "Suspense sibling pre-warming: the nearest boundary's fallback commits immediately, and the suspended siblings render afterwards ✅[^D2-changelog]",
+   "context": "| 19.0.0 | December 5, 2024 | Actions: `startTransition` can accept async functions; `useActionState`; `useOptimistic`; `use`; `ref` as a prop; the `<form>` `action` prop and the `formAction` prop of `<button>` and `<input>`; `useFormStatus` ✅[^D2-changelog] | Suspense sibling pre-warming: the nearest boundary's fallback commits immediately, and the suspended siblings render afterwards ✅[^D2-changelog] |"
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 58,
+   "line": 145,
+   "heading": "## [D2] Catalog",
+   "claim": "Wording on react.dev ✅[^D2-rules]",
+   "context": "| Group | Rule | Wording on react.dev ✅[^D2-rules] |"
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 74,
+   "line": 161,
+   "heading": "## [D2] Catalog",
+   "claim": "✅[^D2-useeffect]",
+   "context": "| `useEffect` dependencies | The list **must** have a constant number of items and be written inline; every reactive value used by the Effect's code **must** be declared | ✅[^D2-useeffect] |"
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 75,
+   "line": 162,
+   "heading": "## [D2] Catalog",
+   "claim": "✅[^D2-useeffect]",
+   "context": "| Effect Events (`useEffectEvent`) | Not reactive; **must always** be omitted from the dependencies of an Effect | ✅[^D2-useeffect] |"
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 81,
+   "line": 168,
+   "heading": "## [D2] Catalog",
+   "claim": "✅[^D2-blog-19]",
+   "context": "| `use` | Can **only** be called in render, like Hooks; unlike Hooks it can be called conditionally | ✅[^D2-blog-19] |"
+  },
+  {
+   "id": "D2-S7",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 82,
+   "line": 169,
+   "heading": "## [D2] Catalog",
+   "claim": "✅[^D2-no-effect]",
+   "context": "| Set function during render | React **only** lets a component update its own state during a render; updating another component's state is an error | ✅[^D2-no-effect] |"
+  },
+  {
+   "id": "D2-S8",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 83,
+   "line": 170,
+   "heading": "## [D2] Catalog",
+   "claim": "✅[^D2-queueing]",
+   "context": "| Updater functions | **Must** be pure and only return the result | ✅[^D2-queueing] |"
+  },
+  {
+   "id": "D2-S9",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 87,
+   "line": 174,
+   "heading": "## [D2] Lookup notes",
+   "claim": "- **A linter cannot prove the rules hold.** A 2026 paper on hook-indexed state notes that React's linter plugin can help catch rule violations but, as a linter, cannot guarantee soundness ✅[^D2-hooks-paper]",
+   "context": "- **A linter cannot prove the rules hold.** A 2026 paper on hook-indexed state notes that React's linter plugin can help catch rule violations but, as a linter, cannot guarantee soundness ✅[^D2-hooks-paper] (Rank 2)."
+  },
+  {
+   "id": "D2-S10",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 89,
+   "line": 176,
+   "heading": "## [D2] Lookup notes",
+   "claim": "- **`use` is the exception to \"never in a condition\".** It may be called conditionally, and it is listed under APIs, not Hooks ✅[^D2-ref-index]",
+   "context": "- **`use` is the exception to \"never in a condition\".** It may be called conditionally, and it is listed under APIs, not Hooks ✅[^D2-ref-index]. 19.3.0 nevertheless warns in development about a component that appears to have been unblocked by a conditional `use()` call; the release notes do not describe the pattern further."
+  },
+  {
+   "id": "D2-S11",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 92,
+   "line": 179,
+   "heading": "## [D2] Lookup notes",
+   "claim": "- **Where 19.3.0 is documented.** The changelog file read for this catalog, at tag v19.3.1, has 19.2.7 as its newest entry, so the 19.3.0 row comes from the GitHub release page ✅[^D2-changelog][^D2-rel-1930]",
+   "context": "- **Where 19.3.0 is documented.** The changelog file read for this catalog, at tag v19.3.1, has 19.2.7 as its newest entry, so the 19.3.0 row comes from the GitHub release page ✅[^D2-changelog][^D2-rel-1930]."
+  },
+  {
+   "id": "D2-S12",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 94,
+   "line": 181,
+   "heading": "## [D2] Lookup notes",
+   "claim": "- **`experimental_` names.** The two taint APIs carry the `experimental_` prefix in the 19.3 list itself ✅[^D2-ref-index]",
+   "context": "- **`experimental_` names.** The two taint APIs carry the `experimental_` prefix in the 19.3 list itself ✅[^D2-ref-index]."
+  }
+ ]
+}
