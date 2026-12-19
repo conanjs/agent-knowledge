@@ -41,13 +41,14 @@ const fwRoot = path.resolve(here, '..', '..');
 const kRoot = fs.realpathSync(path.resolve(args[0] ?? path.join(fwRoot, '..', '..', 'knowledge')));
 
 // --changed[=<ref>]: probe only the URLs cited by docs that differ from <ref> (default main): committed since
-// the merge base, staged, unstaged or untracked.
+// the merge base, staged, unstaged or untracked. Every name is relative to the repo top: git diff prints them so
+// from any folder, ls-files only with --full-name (git runs inside the knowledge root).
 let changedDocs = null;
 if (changedRef) {
   const ref = changedRef === true ? 'main' : changedRef;
   const git = (...a) => execFileSync('git', ['-C', kRoot, ...a], { encoding: 'utf8' }).split('\n').filter(Boolean);
   const top = git('rev-parse', '--show-toplevel')[0];
-  const names = [...git('diff', '--name-only', `${ref}...HEAD`), ...git('diff', '--name-only', 'HEAD'), ...git('ls-files', '--others', '--exclude-standard')];
+  const names = [...git('diff', '--name-only', `${ref}...HEAD`), ...git('diff', '--name-only', 'HEAD'), ...git('ls-files', '--others', '--exclude-standard', '--full-name')];
   changedDocs = new Set(names.map((n) => fs.existsSync(path.join(top, n)) ? fs.realpathSync(path.join(top, n)) : path.join(top, n)));
 }
 
