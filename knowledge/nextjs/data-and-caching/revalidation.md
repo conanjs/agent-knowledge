@@ -73,23 +73,25 @@ Four actors take part:
 **Recorded run** (`probe-13`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). With `cacheComponents: true` and `partialPrefetching: true`, `getProducts()` uses `'use cache'`, `cacheLife('hours')` and `cacheTag('products')` to fetch from an in-process mock HTTP server returning `catalog-v<n>` (starting at `v1`). The probe builds `/products`, invokes the Server Action `updateProduct` (which bumps the backend to `v2` and calls `updateTag('products')`) via direct `POST` with `Next-Action` and `Accept: text/x-component`, bumps to `v3` and calls `POST /api/webhook/swr` (`revalidateTag('products', 'max')`), then bumps to `v4` and calls `POST /api/webhook/expire` (`revalidateTag('products', { expire: 0 })`):
 
 ```text
-# command (run for probe-12 and probe-13 only in an isolated run dir after changing spawnSync to async spawn so the mock HTTP server answered next build, then merged with the 7 unchanged round-1 results into verdicts/round-2.harness.json):
-node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run <probe-12-13-run-dir> 1
+# command:
+node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-13 1
 
-# output (probe-13, exit 0, 12.5 s):
+# output (probe-13, exit 0, 14.6 s):
 versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1
 build exit: 0, buildApiHits: 1
 before: g1=v1 g2=v1 apiHits=1
 updateTag: status=200 revalidatedHdr=1 bodyV=v2 nextGet=v2 apiHits=2
 swr: webhook={"ok":true} hitsDelta=0 firstGet=v2 apiHitsAfterWait=3 laterGet=v3
 expire0: webhook={"ok":true} hitsDelta=0 firstGet=v4 apiHits=4
-result: initial=v1 cached=v1; updateTag actionBody=v2 nextGet=v2; swr webhookHitsDelta=0 firstGet=v2 laterGet=v3; expire0 webhookHitsDelta=0 firstGet=v4
+result: build exit=0 buildApiHits=1; initial=v1 cached=v1 apiHits=1; updateTag status=200 revalidatedHdr=1 actionBody=v2 nextGet=v2 apiHits=2; swr webhookOkTrue=true webhookHitsDelta=0 firstGet=v2 apiHitsAfterWait=3 laterGet=v3; expire0 webhookOkTrue=true webhookHitsDelta=0 firstGet=v4 apiHits=4
 ```
+
+In the `result:` line, `webhookOkTrue=true` means that the webhook's response body was exactly `{"ok":true}`.
 
 Observed in next 16.5.2 in that run ✅[^probe-13].
 - **Baseline:** `next build` called `/products` once (`buildApiHits: 1`), and two `GET /products` requests returned `catalog-v1` with `apiHits=1` (cached).
-- **A. `updateTag('products')` (own write):** `POST /products` returned HTTP `200` with `x-action-revalidated: 1`, its own response body already contained `catalog-v2` (single roundtrip ✅[^server-actions]), and `apiHits` rose to `2`. Browser-side clearing of prefetched routes in the Client Cache was not observed (no browser in the harness) ✅[^cachelife].
-- **B. `revalidateTag('products', 'max')` (webhook SWR):** `POST /api/webhook/swr` returned `{"ok":true}` with `hitsDelta=0` (nothing regenerated on the webhook call ✅[^revalidate-tag]). The first `GET /products` returned stale `catalog-v2` and triggered background revalidation (`apiHitsAfterWait=3` after 500 ms); the next `GET /products` returned `catalog-v3`. That a Route Handler call does not refresh an open page's Client Cache was not observed in a browser ✅[^revalidate-tag].
+- **A. `updateTag('products')` (own write):** `POST /products` returned HTTP `200` with `x-action-revalidated: 1`, its own response body already contained `catalog-v2` (single roundtrip ✅[^server-actions]), and `apiHits` rose to `2`. Called from a Server Action, `updateTag` also clears prefetched routes and the pages kept for back/forward navigation from the Client Cache ✅[^cachelife]; `probe-13` runs no browser, so this was not observed here.
+- **B. `revalidateTag('products', 'max')` (webhook SWR):** `POST /api/webhook/swr` returned `{"ok":true}` with `hitsDelta=0` (nothing regenerated on the webhook call ✅[^revalidate-tag]). The first `GET /products` returned stale `catalog-v2` and triggered background revalidation (`apiHitsAfterWait=3` after 500 ms); the next `GET /products` returned `catalog-v3`. Route Handler calls invalidate server-side cached data without immediately refreshing an open page's Client Cache ✅[^revalidate-tag]; `probe-13` runs no browser, so this was not observed here.
 - **C. `revalidateTag('products', { expire: 0 })` (webhook, no stale):** `updateTag` is not available in a Route Handler ✅[^revalidate-tag] ✅[^migrating]. `POST /api/webhook/expire` returned `{"ok":true}` with `hitsDelta=0`, and the immediately following `GET /products` returned fresh `catalog-v4` (`apiHits=4`) without serving stale `v3` ✅[^revalidate-tag].
 
 ## Edge cases
@@ -146,7 +148,7 @@ Observed in next 16.5.2 in that run ✅[^probe-13].
 - [Migrating to Cache Components (v16.5.2 docs source)](https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx) — Vercel / Next.js, 2026. Rank 1. Backs: `updateTag` call site, the webhook example. [^migrating]
 - [Next.js 16](https://nextjs.org/blog/next-16) — Next.js blog, 2025. Rank 1. Backs: what `refresh()` refreshes. [^next16]
 - [Caching audits: Five antipatterns that cost you performance and money](https://vercel.com/kb/fde/caching-antipatterns) — Vercel Knowledge Base, 2026. Rank 1. Backs: tag and purge-endpoint pitfalls, the "Next 16.3+" note. [^antipatterns]
-- [`research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-13.js`](../../../research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-13.js) — `probe-13`, verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network), 2026-12-19; result in `verdicts/round-2.harness.json`. Backs: Worked example. [^probe-13]
+- [`research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-13/probes/probe-13.js`](../../../research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-13/probes/probe-13.js) — the `probe-13` block of `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-13/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network). Its `result:` line, which `expect=` checks whole, carries the build's exit code and calls to the mock API, the cached label and the API's call count after each stage, the Server Action's status, `x-action-revalidated` header and response label, and whether each webhook answered exactly `{"ok":true}`; the harness result is in `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-13/verdicts/round-1.harness.json`. An earlier run of the same stages, merged by hand into `research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/verdicts/round-2.harness.json`, printed the same values but checked only the labels and webhook deltas. Backs: Worked example. [^probe-13]
 
 ## Related
 - `nextjs/data-and-caching/caching-and-revalidation-reference.md` — signatures, call sites, profile values and limits.

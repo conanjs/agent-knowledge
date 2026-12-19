@@ -1,0 +1,39 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "browser1": {
+   "image": "kb-probe-browser1:1.66.1",
+   "id": "sha256:e281d312ea41b17eeed225a7ba948afe0ffe827264c3595a51f076deaae41307",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   },
+   "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-04",
+   "mode": "verify",
+   "runtime": "browser1",
+   "expect": "stdout:result: through the rewrite the API saw Host localhost:4000, x-forwarded-host localhost:3000, Sec-Fetch-Site none; with the entry: sign-in 200, PATCH with no Origin 200, from localhost:3000 200, from evil.example 401; without the entry: sign-in 403, PATCH with no Origin 200, from localhost:3000 401, from evil.example 401",
+   "uses": null,
+   "repeat": 1,
+   "line": 9,
+   "file": "probe-04.js",
+   "block_sha": "d7718bca4eb9",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "@nestjs/authentication 1.0.0, @nestjs/core 12.6.3, next 16.5.2, node v24.22.1\nheaders the API saw through the rewrite: {\"host\":\"localhost:4000\",\"xForwardedHost\":\"localhost:3000\",\"secFetchSite\":\"none\"}\ntrustedOrigins [\"http://localhost:3000\"]: session cookie name sid\nno trustedOrigins: session cookie name sid\nresult: through the rewrite the API saw Host localhost:4000, x-forwarded-host localhost:3000, Sec-Fetch-Site none; with the entry: sign-in 200, PATCH with no Origin 200, from localhost:3000 200, from evil.example 401; without the entry: sign-in 403, PATCH with no Origin 200, from localhost:3000 401, from evil.example 401\n",
+   "stderr": "",
+   "duration_ms": 2104,
+   "runs": 1
+  }
+ ]
+}

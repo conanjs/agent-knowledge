@@ -58,8 +58,11 @@ Three actors take part:
 **Recorded run** (`probe-12`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). The JavaScript counterpart of the Fetching Data page's item example ✅[^fetching] talks to an in-process mock HTTP server where both `/check/<mode>` and `/items/<mode>/42` wait 400 ms before responding. `/item/42` calls `preload('preload', '42')` before awaiting `checkIsAvailable`, then renders `<Item mode="preload" id="42" />` (which calls the same `fetch` URL); `/item-no-preload/42` omits `preload` and calls `getItem` only after `checkIsAvailable`:
 
 ```text
-# command (run for probe-12 and probe-13 only in an isolated run dir after fixing timing instrumentation, then merged with the 7 unchanged round-1 results into verdicts/round-2.harness.json):
-node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run <probe-12-13-run-dir> 1
+# command that runs the recorded probes from the repo (all nine of research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/doc.md, round <n>):
+node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/worked-nextjs-antigravity <n>
+# the probe-12 output below is not from that command: after probe-12's timing was changed to measure from the start of
+# /check/<mode>, it ran once with probe-13 from a scratch run folder that was then deleted, and their two rows were
+# merged by hand with the seven unchanged round-1 rows into verdicts/round-2.harness.json
 
 # output (probe-12, exit 0, 10.0 s):
 versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1
@@ -71,7 +74,7 @@ result: preload hits=1 startedBeforeCheckDone=true; waterfall hits=1 startedAfte
 
 Observed in next 16.5.2 with react 19.3.1 in that run ✅[^probe-12].
 1. On `/item/42`, `preload('preload', '42')` started `GET /items/preload/42` `1 ms` **before** `/check/preload` reached the mock server (`itemMinusCheckStartMs=-1`), so both 400 ms calls overlapped ✅[^fetching].
-2. The mock server recorded `hits=1` for `/items/preload/42`, so `<Item>` reused the request that `preload()` started instead of issuing a second `fetch` ✅[^fetching]. (End-to-end `totalReqMs` was `795 ms` vs `822 ms` because `/item/42` was the first request handled after `next start` printed `Ready` and paid cold route-loading time.)
+2. The mock server recorded `hits=1` for `/items/preload/42`, so `<Item>` reused the request that `preload()` started instead of issuing a second `fetch` ✅[^fetching].
 3. On `/item-no-preload/42`, `GET /items/waterfall/42` reached the mock server `402 ms` after `/check/waterfall` started (after the 400 ms check finished): a request waterfall ✅[^fetching].
 
 The page keeps `preload` next to the component that consumes the data, which makes the dependency easier to find if the component is moved or removed ✅[^fetching].

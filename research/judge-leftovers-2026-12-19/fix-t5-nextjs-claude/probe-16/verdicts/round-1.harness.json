@@ -1,0 +1,39 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "next16": {
+   "image": "kb-probe-next16:16.5.2",
+   "id": "sha256:e75f3a36b01d6b6f8b0fac7ac3afcccb40cdb4fff3c82f6fa948ebb055ed1a51",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   },
+   "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-16",
+   "mode": "verify",
+   "runtime": "next16",
+   "expect": "stdout:result: about title=About ogTitle=Acme ogDesc=Acme is a... ogImage=http://127.0.0.1:3128/about/opengraph-image?<hash> ogAlt=About Acme ogImgType=image/png ogImgWidth=1200 ogImgHeight=630 ogImg=200:1200x630 iconHref=/icon?<hash> iconType=image/png iconSizes=32x32 icon=200:32x32; blog title=Blog ogTitle=Blog ogDesc=false",
+   "uses": null,
+   "repeat": 1,
+   "line": 5,
+   "file": "probe-16.js",
+   "block_sha": "0732c862d24b",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\nbuild exit: 0\nabout og:image=http://127.0.0.1:3128/about/opengraph-image?06d4209a713f7572 type=image/png size=1200x630\nabout icon link=<link rel=\"icon\" href=\"/icon?835b59330fd488c9\" type=\"image/png\" sizes=\"32x32\"/>\nresult: about title=About ogTitle=Acme ogDesc=Acme is a... ogImage=http://127.0.0.1:3128/about/opengraph-image?<hash> ogAlt=About Acme ogImgType=image/png ogImgWidth=1200 ogImgHeight=630 ogImg=200:1200x630 iconHref=/icon?<hash> iconType=image/png iconSizes=32x32 icon=200:32x32; blog title=Blog ogTitle=Blog ogDesc=false\n",
+   "stderr": "",
+   "duration_ms": 9919,
+   "runs": 1
+  }
+ ]
+}

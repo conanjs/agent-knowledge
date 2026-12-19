@@ -1,0 +1,39 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "next16": {
+   "image": "kb-probe-next16:16.5.2",
+   "id": "sha256:e75f3a36b01d6b6f8b0fac7ac3afcccb40cdb4fff3c82f6fa948ebb055ed1a51",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   },
+   "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-17",
+   "mode": "verify",
+   "runtime": "next16",
+   "expect": "stdout:result: buildA exit=0 routePartial=true shellHasFallback=true shellHasNumber=false reqsDiffer=true; buildB exit=1 blockingDynamic=true cacheFixNotForConnection=true; buildC exit=1 blockingRandom=true mathRandom=true",
+   "uses": null,
+   "repeat": 1,
+   "line": 5,
+   "file": "probe-17.js",
+   "block_sha": "6936f15c9611",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\n--- build A (connection + Suspense): exit 0\nRoute (app)\n┌ ◐ /\n└ ○ /_not-found\nreq1=0.15497079074464626 req2=0.5958964098876375\n--- build B (connection without Suspense): exit 1\nError: Route \"/\": Next.js encountered uncached or runtime data during prerendering.\n`fetch(...)`, `cookies()`, `headers()`, `params`, `searchParams`, or `connection()` accessed outside of `<Suspense>` prevents the route from being prerendered, \n- [cache] For uncached data (`fetch`, database calls): cache the access with `\"use cache\"` (does not apply to `connection()`)\n- [block] Set `export const instant = false` to allow a blocking route\nLearn more: https://nextjs.org/docs/messages/blocking-prerender-dynamic\nExport encountered an error on /page: /, exiting the build.\n--- build C (unstable_noStore with cacheComponents): exit 1\nError: Route \"/\": Next.js encountered the unstable value `Math.random()` while prerendering.\nLearn more: https://nextjs.org/docs/messages/blocking-prerender-random\n2 | import { unstable_noStore as noStore } from 'next/cache'\nExport encountered an error on /page: /, exiting the build.\nresult: buildA exit=0 routePartial=true shellHasFallback=true shellHasNumber=false reqsDiffer=true; buildB exit=1 blockingDynamic=true cacheFixNotForConnection=true; buildC exit=1 blockingRandom=true mathRandom=true\n",
+   "stderr": "",
+   "duration_ms": 25088,
+   "runs": 1
+  }
+ ]
+}

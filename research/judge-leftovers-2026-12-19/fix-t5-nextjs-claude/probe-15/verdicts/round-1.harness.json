@@ -1,0 +1,39 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "next16": {
+   "image": "kb-probe-next16:16.5.2",
+   "id": "sha256:e75f3a36b01d6b6f8b0fac7ac3afcccb40cdb4fff3c82f6fa948ebb055ed1a51",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   },
+   "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-15",
+   "mode": "verify",
+   "runtime": "next16",
+   "expect": "stdout:result: preloadLink=true preloadFont=true heroImgSizes=true heroImgSrcset=true cardImgSizes=true cardImgSrcset=true avif=200:image/avif webp=200:image/webp badQ=400 badHost=400 fontVars=true",
+   "uses": null,
+   "repeat": 1,
+   "line": 5,
+   "file": "probe-15.js",
+   "block_sha": "91ec5b89b1fe",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: next 16.5.2, react 19.3.1, sharp 0.35.6, node v24.22.1\nbuild exit: 0\nhtml class sample: <html class=\"_3RN1a_variable SCeuCa_variable\">\nfont preload links: <link rel=\"preload\" href=\"/_next/static/media/geist_latin-s.p.3rd3ws2mg35i0.woff2\" as=\"font\" crossorigin=\"\" type=\"font/woff2\"/> <link rel=\"preload\" href=\"/_next/static/media/geist_mono_latin-s.p.3f30ggp2vw8zj.woff2\" as=\"font\" crossorigin=\"\" type=\"font/woff2\"/>\nhero <img>: <img alt=\"Hero\" decoding=\"async\" data-nimg=\"fill\" style=\"position:absolute;height:100%;width:100%;left:0;top:0;right:0;bottom:0;color:transparent\" sizes=\"(max-width: 896px) 100vw, 896px\" srcSet=\"/_next/image?url=%2Fhero.png&amp;w=640&amp;q=85 640w, /_next/image?url=%2Fhero.png&amp;w=750&amp;q=85 750w, /_next/image?url=%2Fhero.png&amp;w=828&amp;q=85 828w, /_next/image?url=%2Fhero.png&amp;w=1080&amp;q=85 1080w, /_next/image?url=%2Fhero.png&amp;w=1200&amp;q=85 1200w, /_next/image?url=%2Fhero.png&amp;w=1920&amp;q=85 1920w, /_next/image?url=%2Fhero.png&amp;w=2048&amp;q=85 2048w, /_next/image?url=%2Fhero.png&amp;w=3840&amp;q=85 3840w\" src=\"/_next/image?url=%2Fhero.png&amp;w=3840&amp;q=85\"/>\navif len=415, webp len=448\nresult: preloadLink=true preloadFont=true heroImgSizes=true heroImgSrcset=true cardImgSizes=true cardImgSrcset=true avif=200:image/avif webp=200:image/webp badQ=400 badHost=400 fontVars=true\n",
+   "stderr": "",
+   "duration_ms": 8172,
+   "runs": 1
+  }
+ ]
+}
