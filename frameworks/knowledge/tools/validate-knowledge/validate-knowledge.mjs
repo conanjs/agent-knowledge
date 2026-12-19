@@ -270,7 +270,8 @@ const fences = new Map(); // normalized fenced block -> [files]
 for (const [f, { fm, text }] of docs) {
   const b = body(text);
   const heads = h2s(b);
-  for (const m of stripFences(b).matchAll(/\]\((https?:\/\/[^)\s]+)\)|<(https?:\/\/[^>\s]+)>|(?:^|\s)(https?:\/\/[^\s)>|`]+)/g)) {
+  // Inline code (`GET https://example.com/items/42`) holds sample values, not sources: skip it like fenced code.
+  for (const m of stripFences(b).replace(/`[^`\n]+`/g, '').matchAll(/\]\((https?:\/\/[^)\s]+)\)|<(https?:\/\/[^>\s]+)>|(?:^|\s)(https?:\/\/[^\s)>|`]+)/g)) {
     const u = (m[1] || m[2] || m[3]).replace(/[.,;]+$/, '');
     if (!urls.has(u)) urls.set(u, f);
     if (!urlDocs.has(u)) urlDocs.set(u, new Set());
