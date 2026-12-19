@@ -3,8 +3,8 @@ schema: knowledge-doc/v1
 type: reference
 topic: ai-agents
 status: verified
-applies-to: ["Antigravity CLI (agy) 1.5.32, macOS arm64 (local tests 2026-12-16)", "Antigravity docs read 2026-12-16 (CLI changelog up to v1.5.30)"]
-last-verified: 2026-12-16
+applies-to: ["Antigravity CLI (agy) 1.5.32, macOS arm64 (local tests 2026-12-16)", "agy 1.5.32 and 1.6.1 (deny-rule probes 2026-12-19)", "Antigravity docs read 2026-12-16 (CLI changelog up to v1.5.30)"]
+last-verified: 2026-12-19
 last-updated: 2026-12-19
 tags: [antigravity, agy, gemini, google, headless, permissions, hooks, mcp, harness, stream-json]
 ---
@@ -32,6 +32,7 @@ The `agy` CLI as installed on macOS arm64 on 2026-12-16 (version 1.5.32, from th
 | Sign-in shared with the desktop app | One sign-in layer for all local Antigravity surfaces, kept in the OS keyring (Apple Keychain on macOS) | ✅[^1] |
 | Check sign-in | `agy login --status`: exit 0 when signed in, 1 otherwise. With only the desktop app signed in, a fresh `agy` reported "Signed in … (Google OAuth)", exit 0 | ✅[^1][^9] |
 | Other headless auth | `GEMINI_API_KEY` with `"modelProvider": "gemini"` in the user settings; or `AGY_ADC_AUTH=true` after `gcloud auth application-default login` | ✅[^2] |
+| Updates | Between two runs on 2026-12-19 the binary at `~/.local/bin/agy` changed from 1.5.32 to 1.6.1 (new modification time) with no `agy update` or installer run; the docs describe only the manual `agy update` ("Update CLI to latest build") and no setting or variable that turns updates off | ✅[^6][^9] |
 | Unauthenticated headless run | Exits with an `authentication required` error instead of waiting | ✅[^2] |
 
 ### Headless flags (`agy --help`, 1.5.32)
@@ -59,7 +60,7 @@ The `agy` CLI as installed on macOS arm64 on 2026-12-16 (version 1.5.32, from th
 | `step_update` | `step_index`, `state` (`ACTIVE`, `DONE`, and `ERROR` for a failed tool), `step_type` (`user_input`, `agent_response`, `tool`, …), `tool_name`, `tool_info` (`parameters`, `output`, `error`), per-step `usage` | ✅[^2][^9] |
 | Tool names seen | `read_file`, `write_file`, `edit_file`, `run_command` (parameter `CommandLine`; file tools take `Path`) | ✅[^9] |
 | `result` | `conversation_id`, `status`, `response`, `duration_seconds`, `num_turns`, `usage`; `error` on failure | ✅[^2][^9] |
-| `result.denied_actions` | `[{ "action": "write_file", "display_name": "Edit" }]` when a permission rule denied an action | ✅[^9] |
+| `result.denied_actions` | `[{ "action": "write_file", "display_name": "Edit" }]` when no rule allowed the action (headless auto-deny); the key was absent from `result` in three runs whose refusals all matched a deny rule (3, 3 and 2 refused writes; 1.5.32 and 1.6.1) | ✅[^9] |
 | `status` values | `SUCCESS`, `ERROR`, `CANCELED`, `INTERRUPTED`, `INVALID`, `WAITING`, `RUNNING` | ✅[^2] |
 | `usage` fields | `input_tokens`, `output_tokens`, `thinking_tokens`, `cache_read_tokens`, `total_tokens`; no cost field | ✅[^2] |
 | `num_turns` | 1 for a one-prompt run, however many model calls it made (12 `agent_response` steps in one run) | ✅[^9] |
@@ -77,6 +78,7 @@ The `agy` CLI as installed on macOS arm64 on 2026-12-16 (version 1.5.32, from th
 | Path the check uses | The resolved path: a write the agent asked for at `/tmp/e32r/agy-smoke/hello.txt` was checked, and denied, as `write_file(/private/tmp/e32r/agy-smoke/hello.txt)` on macOS | ✅[^9] |
 | `write_file(<folder>)` | Allowed both `write_file` and `edit_file` under the folder | ✅[^9] |
 | Deny on a command | `deny: ["command(git push)"]` refused `git push origin main` ("Matches user-config deny rule"); the run went on and answered | ✅[^9] |
+| File rule targets | A deny `write_file(<repo>/vendor)` refused new files under the folder and did not refuse `vendor2/probe.txt` (a sibling sharing the prefix); `write_file(<repo>/specs)` refused a write to the existing `specs/plan.md`; `write_file(<repo>/package.json)` refused `edit_file` on that file (the error names `write_file`); `write_file(<repo>/lib/*.ts)` did not refuse `lib/a.ts`. Same results on 1.5.32 and 1.6.1. The docs list targets as absolute or workspace-relative paths, a folder covering everything inside it, and `*` alone for every target | ✅[^5][^9] |
 | Only action denied | The run ended with `status: SUCCESS`, an empty `response`, exit 0, and stderr "no output produced" naming the rule to add | ✅[^9] |
 
 ### Instructions, hooks, MCP and settings files
@@ -104,34 +106,37 @@ The `agy` CLI as installed on macOS arm64 on 2026-12-16 (version 1.5.32, from th
 | Settings for one worker | `allow`: `write_file(<repository real path>)` and `command(<check prefix>)` per allowed command (or `command(*)`); `deny`: `command(git commit)`, `command(git push)` and the other git-state, publish and `sudo` prefixes | ✅[^9] |
 | One run (role prompt and brief for one small story, `gemini-4-neon-medium`) | 76 s; 12 model calls; 22 tool calls; wrote the test, saw it fail, wrote the code, saw it pass; no denial; no commit | ✅[^9] |
 | Its usage | `input_tokens` 39,021, `output_tokens` 5,974, `thinking_tokens` 3,257, `cache_read_tokens` 128,921, `total_tokens` 44,995 | ✅[^9] |
+| Keeping a worker out of folders inside the repository | Deny rules `write_file(<folder>)` on top of the `write_file(<repository>)` allow rule. A worker (1.6.1, `gemini-4-neon-medium`, 37 s) asked to write into `specs/`, `vendor/` and `src/` was refused the first two ("Matches user-configured deny rule"), wrote the third, and reported both refusals | ✅[^9] |
 
 ## Lookup notes
 - `total_tokens` equalled `input_tokens + output_tokens` in both runs checked (16,001 + 388 = 16,389; 39,021 + 5,974 = 44,995); `cache_read_tokens` is reported apart and can be larger than `input_tokens` ✅[^9]. Whether `thinking_tokens` sits inside `output_tokens` is not in the docs.
 - The headless docs say a run that produces no response exits non-zero ✅[^2]. In the run whose only action was denied, agy 1.5.32 exited 0 with an empty `response` ✅[^9]: check `response` and `denied_actions`, not only the exit code.
 - The docs' install page lists `--skip-aliases` and `--skip-path` options, but `install.sh` accepts neither: they are not installer flags ✅[^1][^9]. To install without shell changes, the binary can be fetched the way the script does it and `agy install` left out ✅[^9].
 - The permission check names the resolved path. On macOS `/tmp` and `/var/folders/…` are symlinks into `/private`, so build `write_file` targets from the resolved path (`realpath`) ✅[^9]; whether a rule written with `/tmp/…` also matches was not tested.
-- On 2026-12-19 the installer's darwin arm64 manifest offered `agy` 1.6.1, while the docs' CLI changelog still ended at v1.5.30 (2026-12-12): the tables above were not re-tested on 1.6.1 ✅[^8][^9].
+- On 2026-12-19 the installer's darwin arm64 manifest offered `agy` 1.6.1, while the docs' CLI changelog still ended at v1.5.30 (2026-12-12). The installed `agy` updated itself to 1.6.1 that day; only the file-rule rows and the worker run with deny rules were run on 1.6.1, the other rows on 1.5.32 ✅[^8][^9].
+- A deny rule cannot carry a glob inside a path: a harness that keeps a worker out of `src/**/*.d.ts` has to check the changed files after the run ✅[^9].
 - MCP servers and global rule files cannot be switched off per run: a worker started in a folder loads the person's `~/.gemini` rules and MCP servers. Check those paths before a run ✅[^3][^12].
 
 ## Takeaways
+- Record `agy --version` with every run: the CLI can update itself between runs.
 - Give an unattended `agy` run an explicit `--settings` with `write_file(<resolved path>)` and per-command `command(...)` allow rules, plus deny rules for git state and publishing; do not rely on `--mode accept-edits` for writes. [rule-candidate]
 - Pass `--mode accept-edits` (or another explicit mode) so a headless run does not fall back to `auto`.
-- Treat an empty `response` with `status: SUCCESS` as a failed run, and read `denied_actions` and stderr.
+- Treat an empty `response` with `status: SUCCESS` as a failed run, and read `denied_actions`, stderr and the `ERROR` tool steps: a refusal by a deny rule shows only in the tool step's error.
 - Bound runs with `--print-timeout`: `agy` has no turn limit.
 
 ## Verification status
-- Verified: 64 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 68 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-19
 
 ## References
 - [Install Antigravity (CLI tab)](https://antigravity.google/docs/install/?tab=cli) — Google, living, read 2026-12-16. Backs: install command, binary path, shared sign-in, keyring, `agy login --status`. [^1]
 - [Headless mode](https://antigravity.google/docs/cli/headless/) — Google, living, read 2026-12-16. Backs: `-p`, output formats, envelope and event fields, status values, soft-denial, auth options, headless default mode. [^2]
 - [Rules](https://antigravity.google/docs/rules/) — Google, living, read 2026-12-16. Backs: rule file locations, global files, no system prompt flag. [^3]
 - [Settings (CLI tab)](https://antigravity.google/docs/settings/?tab=cli) — Google, living, read 2026-12-16. Backs: user settings path, `permissions` object. [^4]
-- [Permissions (CLI tab)](https://antigravity.google/docs/permissions/?tab=cli) — Google, living, read 2026-12-16. Backs: rule syntax, actions, precedence, prefix matching. [^5]
-- [CLI reference](https://antigravity.google/docs/cli/reference/) — Google, living, read 2026-12-16. Backs: `toolPermission`, deny rules in every mode, the workspace and `--add-dir`. [^6]
+- [Permissions (CLI tab)](https://antigravity.google/docs/permissions/?tab=cli) — Google, living, read 2026-12-16 and 2026-12-19. Backs: rule syntax, actions, precedence, prefix matching, file targets (absolute or workspace-relative, a folder covers its contents, `*` alone). [^5]
+- [CLI reference](https://antigravity.google/docs/cli/reference/) — Google, living, read 2026-12-16 and 2026-12-19. Backs: `toolPermission`, deny rules in every mode, the workspace and `--add-dir`, `agy update`, no update setting or variable. [^6]
 - [Conversations](https://antigravity.google/docs/cli/conversations/) — Google, living, read 2026-12-16. Backs: resume flags, `agy conversations` commands. [^7]
 - [Changelog (CLI tab)](https://antigravity.google/docs/changelog/?tab=cli) — Google, living, read 2026-12-16 and 2026-12-19. Backs: latest listed CLI version (v1.5.30 on both dates). [^8]
-- Local tests, 2026-12-16, macOS arm64, Node.js 24.22.1: `install.sh` read (SHA-256 `62966c07…e5042`); darwin_arm64 manifest (1.5.32) fetched, archive SHA-512 checked, `codesign -dv`; `agy --version`, `--help`, `login --status`, `models`; two headless runs of a three-step prompt (write a file, `ls`, `git push`) with `gemini-4-neon-low`, the first with only `command(ls)` allowed, the second also with `write_file(<resolved folder>)` allowed and `command(git push)` denied; one worker run with `gemini-4-neon-medium` started by a harness script (archkit `spawn`) on a throwaway change, with `command(git status)`, `command(git diff)`, `command(ls)` and `command(node --test)` allowed; `--help` and `agy models` re-read after the runs; on 2026-12-19, the darwin_arm64 manifest re-read (version 1.6.1). [^9]
+- Local tests, 2026-12-16, macOS arm64, Node.js 24.22.1: `install.sh` read (SHA-256 `62966c07…e5042`); darwin_arm64 manifest (1.5.32) fetched, archive SHA-512 checked, `codesign -dv`; `agy --version`, `--help`, `login --status`, `models`; two headless runs of a three-step prompt (write a file, `ls`, `git push`) with `gemini-4-neon-low`, the first with only `command(ls)` allowed, the second also with `write_file(<resolved folder>)` allowed and `command(git push)` denied; one worker run with `gemini-4-neon-medium` started by a harness script (archkit `spawn`) on a throwaway change, with `command(git status)`, `command(git diff)`, `command(ls)` and `command(node --test)` allowed; `--help` and `agy models` re-read after the runs; on 2026-12-19, the darwin_arm64 manifest re-read (version 1.6.1), two headless runs of a six-write prompt with `gemini-4-neon-low` under deny rules on a folder, one file and a `*.ts` pattern (on 1.5.32, then on 1.6.1 after the CLI updated itself), and one worker run with `gemini-4-neon-medium` started by archkit `spawn` with deny rules on `specs/` and `vendor/`. [^9]
 - [Customization discovery](https://antigravity.google/docs/customization-discovery/) — Google, living, read 2026-12-16. Backs: discovery order of workspace and global files. [^10]
 - [Hooks (CLI tab)](https://antigravity.google/docs/hooks/?tab=cli) — Google, living, read 2026-12-16. Backs: hook files, events, decisions, fail-open, transcript path. [^11]
 - [MCP (CLI tab)](https://antigravity.google/docs/mcp/?tab=cli) — Google, living, read 2026-12-16. Backs: MCP config files, no per-run flag. [^12]
