@@ -1,0 +1,103 @@
+{
+ "sampled": true,
+ "note": "Phase 2 judge check of commit 55a0f674: every claim added, changed, or moved by commit 55a0f674 in the passages shown. earlier_finding names the prior judge finding it addresses, or null for an additional changed passage. doc_line is the line in the doc; line is the line in this doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "earlier_group": "react/g-refs-hooks-and-hydration-r3-1",
+   "claims": 2,
+   "lines_kept": 6
+  },
+  "D2": {
+   "doc": "knowledge/react/core/effects.md",
+   "earlier_group": "react/g-effects-r3",
+   "claims": 2,
+   "lines_kept": 4
+  },
+  "D3": {
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "earlier_group": "react/g-refs-hooks-and-hydration-r3-2",
+   "claims": 2,
+   "lines_kept": 4
+  },
+  "D4": {
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "earlier_group": "react/g-core-r3-1",
+   "claims": 1,
+   "lines_kept": 3
+  }
+ },
+ "sample_size": 7,
+ "claims": [
+  {
+   "id": "D1-P1",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 84,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "earlier_finding": "D1-S8",
+   "claim": "Keep them as separate Effects; you can extract their shared code into one Hook (`useData(url)`) that is called twice ✅[^D1-hooks]",
+   "context": "| Two Effects in one component fetch different things (cities, then areas) | Keep them as separate Effects; you can extract their shared code into one Hook (`useData(url)`) that is called twice ✅[^D1-hooks] | They synchronize two different things, so they should not be merged into one Effect ✅[^D1-hooks] |"
+  },
+  {
+   "id": "D1-P2",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 92,
+   "line": 17,
+   "heading": "## [D1] Trade-offs",
+   "earlier_finding": "D1-S13",
+   "claim": "A very abstract custom Hook API that does not constrain its use cases is likely, in the long run, to introduce more problems than it solves ✅[^D1-hooks]",
+   "context": "| Wrap an Effect in a custom Hook named after its purpose (`useChatRoom`, `useImpressionLog`) | The data flow in and out is explicit, components show intent instead of implementation, and when React adds new features the Effect can be removed without changing any component ✅[^D1-hooks]; hiding the Effect also keeps others from adding unnecessary dependencies to it ✅[^D1-hooks] | A very abstract custom Hook API that does not constrain its use cases is likely, in the long run, to introduce more problems than it solves ✅[^D1-hooks] |"
+  },
+  {
+   "id": "D2-P1",
+   "doc": "knowledge/react/core/effects.md",
+   "doc_line": 85,
+   "line": 26,
+   "heading": "## [D2] Edge cases",
+   "earlier_finding": "D1-S6",
+   "claim": "In the example where the app remembers the cart across reloads, `product.isInCart` is already true on load, so the notification reappears whenever that product’s page is refreshed ✅[^D2-no-effect]",
+   "context": "| An Effect shows a notification when `product.isInCart` is true | In the example where the app remembers the cart across reloads, `product.isInCart` is already true on load, so the notification reappears whenever that product’s page is refreshed ✅[^D2-no-effect] | The logic is caused by a click, not by the component being displayed: put it in the event handler ✅[^D2-no-effect] |"
+  },
+  {
+   "id": "D2-P2",
+   "doc": "knowledge/react/core/effects.md",
+   "doc_line": 91,
+   "line": 28,
+   "heading": "## [D2] Edge cases",
+   "earlier_finding": "D1-S14",
+   "claim": "The list no longer matches the code; instead prove the omitted dependencies are unnecessary, for example by moving `serverUrl` outside the component so it is not reactive ✅[^D2-useeffect]",
+   "context": "| The linter's dependency warning is suppressed | A high risk of introducing bugs ✅[^D2-useeffect] | The list no longer matches the code; instead prove the omitted dependencies are unnecessary, for example by moving `serverUrl` outside the component so it is not reactive ✅[^D2-useeffect] |"
+  },
+  {
+   "id": "D3-P1",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 125,
+   "line": 36,
+   "heading": "## [D3] Trade-offs",
+   "earlier_finding": "D1-S8",
+   "claim": "if much of your application logic and data flow relies on refs, react.dev suggests rethinking the approach ✅[^D3-refvalues]",
+   "context": "| A ref for a value the screen does not show | Changing it does not re-render; it can be changed outside rendering ✅[^D3-refvalues] | It should not be read or written during rendering ✅[^D3-refvalues]; if much of your application logic and data flow relies on refs, react.dev suggests rethinking the approach ✅[^D3-refvalues] |"
+  },
+  {
+   "id": "D3-P2",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 127,
+   "line": 38,
+   "heading": "## [D3] Trade-offs",
+   "earlier_finding": "D1-S12",
+   "claim": "The parent can also do something else, for example change the node’s CSS styles ✅[^D3-domrefs]",
+   "context": "| Pass the `ref` straight to the inner DOM node | The parent can call `focus()` on the node ✅[^D3-domrefs] | The parent can also do something else, for example change the node’s CSS styles ✅[^D3-domrefs] |"
+  },
+  {
+   "id": "D4-P1",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 80,
+   "line": 47,
+   "heading": "## [D4] Edge cases",
+   "earlier_finding": "D1-S6",
+   "claim": "Rendering should not change objects or variables that existed before it; in development, Strict Mode's double call can help surface mistakes caused by impure functions ✅[^D4-render-commit]",
+   "context": "| A render changes an object or variable that existed before it | Confusing bugs and unpredictable behaviour as the codebase grows in complexity ✅[^D4-render-commit] | Rendering should not change objects or variables that existed before it; in development, Strict Mode's double call can help surface mistakes caused by impure functions ✅[^D4-render-commit] |"
+  }
+ ]
+}

@@ -4,6 +4,50 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-rvf4k6 Record real runs for the React and Next.js worked examples that only trace a docs page
+- status: done
+- priority: low
+- next: research/react/typed-docs-judge-2026-12-19/README.md (Left as reported) lists 11 docs whose worked example the judge rated a trace, not a run; pick the ones worth a lab run (next 16.5.2, react 19.3) and replace or extend the trace with recorded input and output
+- from: 2026-12-19 · T-bda7xm, commit d40100f7
+- closed: 2026-12-19 · Worked examples of 9 Next.js and 5 React docs are recorded harness runs (next16, reactlibs1), browser-only steps in Chromium (browser1, reactbrowser1); cross-judged and re-judged (research/judge-leftovers-2026-12-19/rejudge-claude-nextjs/, research/judge-leftovers-2026-12-19/rejudge-claude-react/). The React DevTools 'Memo' badge stays not run: it needs a browser extension in full Chromium, which the images do not have
+
+### T-s8sf27 Code harness: browser probes for cookie and Proxy claims (D3-C6)
+- status: done
+- next: D3-C6 in knowledge/nestjs/security-and-observability/authentication-and-authorization.md (the web-side Proxy check must accept the cookie name in use) still rests on the app report: it needs a browser, which run-code-harness design section 3.6 leaves out of v1. Decide whether a headless-browser runtime is worth adding; if so, add it with a scenario, probe D3-C6 and re-judge
+- from: 2026-12-19
+- closed: 2026-12-19 · browser1 runtime (Playwright 1.66.1, Chromium 161.0.8219.4, Debian 12); probe-05 observed D3-C6 for both cookie settings; Codex judge plus a fix round, re-judged PASS (research/judge-leftovers-2026-12-19/rejudge-claude-nextjs/)
+
+### T-gxdnq6 KB doc: reclaiming WSL 2 and Docker Desktop disk space on Windows
+- status: done
+- next: Write a knowledge-doc/v1 how-to (check the WSL and Docker Desktop docs first) from the 2026-12-19 run: WSL 3.0.5.0 'wsl --manage Ubuntu-24.04 --compact' ran without admin rights after 'wsl --terminate' and shrank ext4.vhdx from 27.53 GB to 4.18 GB (df showed 3.6 GB used); Docker Desktop's %LOCALAPPDATA%/Docker/wsl/disk/docker_data.vhdx (15.3 GB, ~11 GB of images, volumes and build cache per 'docker system df') is not sparse (fsutil sparse queryflag) and is not a WSL distribution, so it needs Optimize-VHD or diskpart 'compact vdisk' from an elevated shell with Docker Desktop stopped; that step was not run
+- from: 2026-12-19
+- closed: 2026-12-19 · knowledge/windows/storage/wsl2-docker-disk-reclaim.md (how-to, 9 saved official pages, lab note research/windows/wsl-disk-reclaim-2026-12-19); Claude judge PASS after one fix round (research/judge-leftovers-2026-12-19/judge-claude-t5b/)
+
+### T-0g5ds0 research-orchestrator: allow the new harness runtimes (next16, typeorm1, pnpm12, nestauth1)
+- status: done
+- next: frameworks/knowledge/agents/research-orchestrator/body.md still lists only node24, python3, c and tsc as probe runtimes; the harness gained next16, typeorm1, pnpm12 and nestauth1 on branch claude/harness-app-runtimes-2026-12-19 (commit db35827f). Read knowledge/ai-agents/instruction-wording-findings.md first, then add them with when to use each and the image build step (docker build -t <image> - < <runtime>.Dockerfile)
+- from: 2026-12-19
+- closed: 2026-12-19 · research-orchestrator/body.md lists next16, typeorm1, pnpm12, nestauth1, reactlibs1, browser1, reactbrowser1 and tsc7 with limits and build order; also states that every probe value a doc reports must be in expect=
+
+### T-1zg5az knowledge-judge: map 'Lookup notes' (and other knowledge-doc headings) to roles from the schema's section map
+- status: done
+- next: Judges mapped '## Lookup notes' to role 5 (reference) although frameworks/knowledge/schemas/_system.md section map puts it in role 6 (Pitfalls, ranks 1-6): Antigravity's phase-2 D1-P1 and Claude's phase-3 re-judge (r-nextjs-2, r-react-2 on 2026-12-19, research/judge-leftovers-2026-12-19/rejudge-claude/) raised CRITICAL_FAIL/WARN on Rank 6 and KB-17 findings that are allowed in role 6. body.md's role table lists only the research headings and says 'map each heading by what its content does'. Read knowledge/ai-agents/instruction-wording-findings.md, then make body.md take the knowledge-doc heading map from the schema (or put it into the judge input), add a calibration case, and re-run r-nextjs-2 and r-react-2
+- from: 2026-12-19
+- closed: 2026-12-19 · knowledge-judge/body.md step 1 takes knowledge-doc roles from the _system.md section map (embedded; a validator scenario keeps the two in sync); re-runs of r-nextjs-2 and r-react-2 dropped the role-dependent findings, calibration run-l6q2 PASS (research/judge-leftovers-2026-12-19/judge-claude-t5/); IW-24 records it as a non-blind test
+
+### T-10v392 Code harness: runtimes for app-level probes (next build, TypeORM with PostgreSQL, pnpm)
+- status: done
+- next: 8 app/lab claims stay not_checkable (research/judge-leftovers-2026-12-19/app-labs-claude/README.md, on branch claude/leftovers-labs-2026-12-19): run-code-harness only has node:24.22.1-alpine, linlab:1 and tsc images, runs with no network on a read-only disk, rebuilds probes/ from the doc's code blocks and gives each probe 10 s. Add pinned images with the packages built in (next 16.5.2 + react 19.3.1, typeorm 1.1.4 + pg with a PostgreSQL service, pnpm 12.21.0, the auth package), a longer timeout for next build, then write one probe per claim (D1-C2, D3-C3, D3-C6, D2-P2, S2, S3, S5, S10) and re-judge
+- from: 2026-12-19
+- closed: 2026-12-19 · Harness runtimes next16, typeorm1, pnpm12, nestauth1 with per-runtime limits (commit db35827f); probes for 7 of 8 claims pass; D3-C6 moved to T-s8sf27; Antigravity judged the probe-backed claims (judge-antigravity-p3)
+
+### T-y3dtyh Re-judge the six React and Next.js docs patched after round 2 of the typed-docs judge
+- status: done
+- priority: low
+- next: research/react/typed-docs-judge-2026-12-19/README.md (Fixed after round 2) names the passages; copy each run's cache/ into this clone, write a spec for scripts/excerpt.mjs with those lines, and run one knowledge-judge (about 150,000 tokens)
+- from: 2026-12-19 · T-bda7xm, commit d40100f7
+- closed: 2026-12-19 · Independent re-judge on 2026-12-19 (Claude, research/judge-leftovers-2026-12-19/rejudge-claude/): the four WARN passages D1-J3, D1-J10, D1-J1, D2-J5 in the six docs pass; earlier: Codex and Antigravity shares, Claude phase-2 judge
+
 ### T-921t1z Record findings from building the social network app in the knowledge base
 - status: done
 - next: Write up, with the review-knowledge-doc skill: a Server Component calling a function from a 'use client' module fails only at request time (Next.js 16.5.2); TypeORM 1.1.4 UPDATE/DELETE ... RETURNING returns [rows, count]; pnpm 12 allowBuilds for ERR_PNPM_IGNORED_BUILDS; session cookie and trusted origins behind a Next.js rewrite. Evidence: D:/Company/social-network-app/docs/DECISIONS.md

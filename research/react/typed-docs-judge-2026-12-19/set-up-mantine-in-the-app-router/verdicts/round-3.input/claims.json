@@ -1,0 +1,76 @@
+{
+ "doc_claims": 28,
+ "pool": 7,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 7,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   1
+  ],
+  "## Goal & prerequisites": [
+   1,
+   1
+  ],
+  "## Verify": [
+   1,
+   1
+  ],
+  "## Troubleshooting": [
+   4,
+   4
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "No `'use client'` is needed in your own files, because the entry points of all `@mantine/*` packages already have it ✅[^mantine-next]",
+   "context": "**TL;DR:** Mantine's own Next.js guide (v9.9.1) sets the library up in the App Router in six steps: create the application, install `@mantine/core` and `@mantine/hooks`, install the PostCSS preset, write its config file, put the styles import, `ColorSchemeScript` and `MantineProvider` into `app/layout.tsx`, and start the development server ✅[^mantine-next]. No `'use client'` is needed in your own files, because the entry points of all `@mantine/*` packages already have it ✅[^mantine-next]; what the guide says cannot be used in a Server Component file is the dotted form of a compound component such as `Popover.Target` ✅[^mantine-next]. A lab run on these versions also got an error for the flat form when its child was bare text (see Verify) ✅[^lab]."
+  },
+  {
+   "id": "S2",
+   "line": 28,
+   "heading": "## Goal & prerequisites",
+   "claim": "`@mantine/hooks` (hooks for state and UI management) and `@mantine/core` (the core components library) are the base; others such as `@mantine/form`, `@mantine/dates` and `@mantine/notifications` are optional ✅[^mantine-next]",
+   "context": "- A decision on packages. `@mantine/hooks` (hooks for state and UI management) and `@mantine/core` (the core components library) are the base; others such as `@mantine/form`, `@mantine/dates` and `@mantine/notifications` are optional ✅[^mantine-next]."
+  },
+  {
+   "id": "S3",
+   "line": 88,
+   "heading": "## Verify",
+   "claim": "Mantine's guide ends the setup with \"All set!\" and gives no command output to compare against, so the check is the pair of examples it labels itself ✅[^mantine-next]",
+   "context": "Mantine's guide ends the setup with \"All set!\" and gives no command output to compare against, so the check is the pair of examples it labels itself ✅[^mantine-next]. Each is followed by what this knowledge base's lab run of 2026-12-16 observed on `@mantine/core` 9.9.1, next 16.5.2 (Turbopack) and react 19.3.1 ✅[^lab]; the lab results are observations on these versions, not general rules."
+  },
+  {
+   "id": "S4",
+   "line": 117,
+   "heading": "## Troubleshooting",
+   "claim": "With both routers in one application, both `pages/_app.tsx` and `app/layout.tsx` need the setup ✅[^mantine-next]",
+   "context": "| The application has both `app/` and `pages/` and only one of them is set up | With both routers in one application, both `pages/_app.tsx` and `app/layout.tsx` need the setup ✅[^mantine-next] | Add the styles imports and `MantineProvider` to `pages/_app.tsx` as well, and a `pages/_document.tsx` with `ColorSchemeScript` ✅[^mantine-next] |"
+  },
+  {
+   "id": "S5",
+   "line": 118,
+   "heading": "## Troubleshooting",
+   "claim": "None needed: this is how the library works; you also do not add `'use client'` to your own files for it ✅[^mantine-next]",
+   "context": "| You expected Mantine components to render on the server only | All Mantine components require context to support default props and the Styles API, so they render on both the server and the client ✅[^mantine-next] | None needed: this is how the library works; you also do not add `'use client'` to your own files for it ✅[^mantine-next] |"
+  },
+  {
+   "id": "S6",
+   "line": 119,
+   "heading": "## Troubleshooting",
+   "claim": "Set the experimental `optimizePackageImports: ['@mantine/core', '@mantine/hooks']` in `next.config.mjs` ✅[^mantine-next]",
+   "context": "| Tree shaking (dropping unused exports from the bundle) does not happen with the App Router | It has to be enabled ✅[^mantine-next] | Set the experimental `optimizePackageImports: ['@mantine/core', '@mantine/hooks']` in `next.config.mjs` ✅[^mantine-next] |"
+  },
+  {
+   "id": "S7",
+   "line": 120,
+   "heading": "## Troubleshooting",
+   "claim": "Mantine points to its Help Center article covering the most common issues ✅[^mantine-next]",
+   "context": "| Another problem with the App Router or Server Components | — | Mantine points to its Help Center article covering the most common issues ✅[^mantine-next] |"
+  }
+ ]
+}

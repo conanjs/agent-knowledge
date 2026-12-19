@@ -1,0 +1,248 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "c69dca7",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] UI library styling and React Server Components",
+      "role": "envelope"
+    },
+    {
+      "heading": "## [D1] How it works",
+      "role": 3
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-mui-nextjs]",
+      "url": "https://mui.com/material-ui/integrations/nextjs/",
+      "cache": "cache/e6b4d66bbc1f.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: mui.com/material-ui/"
+    },
+    {
+      "ref": "[^D1-mantine-next]",
+      "url": "https://mantine.dev/guides/next/",
+      "cache": "cache/02663915f69b.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: mantine.dev/"
+    },
+    {
+      "ref": "[^D1-lab]",
+      "url": "research/nextjs/lab-conflicts-2026-12-16/",
+      "cache": "",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local lab run; not in the input"
+    },
+    {
+      "ref": "[^probe-05]",
+      "url": "probes/probe-05.js",
+      "cache": "probes/probe-05.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe; harness.json row status pass, exit 0 (fix-t5-react-antigravity round 1)"
+    },
+    {
+      "ref": "[^probe-25]",
+      "url": "probes/probe-25.js",
+      "cache": "probes/probe-25.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe; harness.json row status pass (browser-round-claude round 2); its claims are outside this scope"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 9,
+    "checked_roles_1_5": 9,
+    "claims_role_6": 2,
+    "checked_role_6": 2,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "A walkthrough of the integration page: Material UI 9.6.0 in a Next.js App Router project, following Material UI's Next.js integration page ✅[^D1-mui-nextjs]",
+      "source": "[^D1-mui-nextjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Material UIv9.6.0\" … \"This section walks through the Material UI integration with the Next.js App Router\"",
+      "note": "The line's second sentence now carries [^probe-05] (no mark) and says the probe used app/(mui)/layout.js with { children }; probe-05.js lines 14-25 match. Earlier SOFT_WARN fixed."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "In the Worked example's probe (next 16.5.2, `@mui/material-nextjs` 9.6.0), the Material UI page's one `<style data-emotion>` tag was in `<head>` ✅[^probe-05]",
+      "source": "[^probe-05]",
+      "verdict": "observed",
+      "probe": "probe-05",
+      "severity": "none",
+      "page_says": "probe-05 stdout: \"Emotion styles in <head> 1, in <body> 0\"",
+      "note": "Both versions are in expect; worded as one run's observation."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "One recorded run of each library's `<Button component={Link}>` in a Server Component file, using `next` 16.5.2, `react` 19.3.1, `@mui/material` and `@mui/material-nextjs` 9.6.0 with `@emotion/react` and `@emotion/cache` 11.14.0, `@mantine/core` 9.9.1, and Node.js v24.22.1 ✅[^probe-05]",
+      "source": "[^probe-05]",
+      "verdict": "observed",
+      "probe": "probe-05",
+      "severity": "none",
+      "page_says": "probe-05 stdout: \"result: versions next 16.5.2, react 19.3.1, @mui/material 9.6.0, @mui/material-nextjs 9.6.0, @emotion/react 11.14.0, @emotion/cache 11.14.0, @mantine/core 9.9.1, node v24.22.1\"",
+      "note": "Earlier CRITICAL_FAIL fixed: date and Turbopack are out of the mark."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`next build` exited with code 1 while prerendering `/mui-direct`: \"Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\". …\", pointing at `{id: \"nav\", component: function i, href: ..., variant: ..., children: ...}` ✅[^probe-05]",
+      "source": "[^probe-05]",
+      "verdict": "observed",
+      "probe": "probe-05",
+      "severity": "none",
+      "page_says": "probe-05 stdout: \"build 1 exit 1 (prerendering /mui-direct, exact use-server error yes, obj exact yes)\"",
+      "note": "The full error sentence (with the cut 'Or maybe …' sentence) and the object are compared as strings (probe-05.js lines 79, 102)."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Exit 1 while prerendering `/mantine-direct`, the same error, pointing at `{id: \"nav\", component: function i, href: ..., children: ...}` ✅[^probe-05]",
+      "source": "[^probe-05]",
+      "verdict": "observed",
+      "probe": "probe-05",
+      "severity": "none",
+      "page_says": "probe-05 stdout: \"build 2 exit 1 (prerendering /mantine-direct, exact use-server error yes, obj exact yes)\"",
+      "note": ""
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Exit 0, all 5 listed routes marked `○` (static; the legend line is omitted from stdout). Under `next start` both wrapped pages (`/mui-wrapped` and `/mantine-wrapped`) returned 200 with the button rendered as an anchor: `<a class=\"MuiButtonBase-root MuiButton-root …\" tabindex=\"0\" id=\"nav\" href=\"/mui-target\">` and `<a style=\"--button-color:var(--mantine-color-white)\" class=\"… mantine-Button-root …\" id=\"nav\" href=\"/mantine-target\">`. The Material UI page had one `<style data-emotion>` tag, in `<head>`, and none in `<body>` ✅[^probe-05]",
+      "source": "[^probe-05]",
+      "verdict": "observed",
+      "probe": "probe-05",
+      "severity": "none",
+      "page_says": "probe-05 stdout: \"build 3 exit 0 (5 routes static-mark); GET /mui-wrapped 200 (anchor no-trailing-space yes, href=/mui-target), Emotion styles in <head> 1, in <body> 0; GET /mantine-wrapped 200 (anchor no-trailing-space yes, href=/mantine-target)\"",
+      "note": "Earlier WARN fixed: no trailing space before the closing quote, and the anchors' shapes are regex-checked (probe-05.js lines 94-96). 'All 5': build 3 holds the four pages the probe writes plus /_not-found, and the checked count of static routes is 5."
+    },
+    {
+      "id": "D1-J7",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "So, on these versions, Mantine's direct form failed in a Server Component file just as Material UI's did, and Material UI's wrapper made both build and render ✅[^probe-05]",
+      "source": "[^probe-05]",
+      "verdict": "observed",
+      "probe": "probe-05",
+      "severity": "none",
+      "page_says": "probe-05 stdout: \"build 2 exit 1 (prerendering /mantine-direct, exact use-server error yes, obj exact yes); build 3 exit 0 (5 routes static-mark)\"",
+      "note": ""
+    },
+    {
+      "id": "D1-J8",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "Material UI: if passing Next.js `Link` to a Material UI `component` prop produces the error \"Functions cannot be passed directly to Client Components\" (the page's heading names Next.js v16), create a wrapper module with the `'use client'` directive that re-exports `Link`, and import that instead ✅[^D1-mui-nextjs]",
+      "source": "[^D1-mui-nextjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Next.js v16 Client Component restriction\" … \"you need to create a wrapper component with use client directive like the following\" … \"Then, replace the Next.js Link with the wrapper component\"",
+      "note": "One side of the ⚖️ open conflict, on its own Rank 1 source."
+    },
+    {
+      "id": "D1-J9",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "Mantine: its Next.js guide passes `Link` directly, as `<Button component={Link} href=\"/hello\">`, with no wrapper and no stated condition ✅[^D1-mantine-next]",
+      "source": "[^D1-mantine-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Next.js Link with polymorphic components\" … \"<Button component={Link} href=\"/hello\">\"",
+      "note": "The other side, on its own Rank 1 source."
+    },
+    {
+      "id": "D1-J10",
+      "section": "## [D1] Takeaways",
+      "role": 1,
+      "claim": "With Material UI, if passing `next/link` to a `component` prop produces \"Functions cannot be passed directly to Client Components\", create a `'use client'` wrapper module that re-exports `Link` and import that instead ✅[^D1-mui-nextjs]",
+      "source": "[^D1-mui-nextjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"If you encounter Functions cannot be passed directly to Client Components error from passing Next.js Link to Material UI component prop, you need to create a wrapper component with use client directive\"",
+      "note": "Earlier CRITICAL_FAILs (grounding and KB-15) fixed: the role-1 bullet keeps the page's condition, covers Material UI only, and rests on Rank 1 sources, with no probe or lab."
+    },
+    {
+      "id": "D1-J11",
+      "section": "## [D1] Takeaways",
+      "role": 1,
+      "claim": "Mantine's guide shows direct `Link` with no wrapper ✅[^D1-mantine-next]",
+      "source": "[^D1-mui-nextjs][^D1-mantine-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"<Button component={Link} href=\"/hello\">\"",
+      "note": "The bullet then points to Worked example and Edge cases for the conflict, with no rule drawn from the probe."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Passing next/link to a component prop: Material UI's wrapper versus Mantine's direct Link",
+      "winner": "none: open conflict, [^D1-mui-nextjs] rank 1 and [^D1-mantine-next] rank 1, each about its own library",
+      "loser": "none",
+      "where_loser_is": "## [D1] Edge cases (⚖️ open conflict, lines 149-151), scoped to the cases neither the lab nor the probe ran",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 11,
+    "claims": 11,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

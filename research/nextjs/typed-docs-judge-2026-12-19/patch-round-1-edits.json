@@ -1,0 +1,137 @@
+[
+  {
+    "rel": "knowledge/nextjs/best-practices.md",
+    "from": "| XB-8 | A dynamic route",
+    "to": "| XB-8 | With default prefetching and Partial Prefetching disabled, a dynamic route"
+  },
+  {
+    "rel": "knowledge/nextjs/build-and-deployment\\build-outputs-and-self-hosting.md",
+    "from": "so a shared cache handler, one encryption key, a deployment ID and unbuffered streaming have to be set up",
+    "to": "so configure shared caching for consistent cache state, coordinate the encryption key and deployment ID across a rollout, and disable proxy buffering when streaming"
+  },
+  {
+    "rel": "knowledge/nextjs/build-and-deployment\\build-outputs-and-self-hosting.md",
+    "from": "The ID is generated per `next build`",
+    "to": "The ID is generated per `next build`, unless `deploymentId` provides a constant value"
+  },
+  {
+    "rel": "knowledge/nextjs/build-and-deployment\\build-outputs-and-self-hosting.md",
+    "from": "All files from the package's `dependencies` have to be installed to run `next start`",
+    "to": "Output tracing selects the files needed in production instead of requiring all dependency files"
+  },
+  {
+    "rel": "knowledge/nextjs/build-and-deployment\\build-outputs-and-self-hosting.md",
+    "from": "several containers need the shared settings of this doc",
+    "to": "several containers can use the shared settings here to coordinate cache state and rollouts"
+  },
+  {
+    "rel": "knowledge/nextjs/data-and-caching\\caching-layers.md",
+    "from": "the docs reserve it for compliance requirements or code that cannot be refactored to pass runtime data as arguments",
+    "to": "the docs suggest it very rarely, for compliance requirements or code that cannot be refactored to pass runtime data as arguments"
+  },
+  {
+    "rel": "knowledge/nextjs/rendering-and-routing\\client-cache-and-request-time-data.md",
+    "from": "complete during prerendering unless `connection()` is called before them",
+    "to": "can complete during prerendering; calling `connection()` before them defers them until a real request"
+  },
+  {
+    "rel": "knowledge/nextjs/data-and-caching\\fetching-data-in-server-components.md",
+    "from": "which memoization makes unnecessary",
+    "to": "which automatic memoization makes unnecessary for identical `fetch` requests in the React component tree; non-`fetch` reads need `React.cache`"
+  },
+  {
+    "rel": "knowledge/nextjs/metadata-and-assets\\images-and-fonts.md",
+    "from": ": it points the browser at resized and re-encoded copies served from `/_next/image`, only for sources that `next.config.js` allows",
+    "to": ": with the default loader and optimization enabled, it points the browser at resized and re-encoded copies served from `/_next/image` (prefixed with `basePath` when configured), for sources that `next.config.js` allows"
+  },
+  {
+    "rel": "knowledge/nextjs/metadata-and-assets\\images-and-fonts.md",
+    "from": "the server always serves it at `/_next/image`",
+    "to": "the default endpoint is `/_next/image`, prefixed with `basePath` when configured"
+  },
+  {
+    "rel": "knowledge/nextjs/data-and-caching\\migrate-fetch-cache-to-use-cache.md",
+    "from": "To convert one route at a time, first opt every route out of validation with the codemod",
+    "to": "After enabling the flag and migrating segment configs, opt out routes that are not ready. One option is the whole-app codemod"
+  },
+  {
+    "rel": "knowledge/nextjs/rendering-and-routing\\navigation-and-prefetching.md",
+    "from": "**How much is prefetched, by default.** For a static route",
+    "to": "**How much is prefetched, by default, without Partial Prefetching.** For a static route"
+  },
+  {
+    "rel": "knowledge/nextjs/rendering-and-routing\\navigation-and-prefetching.md",
+    "from": "Dynamic routes without a loading state are not prefetched",
+    "to": "With default prefetching and Partial Prefetching disabled, dynamic routes without a loading state are not prefetched"
+  },
+  {
+    "rel": "knowledge/nextjs/rendering-and-routing\\navigation-and-prefetching.md",
+    "from": "URL-dependent cached content is ready before the click",
+    "to": "URL-dependent cached content can be ready before the click once its prefetch completes"
+  },
+  {
+    "rel": "knowledge/nextjs/build-and-deployment\\proxy.md",
+    "from": "It was also skipped for every affected app in",
+    "to": "Authorization checks could also be bypassed in affected apps in"
+  },
+  {
+    "rel": "knowledge/nextjs/build-and-deployment\\proxy.md",
+    "from": "for simple redirects the `redirects` configuration in `next.config.ts` comes first",
+    "to": "for simple redirects the guide says to consider the `redirects` configuration in `next.config.ts`"
+  },
+  {
+    "rel": "knowledge/nextjs/build-and-deployment\\proxy.md",
+    "from": "Must not query the database; not sufficient alone",
+    "to": "The guide recommends avoiding database checks for performance; not sufficient alone"
+  },
+  {
+    "rel": "knowledge/nextjs/data-and-caching\\revalidation.md",
+    "from": "The function operates on the route file structure, not on the URL visible to users",
+    "to": "With the `type` argument, the path identifies route file structure; without it, the path is a literal destination URL"
+  },
+  {
+    "rel": "knowledge/nextjs/data-and-caching\\revalidation.md",
+    "from": "Nobody waits: subsequent reads get the stale value while a fresh fetch happens in the background",
+    "to": "Within the stale-serving window, subsequent reads get the stale value while a fresh fetch happens in the background"
+  },
+  {
+    "rel": "knowledge/nextjs/build-and-deployment\\self-host-with-docker-standalone.md",
+    "from": "the example has three, `dependencies`, `builder` and `runner` ✅[^docker-readme]",
+    "to": "the example has three, `dependencies`, `builder` and `runner` ✅[^docker-readme][^docker-file]"
+  },
+  {
+    "rel": "knowledge/nextjs/build-and-deployment\\self-host-with-docker-standalone.md",
+    "from": "Expected: 404 for the files they carry",
+    "to": "Expected: the files they carry are unavailable from this output"
+  },
+  {
+    "rel": "knowledge/nextjs/versions-and-upgrade.md",
+    "from": "four of its changes fail a build or change behaviour without one",
+    "to": "four changes require review during the upgrade"
+  },
+  {
+    "rel": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+    "from": "Next.js scrolls to the top during client-side transitions ✅[^linking]",
+    "to": "`Link` keeps the scroll position when the Page is visible; otherwise it scrolls to the first Page element, unless `scroll={false}` disables that behavior ✅[^link]"
+  },
+  {
+    "rel": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+    "from": "They are server-only because metadata must be resolved on the server before the page component renders, which lets Next.js put it in the initial HTML response ✅[^gm].",
+    "to": "For streaming metadata timing, see the open conflict in Edge cases."
+  },
+  {
+    "rel": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+    "from": "## Edge cases",
+    "to": "## Edge cases\n⚖️ open conflict — The same Rank 1 `generateMetadata` reference says metadata must resolve before the page component renders ✅[^gm], but its Streaming metadata section allows initial UI without waiting for `generateMetadata` to complete ✅[^gm]. These saved passages do not reconcile that unconditional explanation; use the streaming section’s stated conditions rather than assuming every page waits.\n"
+  },
+  {
+    "rel": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+    "from": "- [Next.js Across Platforms: Adapters, OpenNext, and Our Commitments](https://nextjs.org/blog/nextjs-across-platforms) — Next.js blog, 2026. Rank 4. Backs: multi-instance requirements. [^across-platforms]\n",
+    "to": ""
+  },
+  {
+    "rel": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+    "from": "Next.js also scrolls to the top of the page during client-side transitions ✅[^linking]",
+    "to": "`Link` preserves the scroll position when the Page is visible; otherwise it scrolls to the first Page element, unless `scroll={false}` disables that behavior ✅[^link]"
+  }
+]

@@ -14,6 +14,11 @@
 // (a value with spaces in double quotes): id=probe-<nn> (lib: any id), runtime=<name>, expect=exit:<n> | throws:<Name> |
 // stdout:<text> (the output contains the text, whatever the exit code; verify only), uses=<lib id>[,<lib id>], repeat=<n> (a timing-dependent probe: passes when every run
 // passes, fails when every run fails, "mixed" otherwise).
+// Each run gets the sandbox's limits (10 s, 1 CPU, 512 MB, 128 processes, 64 MB /tmp), or those its runtime raises: an
+// app runtime (next16, typeorm1, pnpm12, nestauth1, reactlibs1, browser1, reactbrowser1) has its packages built into its image,
+// and a build needs more. browser1 adds Playwright's headless Chromium, in the same sandbox as every other runtime;
+// reactbrowser1 is browser1 with React libraries added.
+// harness.json records each runtime's image, image id, limits and sandbox flags.
 // Exit codes: 0 every probe passed, 1 a probe failed or was mixed, 2 usage error or a bad tag, 3 Docker is not available
 // (every probe is not_run: the claims they back stay unverified).
 // Environment (scenarios only): KB_HARNESS_DOCKER overrides the docker command; KB_HARNESS_RUNNER=host-node runs node24
@@ -32,9 +37,30 @@ export const RUNTIMES = {
   c: { image: 'linlab:1', ext: 'c', verify: (f) => `gcc -O0 -pthread -o /tmp/probe ${f} && /tmp/probe`, syntax: (f) => `gcc -fsyntax-only ${f}` },
   tsc: { image: 'kb-probe-tsc5:5.9.3', ext: 'ts', verify: (f) => `tsc --noEmit --strict --target es2022 ${f}`, syntax: (f) => `tsc --noEmit --strict --target es2022 ${f}`, compat: 'tsc7' },
   tsc7: { image: 'kb-probe-tsc7:7.0.2', ext: 'ts', verify: (f) => `tsc --noEmit --strict --target es2022 ${f}`, syntax: (f) => `tsc --noEmit --strict --target es2022 ${f}` },
+  // App runtimes: packages built into the image (images/<runtime>.Dockerfile), so a probe needs no network. A probe is a
+  // Node script that writes its app or project under /tmp and runs the tools; `limits` raises the sandbox's for it.
+  next16: { image: 'kb-probe-next16:16.5.2', ext: 'js', verify: (f) => `node ${f}`, syntax: (f) => `node --check ${f}`, limits: { timeout: 180, memory: '2g', pids: 1024, tmpfs: '1g' } },
+  typeorm1: { image: 'kb-probe-typeorm1:1.1.4-pg18.7', ext: 'js', verify: (f) => `kb-with-postgres node ${f}`, syntax: (f) => `node --check ${f}`, limits: { timeout: 30, tmpfs: '256m' } },
+  pnpm12: { image: 'kb-probe-pnpm12:12.21.0', ext: 'js', verify: (f) => `node ${f}`, syntax: (f) => `node --check ${f}`, limits: { timeout: 60, tmpfs: '256m' } },
+  nestauth1: { image: 'kb-probe-nestauth1:1.0.0', ext: 'js', verify: (f) => `node ${f}`, syntax: (f) => `node --check ${f}`, limits: { timeout: 120, memory: '2g', pids: 1024, tmpfs: '1g' } },
+  reactlibs1: { image: 'kb-probe-reactlibs1:1.0.0', ext: 'js', verify: (f) => `node ${f}`, syntax: (f) => `node --check ${f}`, limits: { timeout: 180, memory: '2g', pids: 1024, tmpfs: '1g' } },
+  // A probe that drives a page with Playwright 1.66.1's headless Chromium, with the next16 and nestauth1 packages beside it.
+  browser1: { image: 'kb-probe-browser1:1.66.1', ext: 'js', verify: (f) => `node ${f}`, syntax: (f) => `node --check ${f}`, limits: { timeout: 180, memory: '2g', pids: 1024, tmpfs: '1g' } },
+  // browser1 plus the React libraries of the knowledge/react/ worked examples that need a browser (TanStack Query, RTK Query
+  // with react-redux, Material UI, Mantine), at reactlibs1's versions.
+  reactbrowser1: { image: 'kb-probe-reactbrowser1:1.0.0', ext: 'js', verify: (f) => `node ${f}`, syntax: (f) => `node --check ${f}`, limits: { timeout: 180, memory: '2g', pids: 1024, tmpfs: '1g' } },
 };
 const MODES = ['verify', 'syntax-only', 'lib'];
-const TIMEOUT_MS = 10000;
+// The sandbox's limits for one probe run (timeout in seconds); a runtime's `limits` overrides some of them.
+const LIMITS = { timeout: 10, cpus: '1', memory: '512m', pids: 128, tmpfs: '64m' };
+export const limitsOf = (runtime) => ({ ...LIMITS, ...RUNTIMES[runtime].limits });
+/** The `docker run` flags that sandbox one probe of a runtime: no network, a read-only root with /tmp the only writable
+ * place, its limits, no capabilities, no privilege gain, an unprivileged user. Every runtime gets the same flags. */
+export function sandboxOf(runtime) {
+  const lim = limitsOf(runtime);
+  return ['--network', 'none', '--read-only', '--tmpfs', `/tmp:rw,exec,nosuid,size=${lim.tmpfs}`, '--cpus', lim.cpus, '--memory', lim.memory,
+    '--pids-limit', String(lim.pids), '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--user', '65534:65534'];
+}
 
 /** Parse a fence info string into { lang, mode, attrs } when it carries a harness tag, else null. Throws on a bad tag. */
 export function parseTag(info) {
@@ -112,19 +138,24 @@ function dockerReady() {
   return r.status === 0 ? r.stdout.trim() : null;
 }
 
-function runOnce(dir, p, runtime) {
+/** The complete argument list passed to Docker for one probe; building it starts no process. */
+export function dockerRunArgs(dir, p, runtime, name) {
   const rt = RUNTIMES[runtime];
   const cmd = (p.mode === 'verify' ? rt.verify : rt.syntax)(`/probes/${p.file}`);
+  return ['run', '--rm', '--name', name, '--pull=never', ...sandboxOf(runtime), '-v', `${path.resolve(dir)}:/probes:ro`, rt.image, 'sh', '-c', cmd];
+}
+
+function runOnce(dir, p, runtime) {
+  const lim = limitsOf(runtime);
   const t0 = Date.now();
   let r;
   if (hostNode) {
     if (runtime !== 'node24') return { status: 'not_run', exit_code: null, stdout: '', stderr: 'host-node runs node24 only', duration_ms: 0 };
-    r = spawnSync(process.execPath, p.mode === 'verify' ? [path.join(dir, p.file)] : ['--check', path.join(dir, p.file)], { encoding: 'utf8', timeout: TIMEOUT_MS });
+    r = spawnSync(process.execPath, p.mode === 'verify' ? [path.join(dir, p.file)] : ['--check', path.join(dir, p.file)], { encoding: 'utf8', timeout: lim.timeout * 1000 });
   } else {
     const name = `kbprobe-${process.pid}-${p.probe_id}-${runtime}`;
-    r = spawnSync(docker, ['run', '--rm', '--name', name, '--pull=never', '--network', 'none', '--read-only', '--tmpfs', '/tmp:rw,exec,nosuid,size=64m',
-      '--cpus', '1', '--memory', '512m', '--pids-limit', '128', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
-      '--user', '65534:65534', '-v', `${path.resolve(dir)}:/probes:ro`, rt.image, 'sh', '-c', cmd], { encoding: 'utf8', timeout: TIMEOUT_MS + 5000 });
+    r = spawnSync(docker, dockerRunArgs(dir, p, runtime, name),
+      { encoding: 'utf8', timeout: lim.timeout * 1000 + 5000 });
     if (r.error?.code === 'ETIMEDOUT') spawnSync(docker, ['kill', name]);
   }
   const timedOut = r.error?.code === 'ETIMEDOUT' || r.signal === 'SIGTERM';
@@ -169,7 +200,7 @@ function run(runDir, n) {
   const images = Object.fromEntries([...new Set(manifest.flatMap((p) => [p.runtime, RUNTIMES[p.runtime].compat].filter(Boolean)))].map((r) => {
     const img = RUNTIMES[r].image;
     const id = engine && !hostNode ? spawnSync(docker, ['image', 'inspect', img, '--format', '{{.Id}}'], { encoding: 'utf8' }).stdout.trim() : null;
-    return [r, { image: img, id: id || null }];
+    return [r, { image: img, id: id || null, limits: limitsOf(r), sandbox: sandboxOf(r).join(' ') }];
   }));
   // The kernel every container shares (Docker's own VM on macOS), so a probe claim can name the kernel it was seen on.
   const kernel = !engine ? null : hostNode ? `${os.type()} ${os.release()} (host)` : spawnSync(docker, ['info', '--format', '{{.KernelVersion}}'], { encoding: 'utf8' }).stdout?.trim() || null;

@@ -31,7 +31,7 @@ Everything the React 19 Upgrade Guide lists for moving an application from React
 | 3 | Install React 19 | `npm install --save-exact react@^19.0.0 react-dom@^19.0.0` ✅[^upgrade] |
 | 4 | Update the types (TypeScript only) | `npm install --save-exact @types/react@^19.0.0 @types/react-dom@^19.0.0` ✅[^upgrade] |
 | 5 | Run the codemod recipe | `npx codemod@latest react/19/migration-recipe`; it runs `replace-reactdom-render`, `replace-string-ref`, `replace-act-import`, `replace-use-form-state` and `prop-types-typescript`, and does not include the TypeScript changes ✅[^upgrade] |
-| 6 | Run the type codemods (TypeScript only) | `npx types-react-codemod@latest preset-19 ./path-to-app`; with a lot of unsound access to `element.props`, also `npx types-react-codemod@latest react-element-default-any-props ./path-to-your-react-ts-files` ✅[^upgrade] |
+| 6 | Run the type codemods (TypeScript only) | `npx types-react-codemod@latest preset-19 ./path-to-app`; optionally, if you have a lot of legacy code relying on unsound access to `element.props`, you can also run `npx types-react-codemod@latest react-element-default-any-props ./path-to-your-react-ts-files` ✅[^upgrade] |
 
 ### Removed in React 19
 

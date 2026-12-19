@@ -1,0 +1,261 @@
+{
+ "sampled": true,
+ "note": "Round 3: every added claim (per analyze.mjs) that rounds 1 and 2 did not judge (excluding Task B patch-round-2 sentence in primitives-in-server-components.md). doc_line is the line in that doc; line is the line in the joined doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_claims": 78,
+   "pool": 18,
+   "judged_now": 18
+  },
+  "D2": {
+   "doc": "knowledge/react/state-management/stores-with-server-components.md",
+   "doc_claims": 39,
+   "pool": 6,
+   "judged_now": 6
+  },
+  "D3": {
+   "doc": "knowledge/react/state-management/where-state-belongs.md",
+   "doc_claims": 46,
+   "pool": 2,
+   "judged_now": 2
+  }
+ },
+ "sample_size": 26,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 22,
+   "line": 15,
+   "heading": "## [D1] Scope",
+   "claim": "Versions the pages name: the React reference shows react@19.3 ✅[^D1-rd-uses]",
+   "context": "Five stores as their own docs described them on 2026-12-16, used from React 19 function components. Versions the pages name: the React reference shows react@19.3 ✅[^D1-rd-uses]; the Jotai pages are the Jotai v3 documentation ✅[^D1-jotai-docs]; the MobX site links \"Migrating to MobX 7\", and `observer` for function components comes from the `mobx-react-lite` package (`mobx-react` adds class component support) ✅[^D1-mobx-readme][^D1-mobx-react]; the `@xstate/react` and actors pages are marked \"XState v5 stable\" ✅[^D1-xstate-react][^D1-xstate-actors]; the Zustand pages describe behaviour \"since v5\" ✅[^D1-z-shallow]. The Redux pages name no version. Not covered: Valtio, Recoil, signals, data-fetching libraries (RTK Query, TanStack Query, SWR), and exact package versions."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 22,
+   "line": 15,
+   "heading": "## [D1] Scope",
+   "claim": "; the Zustand pages describe behaviour \"since v5\" ✅[^D1-z-shallow]",
+   "context": "Five stores as their own docs described them on 2026-12-16, used from React 19 function components. Versions the pages name: the React reference shows react@19.3 ✅[^D1-rd-uses]; the Jotai pages are the Jotai v3 documentation ✅[^D1-jotai-docs]; the MobX site links \"Migrating to MobX 7\", and `observer` for function components comes from the `mobx-react-lite` package (`mobx-react` adds class component support) ✅[^D1-mobx-readme][^D1-mobx-react]; the `@xstate/react` and actors pages are marked \"XState v5 stable\" ✅[^D1-xstate-react][^D1-xstate-actors]; the Zustand pages describe behaviour \"since v5\" ✅[^D1-z-shallow]. The Redux pages name no version. Not covered: Valtio, Recoil, signals, data-fetching libraries (RTK Query, TanStack Query, SWR), and exact package versions."
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 38,
+   "line": 31,
+   "heading": "## [D1] Catalog",
+   "claim": "A value it selects changes ✅[^D1-z-compare]",
+   "context": "| Redux Toolkit with React-Redux | One immutable store ✅[^D1-z-compare]; a standard Redux app should only have a single store instance, used by the whole application ✅[^D1-redux-style] | The hooks `useSelector` and `useDispatch`, which the style guide prefers as the default way to interact with the store ✅[^D1-redux-style] | A value it selects changes ✅[^D1-z-compare] | Needed ✅[^D1-z-compare]: the store should be passed to the tree through `<Provider>` or referenced indirectly through middleware such as thunks; ideally no app logic imports it directly ✅[^D1-redux-style] |"
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 39,
+   "line": 32,
+   "heading": "## [D1] Catalog",
+   "claim": "A value it selects changes ✅[^D1-z-compare]",
+   "context": "| Zustand | One immutable store ✅[^D1-z-compare] | The hook that `create` returns, which should take a selector function as its only argument ✅[^D1-z-create] | A value it selects changes ✅[^D1-z-compare]; the default equality check on a selector's result is `Object.is` ✅[^D1-z-shallow] | Not needed ✅[^D1-z-compare] |"
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 40,
+   "line": 33,
+   "heading": "## [D1] Catalog",
+   "claim": "Using the atom in the component; `useAtom` is one of the four core categories the docs list (`atom`, `useAtom`, Store, `Provider`) ✅[^D1-jotai-docs]",
+   "context": "| Jotai | Composable atoms ✅[^D1-z-compare]; an atom config is an immutable object that holds no value, and the atom value exists in a store ✅[^D1-jotai-atom] | Using the atom in the component; `useAtom` is one of the four core categories the docs list (`atom`, `useAtom`, Store, `Provider`) ✅[^D1-jotai-docs] | An atom it uses changes ✅[^D1-z-compare] | Not needed ✅[^D1-z-compare]: without a `Provider` an atom uses the default state (\"provider-less mode\"); a `Provider` provides state for a component subtree ✅[^D1-jotai-provider] |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 41,
+   "line": 34,
+   "heading": "## [D1] Catalog",
+   "claim": "Observable state, updated by actions that events invoke ✅[^D1-mobx-readme]",
+   "context": "| MobX | Observable state, updated by actions that events invoke ✅[^D1-mobx-readme] | The `observer` wrapper, which subscribes the component to the observables used during its rendering ✅[^D1-mobx-react] | An observable it read while rendering changes; observables it can reach but does not read never cause a re-render ✅[^D1-mobx-react] | Optional: using observables directly works, but it typically introduces module state, which might complicate unit testing, so MobX recommends React Context ✅[^D1-mobx-react] |"
+  },
+  {
+   "id": "D1-S7",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 41,
+   "line": 34,
+   "heading": "## [D1] Catalog",
+   "claim": "Optional: using observables directly works, but it typically introduces module state, which might complicate unit testing, so MobX recommends React Context ✅[^D1-mobx-react]",
+   "context": "| MobX | Observable state, updated by actions that events invoke ✅[^D1-mobx-readme] | The `observer` wrapper, which subscribes the component to the observables used during its rendering ✅[^D1-mobx-react] | An observable it read while rendering changes; observables it can reach but does not read never cause a re-render ✅[^D1-mobx-react] | Optional: using observables directly works, but it typically introduces module state, which might complicate unit testing, so MobX recommends React Context ✅[^D1-mobx-react] |"
+  },
+  {
+   "id": "D1-S8",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 42,
+   "line": 35,
+   "heading": "## [D1] Catalog",
+   "claim": "Optional: `createActorContext(logic)` returns a React Context object that creates an actor and makes it available through context ✅[^D1-xstate-react]",
+   "context": "| XState | An actor: a running state machine with internal state that only the actor itself can update ✅[^D1-xstate-actors] | `useActor`, `useActorRef` or `useSelector` from `@xstate/react` ✅[^D1-xstate-react] | `useActor` flushes each update from the machine to the component; with `useSelector`, it re-renders only when the selected value changes; `useActorRef` returns a static reference that does not re-render when the actor's state changes ✅[^D1-xstate-react] | Optional: `createActorContext(logic)` returns a React Context object that creates an actor and makes it available through context ✅[^D1-xstate-react] |"
+  },
+  {
+   "id": "D1-S9",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 48,
+   "line": 41,
+   "heading": "## [D1] Catalog",
+   "claim": "`configureStore` includes a middleware that catches mutations during development, and `createSlice` uses Immer so that state updates cannot accidentally mutate the real data ✅[^D1-redux-style]",
+   "context": "| Redux Toolkit | `configureStore` includes a middleware that catches mutations during development, and `createSlice` uses Immer so that state updates cannot accidentally mutate the real data ✅[^D1-redux-style] |"
+  },
+  {
+   "id": "D1-S10",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 54,
+   "line": 47,
+   "heading": "## [D1] Catalog",
+   "claim": "Primitive atoms are always writable; derived atoms are writable if the write function is specified ✅[^D1-jotai-atom]",
+   "context": "| Jotai | Primitive atoms are always writable; derived atoms are writable if the write function is specified ✅[^D1-jotai-atom] |"
+  },
+  {
+   "id": "D1-S11",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 56,
+   "line": 49,
+   "heading": "## [D1] Catalog",
+   "claim": "`observer` automatically applies `memo`, so `observer` components never need to be wrapped in `memo` ✅[^D1-mobx-react]",
+   "context": "| MobX | `observer` automatically applies `memo`, so `observer` components never need to be wrapped in `memo` ✅[^D1-mobx-react] |"
+  },
+  {
+   "id": "D1-S12",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 59,
+   "line": 52,
+   "heading": "## [D1] Catalog",
+   "claim": "An actor's snapshot can be read synchronously with `actor.getSnapshot()` or subscribed to with `actor.subscribe(observer)` ✅[^D1-xstate-actors]",
+   "context": "| XState | An actor's snapshot can be read synchronously with `actor.getSnapshot()` or subscribed to with `actor.subscribe(observer)` ✅[^D1-xstate-actors] |"
+  },
+  {
+   "id": "D1-S13",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 72,
+   "line": 65,
+   "heading": "## [D1] Catalog",
+   "claim": "Keep the data in the store as minimal as possible and derive additional values from it as needed ✅[^D1-redux-style]",
+   "context": "| Redux | Keep the data in the store as minimal as possible and derive additional values from it as needed ✅[^D1-redux-style] | \"whenever possible\" |"
+  },
+  {
+   "id": "D1-S14",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 77,
+   "line": 70,
+   "heading": "## [D1] Catalog",
+   "claim": "Treat objects stored in state as immutable: to update one, create a new object or a copy and set the state to it ✅[^D1-z-create]",
+   "context": "| Zustand | Treat objects stored in state as immutable: to update one, create a new object or a copy and set the state to it ✅[^D1-z-create] | \"should\" |"
+  },
+  {
+   "id": "D1-S15",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 89,
+   "line": 82,
+   "heading": "## [D1] Catalog",
+   "claim": "Designed \"module first, and context second\" ✅[^D1-jotai-compare]",
+   "context": "| Zustand | You want a simple module state, or you prefer Redux DevTools (as Jotai's comparison puts it) ✅[^D1-jotai-compare] | Designed \"module first, and context second\" ✅[^D1-jotai-compare] |"
+  },
+  {
+   "id": "D1-S16",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 91,
+   "line": 84,
+   "heading": "## [D1] Catalog",
+   "claim": "Its README says tracking all uses of your data at runtime means computations such as React components run only when strictly needed, with no need to optimize components by hand with memoization and selectors, and that MobX lets you manage application state outside of any UI framework ✅[^D1-mobx-readme]",
+   "context": "| MobX | Its README says tracking all uses of your data at runtime means computations such as React components run only when strictly needed, with no need to optimize components by hand with memoization and selectors, and that MobX lets you manage application state outside of any UI framework ✅[^D1-mobx-readme] | Works best when object references are passed down and their properties are read as late as possible, only inside the `observer` component that renders them ✅[^D1-mobx-react] |"
+  },
+  {
+   "id": "D1-S17",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 95,
+   "line": 88,
+   "heading": "## [D1] Lookup notes",
+   "claim": "- **Where the first table's classification comes from.** \"One immutable store\", \"composable atoms\", the render-optimization column and \"provider needed\" are from Zustand's comparison page, which describes Redux and Jotai as well as itself ✅[^D1-z-compare]",
+   "context": "- **Where the first table's classification comes from.** \"One immutable store\", \"composable atoms\", the render-optimization column and \"provider needed\" are from Zustand's comparison page, which describes Redux and Jotai as well as itself ✅[^D1-z-compare]. The same page says the Recoil repository was archived in January 2025 and the library is no longer maintained ✅[^D1-z-compare], which is why Recoil is out of scope."
+  },
+  {
+   "id": "D1-S18",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 97,
+   "line": 90,
+   "heading": "## [D1] Lookup notes",
+   "claim": "- **Selectors that return a new object or array.** Since Zustand v5, a selector that returns a new reference on every call triggers an infinite update loop, because the default equality check is `Object.is`; the fixes are `useShallow` or one selector per value ✅[^D1-z-shallow]",
+   "context": "- **Selectors that return a new object or array.** Since Zustand v5, a selector that returns a new reference on every call triggers an infinite update loop, because the default equality check is `Object.is`; the fixes are `useShallow` or one selector per value ✅[^D1-z-shallow]. A user who upgraded from v4 to v5 reported such a loop in code that had worked on v4, and a maintainer answered that v5 exposes errors that were hidden on v4 and that stable selector results matter because v5 uses `useSyncExternalStore` ✅[^D1-z-2790]. The Redux form of the same mistake is rule `JB-F2` in `javascript/best-practices/browser-component-frameworks.md`; the worked loop is in `react/state-management/state-management-deep-dive.md` §4.2."
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/react/state-management/stores-with-server-components.md",
+   "doc_line": 39,
+   "line": 133,
+   "heading": "## [D2] How it works",
+   "claim": "- **Server Components** — their job: read data on the server; they cannot call hooks or read context and are not meant to hold state ✅[^D2-z-next]",
+   "context": "- **Server Components** — their job: read data on the server; they cannot call hooks or read context and are not meant to hold state ✅[^D2-z-next]."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/react/state-management/stores-with-server-components.md",
+   "doc_line": 43,
+   "line": 137,
+   "heading": "## [D2] How it works",
+   "claim": "**A factory, not an instance.** The module exports a function that returns a new store: the Redux guide moves from a global or module-singleton `store` to a `makeStore` function that returns a new store for each request ✅[^D2-redux-next]",
+   "context": "1. **A factory, not an instance.** The module exports a function that returns a new store: the Redux guide moves from a global or module-singleton `store` to a `makeStore` function that returns a new store for each request ✅[^D2-redux-next]; the Zustand guide exports a function that creates the store from an initial state, with `createStore` from `zustand/vanilla`, because the store is passed through context instead of being used as a global hook ✅[^D2-z-next]."
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/react/state-management/stores-with-server-components.md",
+   "doc_line": 43,
+   "line": 137,
+   "heading": "## [D2] How it works",
+   "claim": "; the Zustand guide exports a function that creates the store from an initial state, with `createStore` from `zustand/vanilla`, because the store is passed through context instead of being used as a global hook ✅[^D2-z-next]",
+   "context": "1. **A factory, not an instance.** The module exports a function that returns a new store: the Redux guide moves from a global or module-singleton `store` to a `makeStore` function that returns a new store for each request ✅[^D2-redux-next]; the Zustand guide exports a function that creates the store from an initial state, with `createStore` from `zustand/vanilla`, because the store is passed through context instead of being used as a global hook ✅[^D2-z-next]."
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/react/state-management/stores-with-server-components.md",
+   "doc_line": 46,
+   "line": 140,
+   "heading": "## [D2] How it works",
+   "claim": "**Where the provider sits decides the store's lifetime.** In the root layout, one store is shared across the whole app; the layout is a Server Component, which can render the provider but not read the store ✅[^D2-z-next]",
+   "context": "4. **Where the provider sits decides the store's lifetime.** In the root layout, one store is shared across the whole app; the layout is a Server Component, which can render the provider but not read the store ✅[^D2-z-next]. Rendered in a page, the provider scopes the store to that route: it is created when the page mounts and discarded on navigating away ✅[^D2-z-next]."
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/react/state-management/stores-with-server-components.md",
+   "doc_line": 68,
+   "line": 162,
+   "heading": "## [D2] Edge cases",
+   "claim": "The `unstable_ssrSafe` middleware replaces `set` and `setState` on the server with functions that throw `Cannot set state of Zustand store in SSR` ✅[^D2-z-next]",
+   "context": "| You want a server write to a module-level Zustand store to fail loudly | The `unstable_ssrSafe` middleware replaces `set` and `setState` on the server with functions that throw `Cannot set state of Zustand store in SSR` ✅[^D2-z-next] | It is experimental, and its name and behaviour may change in a minor release ✅[^D2-z-next] |"
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/react/state-management/stores-with-server-components.md",
+   "doc_line": 68,
+   "line": 162,
+   "heading": "## [D2] Edge cases",
+   "claim": "It is experimental, and its name and behaviour may change in a minor release ✅[^D2-z-next]",
+   "context": "| You want a server write to a module-level Zustand store to fail loudly | The `unstable_ssrSafe` middleware replaces `set` and `setState` on the server with functions that throw `Cannot set state of Zustand store in SSR` ✅[^D2-z-next] | It is experimental, and its name and behaviour may change in a minor release ✅[^D2-z-next] |"
+  },
+  {
+   "id": "D3-S1",
+   "doc": "knowledge/react/state-management/where-state-belongs.md",
+   "doc_line": 17,
+   "line": 192,
+   "heading": "## [D3] Summary",
+   "claim": "Start with React's own tools (local state, lifting, a reducer, context): React recommends `useState` and `useReducer` over `useSyncExternalStore` when possible ✅[^D3-rd-uses]",
+   "context": "**TL;DR:** Every piece of state gets one owning component, which React calls a \"single source of truth\" ✅[^D3-rd-sharing], and state should not hold redundant or duplicated information: a value that can be calculated from other state can be calculated while rendering instead of being stored ✅[^D3-rd-managing]. Start with React's own tools (local state, lifting, a reducer, context): React recommends `useState` and `useReducer` over `useSyncExternalStore` when possible ✅[^D3-rd-uses]. Data that a backend owns is server state: TanStack Query's docs say client-state libraries can store it, \"albeit inefficiently\" compared with a server-state library ✅[^D3-tanstack]."
+  },
+  {
+   "id": "D3-S2",
+   "doc": "knowledge/react/state-management/where-state-belongs.md",
+   "doc_line": 61,
+   "line": 236,
+   "heading": "## [D3] Edge cases",
+   "claim": "The component receives `undefined`, not the default ✅[^D3-rd-usecontext]",
+   "context": "| A provider above the component passes `value={undefined}` | The component receives `undefined`, not the default ✅[^D3-rd-usecontext] | The default value is used only when there is no matching provider above at all ✅[^D3-rd-usecontext] |"
+  }
+ ]
+}

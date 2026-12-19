@@ -1,0 +1,126 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "claims": 11,
+   "lines_kept": 27
+  }
+ },
+ "sample_size": 11,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 64,
+   "line": 10,
+   "heading": "## [D1] How it works",
+   "change": "line unchanged; [^probe-23] now points to the rerun in fix-t5-react-antigravity",
+   "claim": "In a browser run, though, a Server Function with `revalidatePath` called from the page itself also updated the client list, with no request from the browser: the refreshed page carried the new data to its `HydrationBoundary` (Worked example, step 5) ✅[^probe-23]",
+   "context": "   - A client-side refetch does not rerender Server Component output (step 7), and the Next.js calls are not described as touching a library's browser cache. In a browser run, though, a Server Function with `revalidatePath` called from the page itself also updated the client list, with no request from the browser: the refreshed page carried the new data to its `HydrationBoundary` (Worked example, step 5) ✅[^probe-23]."
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 67,
+   "line": 13,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "One recorded run of a `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^D1-tq-ssr]",
+   "context": "Run date 2026-12-19; `run-code-harness.mjs` ran `probe-23` in a container with `--network none` (recorded in the harness JSON `runtimes.reactbrowser1.sandbox`, kernel `6.18.58.1-microsoft-standard-WSL2`; `next.config.js` sets `turbopack: { root: '/' }`; see References `[^probe-23]`). One recorded run of a `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^D1-tq-ssr], using `next` 16.5.2 (`next build` then `next start`), `react` 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Chromium headless shell 161.0.8219.4 driven by Playwright 1.66.1, and Node.js v24.22.1 ✅[^probe-23]."
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 67,
+   "line": 13,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "note": "Second clause of the sentence that starts 'One recorded run'.",
+   "claim": "using `next` 16.5.2 (`next build` then `next start`), `react` 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Chromium headless shell 161.0.8219.4 driven by Playwright 1.66.1, and Node.js v24.22.1 ✅[^probe-23]",
+   "context": "Run date 2026-12-19; `run-code-harness.mjs` ran `probe-23` in a container with `--network none` (recorded in the harness JSON `runtimes.reactbrowser1.sandbox`, kernel `6.18.58.1-microsoft-standard-WSL2`; `next.config.js` sets `turbopack: { root: '/' }`; see References `[^probe-23]`). One recorded run of a `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^D1-tq-ssr], using `next` 16.5.2 (`next build` then `next start`), `react` 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Chromium headless shell 161.0.8219.4 driven by Playwright 1.66.1, and Node.js v24.22.1 ✅[^probe-23]."
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 86,
+   "line": 32,
+   "heading": "## [D1] Worked example",
+   "change": "line unchanged; [^probe-23] re-pointed to the rerun",
+   "claim": "`Nr of posts: 10` and 10 `<li>`; the API had served 1 request, the prerender's: the count and the list came from the same fetch ✅[^probe-23]",
+   "context": "| 1 | `next build` prerenders `/posts` (`○ (Static)`); the browser opens it | `Nr of posts: 10` and 10 `<li>`; the API had served 1 request, the prerender's: the count and the list came from the same fetch ✅[^probe-23] |"
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 87,
+   "line": 33,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "No request from the browser with `staleTime: 60 * 1000` configured (the 60 s boundary itself was not tested; How it works step 4) ✅[^probe-23]",
+   "context": "| 2 | The client cache is hydrated and `useQuery` renders the list | No request from the browser with `staleTime: 60 * 1000` configured (the 60 s boundary itself was not tested; How it works step 4) ✅[^probe-23] |"
+  },
+  {
+   "id": "D1-J6",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 88,
+   "line": 34,
+   "heading": "## [D1] Worked example",
+   "change": "line unchanged; [^probe-23] re-pointed to the rerun",
+   "claim": "One request from the browser; the list showed 11 posts while the server-rendered `<div>` above it still said `Nr of posts: 10`: out of sync on one screen (How it works step 7) ✅[^probe-23]",
+   "context": "| 3 | A post is added to the API, `Date.now` moves 90 s ahead, and a `visibilitychange` event arrives; a window refocus refetches a stale query by default ✅[^D1-tq-defaults] | One request from the browser; the list showed 11 posts while the server-rendered `<div>` above it still said `Nr of posts: 10`: out of sync on one screen (How it works step 7) ✅[^probe-23] |"
+  },
+  {
+   "id": "D1-J7",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 89,
+   "line": 35,
+   "heading": "## [D1] Worked example",
+   "change": "line unchanged; [^probe-23] re-pointed to the rerun",
+   "claim": "One more request: the list showed 12, `Nr of posts: 10` ✅[^probe-23]",
+   "context": "| 4 | The button's `useMutation` adds a post, and its `onSuccess` only calls `invalidateQueries({ queryKey: ['posts'] })` | One more request: the list showed 12, `Nr of posts: 10` ✅[^probe-23] |"
+  },
+  {
+   "id": "D1-J8",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 90,
+   "line": 36,
+   "heading": "## [D1] Worked example",
+   "change": "line unchanged; [^probe-23] re-pointed to the rerun",
+   "claim": "`Nr of posts: 13`, and the list also showed 13 with no request from the browser: the 13 posts came with the refreshed page, whose `HydrationBoundary` state is where the page carries them ✅[^probe-23]",
+   "context": "| 5 | The form's Server Function adds a post and calls `revalidatePath('/posts')`, as in the Next.js docs' example ✅[^D1-next-mutating] | `Nr of posts: 13`, and the list also showed 13 with no request from the browser: the 13 posts came with the refreshed page, whose `HydrationBoundary` state is where the page carries them ✅[^probe-23] |"
+  },
+  {
+   "id": "D1-J9",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 92,
+   "line": 38,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "On these versions the run matched the guide's statement that the server-rendered count ends up out of sync once the client refetches ✅[^D1-tq-ssr][^probe-23]",
+   "context": "On these versions the run matched the guide's statement that the server-rendered count ends up out of sync once the client refetches ✅[^D1-tq-ssr][^probe-23], and, among the steps run, only the Server Function with `revalidatePath` changed what the server rendered; on this page it also brought the client list up to date ✅[^probe-23]. An earlier run of the same app without a browser, `probe-02`, stood in for it with `@tanstack/query-core` in Node.js (`hydrate()` and a `QueryObserver`, the class `useQuery` passes to `useBaseQuery` in 5.108.9) and got the same counts in steps 1 to 4 and the same server count in step 5 ✅[^probe-02]. Not run: a real tab switch (the probe dispatched the `visibilitychange` event) and a real 60 s wait. The simpler repair is the guide's rule of thumb: do not render the query result in the Server Component at all, and show the count from the Client Component."
+  },
+  {
+   "id": "D1-J10",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 92,
+   "line": 38,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "and, among the steps run, only the Server Function with `revalidatePath` changed what the server rendered; on this page it also brought the client list up to date ✅[^probe-23]",
+   "context": "On these versions the run matched the guide's statement that the server-rendered count ends up out of sync once the client refetches ✅[^D1-tq-ssr][^probe-23], and, among the steps run, only the Server Function with `revalidatePath` changed what the server rendered; on this page it also brought the client list up to date ✅[^probe-23]. An earlier run of the same app without a browser, `probe-02`, stood in for it with `@tanstack/query-core` in Node.js (`hydrate()` and a `QueryObserver`, the class `useQuery` passes to `useBaseQuery` in 5.108.9) and got the same counts in steps 1 to 4 and the same server count in step 5 ✅[^probe-02]. Not run: a real tab switch (the probe dispatched the `visibilitychange` event) and a real 60 s wait. The simpler repair is the guide's rule of thumb: do not render the query result in the Server Component at all, and show the count from the Client Component."
+  },
+  {
+   "id": "D1-J11",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 92,
+   "line": 38,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f (same line, text unchanged)",
+   "note": "probe-02 was not rerun; its row is from worked-react-claude/verdicts/round-1.harness.json (the row carries a 'from' field).",
+   "claim": "An earlier run of the same app without a browser, `probe-02`, stood in for it with `@tanstack/query-core` in Node.js (`hydrate()` and a `QueryObserver`, the class `useQuery` passes to `useBaseQuery` in 5.108.9) and got the same counts in steps 1 to 4 and the same server count in step 5 ✅[^probe-02]",
+   "context": "On these versions the run matched the guide's statement that the server-rendered count ends up out of sync once the client refetches ✅[^D1-tq-ssr][^probe-23], and, among the steps run, only the Server Function with `revalidatePath` changed what the server rendered; on this page it also brought the client list up to date ✅[^probe-23]. An earlier run of the same app without a browser, `probe-02`, stood in for it with `@tanstack/query-core` in Node.js (`hydrate()` and a `QueryObserver`, the class `useQuery` passes to `useBaseQuery` in 5.108.9) and got the same counts in steps 1 to 4 and the same server count in step 5 ✅[^probe-02]. Not run: a real tab switch (the probe dispatched the `visibilitychange` event) and a real 60 s wait. The simpler repair is the guide's rule of thumb: do not render the query result in the Server Component at all, and show the count from the Client Component."
+  }
+ ]
+}

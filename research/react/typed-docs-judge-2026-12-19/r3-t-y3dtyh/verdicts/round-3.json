@@ -1,0 +1,187 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] A client cache next to the Next.js App Router: which layer owns what",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] Unstyled primitive libraries and the server-client boundary",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] Problem",
+      "role": 1
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-tq-ssr]",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr",
+      "cache": "cache/e595a17845dd.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: tanstack.com/query/"
+    },
+    {
+      "ref": "[^D1-next-mutating]",
+      "url": "https://nextjs.org/docs/app/getting-started/mutating-data",
+      "cache": "cache/71e1d57d6ade.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D2-react-use-client]",
+      "url": "https://react.dev/reference/rsc/use-client",
+      "cache": "cache/710e8089a449.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-radix-dialog]",
+      "url": "https://unpkg.com/@radix-ui/react-dialog@1.3.4/dist/index.mjs",
+      "cache": "cache/fb2104892069.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@radix-ui/"
+    },
+    {
+      "ref": "[^D2-baseui-dialogroot]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/dialog/root/DialogRoot.mjs",
+      "cache": "cache/4c6a93e8e476.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@base-ui/"
+    },
+    {
+      "ref": "[^D2-rac-index]",
+      "url": "https://unpkg.com/react-aria-components@1.23.0/dist/exports/index.mjs",
+      "cache": "cache/572f9a930159.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/react-aria-components@"
+    },
+    {
+      "ref": "[^D2-rac-button-entry]",
+      "url": "https://unpkg.com/react-aria-components@1.23.0/dist/exports/Button.mjs",
+      "cache": "cache/b29c8ad71586.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/react-aria-components@"
+    },
+    {
+      "ref": "[^D2-hui-dialog]",
+      "url": "https://unpkg.com/@headlessui/react@2.2.10/dist/components/dialog/dialog.js",
+      "cache": "cache/7181b4c4419e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@headlessui/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 4,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 2,
+    "checked_roles_1_5": 2,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-P1",
+      "section": "## [D1] Summary",
+      "role": 1,
+      "claim": "What Next.js rendered on the server is refreshed the Next.js way, which its docs do with `refresh`, `revalidatePath` or `revalidateTag` in a Server Function ✅[^D1-next-mutating]",
+      "source": "[^D1-next-mutating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"You can do this by calling refresh from next/cache in a Server Action\" ... \"by calling revalidatePath or revalidateTag within the Server Function\" ... \"Server Function is the broader term.\"",
+      "note": "In a mutation context, L177 and L195 define a Server Action as a Server Function used for form submissions and mutations. L442 and L471 show refreshing the current page with refresh() and revalidating the Next.js cache with revalidatePath or revalidateTag after a mutation. The claim attributes this to what the Next.js docs do without claiming exhaustiveness ('only') or raising 'can' to 'must'."
+    },
+    {
+      "id": "D2-P1",
+      "section": "## [D2] Problem",
+      "role": 1,
+      "claim": "A component defined in a file with no directive, and that is not a transitive dependency of a client-marked module (imported by one, directly or through other modules), is therefore a Server Component ✅[^D2-react-use-client]",
+      "source": "[^D2-react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"defined in module with 'use client' directive or when it is a transitive dependency of a module that contains a 'use client' directive. Otherwise, it is a Server Component.\"",
+      "note": "Direct logical equivalent of L367 (and L456-458) within an RSC app (L377, server-rendered by default), where L375 equates files and modules. Because the premise excludes being a transitive dependency of any client-marked module, dual-use definitions like FancyText (L426-466) do not satisfy the premise."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## [D1] Summary",
+      "rule": "citation",
+      "evidence": "Line 9 (doc_line 17) Sentence 1 is an unmarked factual claim (no ✅, no citation): \"In the App Router a Server Component prefetches into a library client that lives for one request and hands the data to the browser's cache; from then on the browser cache owns that data.\" Neither source cited on line 9 covers all libraries in D1's applies-to; even [^D1-tq-ssr] (cache/e595a17845dd.txt) recommends \"a new queryClient for each Server Component that fetches data\" (L627, with cache() per request only as an alternative at L635) and allows \"Server Components own some data, and Client Components own other\" (L697)."
+    },
+    {
+      "severity": "WARN",
+      "section": "## [D1] Summary",
+      "rule": "citation",
+      "evidence": "Line 9 (doc_line 17) Sentence 3 is an unmarked, unqualified factual claim (no ✅, no citation): \"A mutation therefore touches two layers.\" Per [^D1-tq-ssr] (L693-697), two layers diverge only when the same data is rendered in both a Server Component and a Client Component, whereas the guide recommends treating Server Components only as a place to prefetch data."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D2] Problem",
+      "rule": "citation",
+      "evidence": "Line 15 (doc_line 22) ends with an unmarked factual clause (no ✅, no citation): \"or they pass a render function or a forwardRef child from server code and hit errors.\" ([^D2-react-use-client] covers non-serializable functions at L556 and forwardRef needing the client at L671.)"
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Summary",
+      "action": "Mark and cite (or scope to the body section it summarizes) line 9 Sentence 1, and align the client-lifetime wording with [^D1-tq-ssr] (per Server Component by default, or per request via cache() as an alternative) and avoid asserting unconditionally across all listed libraries that the browser cache solely owns prefetched data."
+    },
+    {
+      "section": "## [D1] Summary",
+      "action": "Qualify line 9 Sentence 3 (e.g. \"A mutation affecting data rendered on both sides therefore touches two layers.\") and cite or point clearly to the condition in Sentence 2."
+    },
+    {
+      "section": "## [D2] Problem",
+      "action": "Optionally add ✅[^D2-react-use-client] (or soften as illustrative framing) to the closing clause \"or they pass a render function or a forwardRef child from server code and hit errors\" in line 15."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 2,
+    "claims": 2,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

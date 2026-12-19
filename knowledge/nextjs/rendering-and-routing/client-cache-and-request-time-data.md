@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: concept
 topic: nextjs/rendering-and-routing
 status: verified
-applies-to: ["Next.js 16.x App Router (docs at v16.5.2)"]
+applies-to: ["Next.js 16.x App Router (docs at v16.5.2)", "harness probe 2026-12-19 in a browser: next 16.5.2 driven by Chromium headless shell 161.0.8219.4 with Playwright 1.66.1 (image kb-probe-browser1:1.66.1)"]
 last-verified: 2026-12-16
 last-updated: 2026-12-19
 tags: [nextjs, app-router, client-cache, staletimes, cachelife, connection, unstable-nostore, force-dynamic, cache-components, suspense, runtime-data, uncached-data, instant-navigation]
@@ -71,7 +71,7 @@ Three actors take part:
 
 **B. Saying "render this per request"**
 
-7. **`connection()`.** Its type is `function connection(): Promise<void>`; it takes no parameters and its promise is not meant to be consumed ✅[^conn]. It is for a component that uses no Request-time APIs such as `cookies` or `headers` but still needs different output per request, such as `Math.random()` or `new Date()` ✅[^conn]. Queries from synchronous database drivers such as `better-sqlite3` complete during prerendering unless `connection()` is called before them ✅[^conn].
+7. **`connection()`.** Its type is `function connection(): Promise<void>`; it takes no parameters and its promise is not meant to be consumed ✅[^conn]. It is for a component that uses no Request-time APIs such as `cookies` or `headers` but still needs different output per request, such as `Math.random()` or `new Date()` ✅[^conn]. Queries from synchronous database drivers such as `better-sqlite3` can complete during prerendering; calling `connection()` before them defers them until a real request ✅[^conn].
 8. **What it excludes.** Any component that calls a function awaiting `connection()` is excluded from prerendering, along with the rest of its output ✅[^conn]. With Cache Components, the nearest `<Suspense>` boundary's fallback is prerendered into the static shell, and the code after `connection()` runs at request time ✅[^conn].
 9. **`io()` first, `connection()` when a real visitor matters.** With Cache Components, the page says to prefer `io()` for excluding content from the static shell: it works the same way and can also be called inside a `"use cache"` scope, where it resolves immediately. `connection()` is the tool only when rendering should wait for a real user request ✅[^conn].
 10. **The older tools.** `connection()` replaces `unstable_noStore` ✅[^conn]. With Cache Components, `unstable_noStore()` is not needed, because nothing is cached unless you add `use cache`; a component that must run at request time calls `connection()` before the work and is wrapped in `<Suspense>` ✅[^mig]. `dynamic = 'force-dynamic'` used to render the whole route for every request and make its `fetch` requests uncached; with Cache Components you remove it, because uncached data and Request-time APIs already run at request time ✅[^mig].
@@ -86,24 +86,50 @@ Three actors take part:
 16. **Validation is on by default.** It runs by default in Cache Components apps; `export const instant = false` opts one segment out, and `experimental.instantInsights.validationLevel: 'manual-warning'` limits it app-wide to segments that export `instant` ✅[^bpd].
 
 ## Worked example
-A walk-through from the docs (not run here) of the artifact page above, with `cacheComponents: true` and `partialPrefetching: true` set together in `next.config.ts`, as the `cacheComponents` page shows ✅[^cc].
+**Recorded run** (`probe-17`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). With `cacheComponents: true` and `partialPrefetching: true` set together in `next.config.js` (as the `cacheComponents` page shows ✅[^cc]), the probe runs three `next build`s on the JavaScript form of the artifact page above: Build A keeps `await connection()` inside `<Suspense fallback={<p>Drawing…</p>}>` and checks `.next/server/app/index.html` plus two `GET /` requests under `next start`; Build B removes `<Suspense>`; Build C replaces `connection()` with `unstable_noStore()` inside `<Suspense>`:
 
-| Moment | What happens | Source |
+```text
+# command:
+node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-17 1
+
+# output (probe-17, exit 0, 25.1 s, trimmed):
+versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1
+--- build A (connection + Suspense): exit 0
+┌ ◐ /
+req1=0.15497079074464626 req2=0.5958964098876375
+--- build B (connection without Suspense): exit 1
+Error: Route "/": Next.js encountered uncached or runtime data during prerendering.
+- [cache] For uncached data (`fetch`, database calls): cache the access with `"use cache"` (does not apply to `connection()`)
+- [block] Set `export const instant = false` to allow a blocking route
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-dynamic
+--- build C (unstable_noStore with cacheComponents): exit 1
+Error: Route "/": Next.js encountered the unstable value `Math.random()` while prerendering.
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-random
+result: buildA exit=0 routePartial=true shellHasFallback=true shellHasNumber=false reqsDiffer=true; buildB exit=1 blockingDynamic=true cacheFixNotForConnection=true; buildC exit=1 blockingRandom=true mathRandom=true
+```
+
+The table records what next 16.5.2 did in that run ✅[^probe-17].
+
+| Moment / variant | Observed outcome | Rule explained by the docs |
 |---|---|---|
-| `next build` prerenders `/` | Rendering of `LuckyNumber` stops at `await connection()`; the `<h1>` and the nearest boundary's fallback `Drawing…` are prerendered into the static shell | ✅[^conn] |
-| A visitor opens `/` | The static shell is served immediately and the dynamic content streams in when ready | ✅[^cc] |
-| Same request | The code after `connection()` runs at request time, so `Your number: …` replaces the fallback with a new value per request | ✅[^conn] |
-| Variant: the `<Suspense>` is removed | `await connection()` now runs outside `<Suspense>`: navigations to `/` block instead of being instant, and the message's Cache fix does not apply to `connection()` | ✅[^bpd] |
-| Variant: `unstable_noStore()` is called instead of `connection()` | Not needed under Cache Components, because nothing is cached without `use cache`; the guide's replacement is `connection()` plus `<Suspense>` | ✅[^mig] |
+| Build A (`connection()` in `<Suspense>`) | `next build` exited `0`, route `/` was `◐`; `.next/server/app/index.html` held `<h1>Today</h1>` and `Drawing…` and no `Your number:` | Rendering stops at `await connection()`, and the nearest fallback ships in the static shell ✅[^conn] |
+| Two `GET /` requests (`next start`) | Returned two different random numbers after `Your number:` | Code after `connection()` runs at request time ✅[^conn] |
+| Build B (`<Suspense>` removed) | `next build` exited `1` with `blocking-prerender-dynamic`, stating the `[cache]` fix does not apply to `connection()` | Without a boundary, navigations block and Cache does not apply to `connection()` ✅[^bpd] |
+| Build C (`unstable_noStore()` in `<Suspense>`) | `next build` exited `1` with `blocking-prerender-random` pointing at `Math.random()` | `unstable_noStore()` did not defer `Math.random()` under Cache Components; the guide's replacement is `connection()` plus `<Suspense>` ✅[^mig] |
 
-A second walk-through from the docs (not run here), for the Client Cache, on a dynamic page without Cache Components, reached through `<Link>` navigations that do not fully prefetch it (no `prefetch={true}`):
+A second recorded run, for the Client Cache (`probe-22`, image `kb-probe-browser1:1.66.1`: next 16.5.2 with Turbopack, react 19.3.1, driven by Chromium headless shell 161.0.8219.4 through Playwright 1.66.1, Node.js 24.22.1, no network) ✅[^probe-22]. A dynamic page without Cache Components (`/dyn`: `await connection()`, then a render count kept in the server module, so each server render shows a new number), with no `loading.js`, is reached from `/` through default `<Link>` navigations that do not fully prefetch it (no `prefetch={true}`), in two production builds. In each, a fresh browser goes to `/dyn` and back to `/` with `<Link>`, to `/dyn` with `<Link>` again, then to `/` with `<Link>` and back to `/dyn` with the back button. Output, trimmed:
+
+```text
+--- no staleTimes: on load 2 prefetch requests for /dyn; <Link> to /dyn: dyn render 1 (1 request for /dyn); <Link> to / and <Link> to /dyn again: dyn render 2 (1 request for /dyn); <Link> to /, then the back button: dyn render 2 (0 requests for /dyn)
+--- staleTimes.dynamic 30: on load 2 prefetch requests for /dyn; <Link> to /dyn: dyn render 1 (1 request for /dyn); <Link> to / and <Link> to /dyn again: dyn render 1 (0 requests for /dyn); <Link> to /, then the back button: dyn render 1 (0 requests for /dyn)
+```
 
 | Setting | Navigating back to the page with `<Link>` | Browser back button |
 |---|---|---|
-| No `staleTimes` (since v15.0.0, `dynamic` is 0 seconds) ✅[^st] | The client reflects the latest data of the Page components that the navigation activates ✅[^n15] | Restored from cache, so the browser can restore the scroll position ✅[^n15] |
-| `experimental.staleTimes: { dynamic: 30 }` | The Client Cache behaviour from before Next.js 15 comes back ✅[^n15]: the page segment is cached for a period of 30 seconds ✅[^st] | Unchanged ✅[^st] |
+| No `staleTimes` (since v15.0.0, `dynamic` is 0 seconds) ✅[^st] | The client reflects the latest data of the Page components that the navigation activates ✅[^n15]. Run: `dyn render 2`, after one request for `/dyn` ✅[^probe-22] | Restored from cache, so the browser can restore the scroll position ✅[^n15]. Run: `dyn render 2` again, with no request ✅[^probe-22] |
+| `experimental.staleTimes: { dynamic: 30 }` | The Client Cache behaviour from before Next.js 15 comes back ✅[^n15]: the page segment is cached for a period of 30 seconds ✅[^st]. Run, within those 30 seconds: `dyn render 1` again, with no request ✅[^probe-22] | Unchanged ✅[^st]. Run: `dyn render 1`, with no request ✅[^probe-22] |
 
-In both rows, `loading.js` stays cached for 5 minutes, or for the `staleTimes.static` value ✅[^n15].
+In both rows, `loading.js` stays cached for 5 minutes, or for the `staleTimes.static` value ✅[^n15]. Not run: a page with `loading.js`, a return after the 30 seconds, and the scroll position.
 
 ## Edge cases
 | Case | What happens | Why |
@@ -138,11 +164,13 @@ In both rows, `loading.js` stays cached for 5 minutes, or for the `staleTimes.st
 - Expect fresh Page data on every `<Link>` navigation since Next.js 15 unless `staleTimes.dynamic` says otherwise.
 
 ## Verification status
-- Verified: 102 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 107 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/rendering-and-routing/client-cache-connection-and-i18n-deep-dive.md` — the deep dive this doc was synthesized from.
 - `research/nextjs/lab-gaps-2026-12-16/` — lab run on 2026-12-16 (commands and results in its `README.md`, run A; raw output in `out/A1-build-no-suspense.txt`, `out/A2-dev-curl.txt`, `out/A2-next-dev-log.txt`, `out/A2-next-dev-stderr.txt` and `out/A3-build-with-suspense.txt`): next 16.5.2 (Turbopack), react and react-dom 19.3.1, Node.js 24.22.1 on Windows 11, a tiny app with `cacheComponents: true`, `next build`, `next dev` and curl. It showed the build exit code and messages for `await cookies()` without `<Suspense>`, the HTTP status and log of the same page under `next dev`, and the passing build with `<Suspense>`. The `[cache]` and `[block]` fixes, `headers()`, `searchParams` and `next start` were not run. Backs: Edge cases (runtime data outside `<Suspense>`). [^lab]
+- [`research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-17/probes/probe-17.js`](../../../research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-17/probes/probe-17.js) — the `probe-17` block of `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-17/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network). Its `result:` line, which `expect=` checks whole, carries each build's exit code, Build A's route marker, shell and request checks, and whether the Build B and Build C messages name `blocking-prerender-dynamic` (with the `[cache]` fix not applying to `connection()`) and `blocking-prerender-random` (with `Math.random()`); the harness result is in `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-17/verdicts/round-1.harness.json`. Backs: Worked example (first part). [^probe-17]
+- [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js) — the `probe-22` block of `research/judge-leftovers-2026-12-19/browser-round-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-browser1:1.66.1` (next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Playwright 1.66.1 with Chromium headless shell 161.0.8219.4, Node.js 24.22.1, no network). It runs `next build` and `next start` without and with `experimental.staleTimes: { dynamic: 30 }`, drives each with Chromium, and prints what `/dyn` showed and the requests sent for it at each step, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/browser-round-claude/verdicts/round-2.harness.json`. Backs: Worked example (Client Cache part). [^probe-22]
 - [staleTimes](https://nextjs.org/docs/app/api-reference/config/next-config-js/staleTimes) — Vercel (Next.js docs), 2026. Rank 1. Backs: `staleTimes` keys, defaults, history, experimental status. [^st]
 - [connection](https://nextjs.org/docs/app/api-reference/functions/connection) — Vercel (Next.js docs), 2026. Rank 1. Backs: `connection()` purpose, signature, scope, use with Cache Components, `io()`. [^conn]
 - [cacheComponents](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents) — Vercel (Next.js docs), 2026. Rank 1. Backs: dynamic by default, the static HTML shell, the flag with `partialPrefetching`. [^cc]

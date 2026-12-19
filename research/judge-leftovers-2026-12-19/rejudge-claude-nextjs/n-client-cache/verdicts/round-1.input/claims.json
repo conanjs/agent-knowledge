@@ -1,0 +1,69 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "claims": 5,
+   "lines_kept": 31
+  }
+ },
+ "sample_size": 5,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 111,
+   "line": 32,
+   "heading": "## Worked example",
+   "change": "unchanged; its probe was rerun (fe92d939)",
+   "note": "Lead-in: it cites the probe for the observed facts of the rows or items below it; ground those facts in the rows' own claims, and here whether the probe recorded a next 16.5.2 run as the doc says.",
+   "claim": "The table records what next 16.5.2 did in that run ✅[^probe-17]",
+   "context": "The table records what next 16.5.2 did in that run ✅[^probe-17]."
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 115,
+   "line": 36,
+   "heading": "## Worked example",
+   "change": "fe92d939 (probe now checks the route marker)",
+   "note": "Table row: the 'Observed outcome' cell rests on the lead-in's [^probe-17]; the rule cell cites [^D1-conn].",
+   "claim": "Build A (`connection()` in `<Suspense>`) | `next build` exited `0`, route `/` was `◐`; `.next/server/app/index.html` held `<h1>Today</h1>` and `Drawing…` and no `Your number:` | Rendering stops at `await connection()`, and the nearest fallback ships in the static shell ✅[^D1-conn]",
+   "context": "| Build A (`connection()` in `<Suspense>`) | `next build` exited `0`, route `/` was `◐`; `.next/server/app/index.html` held `<h1>Today</h1>` and `Drawing…` and no `Your number:` | Rendering stops at `await connection()`, and the nearest fallback ships in the static shell ✅[^D1-conn] |"
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 116,
+   "line": 37,
+   "heading": "## Worked example",
+   "change": "fe92d939",
+   "note": "Observed cell on the lead-in's [^probe-17]; rule cell on [^D1-conn].",
+   "claim": "Two `GET /` requests (`next start`) | Returned two different random numbers after `Your number:` | Code after `connection()` runs at request time ✅[^D1-conn]",
+   "context": "| Two `GET /` requests (`next start`) | Returned two different random numbers after `Your number:` | Code after `connection()` runs at request time ✅[^D1-conn] |"
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 117,
+   "line": 38,
+   "heading": "## Worked example",
+   "change": "fe92d939 (probe now checks the message)",
+   "note": "Observed cell on the lead-in's [^probe-17]; rule cell on [^D1-bpd].",
+   "claim": "Build B (`<Suspense>` removed) | `next build` exited `1` with `blocking-prerender-dynamic`, stating the `[cache]` fix does not apply to `connection()` | Without a boundary, navigations block and Cache does not apply to `connection()` ✅[^D1-bpd]",
+   "context": "| Build B (`<Suspense>` removed) | `next build` exited `1` with `blocking-prerender-dynamic`, stating the `[cache]` fix does not apply to `connection()` | Without a boundary, navigations block and Cache does not apply to `connection()` ✅[^D1-bpd] |"
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 118,
+   "line": 39,
+   "heading": "## Worked example",
+   "change": "fe92d939 (earlier CRITICAL_FAIL: expect ended at 'buildC exit=')",
+   "note": "Observed cell on the lead-in's [^probe-17]; rule cell on [^D1-mig].",
+   "claim": "Build C (`unstable_noStore()` in `<Suspense>`) | `next build` exited `1` with `blocking-prerender-random` pointing at `Math.random()` | `unstable_noStore()` did not defer `Math.random()` under Cache Components; the guide's replacement is `connection()` plus `<Suspense>` ✅[^D1-mig]",
+   "context": "| Build C (`unstable_noStore()` in `<Suspense>`) | `next build` exited `1` with `blocking-prerender-random` pointing at `Math.random()` | `unstable_noStore()` did not defer `Math.random()` under Cache Components; the guide's replacement is `connection()` plus `<Suspense>` ✅[^D1-mig] |"
+  }
+ ]
+}

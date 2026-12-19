@@ -1,0 +1,235 @@
+[
+ {
+  "line": 22,
+  "heading": "## Problem",
+  "claim": "It was also skipped for every affected app in CVE-2025-29927 (CVE = Common Vulnerabilities and Exposures, the public catalog of security flaws), where authorization checks could be bypassed when they occurred in middleware ✅[^ghsa]",
+  "context": "A file that sees every request looks like the natural place for access control, and many apps put their only authorization check there. That check is skipped whenever the request does not pass through Proxy: a `matcher` that excludes the path also skips Server Function calls on that path, and a matcher change or a refactor that moves a Server Function to another route can silently remove Proxy coverage ✅[^proxy-ref]. It was also skipped for every affected app in CVE-2025-29927 (CVE = Common Vulnerabilities and Exposures, the public catalog of security flaws), where authorization checks could be bypassed when they occurred in middleware ✅[^ghsa].",
+  "labels": [
+   "ghsa"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 21,
+  "cover_same_url": 0.43,
+  "cover_any": 0.43,
+  "cover_ctx": 0.43,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- **Harm, as it happened.** CVE-2025-29927 (GHSA-f82v-jwr5-mffw, Critical, CVSS 3.1 score 9.1): authorization checks could be bypassed when they occurred in middleware, in `next` from 11.1.4 to before 12.3.5, 13.0.0 to before 13.5.9, 14.0 to before 14.2.25 and 15.0 to before 15.2.3; fixed in 12.3.5, 13.5.9, 14.2.25 and 15.2.3, with only a workaround (block external requests carrying the `x-middleware-subrequest` header) for 11.x ✅[^ghsa]"
+ },
+ {
+  "line": 27,
+  "heading": "## Mental model",
+  "claim": "**Artifact:** the file from the official convention page; it redirects every request under `/about/` to `/home` ✅[^proxy-ref]",
+  "context": "**Artifact:** the file from the official convention page; it redirects every request under `/about/` to `/home` ✅[^proxy-ref]:",
+  "labels": [
+   "proxy-ref"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/proxy.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.2,
+  "cover_any": 0.4,
+  "cover_ctx": 0.2,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The Proxy rename alone has its own codemod, which renames the file and the function from `middleware` to `proxy` ✅[^proxy-ref]"
+ },
+ {
+  "line": 48,
+  "heading": "## How it works",
+  "claim": "Only one `proxy.ts` file is supported per project; its logic can be split into modules that the file imports ✅[^proxy-guide]",
+  "context": "1. **The file.** `proxy.ts` (or `.js`) sits in the project root, or inside `src`, at the same level as `pages` or `app`; it must export a single function, either as the default export or named `proxy`, and multiple proxies from the same file are not supported ✅[^proxy-ref]. Only one `proxy.ts` file is supported per project; its logic can be split into modules that the file imports ✅[^proxy-guide].",
+  "labels": [
+   "proxy-guide"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/proxy"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.15,
+  "cover_any": 0.38,
+  "cover_ctx": 0.31,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Code that runs before a request is completed and, based on the incoming request, can rewrite, redirect, modify the request or response headers, or respond directly ✅[^proxy-guide]"
+ },
+ {
+  "line": 53,
+  "heading": "## How it works",
+  "claim": "**What it is for.** Common uses are modifying headers for all pages or a subset, rewriting to different pages for A/B tests or experiments, and programmatic redirects based on request properties; for simple redirects the `redirects` configuration in `next.config.ts` comes first ✅[^proxy-guide]",
+  "context": "6. **What it is for.** Common uses are modifying headers for all pages or a subset, rewriting to different pages for A/B tests or experiments, and programmatic redirects based on request properties; for simple redirects the `redirects` configuration in `next.config.ts` comes first ✅[^proxy-guide].",
+  "labels": [
+   "proxy-guide"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/proxy"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 25,
+  "cover_same_url": 0.2,
+  "cover_any": 0.24,
+  "cover_ctx": 0.2,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Code that runs before a request is completed and, based on the incoming request, can rewrite, redirect, modify the request or response headers, or respond directly ✅[^proxy-guide]"
+ },
+ {
+  "line": 73,
+  "heading": "## Edge cases",
+  "claim": "Auth logic or redirects can unintentionally block CSS, JS or images from loading ✅[^proxy-ref]",
+  "context": "| No `matcher`, and Proxy redirects unauthenticated requests | Auth logic or redirects can unintentionally block CSS, JS or images from loading ✅[^proxy-ref] | Proxy then runs on static files, image optimizations and `public/` assets too ✅[^proxy-ref] |",
+  "labels": [
+   "proxy-ref"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/proxy.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.11,
+  "cover_any": 0.67,
+  "cover_ctx": 0.11,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Next.js runs, in order: `headers` from `next.config.js`, `redirects` from `next.config.js`, Proxy, `beforeFiles` rewrites, filesystem routes (`public/`, `_next/static/`, `app/` and so on), `afterFiles` rewrites, dynamic routes, then `fallback` rewrites ✅[^proxy-ref]"
+ },
+ {
+  "line": 77,
+  "heading": "## Edge cases",
+  "claim": "Not intended for slow data fetching; the directives have no effect; `fetch` options such as `cache`, `next.revalidate` and `next.tags` do not cache responses ✅[^proxy-guide]",
+  "context": "| Slow data fetching, or `use cache` / `use server` inside Proxy | Not intended for slow data fetching; the directives have no effect; `fetch` options such as `cache`, `next.revalidate` and `next.tags` do not cache responses ✅[^proxy-guide] | Proxy does not apply directive transforms; reuse cached data through an external cache or data store, or move the work to a Server Component or Route Handler ✅[^proxy-guide] |",
+  "labels": [
+   "proxy-guide"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/proxy"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0.13,
+  "cover_any": 0.44,
+  "cover_ctx": 0.31,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The Proxy guide adds that Proxy should not be used as a full session-management or authorization solution ✅[^proxy-guide]"
+ },
+ {
+  "line": 77,
+  "heading": "## Edge cases",
+  "claim": "Proxy does not apply directive transforms; reuse cached data through an external cache or data store, or move the work to a Server Component or Route Handler ✅[^proxy-guide]",
+  "context": "| Slow data fetching, or `use cache` / `use server` inside Proxy | Not intended for slow data fetching; the directives have no effect; `fetch` options such as `cache`, `next.revalidate` and `next.tags` do not cache responses ✅[^proxy-guide] | Proxy does not apply directive transforms; reuse cached data through an external cache or data store, or move the work to a Server Component or Route Handler ✅[^proxy-guide] |",
+  "labels": [
+   "proxy-guide"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/proxy"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 18,
+  "cover_same_url": 0.17,
+  "cover_any": 0.39,
+  "cover_ctx": 0.22,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The Proxy guide adds that Proxy should not be used as a full session-management or authorization solution ✅[^proxy-guide]"
+ },
+ {
+  "line": 81,
+  "heading": "## Edge cases",
+  "claim": "Best effort: it is not retried, and it stops when Proxy reaches its time limit or the server stops ✅[^proxy-ref]",
+  "context": "| Background work started with `event.waitUntil()` | Best effort: it is not retried, and it stops when Proxy reaches its time limit or the server stops ✅[^proxy-ref] | `waitUntil` only extends the Proxy invocation until the promise settles ✅[^proxy-ref] |",
+  "labels": [
+   "proxy-ref"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/proxy.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.31,
+  "cover_any": 0.46,
+  "cover_ctx": 0.31,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The Proxy rename alone has its own codemod, which renames the file and the function from `middleware` to `proxy` ✅[^proxy-ref]"
+ },
+ {
+  "line": 81,
+  "heading": "## Edge cases",
+  "claim": "`waitUntil` only extends the Proxy invocation until the promise settles ✅[^proxy-ref]",
+  "context": "| Background work started with `event.waitUntil()` | Best effort: it is not retried, and it stops when Proxy reaches its time limit or the server stops ✅[^proxy-ref] | `waitUntil` only extends the Proxy invocation until the promise settles ✅[^proxy-ref] |",
+  "labels": [
+   "proxy-ref"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/proxy.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.25,
+  "cover_any": 0.25,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The Proxy rename alone has its own codemod, which renames the file and the function from `middleware` to `proxy` ✅[^proxy-ref]"
+ },
+ {
+  "line": 87,
+  "heading": "## Trade-offs",
+  "claim": "Must not query the database; not sufficient alone ✅[^auth]",
+  "context": "| Optimistic check in Proxy (read the session cookie, redirect) | Runs on every route, so it centralizes redirect logic and pre-filters unauthorized users; the way to protect static routes ✅[^auth] | Must not query the database; not sufficient alone ✅[^auth] |",
+  "labels": [
+   "auth"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/authentication"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.33,
+  "cover_any": 0.5,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- **Wrong.** The Next.js authentication guide recommends a Data Access Layer to centralize authorization, makes Proxy optional, for optimistic checks, and says Proxy should not be your only line of defense because most security checks belong as close as possible to the data source; its one exception is static routes whose shared data is fetched at build time, which it says to protect with Proxy ✅[^auth]"
+ },
+ {
+  "line": 88,
+  "heading": "## Trade-offs",
+  "claim": "The placement the guides call for: as close as possible to the data source, and inside each Server Function rather than in Proxy alone ✅[^auth][^proxy-ref]",
+  "context": "| Check in a Data Access Layer, and inside each Server Function | The placement the guides call for: as close as possible to the data source, and inside each Server Function rather than in Proxy alone ✅[^auth][^proxy-ref] | Does not cover static routes whose shared data was fetched at build time ✅[^auth] |",
+  "labels": [
+   "auth",
+   "proxy-ref"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/authentication",
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/proxy.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- **Wrong.** The Next.js authentication guide recommends a Data Access Layer to centralize authorization, makes Proxy optional, for optimistic checks, and says Proxy should not be your only line of defense because most security checks belong as close as possible to the data source; its one exception is static routes whose shared data is fetched at build time, which it says to protect with Proxy ✅[^auth]"
+ }
+]

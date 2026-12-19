@@ -1,0 +1,132 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## References",
+      "role": "Envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^font]",
+      "url": "https://nextjs.org/docs/app/api-reference/components/font",
+      "cache": "cache/1504be510b54.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^academy-img]",
+      "url": "https://vercel.com/academy/nextjs-foundations/images-next-image",
+      "cache": "cache/16ef04ad2b3e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: vercel.com/academy/"
+    },
+    {
+      "ref": "[^academy-font]",
+      "url": "https://vercel.com/academy/nextjs-foundations/fonts-with-next-font",
+      "cache": "cache/c22cfebbafab.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: vercel.com/academy/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 3,
+    "checked_roles_1_5": 3,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "**Source walkthrough, not a recorded run.** The responsive gallery of the Vercel Academy images lesson (Rank 1), with the values its code sets and the checks it tells the reader to make; nothing below was run for this doc ✅[^academy-img]:",
+      "source": "[^academy-img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A hero image with preload for LCP optimization, a responsive gallery with correct sizes prop",
+      "note": "academy-img:176-184 lists the checks; :203-211 and :235-257 contains the allowlist, host, formats, hero/gallery values. These support the new source attribution; the disclosure does not claim execution.",
+      "doc_line": 76
+    },
+    {
+      "id": "C2",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "| 4 | The checks the lesson lists (not run here) | Page source holds a `<link rel=\"preload\" ...>` for the hero; smaller images are fetched on mobile viewports; DevTools shows `image/webp` or `image/avif` responses from `/_next/image` |",
+      "source": "[^academy-img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Gallery images show correct responsive loading: resize browser and verify smaller images fetched on mobile viewports",
+      "note": "academy-img:178-184 lists all three checks, including preload markup and image/webp or image/avif from /_next/image. The section’s lead-in supplies its academy-img citation; this row has no separate verified mark. No observed result is asserted.",
+      "doc_line": 83
+    },
+    {
+      "id": "C3",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "A second source walkthrough, for fonts, follows the Font Module reference's CSS variable example ✅[^font]: the root layout loads `Inter` with `variable: '--font-inter'` and `Roboto_Mono` with `variable: '--font-roboto-mono'`, and puts both `.variable` class names on `<html>`; the global CSS sets `html { font-family: var(--font-inter); }` and `h1 { font-family: var(--font-roboto-mono); }`. The reference gives the result: Inter is applied globally and every `<h1>` is styled with Roboto Mono. With Tailwind CSS 4, the Vercel Academy fonts lesson maps `--font-sans` to `var(--font-inter)` inside `@theme inline` in `globals.css`, so the `font-sans` utility class uses the custom font ✅[^academy-font].",
+      "source": "[^font] [^academy-font]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In the example above, Inter will be applied globally, and any <h1> tags will be styled with Roboto Mono.",
+      "note": "font:591-628 contains both variables, html classes and CSS declarations; :630 explicitly states the result, unlike the separate className example at :580. academy-font:239-254 explicitly covers Tailwind 4, @theme inline and font-sans custom font wiring. Both cited pages were searched, including later occurrences.",
+      "doc_line": 87
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "claim_id": "C1",
+      "doc_line": 76,
+      "evidence": "The rewritten section explicitly says it is a source walkthrough, not a recorded run. This is honest attribution, but step 7 requires role 4 to hold real runs with inputs and outputs; the disclosure alone does not meet that requirement."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Worked example",
+      "claim_id": "C1",
+      "action": "Keep the source-walkthrough disclosure at knowledge/nextjs/metadata-and-assets/images-and-fonts.md:76. To satisfy role 4's real-run requirement, add a separately recorded run of the gallery checks and font example with runtime version, actual inputs and actual outputs; cite the run and retain the existing official-page citations for the rules. Do not relabel the current deductions as observed results."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 3,
+    "claims": 3,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

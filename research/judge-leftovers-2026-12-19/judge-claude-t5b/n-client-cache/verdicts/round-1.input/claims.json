@@ -1,0 +1,79 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "claims": 6,
+   "lines_kept": 31
+  }
+ },
+ "sample_size": 6,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 89,
+   "line": 9,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "claim": "With `cacheComponents: true` and `partialPrefetching: true` set together in `next.config.js` (as the `cacheComponents` page shows ✅[^D1-cc]",
+   "context": "**Recorded run** (`probe-17`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). With `cacheComponents: true` and `partialPrefetching: true` set together in `next.config.js` (as the `cacheComponents` page shows ✅[^D1-cc]), the probe runs three `next build`s on the JavaScript form of the artifact page above: Build A keeps `await connection()` inside `<Suspense fallback={<p>Drawing…</p>}>` and checks `.next/server/app/index.html` plus two `GET /` requests under `next start`; Build B removes `<Suspense>`; Build C replaces `connection()` with `unstable_noStore()` inside `<Suspense>`:"
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 110,
+   "line": 30,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Lead-in: it cites the probe for the observed facts of the rows or items below it; ground those facts in the rows' own claims, and here whether the probe recorded a next 16.5.2 run as the doc says.",
+   "claim": "The table records what next 16.5.2 did in that run ✅[^probe-17]",
+   "context": "The table records what next 16.5.2 did in that run ✅[^probe-17]."
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 114,
+   "line": 34,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Table row: the 'Observed outcome' cell rests on the lead-in's [^probe-17]; the rule cell cites [^D1-conn].",
+   "claim": "Build A (`connection()` in `<Suspense>`) | `next build` exited `0`, route `/` was `◐`; `.next/server/app/index.html` held `<h1>Today</h1>` and `Drawing…` and no `Your number:` | Rendering stops at `await connection()`, and the nearest fallback ships in the static shell ✅[^D1-conn]",
+   "context": "| Build A (`connection()` in `<Suspense>`) | `next build` exited `0`, route `/` was `◐`; `.next/server/app/index.html` held `<h1>Today</h1>` and `Drawing…` and no `Your number:` | Rendering stops at `await connection()`, and the nearest fallback ships in the static shell ✅[^D1-conn] |"
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 115,
+   "line": 35,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Observed cell on the lead-in's [^probe-17]; rule cell on [^D1-conn].",
+   "claim": "Two `GET /` requests (`next start`) | Returned two distinct random values (`0.2071318947313322`, `0.6090625026147043`) | Code after `connection()` runs at request time ✅[^D1-conn]",
+   "context": "| Two `GET /` requests (`next start`) | Returned two distinct random values (`0.2071318947313322`, `0.6090625026147043`) | Code after `connection()` runs at request time ✅[^D1-conn] |"
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 116,
+   "line": 36,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Observed cell on the lead-in's [^probe-17]; rule cell on [^D1-bpd].",
+   "claim": "Build B (`<Suspense>` removed) | `next build` exited `1` with `blocking-prerender-dynamic`, stating the `[cache]` fix does not apply to `connection()` | Without a boundary, navigations block and Cache does not apply to `connection()` ✅[^D1-bpd]",
+   "context": "| Build B (`<Suspense>` removed) | `next build` exited `1` with `blocking-prerender-dynamic`, stating the `[cache]` fix does not apply to `connection()` | Without a boundary, navigations block and Cache does not apply to `connection()` ✅[^D1-bpd] |"
+  },
+  {
+   "id": "D1-J6",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 117,
+   "line": 37,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Observed cell on the lead-in's [^probe-17]; rule cell on [^D1-mig].",
+   "claim": "Build C (`unstable_noStore()` in `<Suspense>`) | `next build` exited `1` with `blocking-prerender-random` pointing at `Math.random()` | `unstable_noStore()` did not defer `Math.random()` under Cache Components; the guide's replacement is `connection()` plus `<Suspense>` ✅[^D1-mig]",
+   "context": "| Build C (`unstable_noStore()` in `<Suspense>`) | `next build` exited `1` with `blocking-prerender-random` pointing at `Math.random()` | `unstable_noStore()` did not defer `Math.random()` under Cache Components; the guide's replacement is `connection()` plus `<Suspense>` ✅[^D1-mig] |"
+  }
+ ]
+}

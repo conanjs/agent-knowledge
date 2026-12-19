@@ -1,0 +1,79 @@
+{
+  "round": 2,
+  "doc": "doc.md",
+  "engine": "29.9.2",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "runtimes": {
+    "browser1": {
+      "image": "kb-probe-browser1:1.66.1",
+      "id": "sha256:e281d312ea41b17eeed225a7ba948afe0ffe827264c3595a51f076deaae41307",
+      "limits": {
+        "timeout": 180,
+        "cpus": "1",
+        "memory": "2g",
+        "pids": 1024,
+        "tmpfs": "1g"
+      },
+      "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+    },
+    "reactbrowser1": {
+      "image": "kb-probe-reactbrowser1:1.0.0",
+      "id": "sha256:9d72b509b7a1db8ec043638e3f796a1893aebf9c19b69e8b799db36c89db85ea",
+      "limits": {
+        "timeout": 180,
+        "cpus": "1",
+        "memory": "2g",
+        "pids": 1024,
+        "tmpfs": "1g"
+      },
+      "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+    },
+    "next16": {
+      "image": "kb-probe-next16:16.5.2",
+      "id": "sha256:e75f3a36b01d6b6f8b0fac7ac3afcccb40cdb4fff3c82f6fa948ebb055ed1a51",
+      "limits": {
+        "timeout": 180,
+        "cpus": "1",
+        "memory": "2g",
+        "pids": 1024,
+        "tmpfs": "1g"
+      }
+    }
+  },
+  "probes": [
+    {
+      "probe_id": "probe-17",
+      "mode": "verify",
+      "runtime": "next16",
+      "expect": "stdout:result: buildA exit=0 shellHasFallback=true shellHasNumber=false reqsDiffer=true; buildB exit=1; buildC exit=",
+      "uses": null,
+      "repeat": 1,
+      "line": 569,
+      "file": "probe-17.js",
+      "block_sha": "fe3762b241a1",
+      "status": "pass",
+      "exit_code": 0,
+      "stdout": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\n--- build A (connection + Suspense): exit 0\nRoute (app)\n┌ ◐ /\n└ ○ /_not-found\nreq1=0.2071318947313322 req2=0.6090625026147043\n--- build B (connection without Suspense): exit 1\nError: Route \"/\": Next.js encountered uncached or runtime data during prerendering.\n`fetch(...)`, `cookies()`, `headers()`, `params`, `searchParams`, or `connection()` accessed outside of `<Suspense>` prevents the route from being prerendered, \n- [cache] For uncached data (`fetch`, database calls): cache the access with `\"use cache\"` (does not apply to `connection()`)\n- [block] Set `export const instant = false` to allow a blocking route\nLearn more: https://nextjs.org/docs/messages/blocking-prerender-dynamic\nExport encountered an error on /page: /, exiting the build.\n--- build C (unstable_noStore with cacheComponents): exit 1\nError: Route \"/\": Next.js encountered the unstable value `Math.random()` while prerendering.\nLearn more: https://nextjs.org/docs/messages/blocking-prerender-random\n2 | import { unstable_noStore as noStore } from 'next/cache'\nExport encountered an error on /page: /, exiting the build.\nresult: buildA exit=0 shellHasFallback=true shellHasNumber=false reqsDiffer=true; buildB exit=1; buildC exit=1\n",
+      "stderr": "",
+      "duration_ms": 29552,
+      "runs": 1
+    },
+    {
+      "probe_id": "probe-22",
+      "mode": "verify",
+      "runtime": "browser1",
+      "expect": "stdout:result: no staleTimes: first <Link> dyn render 1 (1 request for /dyn), <Link> again dyn render 2 (1 request for /dyn), back button dyn render 2 (0 requests for /dyn); staleTimes.dynamic 30: first <Link> dyn render 1 (1 request for /dyn), <Link> again dyn render 1 (0 requests for /dyn), back button dyn render 1 (0 requests for /dyn)",
+      "uses": null,
+      "repeat": 1,
+      "line": 180,
+      "file": "probe-22.js",
+      "block_sha": "263946633fa3",
+      "status": "pass",
+      "exit_code": 0,
+      "stdout": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1\n--- build (no staleTimes): exit 0\n✓ Compiled successfully in 4.8s\n┌ ○ /\n├ ○ /_not-found\n└ ƒ /dyn\n--- no staleTimes: on load 2 prefetch requests for /dyn; <Link> to /dyn: dyn render 1 (1 request for /dyn); <Link> to / and <Link> to /dyn again: dyn render 2 (1 request for /dyn); <Link> to /, then the back button: dyn render 2 (0 requests for /dyn); request kinds for /dyn: prefetch (segment /_tree), prefetch, fetch, fetch\n--- build (staleTimes.dynamic 30): exit 0\n  · staleTimes\n✓ Compiled successfully in 4.5s\n┌ ○ /\n├ ○ /_not-found\n└ ƒ /dyn\n--- staleTimes.dynamic 30: on load 2 prefetch requests for /dyn; <Link> to /dyn: dyn render 1 (1 request for /dyn); <Link> to / and <Link> to /dyn again: dyn render 1 (0 requests for /dyn); <Link> to /, then the back button: dyn render 1 (0 requests for /dyn); request kinds for /dyn: prefetch (segment /_tree), prefetch, fetch\nresult: no staleTimes: first <Link> dyn render 1 (1 request for /dyn), <Link> again dyn render 2 (1 request for /dyn), back button dyn render 2 (0 requests for /dyn); staleTimes.dynamic 30: first <Link> dyn render 1 (1 request for /dyn), <Link> again dyn render 1 (0 requests for /dyn), back button dyn render 1 (0 requests for /dyn)\n",
+      "stderr": "",
+      "duration_ms": 21283,
+      "runs": 1
+    }
+  ]
+}

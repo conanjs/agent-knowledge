@@ -1,0 +1,246 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "c69dca7",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Redux Toolkit and RTK Query in a Next.js App Router app: what runs where",
+      "role": "envelope"
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-rdx-next]",
+      "url": "https://redux.js.org/usage/nextjs",
+      "cache": "cache/d66cc5715c71.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux.js.org/"
+    },
+    {
+      "ref": "[^D1-rtkq-refetch]",
+      "url": "https://redux-toolkit.js.org/rtk-query/usage/automated-refetching",
+      "cache": "cache/2e52b3c140eb.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux-toolkit.js.org/"
+    },
+    {
+      "ref": "[^D1-next-mutating]",
+      "url": "https://nextjs.org/docs/app/getting-started/mutating-data",
+      "cache": "cache/71e1d57d6ade.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^probe-03]",
+      "url": "probes/probe-03.js",
+      "cache": "probes/probe-03.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe; harness.json row status pass, exit 0 (fix-t5-react-antigravity round 1)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 12,
+    "checked_roles_1_5": 12,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "One recorded run of RTK Query run headlessly in Node.js against a loopback posts API, next to a Next.js Server Component `/posts` page that renders the same posts and a \"new post\" form that runs a Server Function, using `@reduxjs/toolkit` 2.16.0, `next` 16.5.2 (`next build` then `next start`), `react` 19.3.1, and Node.js v24.22.1 ✅[^probe-03]",
+      "source": "[^probe-03]",
+      "verdict": "observed",
+      "probe": "probe-03",
+      "severity": "none",
+      "page_says": "probe-03 stdout: \"result: versions @reduxjs/toolkit 2.16.0, next 16.5.2, react 19.3.1, node v24.22.1; build exit 0, route /posts static-mark\"",
+      "note": "Earlier WARN ('a /posts screen whose list comes from RTK Query') fixed: the setup now matches probe-03.js (createApi and configureStore in the probe's own Node.js process, lines 71-86; next start as a child process). Versions in expect; date, sandbox and kernel moved out of the mark."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "A posts API on loopback (`127.0.0.1:4100`, in `probe-03.js`) holding posts with IDs 1, 2 and 3 (the RTK Query page's example gives IDs 1, 2 and 3 ✅[^D1-rtkq-refetch]",
+      "source": "[^D1-rtkq-refetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The /posts request is fired off, and server responds with posts with IDs 1, 2 & 3\"",
+      "note": "The loopback address and the post names are an Input description of probes/probe-03.js (lines 8 and 58), named inline; both match."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The page's API slice: `getPosts` with `providesTags` giving `{ type: 'Post', id }` per post plus `'Post'`, and `editPost` with `invalidatesTags: ['Post']` ✅[^D1-rtkq-refetch]",
+      "source": "[^D1-rtkq-refetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"? [...result.map(({ id }) => ({ type: 'Post' as const, id })), 'Post']\" … \"invalidatesTags: ['Post'],\"",
+      "note": ""
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "In `probe-03.js`, no React component renders, so the script subscribes with `rtk.endpoints.getPosts.initiate()` (its slice is named `rtk`, reducer path `api`); in the RTK Query page's scenario, a component subscribes with `useGetPostsQuery()` ✅[^D1-rtkq-refetch]",
+      "source": "[^D1-rtkq-refetch]",
+      "verdict": "observed",
+      "probe": "probe-03",
+      "severity": "none",
+      "page_says": "rtkq-refetch: \"A component is rendered which is using the useGetPostsQuery() hook to subscribe to that endpoint's cached data\"; probe-03.js: \"const sub = store.dispatch(rtk.endpoints.getPosts.initiate());\"",
+      "note": "Earlier CRITICAL_FAIL fixed: the slice name is right and the page is no longer credited with initiate(). The first clause is a statement about probe-03.js, which it names inline and which bears it out (lines 73, 84, 86, 90: store.getState().api); the footnote cites only the page (SOFT_WARN below)."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`app/posts/page.js`, a Server Component that fetches the same API and renders `Posts: {posts.length}` and one `<li>` per post; `next build` prerendered it as static (`○`) ✅[^probe-03]",
+      "source": "[^probe-03]",
+      "verdict": "observed",
+      "probe": "probe-03",
+      "severity": "none",
+      "page_says": "probe-03 stdout: \"build exit 0, route /posts static-mark\"",
+      "note": "The page code is probe-03.js lines 29-40; the static mark is a regex on the route table (line 62) and is in expect."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "1 request to `/posts`, which returned posts 1, 2 and 3 ✅[^probe-03]",
+      "source": "[^probe-03]",
+      "verdict": "observed",
+      "probe": "probe-03",
+      "severity": "none",
+      "page_says": "probe-03 stdout: \"getPosts +1 GET, ids 1, 2, 3\"",
+      "note": ""
+    },
+    {
+      "id": "D1-J7",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Tags provided for `getPosts(undefined)`: `{\"type\":\"Post\",\"id\":1}`, `{\"type\":\"Post\",\"id\":2}`, `{\"type\":\"Post\",\"id\":3}` and `{\"type\":\"Post\"}` ✅[^probe-03]",
+      "source": "[^probe-03]",
+      "verdict": "observed",
+      "probe": "probe-03",
+      "severity": "none",
+      "page_says": "probe-03 stdout: \"tags [{type:Post,id:1},{type:Post,id:2},{type:Post,id:3},{type:Post}]\"",
+      "note": "The expect strips the double quotes of the JSON; the doc quotes the raw line, which is the same value."
+    },
+    {
+      "id": "D1-J8",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "One more request to `/posts`; RTK Query's cache then held `post 1 (edited)`, with the same four tags provided again ✅[^probe-03]",
+      "source": "[^probe-03]",
+      "verdict": "observed",
+      "probe": "probe-03",
+      "severity": "none",
+      "page_says": "probe-03 stdout: \"RTK Query refetched after editPost (+1 GET) and holds 'post 1 (edited)', tags [{type:Post,id:1},{type:Post,id:2},{type:Post,id:3},{type:Post}]\"",
+      "note": ""
+    },
+    {
+      "id": "D1-J9",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Still 3 posts, post 1 named `post 1`: RTK Query's invalidation did not reach the page Next.js had prerendered ✅[^probe-03]",
+      "source": "[^probe-03]",
+      "verdict": "observed",
+      "probe": "probe-03",
+      "severity": "none",
+      "page_says": "probe-03 stdout: \"Next.js page after it: 3 posts, post 1 'post 1'\"",
+      "note": ""
+    },
+    {
+      "id": "D1-J10",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Status 303 with `location: /posts`; the next `GET /posts` showed 4 posts and `post 1 (edited)`; the `next start` log had no `after redirect` ✅[^probe-03]",
+      "source": "[^probe-03]",
+      "verdict": "observed",
+      "probe": "probe-03",
+      "severity": "none",
+      "page_says": "probe-03 stdout: \"Server Function: 303 location /posts; Next.js page after it: 4 posts, post 1 'post 1 (edited)'; code after redirect ran: false\"",
+      "note": ""
+    },
+    {
+      "id": "D1-J11",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "On these versions, steps 3 and 4 show the two caches apart (with RTK Query running in a separate Node.js process, not inside the Next.js app): tag invalidation refreshed only RTK Query's cache, and the prerendered page changed only after step 5 (which had no control run omitting `revalidatePath`) ✅[^probe-03]",
+      "source": "[^probe-03]",
+      "verdict": "observed",
+      "probe": "probe-03",
+      "severity": "none",
+      "page_says": "probe-03 stdout: \"RTK Query refetched after editPost (+1 GET)\" … \"Next.js page after it: 3 posts\" … \"Next.js page after it: 4 posts, post 1 'post 1 (edited)'\"",
+      "note": "Earlier CRITICAL_FAIL (D1-J16 of the earlier round) fixed: the probe now backs only what it ran, and the two limits are stated."
+    },
+    {
+      "id": "D1-J12",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Step 5 calls `revalidatePath`, one of the calls the Redux guide says you should make after a mutation, alongside `revalidateTag` (How it works step 7) ✅[^D1-rdx-next]",
+      "source": "[^D1-rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"After a mutation you should also invalidate the cache by calling revalidatePath or revalidateTag as appropriate.\"",
+      "note": "SHOULD kept as 'says you should'. That step 5 calls revalidatePath is the app/actions.js code shown in the doc's Input block."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "citation",
+      "evidence": "D1-J4 (doc line 70): the clause about probe-03.js ('no React component renders, so the script subscribes with rtk.endpoints.getPosts.initiate() …') sits inside a ✅ that cites only [^D1-rtkq-refetch]. It is right, and it names probe-03.js inline, but no footnote carries it."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 70: end the probe clause with its own [^probe-03] (or split it into its own sentence before the page's), so ✅[^rtkq-refetch] closes only 'in the RTK Query page's scenario, a component subscribes with useGetPostsQuery()'."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 12,
+    "claims": 12,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

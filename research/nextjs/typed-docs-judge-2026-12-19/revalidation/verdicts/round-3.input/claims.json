@@ -1,0 +1,304 @@
+{
+ "doc_claims": 81,
+ "pool": 39,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 39,
+ "seed": 20261219,
+ "strata": {
+  "## Mental model": [
+   1,
+   1
+  ],
+  "## How it works": [
+   12,
+   12
+  ],
+  "## Worked example": [
+   6,
+   6
+  ],
+  "## Edge cases": [
+   12,
+   12
+  ],
+  "## Trade-offs": [
+   8,
+   8
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 27,
+   "heading": "## Mental model",
+   "claim": "✅[^migrating]",
+   "context": "**Artifact:** a tagged cached function and the two ways to invalidate it, following the `use cache` reference and the migration guide ✅[^use-cache] ✅[^migrating]:"
+  },
+  {
+   "id": "S2",
+   "line": 62,
+   "heading": "## How it works",
+   "claim": "If `cacheLife` is not called, the `default` profile is used ✅[^cachelife]",
+   "context": "1. **Time-based.** A profile has three timings: `stale`, how long the client can use cached data without checking the server; `revalidate`, after which the next request triggers a background refresh; and `expire`, after which, with no requests in between, the next one waits for fresh content ✅[^cachelife]. If `cacheLife` is not called, the `default` profile is used ✅[^cachelife]. The docs recommend an explicit `cacheLife` in every `use cache` scope, so the behaviour is clear at the call site ✅[^use-cache]."
+  },
+  {
+   "id": "S3",
+   "line": 63,
+   "heading": "## How it works",
+   "claim": "The two approaches, time and tags, are not mutually exclusive and are often paired: a blog post that changes only when its author edits it can use a long profile like `max` with a tag, and be invalidated when the post is saved ✅[^use-cache]",
+   "context": "2. **Labelling.** Tags must first be assigned to cached data: with `cacheTag` inside a function or component that has the `'use cache'` directive, or with the `next.tags` option of `fetch` ✅[^revalidate-tag]. The two approaches, time and tags, are not mutually exclusive and are often paired: a blog post that changes only when its author edits it can use a long profile like `max` with a tag, and be invalidated when the post is saved ✅[^use-cache]."
+  },
+  {
+   "id": "S4",
+   "line": 63,
+   "heading": "## How it works",
+   "claim": "**Labelling.** Tags must first be assigned to cached data: with `cacheTag` inside a function or component that has the `'use cache'` directive, or with the `next.tags` option of `fetch` ✅[^revalidate-tag]",
+   "context": "2. **Labelling.** Tags must first be assigned to cached data: with `cacheTag` inside a function or component that has the `'use cache'` directive, or with the `next.tags` option of `fetch` ✅[^revalidate-tag]. The two approaches, time and tags, are not mutually exclusive and are often paired: a blog post that changes only when its author edits it can use a long profile like `max` with a tag, and be invalidated when the post is saved ✅[^use-cache]."
+  },
+  {
+   "id": "S5",
+   "line": 64,
+   "heading": "## How it works",
+   "claim": "With the recommended `\"max\"` profile, a one-year window, requests are always served stale content while the revalidation runs ✅[^revalidate-tag]",
+   "context": "3. **`revalidateTag(tag, profile)`.** It marks the tagged data as stale. The second argument sets how long stale content may be served; past that, a request blocks until the revalidation completes. With the recommended `\"max\"` profile, a one-year window, requests are always served stale content while the revalidation runs ✅[^revalidate-tag]. A revalidation is triggered by a request, not by the call, so pages using the tag revalidate as they are visited rather than all at once ✅[^revalidate-tag]."
+  },
+  {
+   "id": "S6",
+   "line": 65,
+   "heading": "## How it works",
+   "claim": "The next read, including the route re-render that ships with the action's response, waits for fresh data ✅[^server-actions]",
+   "context": "4. **`updateTag(tag)`.** An API with read-your-writes semantics, called after a mutation: it expires the data and immediately refreshes it within the same request ✅[^upgrade-16]. The upgrade guide calls it Server Actions-only ✅[^upgrade-16], while the `cacheTag` reference says it is only available inside Server Functions ✅[^cache-tag] (Edge cases). The next read, including the route re-render that ships with the action's response, waits for fresh data ✅[^server-actions]."
+  },
+  {
+   "id": "S7",
+   "line": 65,
+   "heading": "## How it works",
+   "claim": ", while the `cacheTag` reference says it is only available inside Server Functions ✅[^cache-tag]",
+   "context": "4. **`updateTag(tag)`.** An API with read-your-writes semantics, called after a mutation: it expires the data and immediately refreshes it within the same request ✅[^upgrade-16]. The upgrade guide calls it Server Actions-only ✅[^upgrade-16], while the `cacheTag` reference says it is only available inside Server Functions ✅[^cache-tag] (Edge cases). The next read, including the route re-render that ships with the action's response, waits for fresh data ✅[^server-actions]."
+  },
+  {
+   "id": "S8",
+   "line": 65,
+   "heading": "## How it works",
+   "claim": "**`updateTag(tag)`.** An API with read-your-writes semantics, called after a mutation: it expires the data and immediately refreshes it within the same request ✅[^upgrade-16]",
+   "context": "4. **`updateTag(tag)`.** An API with read-your-writes semantics, called after a mutation: it expires the data and immediately refreshes it within the same request ✅[^upgrade-16]. The upgrade guide calls it Server Actions-only ✅[^upgrade-16], while the `cacheTag` reference says it is only available inside Server Functions ✅[^cache-tag] (Edge cases). The next read, including the route re-render that ships with the action's response, waits for fresh data ✅[^server-actions]."
+  },
+  {
+   "id": "S9",
+   "line": 67,
+   "heading": "## How it works",
+   "claim": "The release post describes it as refreshing uncached data only, without touching the cache, for data such as notification counts shown elsewhere on the page ✅[^next16]",
+   "context": "6. **`refresh()`.** It refreshes the client router from within a Server Action and does not revalidate tagged data ✅[^mutating]. The release post describes it as refreshing uncached data only, without touching the cache, for data such as notification counts shown elsewhere on the page ✅[^next16]."
+  },
+  {
+   "id": "S10",
+   "line": 68,
+   "heading": "## How it works",
+   "claim": "A re-render is included when the action calls `updateTag` or `revalidatePath`, calls `revalidateTag` with a profile that resolves to `expire: 0`, calls `refresh`, sets or deletes a cookie, or calls `redirect` ✅[^server-actions]",
+   "context": "7. **What the current response carries.** When a Server Action triggers an immediate revalidation, Next.js runs the action and then re-renders the current route on the server within one HTTP request, and the response holds both the action's return value and a newly rendered RSC (React Server Components) Payload ✅[^server-actions]. A re-render is included when the action calls `updateTag` or `revalidatePath`, calls `revalidateTag` with a profile that resolves to `expire: 0`, calls `refresh`, sets or deletes a cookie, or calls `redirect` ✅[^server-actions]. `revalidateTag` with a stale-while-revalidate profile is the exception: it marks the tag for background refresh, and the page reflects the change on a later read ✅[^server-actions]."
+  },
+  {
+   "id": "S11",
+   "line": 68,
+   "heading": "## How it works",
+   "claim": "**What the current response carries.** When a Server Action triggers an immediate revalidation, Next.js runs the action and then re-renders the current route on the server within one HTTP request, and the response holds both the action's return value and a newly rendered RSC (React Server Components) Payload ✅[^server-actions]",
+   "context": "7. **What the current response carries.** When a Server Action triggers an immediate revalidation, Next.js runs the action and then re-renders the current route on the server within one HTTP request, and the response holds both the action's return value and a newly rendered RSC (React Server Components) Payload ✅[^server-actions]. A re-render is included when the action calls `updateTag` or `revalidatePath`, calls `revalidateTag` with a profile that resolves to `expire: 0`, calls `refresh`, sets or deletes a cookie, or calls `redirect` ✅[^server-actions]. `revalidateTag` with a stale-while-revalidate profile is the exception: it marks the tag for background refresh, and the page reflects the change on a later read ✅[^server-actions]."
+  },
+  {
+   "id": "S12",
+   "line": 69,
+   "heading": "## How it works",
+   "claim": "**What happens to the Client Cache.** Called from a Server Action, `revalidatePath`, `updateTag`, and `revalidateTag` with a profile that resolves to `expire: 0` clear prefetched routes and the pages kept for back/forward navigation; `refresh` clears the pages kept for back/forward navigation and keeps other prefetched routes; `revalidateTag` with a nonzero `expire`, such as `'max'`, leaves the Client Cache unchanged ✅[^cachelife]",
+   "context": "8. **What happens to the Client Cache.** Called from a Server Action, `revalidatePath`, `updateTag`, and `revalidateTag` with a profile that resolves to `expire: 0` clear prefetched routes and the pages kept for back/forward navigation; `refresh` clears the pages kept for back/forward navigation and keeps other prefetched routes; `revalidateTag` with a nonzero `expire`, such as `'max'`, leaves the Client Cache unchanged ✅[^cachelife]. A call from a Route Handler invalidates server-side cached data without immediately refreshing an open page's Client Cache ✅[^revalidate-tag]."
+  },
+  {
+   "id": "S13",
+   "line": 70,
+   "heading": "## How it works",
+   "claim": "The `cacheTag` reference gives `updateTag` to read-your-own-writes scenarios, such as forms and other user-triggered mutations, and `revalidateTag` to cases where serving stale data during a background revalidation is acceptable, or where the call comes from a Route Handler or another context ✅[^cache-tag]",
+   "context": "9. **Choosing.** The upgrade guide gives `revalidateTag` to content where a slight delay in updates is acceptable, such as blog posts, product catalogs or documentation ✅[^upgrade-16]. The `cacheTag` reference gives `updateTag` to read-your-own-writes scenarios, such as forms and other user-triggered mutations, and `revalidateTag` to cases where serving stale data during a background revalidation is acceptable, or where the call comes from a Route Handler or another context ✅[^cache-tag]."
+  },
+  {
+   "id": "S14",
+   "line": 77,
+   "heading": "## Worked example",
+   "claim": "In the same HTTP request, Next.js re-renders the current route; that render reads `getProducts()` and waits for fresh data ✅[^server-actions]",
+   "context": "2. In the same HTTP request, Next.js re-renders the current route; that render reads `getProducts()` and waits for fresh data ✅[^server-actions]."
+  },
+  {
+   "id": "S15",
+   "line": 78,
+   "heading": "## Worked example",
+   "claim": "The response carries the new RSC Payload, so the employee's page shows the new price in the same roundtrip, with no follow-up fetch ✅[^server-actions]",
+   "context": "3. The response carries the new RSC Payload, so the employee's page shows the new price in the same roundtrip, with no follow-up fetch ✅[^server-actions]. Prefetched routes in the employee's Client Cache are cleared ✅[^cachelife]."
+  },
+  {
+   "id": "S16",
+   "line": 78,
+   "heading": "## Worked example",
+   "claim": "Prefetched routes in the employee's Client Cache are cleared ✅[^cachelife]",
+   "context": "3. The response carries the new RSC Payload, so the employee's page shows the new price in the same roundtrip, with no follow-up fetch ✅[^server-actions]. Prefetched routes in the employee's Client Cache are cleared ✅[^cachelife]."
+  },
+  {
+   "id": "S17",
+   "line": 83,
+   "heading": "## Worked example",
+   "claim": "A customer who had a product page open keeps what is on screen: the Route Handler call did not refresh an open page's Client Cache ✅[^revalidate-tag]",
+   "context": "3. A visitor after the revalidation completed gets the new catalog. A customer who had a product page open keeps what is on screen: the Route Handler call did not refresh an open page's Client Cache ✅[^revalidate-tag]."
+  },
+  {
+   "id": "S18",
+   "line": 85,
+   "heading": "## Worked example",
+   "claim": "The same webhook, when the old data must not be served at all.** The Route Handler calls `revalidateTag('products', { expire: 0 })`: `updateTag` is not available in a Route Handler ✅[^revalidate-tag]",
+   "context": "**C. The same webhook, when the old data must not be served at all.** The Route Handler calls `revalidateTag('products', { expire: 0 })`: `updateTag` is not available in a Route Handler ✅[^revalidate-tag] ✅[^migrating], and with `{ expire: 0 }` stale content is never served, so the next request is a blocking revalidate ✅[^revalidate-tag]."
+  },
+  {
+   "id": "S19",
+   "line": 85,
+   "heading": "## Worked example",
+   "claim": "✅[^migrating]",
+   "context": "**C. The same webhook, when the old data must not be served at all.** The Route Handler calls `revalidateTag('products', { expire: 0 })`: `updateTag` is not available in a Route Handler ✅[^revalidate-tag] ✅[^migrating], and with `{ expire: 0 }` stale content is never served, so the next request is a blocking revalidate ✅[^revalidate-tag]."
+  },
+  {
+   "id": "S20",
+   "line": 91,
+   "heading": "## Edge cases",
+   "claim": "; `updateTag` is not available when the invalidation comes from a webhook or another service calling a Route Handler ✅[^revalidate-tag]",
+   "context": "| `updateTag` in a Route Handler or webhook | It throws ✅[^migrating] | Use `revalidateTag` with a cache profile there ✅[^migrating]; `updateTag` is not available when the invalidation comes from a webhook or another service calling a Route Handler ✅[^revalidate-tag] |"
+  },
+  {
+   "id": "S21",
+   "line": 92,
+   "heading": "## Edge cases",
+   "claim": "Server Actions only: the migration guide ✅[^migrating]",
+   "context": "| `updateTag` in a Server Function that is not a Server Action | ⚖️ open conflict between two Rank 1 pages | Server Actions only: the migration guide ✅[^migrating], the upgrade guide ✅[^upgrade-16] and the Server Actions guide ✅[^server-actions] (Rank 1). Only inside Server Functions: the `cacheTag` reference ✅[^cache-tag] (Rank 1). The two wordings differ only where a Server Function is not a Server Action (the naming conflict in `nextjs/data-and-caching/server-functions.md`), and no Rank 1 page settles it. A lab run on next 16.5.2, recorded in `nextjs/data-and-caching/caching-and-revalidation-reference.md` (Lookup notes), saw no throw from a form, an `onClick` handler or `startTransition`: an observation, not a settlement |"
+  },
+  {
+   "id": "S22",
+   "line": 92,
+   "heading": "## Edge cases",
+   "claim": "Only inside Server Functions: the `cacheTag` reference ✅[^cache-tag]",
+   "context": "| `updateTag` in a Server Function that is not a Server Action | ⚖️ open conflict between two Rank 1 pages | Server Actions only: the migration guide ✅[^migrating], the upgrade guide ✅[^upgrade-16] and the Server Actions guide ✅[^server-actions] (Rank 1). Only inside Server Functions: the `cacheTag` reference ✅[^cache-tag] (Rank 1). The two wordings differ only where a Server Function is not a Server Action (the naming conflict in `nextjs/data-and-caching/server-functions.md`), and no Rank 1 page settles it. A lab run on next 16.5.2, recorded in `nextjs/data-and-caching/caching-and-revalidation-reference.md` (Lookup notes), saw no throw from a form, an `onClick` handler or `startTransition`: an observation, not a settlement |"
+  },
+  {
+   "id": "S23",
+   "line": 93,
+   "heading": "## Edge cases",
+   "claim": "`/blog` shows fresh data, `/dashboard` still shows stale data ✅[^revalidate-path]",
+   "context": "| `revalidatePath('/blog')` when `/dashboard` reads the same tagged data | `/blog` shows fresh data, `/dashboard` still shows stale data ✅[^revalidate-path] | Only the specified path is invalidated; other pages keep serving cached data until their tags are revalidated too, which is why the reference pairs `revalidatePath` with `updateTag` in one utility ✅[^revalidate-path] |"
+  },
+  {
+   "id": "S24",
+   "line": 93,
+   "heading": "## Edge cases",
+   "claim": "Only the specified path is invalidated; other pages keep serving cached data until their tags are revalidated too, which is why the reference pairs `revalidatePath` with `updateTag` in one utility ✅[^revalidate-path]",
+   "context": "| `revalidatePath('/blog')` when `/dashboard` reads the same tagged data | `/blog` shows fresh data, `/dashboard` still shows stale data ✅[^revalidate-path] | Only the specified path is invalidated; other pages keep serving cached data until their tags are revalidated too, which is why the reference pairs `revalidatePath` with `updateTag` in one utility ✅[^revalidate-path] |"
+  },
+  {
+   "id": "S25",
+   "line": 95,
+   "heading": "## Edge cases",
+   "claim": "With rewrites, pass the destination path, not the source shown in the address bar; with `type`, include the route group, or that page or layout is not invalidated ✅[^revalidate-path]",
+   "context": "| `revalidatePath` on a route behind a rewrite or inside a route group | With rewrites, pass the destination path, not the source shown in the address bar; with `type`, include the route group, or that page or layout is not invalidated ✅[^revalidate-path] | The function operates on the route file structure, not on the URL visible to users ✅[^revalidate-path] |"
+  },
+  {
+   "id": "S26",
+   "line": 95,
+   "heading": "## Edge cases",
+   "claim": "The function operates on the route file structure, not on the URL visible to users ✅[^revalidate-path]",
+   "context": "| `revalidatePath` on a route behind a rewrite or inside a route group | With rewrites, pass the destination path, not the source shown in the address bar; with `type`, include the route group, or that page or layout is not invalidated ✅[^revalidate-path] | The function operates on the route file structure, not on the URL visible to users ✅[^revalidate-path] |"
+  },
+  {
+   "id": "S27",
+   "line": 96,
+   "heading": "## Edge cases",
+   "claim": "The reference calls this behaviour temporary, to be changed to apply only to the specific path ✅[^revalidate-path]",
+   "context": "| `revalidatePath` in a Server Function, today | It also causes all previously visited pages to refresh when navigated to again ✅[^revalidate-path] | The reference calls this behaviour temporary, to be changed to apply only to the specific path ✅[^revalidate-path] |"
+  },
+  {
+   "id": "S28",
+   "line": 97,
+   "heading": "## Edge cases",
+   "claim": "Purges the Client Cache and invalidates all cached data for revalidation on the next page visit ✅[^revalidate-path]",
+   "context": "| `revalidatePath('/', 'layout')` | Purges the Client Cache and invalidates all cached data for revalidation on the next page visit ✅[^revalidate-path] | The root layout has every page beneath it ✅[^revalidate-path] |"
+  },
+  {
+   "id": "S29",
+   "line": 100,
+   "heading": "## Edge cases",
+   "claim": "The response carries only its return value, and the current route is not re-rendered ✅[^server-actions]",
+   "context": "| An action that calls none of the invalidation APIs or `refresh`, does not set or delete a cookie, and does not call `redirect` | The response carries only its return value, and the current route is not re-rendered ✅[^server-actions] | It did none of the things that add a re-render to the response ✅[^server-actions] |"
+  },
+  {
+   "id": "S30",
+   "line": 101,
+   "heading": "## Edge cases",
+   "claim": "It keeps prefetched links usable; a revalidation call from a Server Action can still clear Client Cache entries before the `stale` time is reached ✅[^cachelife]",
+   "context": "| A `stale` time shorter than 30 seconds | The client router enforces a minimum of 30 seconds, which only applies to time-based expiration ✅[^cachelife] | It keeps prefetched links usable; a revalidation call from a Server Action can still clear Client Cache entries before the `stale` time is reached ✅[^cachelife] |"
+  },
+  {
+   "id": "S31",
+   "line": 103,
+   "heading": "## Edge cases",
+   "claim": "Such endpoints should fail closed: reject the request if anything about the auth check is missing or broken ✅[^antipatterns]",
+   "context": "| A purge endpoint without authentication | In one audit, a CMS webhook with no authentication could trigger 150 seconds of cache invalidation per call, and anyone could call it ✅[^antipatterns] (Rank 1) | Such endpoints should fail closed: reject the request if anything about the auth check is missing or broken ✅[^antipatterns] |"
+  },
+  {
+   "id": "S32",
+   "line": 109,
+   "heading": "## Trade-offs",
+   "claim": "Server Actions only; the next read waits for fresh data ✅[^server-actions]",
+   "context": "| `updateTag(tag)` | The user immediately sees their change; the page re-renders in the same roundtrip ✅[^server-actions] | Server Actions only; the next read waits for fresh data ✅[^server-actions] |"
+  },
+  {
+   "id": "S33",
+   "line": 109,
+   "heading": "## Trade-offs",
+   "claim": "The user immediately sees their change; the page re-renders in the same roundtrip ✅[^server-actions]",
+   "context": "| `updateTag(tag)` | The user immediately sees their change; the page re-renders in the same roundtrip ✅[^server-actions] | Server Actions only; the next read waits for fresh data ✅[^server-actions] |"
+  },
+  {
+   "id": "S34",
+   "line": 110,
+   "heading": "## Trade-offs",
+   "claim": "Nobody waits: subsequent reads get the stale value while a fresh fetch happens in the background ✅[^server-actions]",
+   "context": "| `revalidateTag(tag, 'max')` | Nobody waits: subsequent reads get the stale value while a fresh fetch happens in the background ✅[^server-actions] | No immediate re-render; the change shows on a later read ✅[^server-actions] |"
+  },
+  {
+   "id": "S35",
+   "line": 110,
+   "heading": "## Trade-offs",
+   "claim": "No immediate re-render; the change shows on a later read ✅[^server-actions]",
+   "context": "| `revalidateTag(tag, 'max')` | Nobody waits: subsequent reads get the stale value while a fresh fetch happens in the background ✅[^server-actions] | No immediate re-render; the change shows on a later read ✅[^server-actions] |"
+  },
+  {
+   "id": "S36",
+   "line": 111,
+   "heading": "## Trade-offs",
+   "claim": "Data is gone immediately where `updateTag` cannot be used ✅[^revalidate-tag]",
+   "context": "| `revalidateTag(tag, { expire: 0 })` | Data is gone immediately where `updateTag` cannot be used ✅[^revalidate-tag] | The next request is a blocking revalidate, a cache miss ✅[^revalidate-tag] |"
+  },
+  {
+   "id": "S37",
+   "line": 112,
+   "heading": "## Trade-offs",
+   "claim": "No tagging needed when one route is affected ✅[^server-actions]",
+   "context": "| `revalidatePath(path)` | No tagging needed when one route is affected ✅[^server-actions] | Other pages that use the same data stay stale ✅[^revalidate-path] |"
+  },
+  {
+   "id": "S38",
+   "line": 112,
+   "heading": "## Trade-offs",
+   "claim": "Other pages that use the same data stay stale ✅[^revalidate-path]",
+   "context": "| `revalidatePath(path)` | No tagging needed when one route is affected ✅[^server-actions] | Other pages that use the same data stay stale ✅[^revalidate-path] |"
+  },
+  {
+   "id": "S39",
+   "line": 113,
+   "heading": "## Trade-offs",
+   "claim": "Refetches the current route's RSC Payload without invalidating cached data ✅[^server-actions]",
+   "context": "| `refresh()` | Refetches the current route's RSC Payload without invalidating cached data ✅[^server-actions] | Tagged data is not revalidated ✅[^mutating] |"
+  }
+ ]
+}

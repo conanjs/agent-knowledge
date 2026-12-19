@@ -29,7 +29,7 @@ ranked-sources: true
 A **route segment config** is a named export of a page, layout or route file that changes how that segment is cached or rendered, like a sticker on one drawer of a filing cabinet; example: `export const revalidate = 3600`. A **codemod** is a script that rewrites source files mechanically.
 
 ## Steps
-Steps 1-2 and the block of steps 3-12 follow the order the migration guide gives for migrating by hand: enable, choose an approach, then follow validation ✅[^migrating]. The order inside steps 3-11 is this doc's own; the guide covers them as separate per-key sections.
+Steps 1–3 follow the guide's incremental adoption order: enable the flag, migrate segment configs, then opt out routes that are not ready ✅[^migrating]. Steps 4–11 organize the remaining per-key migrations; the guide covers them in separate sections.
 
 1. **Enable the flag.** In `next.config.ts`:
    ```ts
@@ -42,12 +42,7 @@ Steps 1-2 and the block of steps 3-12 follow the order the migration guide gives
    export default nextConfig
    ```
    After this, route segments that still export `dynamic`, `revalidate` or `fetchCache` error ✅[^migrating]. The Caching page adds that `partialPrefetching` should be set explicitly, because leaving it unset logs a warning ✅[^caching].
-2. **Choose all at once or incremental.** To convert one route at a time, first opt every route out of validation with the codemod, which adds `export const instant = false` to every `page`, `layout` and `default` that does not already declare `instant` ✅[^migrating]:
-   ```bash
-   npx @next/codemod@canary cache-components-instant-false ./app
-   ```
-   In a `src/` project pass `./src/app` ✅[^migrating].
-3. **Replace each route segment config.** For every export, apply its row ✅[^migrating]:
+2. **Replace each route segment config.** For every export, apply its row ✅[^migrating]:
 
    | Export | Do |
    |---|---|
@@ -62,6 +57,11 @@ Steps 1-2 and the block of steps 3-12 follow the order the migration guide gives
    | `experimental_ppr` | Remove it; `cacheComponents` enables Partial Prerendering |
    | `dynamicParams` | Remove it |
 
+3. **Opt out routes that are not ready.** After replacing the segment configs, opt out routes whose validation insights or errors you are not ready to fix. One option is the whole-app codemod, which adds `export const instant = false` to every `page`, `layout` and `default` that does not already declare `instant` ✅[^migrating]:
+   ```bash
+   npx @next/codemod@canary cache-components-instant-false ./app
+   ```
+   In a `src/` project pass `./src/app` ✅[^migrating].
 4. **Move each cached `fetch` into a `use cache` function.** Fetches inside that scope are cached automatically ✅[^migrating]. Adapted from the guide's example:
    ```tsx
    // Before: previous model
@@ -103,7 +103,7 @@ Steps 1-2 and the block of steps 3-12 follow the order the migration guide gives
 ## Troubleshooting
 | Symptom | Cause | Fix |
 |---|---|---|
-| An error on a segment right after enabling the flag | The segment still exports `dynamic`, `revalidate` or `fetchCache` ✅[^migrating] | Replace the export as in step 3 ✅[^migrating] |
+| An error on a segment right after enabling the flag | The segment still exports `dynamic`, `revalidate` or `fetchCache` ✅[^migrating] | Replace the export as in step 2 ✅[^migrating] |
 | The codemod reports `0 ok` | A wrong path: it reports `0 ok` instead of failing ✅[^migrating] | Pass `./src/app` in a `src/` project and check the file count ✅[^migrating] |
 | Prerender still fails on `new Date()`, `Math.random()` or `crypto.randomUUID()` in a route with `instant = false` | `instant = false` marks a segment as allowed to block; it does not clear synchronous IO build errors ✅[^migrating] | For a fresh value in a Server Component, wrap the component in `<Suspense>` and await `io()` before the read; cache the value instead if it can be shared ✅[^migrating] |
 | The build hangs, then: `A "use cache" function took too long during prerendering` | The cached function awaits a Promise that resolves to uncached or runtime data created outside the `use cache` boundary (passed as a prop, through a closure, or from a shared `Map`); the timeout is 54 seconds by default ✅[^use-cache] | Resolve the data before calling the function and pass only the values needed ✅[^use-cache] |

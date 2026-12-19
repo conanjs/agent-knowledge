@@ -5,7 +5,7 @@ topic: react/data-fetching
 status: verified
 applies-to: ["@tanstack/react-query v5 (docs marked v5 latest, read 2026-12-16; pending-query streaming since 5.40.0)", "swr 2.x (SWR docs read 2026-12-16; cacheData needs 2.5.0-beta.1 or later)", "RTK Query in @reduxjs/toolkit (docs read 2026-12-16; the pages state no version)", "@apollo/client 4 (docs marked v4 latest, read 2026-12-16)", "@apollo/client-integration-nextjs 0.14.5", "Next.js App Router"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 derived-from: [react/data-fetching/data-fetching-libraries-deep-dive.md]
 tags: [react, tanstack-query, react-query, server-state, cache, query-key, stale-time, gc-time, stale-while-revalidate, invalidation, optimistic-updates]
 ranked-sources: true
@@ -14,7 +14,7 @@ ranked-sources: true
 # The client server-state cache: keys, staleness, refetching and invalidation
 
 ## Summary
-**TL;DR:** A client server-state cache stores each server answer under a key, hands the stored copy to every component that asks for that key, and decides when to fetch it again. In TanStack Query 5 a cached answer is stale at once by default, and a stale query is refetched in the background when a new instance mounts, the window is refocused or the network reconnects ✅[^tq-defaults]. `staleTime` sets how long data counts as fresh, `gcTime` sets how long an unused entry stays in memory, and a mutation either invalidates a key or writes the expected result into the cache before the server answers ✅[^tq-defaults][^tq-optimistic].
+**TL;DR:** A client server-state cache stores each server answer under a key, hands the stored copy to every component that asks for that key, and decides when to fetch it again. In TanStack Query 5 a cached answer is stale at once by default, and a stale query is refetched in the background when a new instance mounts, the window is refocused or the network reconnects ✅[^tq-defaults]. `staleTime` sets how long data counts as fresh, `gcTime` sets how long an unused entry stays in memory, and you can update the UI optimistically before a mutation has completed (by rendering the mutation's returned `variables` or writing the expected result into the cache in `onMutate`) and invalidate a key in `onSettled` after error or success ✅[^tq-defaults][^tq-optimistic].
 **Use this when:** you set `staleTime` or `gcTime`, wonder why a request was or was not sent, decide how a mutation should update what is on screen, or review code that copies fetched data into component state.
 **Not this doc:** the same settings in SWR, RTK Query and Apollo Client → `react/data-fetching/libraries-compared.md`; the cache next to Next.js Server Components → `react/data-fetching/client-cache-with-nextjs-app-router.md`; state that never leaves the browser → `react/state-management/`.
 
@@ -44,7 +44,7 @@ Three actors take part:
 2. **One entry per key.** A second `useQuery` with the same key gets the cached data at once, and because both instances share the key, the status of both (including `isFetching` and `isPending`) is updated together, whether or not their query functions are identical ✅[^tq-caching].
 3. **Fresh or stale.** Query instances consider cached data stale by default; a query with a `staleTime` counts as fresh until that time has passed ✅[^tq-defaults].
 4. **When a stale query refetches.** Stale queries are refetched automatically in the background when a new instance of the query mounts, the window is refocused, or the network is reconnected ✅[^tq-defaults]. Setting `staleTime` is the recommended way to avoid excessive refetches; `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` change the trigger points ✅[^tq-defaults]. A `refetchInterval` refetches periodically and is independent of `staleTime` ✅[^tq-defaults].
-5. **Stopping refetches.** `staleTime: Infinity` never triggers a refetch until the query is invalidated manually; `staleTime: 'static'` never triggers one even then, because `queryClient.invalidateQueries()` has no effect on it ✅[^tq-defaults].
+5. **Stopping staleness-based refetches.** `staleTime: Infinity` prevents staleness-based refetches until manual invalidation; `staleTime: 'static'` also makes `queryClient.invalidateQueries()` ineffective and blocks `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` set to `"always"`. Periodic `refetchInterval` is independent of `staleTime` ✅[^tq-defaults].
 6. **Inactive and garbage collected.** A query result with no active `useQuery`, `useInfiniteQuery` or observer instance is labeled "inactive" and stays in the cache in case it is used again; `gcTime` sets when it is garbage collected ✅[^tq-defaults].
 7. **Failures.** A failed query is silently retried with exponential backoff before the error is shown in the user interface (UI); the count is in the defaults table of `react/data-fetching/libraries-compared.md` ✅[^tq-defaults].
 8. **Unchanged data keeps its reference.** Query results are structurally shared by default: if the data has not actually changed, the data reference stays the same, which helps `useMemo` and `useCallback`. This works only with JSON-compatible values; any other value type always counts as changed ✅[^tq-defaults].
@@ -91,7 +91,7 @@ Step 3 is the stale-while-revalidate step: the screen shows the stored list firs
 | Optimistic UI from the mutation's `variables` | Less code, and no rollback to handle ✅[^tq-optimistic] | Fits when the optimistic result shows in only one place ✅[^tq-optimistic] |
 | Optimistic update through the cache (`onMutate`) | Every place on screen that reads the entry shows the update ✅[^tq-optimistic] | You snapshot, roll back on error and invalidate afterwards (How it works step 10) |
 | Longer `staleTime` | Fewer refetches ✅[^tq-defaults] | Data on screen can be older by up to that time |
-| `staleTime: Infinity` | No refetch until manual invalidation ✅[^tq-defaults] | Every change has to be invalidated by your own code |
+| `staleTime: Infinity` | No staleness-based refetch until manual invalidation; `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` set to `"always"`, and `refetchInterval`, can still trigger refetches ✅[^tq-defaults] | Use manual invalidation when a change should make this fresh data stale |
 | Tune `gcTime` | Unused entries leave memory sooner or later | The maintainer has rarely needed to change it; `staleTime` is the setting to tune ✅[^tkdodo-practical] |
 
 ## Takeaways

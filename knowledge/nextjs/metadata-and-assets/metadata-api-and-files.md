@@ -56,7 +56,7 @@ Three actors take part:
 - **The Next.js server** — its job: resolve and merge the declarations and render the page, via the evaluation order below.
 - **The client** — a browser, a JavaScript-executing crawler or an HTML-limited bot; its job: read the tags, via the HTML it receives.
 
-1. **The files declare.** A segment exports either a `Metadata` object or a `generateMetadata` function that returns one; both are only supported in Server Components, and one segment cannot export both ✅[^gm]. They are server-only because metadata must be resolved on the server before the page component renders, which lets Next.js put it in the initial HTML response ✅[^gm]. When metadata does not depend on request information, the reference says it should be a static `metadata` object rather than `generateMetadata` ✅[^gm].
+1. **The files declare.** A segment exports either a `Metadata` object or a `generateMetadata` function that returns one; both are only supported in Server Components, and one segment cannot export both ✅[^gm]. When the page can be prerendered and `generateMetadata` adds no dynamic behaviour, resolving metadata on the server lets Next.js include it in the initial HTML response ✅[^gm]. When metadata does not depend on request information, the reference says it should be a static `metadata` object rather than `generateMetadata` ✅[^gm].
 2. **The server evaluates from the root down.** Segments are evaluated from the root segment down to the one closest to the final `page.js`, and their objects are shallowly merged in that order: a duplicate key is replaced, so nested fields such as `openGraph` and `robots` from an earlier segment are overwritten by the last segment that defines them ✅[^gm]. The `other` field is the exception: its custom tag names are merged across segments, and the later value wins for a name defined twice ✅[^gm].
 3. **`generateMetadata` can read its parents.** Its second argument, `parent`, is a promise of the metadata resolved for the parent segments ✅[^gm]. The reference's example awaits it and returns `openGraph.images` with the page's own image first and the parent's images after, extending the parent's list rather than replacing it ✅[^gm].
 4. **Two tags are always there.** `<meta charset="utf-8" />` and `<meta name="viewport" content="width=device-width, initial-scale=1" />` are added even when a route defines no metadata ✅[^guide-meta].
@@ -71,18 +71,30 @@ Three actors take part:
 With Cache Components enabled, a `generateMetadata` that reads runtime data (`cookies()`, `headers()`, `params`, `searchParams`) or fetches uncached data defers to request time ✅[^gm]; the fixes are in `nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md`.
 
 ## Worked example
-A route `/about` with a root layout, a page that sets only a title, and a generated OG image file.
+**Recorded run** (`probe-16`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). The root layout sets `metadataBase: new URL('http://127.0.0.1:3128')`, `title: 'Acme'`, and `openGraph: { title: 'Acme', description: 'Acme is a...' }`. `app/about/page.js` sets `title: 'About'` only, with `app/about/opengraph-image.js` (`alt = 'About Acme'`, `size = { width: 1200, height: 630 }`, `contentType = 'image/png'`, returning an `ImageResponse` with the image's `Geist-Regular.ttf` font). `app/blog/page.js` sets `title: 'Blog'` and `openGraph: { title: 'Blog' }` (shallow overwrite). `app/icon.js` exports `size = { width: 32, height: 32 }` and `contentType = 'image/png'`, returning an `ImageResponse`:
 
-| Step | File and value | Result in the `<head>` of `/about` |
-|---|---|---|
-| 1 | `app/layout.js`: `title: 'Acme'`, `openGraph: { title: 'Acme', description: 'Acme is a...' }` | Base values for every route ✅[^gm] |
-| 2 | `app/about/page.js`: `title: 'About'` only | `<title>About</title>`; `og:title` = `Acme` and `og:description` = `Acme is a...` are inherited, because the page sets no `openGraph` ✅[^gm] |
-| 3 | `app/about/opengraph-image.tsx` exports `alt = 'About Acme'`, `size = { width: 1200, height: 630 }`, `contentType = 'image/png'`, and returns `new ImageResponse(<div style={{ display: 'flex', fontSize: 128 }}>About Acme</div>, { ...size, fonts: [...] })` with an Inter font file read from `assets/` | `og:image` = `<generated>`, `og:image:alt` = `About Acme`, `og:image:type` = `image/png`, `og:image:width` = `1200`, `og:image:height` = `630` ✅[^og] |
-| 4 | The page sets no `openGraph.images` | The file's image applies; an explicit `openGraph.images` in the page would override it ✅[^og] |
+```text
+# command:
+node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-16 1
 
-The same mechanism draws app icons: an `app/icon.tsx` that returns an `ImageResponse` and exports `size = { width: 32, height: 32 }` and `contentType = 'image/png'` produces `<link rel="icon" href="/icon?<generated>" type="image/png" sizes="32x32" />` ✅[^icons].
+# output (probe-16, exit 0, 9.9 s):
+versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1
+build exit: 0
+about og:image=http://127.0.0.1:3128/about/opengraph-image?06d4209a713f7572 type=image/png size=1200x630
+about icon link=<link rel="icon" href="/icon?835b59330fd488c9" type="image/png" sizes="32x32"/>
+result: about title=About ogTitle=Acme ogDesc=Acme is a... ogImage=http://127.0.0.1:3128/about/opengraph-image?<hash> ogAlt=About Acme ogImgType=image/png ogImgWidth=1200 ogImgHeight=630 ogImg=200:1200x630 iconHref=/icon?<hash> iconType=image/png iconSizes=32x32 icon=200:32x32; blog title=Blog ogTitle=Blog ogDesc=false
+```
+
+The probe prints each generated URL's hexadecimal hash as `<hash>` in the `result:` line, after checking its form. Observed in next 16.5.2 in that run ✅[^probe-16].
+- `/about` rendered `<title>About</title>`, inherited `og:title="Acme"` and `og:description="Acme is a..."`, and emitted `og:image` with the URL `http://127.0.0.1:3128/about/opengraph-image?` followed by a hash, `og:image:alt="About Acme"`, `og:image:type="image/png"`, `og:image:width="1200"` and `og:image:height="630"`, plus a `<link rel="icon">` with `href` `/icon?` followed by a hash, `type="image/png"` and `sizes="32x32"`.
+- Fetching the generated `og:image` URL returned `200` with a PNG (`89 50 4e 47`) of `1200×630` pixels; fetching the icon URL returned `200` with a PNG of `32×32` pixels.
+- `/blog` rendered `<title>Blog</title>` and `og:title="Blog"`, and omitted `og:description` because its `openGraph` object replaced the layout's.
+
+By the reference, an explicit `openGraph.images` on `/about` would override the colocated `opengraph-image` file ✅[^og]. These tags match the `<head>` output that the file-convention references show for the same exports: `og:image`, `og:image:alt`, `og:image:type="image/png"`, `og:image:width="1200"` and `og:image:height="630"` for an `opengraph-image` with `alt = 'About Acme'`, `size = { width: 1200, height: 630 }` and `contentType = 'image/png'`, and `<link rel="icon" href="/icon?<generated>" type="image/png" sizes="32x32" />` for an `icon` with `size = { width: 32, height: 32 }` and `contentType = 'image/png'` ✅[^og][^icons][^probe-16].
 
 ## Edge cases
+**Metadata timing depends on the response.** Prerenderable pages whose `generateMetadata` adds no dynamic behaviour include metadata in the initial HTML ✅[^gm]. Otherwise, streaming can send the initial UI before metadata resolves; HTML-limited bots instead wait for metadata before the response starts, and `htmlLimitedBots: /.*/` disables streaming metadata for every user agent ✅[^gm]. See How it works, steps 6–8.
+
 | Case | What happens | Why |
 |---|---|---|
 | A page sets `openGraph: { title }` under a layout that also set a description | `og:description` disappears ✅[^gm] | Shallow merge: the page's `openGraph` replaces the whole object; the reference suggests a shared variable spread into each segment's `openGraph` to keep common fields ✅[^gm] |
@@ -124,6 +136,7 @@ The same mechanism draws app icons: an `app/icon.tsx` that returns an `ImageResp
 ## References
 - `nextjs/metadata-and-assets/metadata-and-assets-deep-dive.md` — the deep dive this doc was synthesized from.
 - `research/nextjs/lab-gaps-2026-12-16/` — lab run on 2026-12-16 (commands and results in its `README.md`, run E; raw output in `out/E-title-position.txt`, `out/E-title-position-limited-bot.txt` and `out/D-E-build-2.txt`): next 16.5.2 (Turbopack build), react and react-dom 19.3.1, Node.js 24.22.1 on Windows 11, `next build`, `next start`, curl with a browser, a Googlebot and a `facebookexternalhit` user agent, and a script that says whether each `<title>` sits in `<head>` or `<body>`. It showed where the `<title>` of a static `metadata` page and of a 500 ms `generateMetadata` page landed, and the default HTML-limited bot regex in the installed `next`. `next dev` was not run. Backs: Edge cases, open conflict. [^lab]
+- [`research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-16/probes/probe-16.js`](../../../research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-16/probes/probe-16.js) — the `probe-16` block of `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-16/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network). Its `result:` line, which `expect=` checks whole, carries the `/about` title and Open Graph tags (the `og:image` URL with its hash shown as `<hash>`, its alt, type, width and height), the icon link's `href`, `type` and `sizes`, the status and PNG size of both fetched images, and the `/blog` title, `og:title` and missing `og:description`; the harness result is in `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-16/verdicts/round-1.harness.json`. Backs: Worked example. [^probe-16]
 - [generateMetadata](https://nextjs.org/docs/app/api-reference/functions/generate-metadata) — Vercel (Next.js docs), living. Rank 1. Backs: exports, evaluation order, merging, `parent`, memoization, streaming metadata, `htmlLimitedBots`, title and `metadataBase` rules, Cache Components. [^gm]
 - [Metadata and OG images](https://nextjs.org/docs/app/getting-started/metadata-and-og-images) — Vercel (Next.js docs), living. Rank 1. Backs: default tags, `cache` example, prerendered pages, OG file precedence, favicon by code. [^guide-meta]
 - [Metadata Files API Reference](https://nextjs.org/docs/app/api-reference/file-conventions/metadata) — Vercel (Next.js docs), living. Rank 1. Backs: static and generated files, how files are served and cached. [^meta-files]

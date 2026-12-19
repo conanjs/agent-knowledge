@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: concept
 topic: react/data-fetching
 status: verified
-applies-to: ["@tanstack/react-query v5 (docs marked v5 latest, read 2026-12-16; pending-query streaming since 5.40.0)", "swr 2.x (SWR docs read 2026-12-16; cacheData needs 2.5.0-beta.1 or later)", "RTK Query in @reduxjs/toolkit (docs read 2026-12-16; the pages state no version)", "@apollo/client 4 (docs marked v4 latest, read 2026-12-16)", "@apollo/client-integration-nextjs 0.14.5", "Next.js App Router"]
+applies-to: ["@tanstack/react-query v5 (docs marked v5 latest, read 2026-12-16; pending-query streaming since 5.40.0)", "swr 2.x (SWR docs read 2026-12-16; cacheData needs 2.5.0-beta.1 or later)", "RTK Query in @reduxjs/toolkit (docs read 2026-12-16; the pages state no version)", "@apollo/client 4 (docs marked v4 latest, read 2026-12-16)", "@apollo/client-integration-nextjs 0.14.5", "Next.js App Router", "harness probe 2026-12-19: @tanstack/react-query 5.108.9 with next 16.5.2 and react 19.3.1 (image kb-probe-reactlibs1:1.0.0)", "harness probe 2026-12-19 in a browser: the same versions in Chromium headless shell 161.0.8219.4 with Playwright 1.66.1 (image kb-probe-reactbrowser1:1.0.0)"]
 last-verified: 2026-12-16
 last-updated: 2026-12-19
 derived-from: [react/data-fetching/data-fetching-libraries-deep-dive.md]
@@ -14,7 +14,7 @@ ranked-sources: true
 # A client cache next to the Next.js App Router: which layer owns what
 
 ## Summary
-**TL;DR:** In the App Router a Server Component prefetches into a library client that lives for one request and hands the data to the browser's cache; from then on the browser cache owns that data. React Query has no way to revalidate a Server Component, so data rendered in both a Server Component and a Client Component goes out of sync once the client refetches ✅[^tq-ssr]. A mutation therefore touches two layers. For the library's client cache, see How it works, step 8, and the invalidation APIs listed in `react/data-fetching/libraries-compared.md` (Invalidation after a mutation). What Next.js rendered on the server is refreshed the Next.js way, which its docs do with `refresh`, `revalidatePath` or `revalidateTag` in a Server Function ✅[^next-mutating].
+**TL;DR:** With React Query in the App Router, a Server Component prefetches into a per-component or per-request `QueryClient` (How it works, step 2) and hands the data to the browser's cache (step 3); React Query has no way to revalidate a Server Component, so data rendered in both a Server Component and a Client Component goes out of sync once the client refetches ✅[^tq-ssr]. A mutation affecting data rendered on both sides therefore touches two layers. For the library's client cache, see How it works, step 8, and the invalidation APIs listed in `react/data-fetching/libraries-compared.md` (Invalidation after a mutation). What Next.js rendered on the server is handled the Next.js way: its docs show `refresh()` in a Server Action to refresh the client router (it does not revalidate tagged data) and `revalidatePath` or `revalidateTag` in a Server Function to revalidate cached data ✅[^next-mutating].
 **Use this when:** you add TanStack Query, SWR or Apollo Client to an App Router app, decide whether a Server Component or a Client Component should render a piece of data, see old data after a mutation or after navigating back, or review where a `QueryClient` is created on the server.
 **Not this doc:** the setup steps for TanStack Query → `react/data-fetching/prefetch-and-hydrate-tanstack-query.md`; the client cache on its own → `react/data-fetching/client-cache-model.md`; Next.js's own Data Cache, Full Route Cache and Router Cache → `nextjs/data-and-caching/`.
 
@@ -61,20 +61,35 @@ Four actors take part:
 8. **A mutation has two sides.**
    - *The library's client cache:* invalidate or update it with the library's own API (`react/data-fetching/libraries-compared.md` lists them). TanStack Query's guide calls Server Actions a good fit for mutations with `useMutation`, while it does not recommend them for fetching in a `queryFn` ✅[^tq-ssr].
    - *What Next.js rendered:* in Next.js 16.5 a Server Function can call `refresh` from `next/cache`, which refreshes the client router so the user interface (UI) reflects the latest state; `refresh()` does not revalidate tagged data ✅[^next-mutating]. Calling `revalidatePath` or `revalidateTag` in the Server Function revalidates the Next.js cache and shows the updated data ✅[^next-mutating]. When an action is invoked, Next.js can return both the updated UI and new data in a single server roundtrip ✅[^next-mutating].
-   - Neither side reaches the other: a client-side refetch does not rerender Server Component output (step 7), and the Next.js calls are not described as touching a library's browser cache.
+   - A client-side refetch does not rerender Server Component output (step 7), and the Next.js calls are not described as touching a library's browser cache. In a browser run, though, a Server Function with `revalidatePath` called from the page itself also updated the client list, with no request from the browser: the refreshed page carried the new data to its `HydrationBoundary` (Worked example, step 5) ✅[^probe-23].
 
 ## Worked example
-One `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^tq-ssr]:
+Run date 2026-12-19; `run-code-harness.mjs` ran `probe-23` in a container with `--network none` (recorded in the harness JSON `runtimes.reactbrowser1.sandbox`, kernel `6.18.58.1-microsoft-standard-WSL2`; `next.config.js` sets `turbopack: { root: '/' }`; see References `[^probe-23]`). One recorded run of a `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^tq-ssr], using `next` 16.5.2 (`next build` then `next start`), `react` 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Chromium 161.0.8219.4 driven by Playwright 1.66.1, and Node.js v24.22.1 ✅[^probe-23].
 
-| Time | Event | Result on screen |
+Input:
+- `app/posts/page.js`: the artifact as JavaScript (`new QueryClient()`, `await queryClient.query({ queryKey: ['posts'], queryFn: getPosts })`, `<HydrationBoundary state={dehydrate(queryClient)}>`, `Nr of posts: {posts.length}`), plus a form whose Server Function `addPost` adds a post and calls `revalidatePath('/posts')`.
+- `app/posts/posts.js`, with `'use client'`: `useQuery({ queryKey: ['posts'], queryFn: getPosts })`, one `<li>` per post, and a button whose `useMutation` adds a post and, in `onSuccess`, only calls `queryClient.invalidateQueries({ queryKey: ['posts'] })`.
+- `app/providers.js`, with `'use client'`: the guide's `getQueryClient()` and `QueryClientProvider`, `staleTime: 60 * 1000`.
+- A posts API on loopback with 10 posts, which allows cross-origin requests; `getPosts` fetches it on the server and in the browser.
+
+Two stand-ins in step 3. An init script moves `Date.now` in the page 90 s ahead for that step only, so the query is stale without a 60 s wait. And bringing another tab to the front and back fired no `visibilitychange` event in this headless browser, so the probe dispatched one on `document`, bubbling as the browser's own event does. Output, trimmed:
+
+```text
+--- first load: server 'Nr of posts: 10', client list 10 <li>; API GETs: 1 at build, 0 from the browser
+--- refocus 90 s later (bringToFront of another tab and back: visibilitychange events none; then the probe dispatched a visibilitychange event on document, bubbling as the browser's own does): server 'Nr of posts: 10', client list 11 <li>; browser GETs +1
+--- useMutation + invalidateQueries: server 'Nr of posts: 10', client list 12 <li>; browser GETs +1
+--- Server Function addPost with revalidatePath: server 'Nr of posts: 13', client list 13 <li>; API GETs +1 from the server, +0 from the browser; API has 13 posts
+```
+
+| Step | Event | Observed in the page |
 |---|---|---|
-| 0 s | Request arrives. The Server Component creates a `QueryClient`, awaits the `['posts']` query (10 posts), renders `Nr of posts: 10` and passes the dehydrated state to `HydrationBoundary` | Count 10 and a list of 10, both from the same fetch |
-| 0 s | The browser hydrates; `useQuery({ queryKey: ['posts'] })` finds the data in its cache | No request: the data is fresh for 60 s (step 4) |
-| 90 s | Someone else added a post. The user switches back to the tab; the query is stale, so the window refocus refetches it ✅[^tq-defaults] | The list shows 11 posts, the count still says `Nr of posts: 10`: out of sync (step 7) ✅[^tq-ssr] |
-| later | The user adds a post with `useMutation` and only calls `invalidateQueries({ queryKey: ['posts'] })` | List 12, count still 10 |
-| later | The mutation runs as a Server Function that also calls `revalidatePath('/posts')`, as in the Next.js docs' example ✅[^next-mutating] | Next.js revalidates its cache for the path and shows the updated data ✅[^next-mutating] |
+| 1 | `next build` prerenders `/posts` (`○ (Static)`); the browser opens it | `Nr of posts: 10` and 10 `<li>`; the API had served 1 request, the prerender's: the count and the list came from the same fetch ✅[^probe-23] |
+| 2 | The client cache is hydrated and `useQuery` renders the list | No request from the browser with `staleTime: 60 * 1000` configured (the 60 s boundary itself was not tested; How it works step 4) ✅[^probe-23] |
+| 3 | A post is added to the API, `Date.now` moves 90 s ahead, and a `visibilitychange` event arrives; a window refocus refetches a stale query by default ✅[^tq-defaults] | One request from the browser; the list showed 11 posts while the server-rendered `<div>` above it still said `Nr of posts: 10`: out of sync on one screen (How it works step 7) ✅[^probe-23] |
+| 4 | The button's `useMutation` adds a post, and its `onSuccess` only calls `invalidateQueries({ queryKey: ['posts'] })` | One more request: the list showed 12, `Nr of posts: 10` ✅[^probe-23] |
+| 5 | The form's Server Function adds a post and calls `revalidatePath('/posts')`, as in the Next.js docs' example ✅[^next-mutating] | `Nr of posts: 13`, and the list also showed 13 with no request from the browser: the 13 posts came with the refreshed page, whose `HydrationBoundary` state is where the page carries them ✅[^probe-23] |
 
-The post counts are illustration values; the behaviour in each row is what the cited guide states. The simpler repair is the guide's rule of thumb: do not render the query result in the Server Component at all, and show the count from the Client Component.
+On these versions the run matched the guide's statement that the server-rendered count ends up out of sync once the client refetches ✅[^tq-ssr][^probe-23], and, among the steps run, only the Server Function with `revalidatePath` changed what the server rendered; on this page it also brought the client list up to date ✅[^probe-23]. An earlier run of the same app without a browser, `probe-02`, stood in for it with `@tanstack/query-core` in Node.js (`hydrate()` and a `QueryObserver`) and got the same counts in steps 1 to 4 and the same server count in step 5 ✅[^probe-02]. Not run: a real tab switch (the probe dispatched the `visibilitychange` event) and a real 60 s wait. The simpler repair is the guide's rule of thumb: do not render the query result in the Server Component at all, and show the count from the Client Component.
 
 ## Edge cases
 | Case | What happens | Why |
@@ -109,10 +124,12 @@ The post counts are illustration values; the behaviour in each row is what the c
 - Before adding a client cache to a new App Router app, name the behaviour that needs it (later pages loaded on the client, offline use, refreshing without user action).
 
 ## Verification status
-- Verified: 56 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 64 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `react/data-fetching/data-fetching-libraries-deep-dive.md` — the deep dive this doc was distilled from; not the source of any fact.
+- [`research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-02.js`](../../../research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-02.js) — the `probe-02` block of `research/judge-leftovers-2026-12-19/worked-react-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it (run date 2026-12-19, external to `round-1.harness.json`): verify, one run in the image `kb-probe-reactlibs1:1.0.0` (next 16.5.2, `next.config.js` sets `turbopack: { root: '/' }`, react 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Node.js v24.22.1; run by the harness without network, though that older `round-1.harness.json` has no `sandbox` field). It builds and starts the posts page against a loopback API, then stands in for the browser with `@tanstack/query-core` in client mode, and prints the count Next.js serves in step 1 and steps 3 to 5 and the client cache's posts in steps 2 to 4, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/worked-react-claude/verdicts/round-1.harness.json`. Backs: Worked example (the earlier run, without a browser). [^probe-02]
+- [`research/judge-leftovers-2026-12-19/fix-t5-react-antigravity/probes/probe-23.js`](../../../research/judge-leftovers-2026-12-19/fix-t5-react-antigravity/probes/probe-23.js) — the `probe-23` block of `research/judge-leftovers-2026-12-19/fix-t5-react-antigravity/doc.md` (same app and browser steps as `browser-round-claude`, with `expect=` expanded to check versions, static route mark, `visibilitychange` before dispatch, and API/browser GET counts), as `run-code-harness.mjs` extracted and ran it (run date 2026-12-19, external to `harness.json`): verify, one run in the image `kb-probe-reactbrowser1:1.0.0` (next 16.5.2, `next.config.js` sets `turbopack: { root: '/' }`, react 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Playwright 1.66.1 with Chromium headless shell 161.0.8219.4, Node.js v24.22.1; `--network none` recorded in `runtimes.reactbrowser1.sandbox`). It builds and starts the posts page against a loopback API, opens it in Chromium, and prints the count Next.js rendered, the number of list items and the API requests after each step, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/fix-t5-react-antigravity/verdicts/round-1.harness.json`. Backs: How it works 8, Worked example. [^probe-23]
 - [Important Defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults) — TanStack Query docs (v5 latest), living. Rank 1. Backs: a stale query refetches on window refocus (Worked example). [^tq-defaults]
 - [Advanced Server Rendering](https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr) — TanStack Query docs (v5 latest), living. Rank 1. Backs: Server Components as loaders, client per request, hydration, streaming, data ownership, Server Actions, the experimental package (Summary, How it works, Worked example, Edge cases, Trade-offs). [^tq-ssr]
 - [Usage with Next.js](https://swr.vercel.app/docs/with-nextjs) — SWR docs, living (`cacheData` needs 2.5.0-beta.1). Rank 1. Backs: `preload`, `cacheData`, hydration, streaming, Server Component imports (How it works 2, 3, 5; Edge cases; Trade-offs). [^swr-nextjs]

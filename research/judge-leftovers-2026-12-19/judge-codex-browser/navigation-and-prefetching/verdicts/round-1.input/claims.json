@@ -1,0 +1,166 @@
+{
+  "sampled": true,
+  "note": "Exhaustive changed prose and table rows, including metadata and probe References. Changed output blocks are checked with their adjacent run claims. Full unchanged doc is context, not scope.",
+  "claims": [
+    {
+      "id": "C1",
+      "heading": "## Applicability",
+      "line": 6,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 6,
+      "claim": "applies-to: [\"Next.js 16.x App Router (docs at v16.5.2)\", \"React 19.3\", \"harness probes 2026-12-19 in a browser: next 16.5.2 and react 19.3.1 driven by Chromium headless shell 161.0.8219.4 with Playwright 1.66.1 (image kb-probe-browser1:1.66.1)\"]",
+      "context": "applies-to: [\"Next.js 16.x App Router (docs at v16.5.2)\", \"React 19.3\", \"harness probes 2026-12-19 in a browser: next 16.5.2 and react 19.3.1 driven by Chromium headless shell 161.0.8219.4 with Playwright 1.66.1 (image kb-probe-browser1:1.66.1)\"]",
+      "source": ""
+    },
+    {
+      "id": "C2",
+      "heading": "## How it works",
+      "line": 62,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 62,
+      "claim": "3. **How much is prefetched, by default, without Partial Prefetching.** For a static route, the full route is prefetched; for a dynamic route, prefetching is skipped, or the route is partially prefetched if a `loading.tsx` is present, in which case shared layouts and loading skeletons can be requested ahead of time ✅[^linking]. (What a browser run sent for a dynamic route without `loading.tsx` is in Edge cases.) By skipping or partially prefetching dynamic routes, Next.js avoids unnecessary work on the server for routes the users may never visit ✅[^linking].",
+      "context": "3. **How much is prefetched, by default, without Partial Prefetching.** For a static route, the full route is prefetched; for a dynamic route, prefetching is skipped, or the route is partially prefetched if a `loading.tsx` is present, in which case shared layouts and loading skeletons can be requested ahead of time ✅[^linking]. (What a browser run sent for a dynamic route without `loading.tsx` is in Edge cases.) By skipping or partially prefetching dynamic routes, Next.js avoids unnecessary work on the server for routes the users may never visit ✅[^linking].",
+      "source": "[^linking] [^linking]"
+    },
+    {
+      "id": "C3",
+      "heading": "## Worked example",
+      "line": 81,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 81,
+      "claim": "One recorded run, in the harness probe `probe-21` on 2026-12-19: next 16.5.2 (Turbopack, `next build` then `next start`, so prefetching runs), react 19.3.1, driven by Chromium headless shell 161.0.8219.4 through Playwright 1.66.1, Node.js 24.22.1 on Linux, no network ✅[^probe-21]. The app has the layout above, a static `/blog` page, a dynamic `/dashboard` route (`await connection()`, then 1.5 s) with `app/dashboard/loading.js`, and a `/contact` page; the nav also holds `<Link href=\"/dashboard\">` and a Client Component counter. Partial Prefetching and Cache Components are off. Before the navigation clicks, the probe clicks the counter twice and sets a marker on `window`; a full page load would reset both.",
+      "context": "One recorded run, in the harness probe `probe-21` on 2026-12-19: next 16.5.2 (Turbopack, `next build` then `next start`, so prefetching runs), react 19.3.1, driven by Chromium headless shell 161.0.8219.4 through Playwright 1.66.1, Node.js 24.22.1 on Linux, no network ✅[^probe-21]. The app has the layout above, a static `/blog` page, a dynamic `/dashboard` route (`await connection()`, then 1.5 s) with `app/dashboard/loading.js`, and a `/contact` page; the nav also holds `<Link href=\"/dashboard\">` and a Client Component counter. Partial Prefetching and Cache Components are off. Before the navigation clicks, the probe clicks the counter twice and sets a marker on `window`; a full page load would reset both.",
+      "source": "[^probe-21]"
+    },
+    {
+      "id": "C4",
+      "heading": "## Worked example",
+      "line": 83,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 83,
+      "claim": "Output, trimmed (`prefetch` marks a request with `Next-Router-Prefetch: 1`, `segment=` its `Next-Router-Segment-Prefetch` header):",
+      "context": "Output, trimmed (`prefetch` marks a request with `Next-Router-Prefetch: 1`, `segment=` its `Next-Router-Segment-Prefetch` header):",
+      "source": ""
+    },
+    {
+      "id": "C5",
+      "heading": "## Worked example",
+      "line": 105,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 105,
+      "claim": "| 1 | Opens `/` | Both links are in the viewport, so both routes are prefetched ✅[^link] | Prefetch requests for `/blog` and `/dashboard`, none for `/contact` ✅[^probe-21] |",
+      "context": "| 1 | Opens `/` | Both links are in the viewport, so both routes are prefetched ✅[^link] | Prefetch requests for `/blog` and `/dashboard`, none for `/contact` ✅[^probe-21] |",
+      "source": "[^link] [^probe-21]"
+    },
+    {
+      "id": "C6",
+      "heading": "## Worked example",
+      "line": 106,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 106,
+      "claim": "| 2 | — | `/blog` is static: the full route is prefetched. `/dashboard` is dynamic with a `loading.tsx`: it is partially prefetched, so the shared layout and the loading skeleton are requested ahead of time ✅[^linking] | `/blog`: the route tree and the page segment (`/blog/__PAGE__`). `/dashboard`: the route tree and one more prefetch, whose responses held the loading text and not the page's data ✅[^probe-21] |",
+      "context": "| 2 | — | `/blog` is static: the full route is prefetched. `/dashboard` is dynamic with a `loading.tsx`: it is partially prefetched, so the shared layout and the loading skeleton are requested ahead of time ✅[^linking] | `/blog`: the route tree and the page segment (`/blog/__PAGE__`). `/dashboard`: the route tree and one more prefetch, whose responses held the loading text and not the page's data ✅[^probe-21] |",
+      "source": "[^linking] [^probe-21]"
+    },
+    {
+      "id": "C7",
+      "heading": "## Worked example",
+      "line": 107,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 107,
+      "claim": "| 3 | Clicks \"Dashboard\" | The shared layout is kept, and the current page is replaced with the prefetched loading state ✅[^linking] | The page showed `dashboard loading`, and the click sent one request for `/dashboard`; the layout's counter still read 2 and the marker was still set ✅[^probe-21] |",
+      "context": "| 3 | Clicks \"Dashboard\" | The shared layout is kept, and the current page is replaced with the prefetched loading state ✅[^linking] | The page showed `dashboard loading`, and the click sent one request for `/dashboard`; the layout's counter still read 2 and the marker was still set ✅[^probe-21] |",
+      "source": "[^linking] [^probe-21]"
+    },
+    {
+      "id": "C8",
+      "heading": "## Worked example",
+      "line": 108,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 108,
+      "claim": "| 4 | Waits | The fallback is swapped for the actual content once it is ready ✅[^linking] | `dashboard data` replaced the loading text ✅[^probe-21] |",
+      "context": "| 4 | Waits | The fallback is swapped for the actual content once it is ready ✅[^linking] | `dashboard data` replaced the loading text ✅[^probe-21] |",
+      "source": "[^linking] [^probe-21]"
+    },
+    {
+      "id": "C9",
+      "heading": "## Worked example",
+      "line": 109,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 109,
+      "claim": "| 5 | Clicks \"Blog\" | The page is replaced with the prefetched page; the layout does not re-render and keeps its state ✅[^layouts] | `blog page`, with no request for `/blog`; counter 2, marker still set ✅[^probe-21] |",
+      "context": "| 5 | Clicks \"Blog\" | The page is replaced with the prefetched page; the layout does not re-render and keeps its state ✅[^layouts] | `blog page`, with no request for `/blog`; counter 2, marker still set ✅[^probe-21] |",
+      "source": "[^layouts] [^probe-21]"
+    },
+    {
+      "id": "C10",
+      "heading": "## Worked example",
+      "line": 110,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 110,
+      "claim": "| 6 | Clicks \"Contact\" | A plain `<a>` was not prefetched ✅[^linking]; it is an ordinary browser navigation, not a `<Link>` transition | A document request for `/contact`; counter 0 and the marker gone: a full page load ✅[^probe-21] |",
+      "context": "| 6 | Clicks \"Contact\" | A plain `<a>` was not prefetched ✅[^linking]; it is an ordinary browser navigation, not a `<Link>` transition | A document request for `/contact`; counter 0 and the marker gone: a full page load ✅[^probe-21] |",
+      "source": "[^linking] [^probe-21]"
+    },
+    {
+      "id": "C11",
+      "heading": "## Worked example",
+      "line": 112,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 112,
+      "claim": "The same run, for slots, after the Parallel Routes reference: `app/slots/layout.js` renders `children` and two slots, `@team` and `@analytics`; `@team` has a `settings` page and `@analytics` does not; `@analytics` and `children` each have a `default.js` (the reference's example puts the slots in the root layout, at `/settings`). Per the reference, a soft navigation to `/settings` changes the subpage in `@team` and keeps the active subpage of `@analytics`, and a refresh on `/settings` makes Next.js render `default.js` for `@analytics` ✅[^parallel]. In the run ✅[^probe-21]:",
+      "context": "The same run, for slots, after the Parallel Routes reference: `app/slots/layout.js` renders `children` and two slots, `@team` and `@analytics`; `@team` has a `settings` page and `@analytics` does not; `@analytics` and `children` each have a `default.js` (the reference's example puts the slots in the root layout, at `/settings`). Per the reference, a soft navigation to `/settings` changes the subpage in `@team` and keeps the active subpage of `@analytics`, and a refresh on `/settings` makes Next.js render `default.js` for `@analytics` ✅[^parallel]. In the run ✅[^probe-21]:",
+      "source": "[^parallel] [^probe-21]"
+    },
+    {
+      "id": "C12",
+      "heading": "## Worked example",
+      "line": 119,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 119,
+      "claim": "Not run: Partial Prefetching, `prefetch` values other than the default, hover, scrolling, slow networks and `next dev`.",
+      "context": "Not run: Partial Prefetching, `prefetch` values other than the default, hover, scrolling, slow networks and `next dev`.",
+      "source": ""
+    },
+    {
+      "id": "C13",
+      "heading": "## Edge cases",
+      "line": 125,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 125,
+      "claim": "| Dynamic route with no `loading.tsx`, default `prefetch`, no Partial Prefetching | Prefetching is skipped ✅[^linking]; the user waits for a server response before navigation, which can give the impression that the app is not responding ✅[^linking]. In a browser run (next 16.5.2, Chromium 161.0.8219.4, a production build, a page that calls `await connection()`), the router still sent two prefetch requests for such a route once its link was on screen, one of them for the route tree (`Next-Router-Segment-Prefetch: /_tree`); the click then sent one more request for the page before it showed. What those prefetch responses held was not recorded ✅[^probe-22] | There is no loading state to prefetch; the docs' answer is streaming with `loading.tsx` ✅[^linking] |",
+      "context": "| Dynamic route with no `loading.tsx`, default `prefetch`, no Partial Prefetching | Prefetching is skipped ✅[^linking]; the user waits for a server response before navigation, which can give the impression that the app is not responding ✅[^linking]. In a browser run (next 16.5.2, Chromium 161.0.8219.4, a production build, a page that calls `await connection()`), the router still sent two prefetch requests for such a route once its link was on screen, one of them for the route tree (`Next-Router-Segment-Prefetch: /_tree`); the click then sent one more request for the page before it showed. What those prefetch responses held was not recorded ✅[^probe-22] | There is no loading state to prefetch; the docs' answer is streaming with `loading.tsx` ✅[^linking] |",
+      "source": "[^linking] [^linking] [^probe-22] [^linking]"
+    },
+    {
+      "id": "C14",
+      "heading": "## Verification status",
+      "line": 152,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 152,
+      "claim": "- Verified: 79 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16",
+      "context": "- Verified: 79 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16",
+      "source": ""
+    },
+    {
+      "id": "C15",
+      "heading": "## References",
+      "line": 156,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 156,
+      "claim": "- [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-21.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-21.js) — the `probe-21` block of `research/judge-leftovers-2026-12-19/browser-round-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-browser1:1.66.1` (next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Playwright 1.66.1 with Chromium headless shell 161.0.8219.4, Node.js 24.22.1, no network). It builds and starts the app, drives it with Chromium, and prints each request with the router's prefetch headers, what the page showed after each click, the layout's counter, the `window` marker and the slots' contents, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/browser-round-claude/verdicts/round-2.harness.json`. Backs: Worked example. [^probe-21]",
+      "context": "- [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-21.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-21.js) — the `probe-21` block of `research/judge-leftovers-2026-12-19/browser-round-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-browser1:1.66.1` (next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Playwright 1.66.1 with Chromium headless shell 161.0.8219.4, Node.js 24.22.1, no network). It builds and starts the app, drives it with Chromium, and prints each request with the router's prefetch headers, what the page showed after each click, the layout's counter, the `window` marker and the slots' contents, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/browser-round-claude/verdicts/round-2.harness.json`. Backs: Worked example. [^probe-21]",
+      "source": "[^probe-21]"
+    },
+    {
+      "id": "C16",
+      "heading": "## References",
+      "line": 157,
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 157,
+      "claim": "- [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js) — the `probe-22` block of the same file, run the same way and in the same image: a dynamic page with no `loading.js`, linked with a default `<Link>`, in two production builds; it prints the requests the browser sent for the page at each step. Backs: Edge cases (a dynamic route without `loading.tsx`). [^probe-22]",
+      "context": "- [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js) — the `probe-22` block of the same file, run the same way and in the same image: a dynamic page with no `loading.js`, linked with a default `<Link>`, in two production builds; it prints the requests the browser sent for the page at each step. Backs: Edge cases (a dynamic route without `loading.tsx`). [^probe-22]",
+      "source": "[^probe-22]"
+    }
+  ]
+}

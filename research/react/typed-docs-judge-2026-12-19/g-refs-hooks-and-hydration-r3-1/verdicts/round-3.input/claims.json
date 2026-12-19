@@ -1,0 +1,174 @@
+{
+ "sampled": true,
+ "note": "Round 3: every added claim (per analyze.mjs) that rounds 1 and 2 did not judge (excluding Task B patch-round-2 sentence in primitives-in-server-components.md). doc_line is the line in that doc; line is the line in the joined doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_claims": 30,
+   "pool": 14,
+   "judged_now": 14
+  },
+  "D2": {
+   "doc": "knowledge/react/core/hydration-and-streaming-ssr.md",
+   "doc_claims": 48,
+   "pool": 3,
+   "judged_now": 3
+  }
+ },
+ "sample_size": 17,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 48,
+   "line": 41,
+   "heading": "## [D1] How it works",
+   "claim": "A linter configured for React enforces it, and only Hooks and components can call other Hooks ✅[^D1-hooks]",
+   "context": "1. **Naming.** Hook names must start with `use` followed by a capital letter, such as `useState` or `useOnlineStatus` ✅[^D1-hooks]. The convention lets a reader see where state and Effects might hide: a `getColor()` call cannot contain React state, while a `useOnlineStatus()` call most likely calls other Hooks ✅[^D1-hooks]. A linter configured for React enforces it, and only Hooks and components can call other Hooks ✅[^D1-hooks]."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 48,
+   "line": 41,
+   "heading": "## [D1] How it works",
+   "claim": "The convention lets a reader see where state and Effects might hide: a `getColor()` call cannot contain React state, while a `useOnlineStatus()` call most likely calls other Hooks ✅[^D1-hooks]",
+   "context": "1. **Naming.** Hook names must start with `use` followed by a capital letter, such as `useState` or `useOnlineStatus` ✅[^D1-hooks]. The convention lets a reader see where state and Effects might hide: a `getColor()` call cannot contain React state, while a `useOnlineStatus()` call most likely calls other Hooks ✅[^D1-hooks]. A linter configured for React enforces it, and only Hooks and components can call other Hooks ✅[^D1-hooks]."
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 49,
+   "line": 42,
+   "heading": "## [D1] How it works",
+   "claim": "React does not technically enforce this, and the page allows one exception: a function that does not call Hooks yet but will, such as a `useAuth` that returns a test user for now ✅[^D1-hooks]",
+   "context": "2. **When the prefix belongs.** A function that calls no Hooks should avoid the `use` prefix and be a regular function, which can then be called anywhere, including inside conditions; a function that uses at least one Hook should get the prefix ✅[^D1-hooks]. React does not technically enforce this, and the page allows one exception: a function that does not call Hooks yet but will, such as a `useAuth` that returns a test user for now ✅[^D1-hooks]."
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 50,
+   "line": 43,
+   "heading": "## [D1] How it works",
+   "claim": "Calling `useOnlineStatus()` in two components works the same way as writing the `useState` and `useEffect` pair in each of them ✅[^D1-hooks]",
+   "context": "3. **What is shared.** Custom Hooks let components share stateful logic but not state itself: each call to a Hook is completely independent from every other call to the same Hook ✅[^D1-hooks]. Calling `useOnlineStatus()` in two components works the same way as writing the `useState` and `useEffect` pair in each of them ✅[^D1-hooks]."
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 81,
+   "line": 74,
+   "heading": "## [D1] Edge cases",
+   "claim": "Some duplication is fine; not every small duplicated piece needs a Hook ✅[^D1-hooks]",
+   "context": "| A `useFormInput` Hook that wraps a single `useState` call | Probably unnecessary ✅[^D1-hooks] | Some duplication is fine; not every small duplicated piece needs a Hook ✅[^D1-hooks] |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 82,
+   "line": 75,
+   "heading": "## [D1] Edge cases",
+   "claim": "Avoid: name it `getSorted` ✅[^D1-hooks]",
+   "context": "| A `useSorted(items)` that calls no Hooks | Avoid: name it `getSorted` ✅[^D1-hooks] | A regular function can be called conditionally; a Hook cannot (How it works 2) |"
+  },
+  {
+   "id": "D1-S7",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 84,
+   "line": 77,
+   "heading": "## [D1] Edge cases",
+   "claim": "They synchronize two different things, so they should not be merged into one Effect ✅[^D1-hooks]",
+   "context": "| Two Effects in one component fetch different things (cities, then areas) | Keep them as separate Effects; extract their shared code into one Hook (`useData(url)`) that is called twice ✅[^D1-hooks] | They synchronize two different things, so they should not be merged into one Effect ✅[^D1-hooks] |"
+  },
+  {
+   "id": "D1-S8",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 84,
+   "line": 77,
+   "heading": "## [D1] Edge cases",
+   "claim": "Keep them as separate Effects; extract their shared code into one Hook (`useData(url)`) that is called twice ✅[^D1-hooks]",
+   "context": "| Two Effects in one component fetch different things (cities, then areas) | Keep them as separate Effects; extract their shared code into one Hook (`useData(url)`) that is called twice ✅[^D1-hooks] | They synchronize two different things, so they should not be merged into one Effect ✅[^D1-hooks] |"
+  },
+  {
+   "id": "D1-S9",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 85,
+   "line": 78,
+   "heading": "## [D1] Edge cases",
+   "claim": "The Effect may be too coupled to the rest of the component, and not yet ready to be extracted ✅[^D1-hooks]",
+   "context": "| No clear name comes to mind for the Hook | The Effect may be too coupled to the rest of the component, and not yet ready to be extracted ✅[^D1-hooks] | Ideally, the name is clear enough that even a person who does not write code often could guess what the Hook does, takes and returns ✅[^D1-hooks] |"
+  },
+  {
+   "id": "D1-S10",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 85,
+   "line": 78,
+   "heading": "## [D1] Edge cases",
+   "claim": "Ideally, the name is clear enough that even a person who does not write code often could guess what the Hook does, takes and returns ✅[^D1-hooks]",
+   "context": "| No clear name comes to mind for the Hook | The Effect may be too coupled to the rest of the component, and not yet ready to be extracted ✅[^D1-hooks] | Ideally, the name is clear enough that even a person who does not write code often could guess what the Hook does, takes and returns ✅[^D1-hooks] |"
+  },
+  {
+   "id": "D1-S11",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 87,
+   "line": 80,
+   "heading": "## [D1] Edge cases",
+   "claim": "The chat re-connects on every re-render while the handler is a dependency ✅[^D1-hooks]",
+   "context": "| An event handler such as `onReceiveMessage` passed into a Hook | The chat re-connects on every re-render while the handler is a dependency ✅[^D1-hooks] | Wrap it in an Effect Event (How it works 5) |"
+  },
+  {
+   "id": "D1-S12",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 92,
+   "line": 85,
+   "heading": "## [D1] Trade-offs",
+   "claim": "; hiding the Effect also keeps others from adding unnecessary dependencies to it ✅[^D1-hooks]",
+   "context": "| Wrap an Effect in a custom Hook named after its purpose (`useChatRoom`, `useImpressionLog`) | The data flow in and out is explicit, components show intent instead of implementation, and when React adds new features the Effect can be removed without changing any component ✅[^D1-hooks]; hiding the Effect also keeps others from adding unnecessary dependencies to it ✅[^D1-hooks] | An abstract Hook API that does not constrain its use cases is likely, in the long run, to introduce more problems than it solves ✅[^D1-hooks] |"
+  },
+  {
+   "id": "D1-S13",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 92,
+   "line": 85,
+   "heading": "## [D1] Trade-offs",
+   "claim": "An abstract Hook API that does not constrain its use cases is likely, in the long run, to introduce more problems than it solves ✅[^D1-hooks]",
+   "context": "| Wrap an Effect in a custom Hook named after its purpose (`useChatRoom`, `useImpressionLog`) | The data flow in and out is explicit, components show intent instead of implementation, and when React adds new features the Effect can be removed without changing any component ✅[^D1-hooks]; hiding the Effect also keeps others from adding unnecessary dependencies to it ✅[^D1-hooks] | An abstract Hook API that does not constrain its use cases is likely, in the long run, to introduce more problems than it solves ✅[^D1-hooks] |"
+  },
+  {
+   "id": "D1-S14",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 93,
+   "line": 86,
+   "heading": "## [D1] Trade-offs",
+   "claim": "What the page recommends as the starting point when writing an Effect ✅[^D1-hooks]",
+   "context": "| Keep the raw `useEffect` calls in the component | What the page recommends as the starting point when writing an Effect ✅[^D1-hooks] | Repeated code across components until a clear purpose and name emerge |"
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/react/core/hydration-and-streaming-ssr.md",
+   "doc_line": 70,
+   "line": 158,
+   "heading": "## [D2] How it works",
+   "claim": "**Client React: attaching.** `hydrateRoot` attaches to the HTML inside the DOM (Document Object Model) node it is given and takes over managing the DOM inside it ✅[^D2-hydrate]",
+   "context": "4. **Client React: attaching.** `hydrateRoot` attaches to the HTML inside the DOM (Document Object Model) node it is given and takes over managing the DOM inside it ✅[^D2-hydrate]. It expects the rendered content to be identical to the server-rendered content, and the page says to treat mismatches as bugs and fix them ✅[^D2-hydrate]."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/react/core/hydration-and-streaming-ssr.md",
+   "doc_line": 106,
+   "line": 194,
+   "heading": "## [D2] Worked example",
+   "claim": "What backs each row: once streaming starts, the status code can no longer be set, and an app whose shell rendered may still recover on the client, so \"OK\" can be sent ✅[^D2-rps]",
+   "context": "What backs each row: once streaming starts, the status code can no longer be set, and an app whose shell rendered may still recover on the client, so \"OK\" can be sent ✅[^D2-rps]; an error outside the shell does not stop rendering, so `onError` fires but `onShellReady` still comes instead of `onShellError` ✅[^D2-rps]; `onShellError` means no bytes have been sent yet ✅[^D2-rps]; and `onError` fires on every server error, recoverable or not ✅[^D2-rps]. Run D is why the `didError` flag is not exhaustive: it only sees errors outside the shell that happened while the shell was generated, and content whose errors must be known can be moved up into the shell ✅[^D2-rps]."
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/react/core/hydration-and-streaming-ssr.md",
+   "doc_line": 126,
+   "line": 214,
+   "heading": "## [D2] Trade-offs",
+   "claim": "No progressive loading ✅[^D2-rps]",
+   "context": "| Wait for everything (`onAllReady`, or `await stream.allReady` with Web Streams) | The stream contains the final HTML, for crawlers and static generation ✅[^D2-rps][^D2-rrs] | No progressive loading ✅[^D2-rps] |"
+  }
+ ]
+}

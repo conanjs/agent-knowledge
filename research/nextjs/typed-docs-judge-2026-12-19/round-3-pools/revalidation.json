@@ -1,0 +1,821 @@
+[
+ {
+  "line": 27,
+  "heading": "## Mental model",
+  "claim": "✅[^migrating]",
+  "context": "**Artifact:** a tagged cached function and the two ways to invalidate it, following the `use cache` reference and the migration guide ✅[^use-cache] ✅[^migrating]:",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 0,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 62,
+  "heading": "## How it works",
+  "claim": "If `cacheLife` is not called, the `default` profile is used ✅[^cachelife]",
+  "context": "1. **Time-based.** A profile has three timings: `stale`, how long the client can use cached data without checking the server; `revalidate`, after which the next request triggers a background refresh; and `expire`, after which, with no requests in between, the next one waits for fresh content ✅[^cachelife]. If `cacheLife` is not called, the `default` profile is used ✅[^cachelife]. The docs recommend an explicit `cacheLife` in every `use cache` scope, so the behaviour is clear at the call site ✅[^use-cache].",
+  "labels": [
+   "cachelife"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "The preset values are those in the table above, and with no profile Next.js uses `default` ✅[^cachelife]"
+ },
+ {
+  "line": 63,
+  "heading": "## How it works",
+  "claim": "**Labelling.** Tags must first be assigned to cached data: with `cacheTag` inside a function or component that has the `'use cache'` directive, or with the `next.tags` option of `fetch` ✅[^revalidate-tag]",
+  "context": "2. **Labelling.** Tags must first be assigned to cached data: with `cacheTag` inside a function or component that has the `'use cache'` directive, or with the `next.tags` option of `fetch` ✅[^revalidate-tag]. The two approaches, time and tags, are not mutually exclusive and are often paired: a blog post that changes only when its author edits it can use a long profile like `max` with a tag, and be invalidated when the post is saved ✅[^use-cache].",
+  "labels": [
+   "revalidate-tag"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/revalidateTag"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 18,
+  "cover_same_url": 0.11,
+  "cover_any": 0.44,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "In a Server Action, a profile that resolves to `expire: 0` also triggers `updateTag`'s client refresh, while a nonzero `expire` such as `'max'` does not, and a call from a Route Handler does not immediately refresh an open page's Client Cache ✅[^revalidate-tag]"
+ },
+ {
+  "line": 63,
+  "heading": "## How it works",
+  "claim": "The two approaches, time and tags, are not mutually exclusive and are often paired: a blog post that changes only when its author edits it can use a long profile like `max` with a tag, and be invalidated when the post is saved ✅[^use-cache]",
+  "context": "2. **Labelling.** Tags must first be assigned to cached data: with `cacheTag` inside a function or component that has the `'use cache'` directive, or with the `next.tags` option of `fetch` ✅[^revalidate-tag]. The two approaches, time and tags, are not mutually exclusive and are often paired: a blog post that changes only when its author edits it can use a long profile like `max` with a tag, and be invalidated when the post is saved ✅[^use-cache].",
+  "labels": [
+   "use-cache"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/directives/use-cache"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 26,
+  "cover_same_url": 0.15,
+  "cover_any": 0.27,
+  "cover_ctx": 0.19,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "A cached scope cannot read `cookies()`, `headers()` or `searchParams`, including through a helper it calls (the `next-request-in-use-cache` error); read them outside and pass the values as arguments ✅[^use-cache]"
+ },
+ {
+  "line": 64,
+  "heading": "## How it works",
+  "claim": "With the recommended `\"max\"` profile, a one-year window, requests are always served stale content while the revalidation runs ✅[^revalidate-tag]",
+  "context": "3. **`revalidateTag(tag, profile)`.** It marks the tagged data as stale. The second argument sets how long stale content may be served; past that, a request blocks until the revalidation completes. With the recommended `\"max\"` profile, a one-year window, requests are always served stale content while the revalidation runs ✅[^revalidate-tag]. A revalidation is triggered by a request, not by the call, so pages using the tag revalidate as they are visited rather than all at once ✅[^revalidate-tag].",
+  "labels": [
+   "revalidate-tag"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/revalidateTag"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 14,
+  "cover_same_url": 0.57,
+  "cover_any": 0.57,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "`profile` accepts `\"max\"` (recommended, a one-year window), any `cacheLife` profile (only its `expire` is read), or an object with `expire` in seconds; `{ expire: 0 }` never serves stale content, so the next request is a blocking revalidate ✅[^revalidate-tag]"
+ },
+ {
+  "line": 65,
+  "heading": "## How it works",
+  "claim": "**`updateTag(tag)`.** An API with read-your-writes semantics, called after a mutation: it expires the data and immediately refreshes it within the same request ✅[^upgrade-16]",
+  "context": "4. **`updateTag(tag)`.** An API with read-your-writes semantics, called after a mutation: it expires the data and immediately refreshes it within the same request ✅[^upgrade-16]. The upgrade guide calls it Server Actions-only ✅[^upgrade-16], while the `cacheTag` reference says it is only available inside Server Functions ✅[^cache-tag] (Edge cases). The next read, including the route re-render that ships with the action's response, waits for fresh data ✅[^server-actions].",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 14,
+  "cover_same_url": 0.57,
+  "cover_any": 0.57,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "`updateTag` gives read-your-writes: it expires the data and refreshes it within the same request ✅[^upgrade-16]"
+ },
+ {
+  "line": 65,
+  "heading": "## How it works",
+  "claim": ", while the `cacheTag` reference says it is only available inside Server Functions ✅[^cache-tag]",
+  "context": "4. **`updateTag(tag)`.** An API with read-your-writes semantics, called after a mutation: it expires the data and immediately refreshes it within the same request ✅[^upgrade-16]. The upgrade guide calls it Server Actions-only ✅[^upgrade-16], while the `cacheTag` reference says it is only available inside Server Functions ✅[^cache-tag] (Edge cases). The next read, including the route re-render that ships with the action's response, waits for fresh data ✅[^server-actions].",
+  "labels": [
+   "cache-tag"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/cacheTag"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0,
+  "cover_any": 0.63,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 65,
+  "heading": "## How it works",
+  "claim": "The next read, including the route re-render that ships with the action's response, waits for fresh data ✅[^server-actions]",
+  "context": "4. **`updateTag(tag)`.** An API with read-your-writes semantics, called after a mutation: it expires the data and immediately refreshes it within the same request ✅[^upgrade-16]. The upgrade guide calls it Server Actions-only ✅[^upgrade-16], while the `cacheTag` reference says it is only available inside Server Functions ✅[^cache-tag] (Edge cases). The next read, including the route re-render that ships with the action's response, waits for fresh data ✅[^server-actions].",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.38,
+  "cover_any": 0.38,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "When `updateTag`, `revalidatePath` or `refresh` runs, Next.js re-renders the current route on the server and puts the new RSC Payload in the action's response; `revalidateTag` with a stale-while-revalidate profile skips that re-render ✅[^server-actions]"
+ },
+ {
+  "line": 67,
+  "heading": "## How it works",
+  "claim": "The release post describes it as refreshing uncached data only, without touching the cache, for data such as notification counts shown elsewhere on the page ✅[^next16]",
+  "context": "6. **`refresh()`.** It refreshes the client router from within a Server Action and does not revalidate tagged data ✅[^mutating]. The release post describes it as refreshing uncached data only, without touching the cache, for data such as notification counts shown elsewhere on the page ✅[^next16].",
+  "labels": [
+   "next16"
+  ],
+  "urls": [
+   "https://nextjs.org/blog/next-16"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 15,
+  "cover_same_url": 0.47,
+  "cover_any": 0.47,
+  "cover_ctx": 0.47,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**Do instead:** use `updateTag` in a Server Action when you need read-your-writes, `revalidateTag` with a profile for static content that tolerates eventual consistency, and `refresh()` for uncached data shown elsewhere on the page ✅[^next16]"
+ },
+ {
+  "line": 68,
+  "heading": "## How it works",
+  "claim": "**What the current response carries.** When a Server Action triggers an immediate revalidation, Next.js runs the action and then re-renders the current route on the server within one HTTP request, and the response holds both the action's return value and a newly rendered RSC (React Server Components) Payload ✅[^server-actions]",
+  "context": "7. **What the current response carries.** When a Server Action triggers an immediate revalidation, Next.js runs the action and then re-renders the current route on the server within one HTTP request, and the response holds both the action's return value and a newly rendered RSC (React Server Components) Payload ✅[^server-actions]. A re-render is included when the action calls `updateTag` or `revalidatePath`, calls `revalidateTag` with a profile that resolves to `expire: 0`, calls `refresh`, sets or deletes a cookie, or calls `redirect` ✅[^server-actions]. `revalidateTag` with a stale-while-revalidate profile is the exception: it marks the tag for background refresh, and the page reflects the change on a later read ✅[^server-actions].",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 26,
+  "cover_same_url": 0.46,
+  "cover_any": 0.46,
+  "cover_ctx": 0.46,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "When `updateTag`, `revalidatePath` or `refresh` runs, Next.js re-renders the current route on the server and puts the new RSC Payload in the action's response; `revalidateTag` with a stale-while-revalidate profile skips that re-render ✅[^server-actions]"
+ },
+ {
+  "line": 68,
+  "heading": "## How it works",
+  "claim": "A re-render is included when the action calls `updateTag` or `revalidatePath`, calls `revalidateTag` with a profile that resolves to `expire: 0`, calls `refresh`, sets or deletes a cookie, or calls `redirect` ✅[^server-actions]",
+  "context": "7. **What the current response carries.** When a Server Action triggers an immediate revalidation, Next.js runs the action and then re-renders the current route on the server within one HTTP request, and the response holds both the action's return value and a newly rendered RSC (React Server Components) Payload ✅[^server-actions]. A re-render is included when the action calls `updateTag` or `revalidatePath`, calls `revalidateTag` with a profile that resolves to `expire: 0`, calls `refresh`, sets or deletes a cookie, or calls `redirect` ✅[^server-actions]. `revalidateTag` with a stale-while-revalidate profile is the exception: it marks the tag for background refresh, and the page reflects the change on a later read ✅[^server-actions].",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "When `updateTag`, `revalidatePath` or `refresh` runs, Next.js re-renders the current route on the server and puts the new RSC Payload in the action's response; `revalidateTag` with a stale-while-revalidate profile skips that re-render ✅[^server-actions]"
+ },
+ {
+  "line": 69,
+  "heading": "## How it works",
+  "claim": "**What happens to the Client Cache.** Called from a Server Action, `revalidatePath`, `updateTag`, and `revalidateTag` with a profile that resolves to `expire: 0` clear prefetched routes and the pages kept for back/forward navigation; `refresh` clears the pages kept for back/forward navigation and keeps other prefetched routes; `revalidateTag` with a nonzero `expire`, such as `'max'`, leaves the Client Cache unchanged ✅[^cachelife]",
+  "context": "8. **What happens to the Client Cache.** Called from a Server Action, `revalidatePath`, `updateTag`, and `revalidateTag` with a profile that resolves to `expire: 0` clear prefetched routes and the pages kept for back/forward navigation; `refresh` clears the pages kept for back/forward navigation and keeps other prefetched routes; `revalidateTag` with a nonzero `expire`, such as `'max'`, leaves the Client Cache unchanged ✅[^cachelife]. A call from a Route Handler invalidates server-side cached data without immediately refreshing an open page's Client Cache ✅[^revalidate-tag].",
+  "labels": [
+   "cachelife"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 29,
+  "cover_same_url": 0.24,
+  "cover_any": 0.41,
+  "cover_ctx": 0.28,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "The preset values are those in the table above, and with no profile Next.js uses `default` ✅[^cachelife]"
+ },
+ {
+  "line": 70,
+  "heading": "## How it works",
+  "claim": "The `cacheTag` reference gives `updateTag` to read-your-own-writes scenarios, such as forms and other user-triggered mutations, and `revalidateTag` to cases where serving stale data during a background revalidation is acceptable, or where the call comes from a Route Handler or another context ✅[^cache-tag]",
+  "context": "9. **Choosing.** The upgrade guide gives `revalidateTag` to content where a slight delay in updates is acceptable, such as blog posts, product catalogs or documentation ✅[^upgrade-16]. The `cacheTag` reference gives `updateTag` to read-your-own-writes scenarios, such as forms and other user-triggered mutations, and `revalidateTag` to cases where serving stale data during a background revalidation is acceptable, or where the call comes from a Route Handler or another context ✅[^cache-tag].",
+  "labels": [
+   "cache-tag"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/cacheTag"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 26,
+  "cover_same_url": 0,
+  "cover_any": 0.27,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 77,
+  "heading": "## Worked example",
+  "claim": "In the same HTTP request, Next.js re-renders the current route; that render reads `getProducts()` and waits for fresh data ✅[^server-actions]",
+  "context": "2. In the same HTTP request, Next.js re-renders the current route; that render reads `getProducts()` and waits for fresh data ✅[^server-actions].",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 15,
+  "cover_same_url": 0.4,
+  "cover_any": 0.4,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "When `updateTag`, `revalidatePath` or `refresh` runs, Next.js re-renders the current route on the server and puts the new RSC Payload in the action's response; `revalidateTag` with a stale-while-revalidate profile skips that re-render ✅[^server-actions]"
+ },
+ {
+  "line": 78,
+  "heading": "## Worked example",
+  "claim": "The response carries the new RSC Payload, so the employee's page shows the new price in the same roundtrip, with no follow-up fetch ✅[^server-actions]",
+  "context": "3. The response carries the new RSC Payload, so the employee's page shows the new price in the same roundtrip, with no follow-up fetch ✅[^server-actions]. Prefetched routes in the employee's Client Cache are cleared ✅[^cachelife].",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.38,
+  "cover_any": 0.38,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "When `updateTag`, `revalidatePath` or `refresh` runs, Next.js re-renders the current route on the server and puts the new RSC Payload in the action's response; `revalidateTag` with a stale-while-revalidate profile skips that re-render ✅[^server-actions]"
+ },
+ {
+  "line": 78,
+  "heading": "## Worked example",
+  "claim": "Prefetched routes in the employee's Client Cache are cleared ✅[^cachelife]",
+  "context": "3. The response carries the new RSC Payload, so the employee's page shows the new price in the same roundtrip, with no follow-up fetch ✅[^server-actions]. Prefetched routes in the employee's Client Cache are cleared ✅[^cachelife].",
+  "labels": [
+   "cachelife"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.5,
+  "cover_any": 0.75,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "`stale` controls the Client Cache, not the `Cache-Control` header: the server sends it in the `x-nextjs-stale-time` response header, with a minimum of 30 seconds enforced, which only applies to time-based expiration ✅[^cachelife]"
+ },
+ {
+  "line": 83,
+  "heading": "## Worked example",
+  "claim": "A customer who had a product page open keeps what is on screen: the Route Handler call did not refresh an open page's Client Cache ✅[^revalidate-tag]",
+  "context": "3. A visitor after the revalidation completed gets the new catalog. A customer who had a product page open keeps what is on screen: the Route Handler call did not refresh an open page's Client Cache ✅[^revalidate-tag].",
+  "labels": [
+   "revalidate-tag"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/revalidateTag"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 17,
+  "cover_same_url": 0.53,
+  "cover_any": 0.53,
+  "cover_ctx": 0.53,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "In a Server Action, a profile that resolves to `expire: 0` also triggers `updateTag`'s client refresh, while a nonzero `expire` such as `'max'` does not, and a call from a Route Handler does not immediately refresh an open page's Client Cache ✅[^revalidate-tag]"
+ },
+ {
+  "line": 85,
+  "heading": "## Worked example",
+  "claim": "The same webhook, when the old data must not be served at all.** The Route Handler calls `revalidateTag('products', { expire: 0 })`: `updateTag` is not available in a Route Handler ✅[^revalidate-tag]",
+  "context": "**C. The same webhook, when the old data must not be served at all.** The Route Handler calls `revalidateTag('products', { expire: 0 })`: `updateTag` is not available in a Route Handler ✅[^revalidate-tag] ✅[^migrating], and with `{ expire: 0 }` stale content is never served, so the next request is a blocking revalidate ✅[^revalidate-tag].",
+  "labels": [
+   "revalidate-tag"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/revalidateTag"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 15,
+  "cover_same_url": 0.4,
+  "cover_any": 0.4,
+  "cover_ctx": 0.47,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**\"`revalidateTag` and `revalidatePath` refresh the data in the current response.\"** Not `revalidateTag` with a profile whose `expire` is nonzero, such as `'max'`: it marks data stale, the next request is served stale content while the revalidation runs, and in a Server Action it does not trigger the client refresh that `{ expire: 0 }` triggers ✅[^revalidate-tag]"
+ },
+ {
+  "line": 85,
+  "heading": "## Worked example",
+  "claim": "✅[^migrating]",
+  "context": "**C. The same webhook, when the old data must not be served at all.** The Route Handler calls `revalidateTag('products', { expire: 0 })`: `updateTag` is not available in a Route Handler ✅[^revalidate-tag] ✅[^migrating], and with `{ expire: 0 }` stale content is never served, so the next request is a blocking revalidate ✅[^revalidate-tag].",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 0,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 91,
+  "heading": "## Edge cases",
+  "claim": "; `updateTag` is not available when the invalidation comes from a webhook or another service calling a Route Handler ✅[^revalidate-tag]",
+  "context": "| `updateTag` in a Route Handler or webhook | It throws ✅[^migrating] | Use `revalidateTag` with a cache profile there ✅[^migrating]; `updateTag` is not available when the invalidation comes from a webhook or another service calling a Route Handler ✅[^revalidate-tag] |",
+  "labels": [
+   "revalidate-tag"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/revalidateTag"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.33,
+  "cover_any": 0.33,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "In a Server Action, a profile that resolves to `expire: 0` also triggers `updateTag`'s client refresh, while a nonzero `expire` such as `'max'` does not, and a call from a Route Handler does not immediately refresh an open page's Client Cache ✅[^revalidate-tag]"
+ },
+ {
+  "line": 92,
+  "heading": "## Edge cases",
+  "claim": "Server Actions only: the migration guide ✅[^migrating]",
+  "context": "| `updateTag` in a Server Function that is not a Server Action | ⚖️ open conflict between two Rank 1 pages | Server Actions only: the migration guide ✅[^migrating], the upgrade guide ✅[^upgrade-16] and the Server Actions guide ✅[^server-actions] (Rank 1). Only inside Server Functions: the `cacheTag` reference ✅[^cache-tag] (Rank 1). The two wordings differ only where a Server Function is not a Server Action (the naming conflict in `nextjs/data-and-caching/server-functions.md`), and no Rank 1 page settles it. A lab run on next 16.5.2, recorded in `nextjs/data-and-caching/caching-and-revalidation-reference.md` (Lookup notes), saw no throw from a form, an `onClick` handler or `startTransition`: an observation, not a settlement |",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.2,
+  "cover_any": 0.6,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **`updateTag(tag)`** can only be called from a Server Action, and calling it elsewhere throws; Route Handlers and webhooks use `revalidateTag` with a cache profile instead ✅[^migrating]"
+ },
+ {
+  "line": 92,
+  "heading": "## Edge cases",
+  "claim": "Only inside Server Functions: the `cacheTag` reference ✅[^cache-tag]",
+  "context": "| `updateTag` in a Server Function that is not a Server Action | ⚖️ open conflict between two Rank 1 pages | Server Actions only: the migration guide ✅[^migrating], the upgrade guide ✅[^upgrade-16] and the Server Actions guide ✅[^server-actions] (Rank 1). Only inside Server Functions: the `cacheTag` reference ✅[^cache-tag] (Rank 1). The two wordings differ only where a Server Function is not a Server Action (the naming conflict in `nextjs/data-and-caching/server-functions.md`), and no Rank 1 page settles it. A lab run on next 16.5.2, recorded in `nextjs/data-and-caching/caching-and-revalidation-reference.md` (Lookup notes), saw no throw from a form, an `onClick` handler or `startTransition`: an observation, not a settlement |",
+  "labels": [
+   "cache-tag"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/cacheTag"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0,
+  "cover_any": 0.67,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 93,
+  "heading": "## Edge cases",
+  "claim": "`/blog` shows fresh data, `/dashboard` still shows stale data ✅[^revalidate-path]",
+  "context": "| `revalidatePath('/blog')` when `/dashboard` reads the same tagged data | `/blog` shows fresh data, `/dashboard` still shows stale data ✅[^revalidate-path] | Only the specified path is invalidated; other pages keep serving cached data until their tags are revalidated too, which is why the reference pairs `revalidatePath` with `updateTag` in one utility ✅[^revalidate-path] |",
+  "labels": [
+   "revalidate-path"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/revalidatePath.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0,
+  "cover_any": 0.43,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 93,
+  "heading": "## Edge cases",
+  "claim": "Only the specified path is invalidated; other pages keep serving cached data until their tags are revalidated too, which is why the reference pairs `revalidatePath` with `updateTag` in one utility ✅[^revalidate-path]",
+  "context": "| `revalidatePath('/blog')` when `/dashboard` reads the same tagged data | `/blog` shows fresh data, `/dashboard` still shows stale data ✅[^revalidate-path] | Only the specified path is invalidated; other pages keep serving cached data until their tags are revalidated too, which is why the reference pairs `revalidatePath` with `updateTag` in one utility ✅[^revalidate-path] |",
+  "labels": [
+   "revalidate-path"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/revalidatePath.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 21,
+  "cover_same_url": 0.14,
+  "cover_any": 0.24,
+  "cover_ctx": 0.14,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "`revalidatePath` called in a Server Function updates the UI at once if the affected path is shown, and currently also makes every previously visited page refresh when navigated to again (described as temporary); called in a Route Handler, it only marks the path, which revalidates on its next visit ✅[^revalidate-path]"
+ },
+ {
+  "line": 95,
+  "heading": "## Edge cases",
+  "claim": "With rewrites, pass the destination path, not the source shown in the address bar; with `type`, include the route group, or that page or layout is not invalidated ✅[^revalidate-path]",
+  "context": "| `revalidatePath` on a route behind a rewrite or inside a route group | With rewrites, pass the destination path, not the source shown in the address bar; with `type`, include the route group, or that page or layout is not invalidated ✅[^revalidate-path] | The function operates on the route file structure, not on the URL visible to users ✅[^revalidate-path] |",
+  "labels": [
+   "revalidate-path"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/revalidatePath.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 17,
+  "cover_same_url": 0.29,
+  "cover_any": 0.41,
+  "cover_ctx": 0.41,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "`type` is required when `path` contains a dynamic segment such as `/product/[slug]`; without it the call has no effect ✅[^revalidate-path]"
+ },
+ {
+  "line": 95,
+  "heading": "## Edge cases",
+  "claim": "The function operates on the route file structure, not on the URL visible to users ✅[^revalidate-path]",
+  "context": "| `revalidatePath` on a route behind a rewrite or inside a route group | With rewrites, pass the destination path, not the source shown in the address bar; with `type`, include the route group, or that page or layout is not invalidated ✅[^revalidate-path] | The function operates on the route file structure, not on the URL visible to users ✅[^revalidate-path] |",
+  "labels": [
+   "revalidate-path"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/revalidatePath.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.3,
+  "cover_any": 0.5,
+  "cover_ctx": 0.3,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "`revalidatePath` called in a Server Function updates the UI at once if the affected path is shown, and currently also makes every previously visited page refresh when navigated to again (described as temporary); called in a Route Handler, it only marks the path, which revalidates on its next visit ✅[^revalidate-path]"
+ },
+ {
+  "line": 96,
+  "heading": "## Edge cases",
+  "claim": "The reference calls this behaviour temporary, to be changed to apply only to the specific path ✅[^revalidate-path]",
+  "context": "| `revalidatePath` in a Server Function, today | It also causes all previously visited pages to refresh when navigated to again ✅[^revalidate-path] | The reference calls this behaviour temporary, to be changed to apply only to the specific path ✅[^revalidate-path] |",
+  "labels": [
+   "revalidate-path"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/revalidatePath.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.33,
+  "cover_any": 0.33,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "`revalidatePath` called in a Server Function updates the UI at once if the affected path is shown, and currently also makes every previously visited page refresh when navigated to again (described as temporary); called in a Route Handler, it only marks the path, which revalidates on its next visit ✅[^revalidate-path]"
+ },
+ {
+  "line": 97,
+  "heading": "## Edge cases",
+  "claim": "Purges the Client Cache and invalidates all cached data for revalidation on the next page visit ✅[^revalidate-path]",
+  "context": "| `revalidatePath('/', 'layout')` | Purges the Client Cache and invalidates all cached data for revalidation on the next page visit ✅[^revalidate-path] | The root layout has every page beneath it ✅[^revalidate-path] |",
+  "labels": [
+   "revalidate-path"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/revalidatePath.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 14,
+  "cover_same_url": 0.36,
+  "cover_any": 0.5,
+  "cover_ctx": 0.36,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "`revalidatePath` called in a Server Function updates the UI at once if the affected path is shown, and currently also makes every previously visited page refresh when navigated to again (described as temporary); called in a Route Handler, it only marks the path, which revalidates on its next visit ✅[^revalidate-path]"
+ },
+ {
+  "line": 100,
+  "heading": "## Edge cases",
+  "claim": "The response carries only its return value, and the current route is not re-rendered ✅[^server-actions]",
+  "context": "| An action that calls none of the invalidation APIs or `refresh`, does not set or delete a cookie, and does not call `redirect` | The response carries only its return value, and the current route is not re-rendered ✅[^server-actions] | It did none of the things that add a re-render to the response ✅[^server-actions] |",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.45,
+  "cover_any": 0.45,
+  "cover_ctx": 0.45,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "When `updateTag`, `revalidatePath` or `refresh` runs, Next.js re-renders the current route on the server and puts the new RSC Payload in the action's response; `revalidateTag` with a stale-while-revalidate profile skips that re-render ✅[^server-actions]"
+ },
+ {
+  "line": 101,
+  "heading": "## Edge cases",
+  "claim": "It keeps prefetched links usable; a revalidation call from a Server Action can still clear Client Cache entries before the `stale` time is reached ✅[^cachelife]",
+  "context": "| A `stale` time shorter than 30 seconds | The client router enforces a minimum of 30 seconds, which only applies to time-based expiration ✅[^cachelife] | It keeps prefetched links usable; a revalidation call from a Server Action can still clear Client Cache entries before the `stale` time is reached ✅[^cachelife] |",
+  "labels": [
+   "cachelife"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 18,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "With Cache Components, `cacheLife`'s `stale` is how long the client can use cached data without checking the server; the server sends it in the `x-nextjs-stale-time` response header, and the client router enforces a minimum of 30 seconds, for time-based expiration only, so prefetched links stay usable ✅[^cl]"
+ },
+ {
+  "line": 103,
+  "heading": "## Edge cases",
+  "claim": "Such endpoints should fail closed: reject the request if anything about the auth check is missing or broken ✅[^antipatterns]",
+  "context": "| A purge endpoint without authentication | In one audit, a CMS webhook with no authentication could trigger 150 seconds of cache invalidation per call, and anyone could call it ✅[^antipatterns] (Rank 1) | Such endpoints should fail closed: reject the request if anything about the auth check is missing or broken ✅[^antipatterns] |",
+  "labels": [
+   "antipatterns"
+  ],
+  "urls": [
+   "https://vercel.com/kb/fde/caching-antipatterns"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.27,
+  "cover_any": 0.27,
+  "cover_ctx": 0.27,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **Unprotected purge endpoints.** A CMS webhook with no authentication could trigger 150 seconds of cache invalidation per call, and anyone could call it; such endpoints should fail closed ✅[^antipatterns]"
+ },
+ {
+  "line": 109,
+  "heading": "## Trade-offs",
+  "claim": "The user immediately sees their change; the page re-renders in the same roundtrip ✅[^server-actions]",
+  "context": "| `updateTag(tag)` | The user immediately sees their change; the page re-renders in the same roundtrip ✅[^server-actions] | Server Actions only; the next read waits for fresh data ✅[^server-actions] |",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.25,
+  "cover_any": 0.38,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Action requests are capped at 1MB by default (`experimental.serverActions.bodySizeLimit` raises it) ✅[^server-actions]"
+ },
+ {
+  "line": 109,
+  "heading": "## Trade-offs",
+  "claim": "Server Actions only; the next read waits for fresh data ✅[^server-actions]",
+  "context": "| `updateTag(tag)` | The user immediately sees their change; the page re-renders in the same roundtrip ✅[^server-actions] | Server Actions only; the next read waits for fresh data ✅[^server-actions] |",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.56,
+  "cover_any": 0.56,
+  "cover_ctx": 0.56,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Next.js dispatches Server Actions one at a time per client: a second action waits for the first to finish, which keeps the re-rendered server tree consistent with the result that produced it ✅[^server-actions]"
+ },
+ {
+  "line": 110,
+  "heading": "## Trade-offs",
+  "claim": "Nobody waits: subsequent reads get the stale value while a fresh fetch happens in the background ✅[^server-actions]",
+  "context": "| `revalidateTag(tag, 'max')` | Nobody waits: subsequent reads get the stale value while a fresh fetch happens in the background ✅[^server-actions] | No immediate re-render; the change shows on a later read ✅[^server-actions] |",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.25,
+  "cover_any": 0.25,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **Deploys and stale clients.** New deployments typically generate new action IDs, so a client still on the previous build may invoke an ID that no longer exists and get \"Failed to find Server Action\"; the guide prefers rolling deployments and a stable encryption key ✅[^server-actions]"
+ },
+ {
+  "line": 110,
+  "heading": "## Trade-offs",
+  "claim": "No immediate re-render; the change shows on a later read ✅[^server-actions]",
+  "context": "| `revalidateTag(tag, 'max')` | Nobody waits: subsequent reads get the stale value while a fresh fetch happens in the background ✅[^server-actions] | No immediate re-render; the change shows on a later read ✅[^server-actions] |",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.29,
+  "cover_any": 0.43,
+  "cover_ctx": 0.29,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "When `updateTag`, `revalidatePath` or `refresh` runs, Next.js re-renders the current route on the server and puts the new RSC Payload in the action's response; `revalidateTag` with a stale-while-revalidate profile skips that re-render ✅[^server-actions]"
+ },
+ {
+  "line": 111,
+  "heading": "## Trade-offs",
+  "claim": "Data is gone immediately where `updateTag` cannot be used ✅[^revalidate-tag]",
+  "context": "| `revalidateTag(tag, { expire: 0 })` | Data is gone immediately where `updateTag` cannot be used ✅[^revalidate-tag] | The next request is a blocking revalidate, a cache miss ✅[^revalidate-tag] |",
+  "labels": [
+   "revalidate-tag"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/revalidateTag"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.4,
+  "cover_any": 0.4,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "In a Server Action, a profile that resolves to `expire: 0` also triggers `updateTag`'s client refresh, while a nonzero `expire` such as `'max'` does not, and a call from a Route Handler does not immediately refresh an open page's Client Cache ✅[^revalidate-tag]"
+ },
+ {
+  "line": 112,
+  "heading": "## Trade-offs",
+  "claim": "No tagging needed when one route is affected ✅[^server-actions]",
+  "context": "| `revalidatePath(path)` | No tagging needed when one route is affected ✅[^server-actions] | Other pages that use the same data stay stale ✅[^revalidate-path] |",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.2,
+  "cover_any": 0.4,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Next.js dispatches Server Actions one at a time per client: a second action waits for the first to finish, which keeps the re-rendered server tree consistent with the result that produced it ✅[^server-actions]"
+ },
+ {
+  "line": 112,
+  "heading": "## Trade-offs",
+  "claim": "Other pages that use the same data stay stale ✅[^revalidate-path]",
+  "context": "| `revalidatePath(path)` | No tagging needed when one route is affected ✅[^server-actions] | Other pages that use the same data stay stale ✅[^revalidate-path] |",
+  "labels": [
+   "revalidate-path"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/revalidatePath.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.17,
+  "cover_any": 0.83,
+  "cover_ctx": 0.17,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "`revalidatePath` called in a Server Function updates the UI at once if the affected path is shown, and currently also makes every previously visited page refresh when navigated to again (described as temporary); called in a Route Handler, it only marks the path, which revalidates on its next visit ✅[^revalidate-path]"
+ },
+ {
+  "line": 113,
+  "heading": "## Trade-offs",
+  "claim": "Refetches the current route's RSC Payload without invalidating cached data ✅[^server-actions]",
+  "context": "| `refresh()` | Refetches the current route's RSC Payload without invalidating cached data ✅[^server-actions] | Tagged data is not revalidated ✅[^mutating] |",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.56,
+  "cover_any": 0.56,
+  "cover_ctx": 0.56,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "When `updateTag`, `revalidatePath` or `refresh` runs, Next.js re-renders the current route on the server and puts the new RSC Payload in the action's response; `revalidateTag` with a stale-while-revalidate profile skips that re-render ✅[^server-actions]"
+ }
+]

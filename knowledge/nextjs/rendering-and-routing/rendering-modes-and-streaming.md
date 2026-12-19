@@ -75,17 +75,35 @@ Three actors take part:
 11. **Switches.** New App Router apps created with the recommended `create-next-app` defaults already have Cache Components and Partial Prefetching enabled; an existing app adds `cacheComponents` and `partialPrefetching` to its Next config. `partialPrefetching` should be set explicitly, because leaving it unset logs a warning; both features will be enabled everywhere in the next major release, and the options will be removed ✅[^caching]. Next.js 16 removed the experimental PPR flag and the route-level `experimental_ppr`; PPR is opted into with `cacheComponents` ✅[^upgrade].
 
 ## Worked example
-The docs' blog page from the Mental model, with Cache Components enabled ✅[^caching]. `BlogPosts` starts with `'use cache'` and fetches the posts; `UserPreferences` reads the `theme` cookie with `(await cookies()).get('theme')?.value || 'light'`.
+**Recorded run** (`probe-18`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). With `cacheComponents: true` and `partialPrefetching: true`, the probe builds `/blog` (static `<header><h1>Our Blog</h1></header>`, `'use cache'` `BlogPosts`, and `UserPreferences`, which awaits `cookies()` and then waits 300 ms, behind `<Suspense fallback={<p>Loading your preferences...</p>}>`) and two variants of `app/shop/[slug]/layout.js` with no `generateStaticParams`: Build A awaits `params` at the top of the layout; Build B passes the `params` promise into `<Suspense fallback={<p>Loading title...</p>}>`. The probe reads each `/blog` response chunk by chunk and notes in which chunk the fallback and the theme first appear:
 
-| Moment | What is rendered | Where it comes from |
+```text
+# command:
+node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-18 1
+
+# output (probe-18, exit 0, 16.6 s, trimmed):
+versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1
+--- build A (shop top-level await params): exit 1
+Error: Route "/shop/[slug]": Next.js encountered uncached or runtime data during prerendering.
+Export encountered an error on /shop/[slug]/page: /shop/[slug], exiting the build.
+--- build B (blog + shop params in Suspense): exit 0
+├ ◐ /blog                  15m      1y
+└   /shop/[slug]
+stream (no cookie): fallback in chunk 1 at 498 ms, theme in chunk 4 at 720 ms; shop files=[slug],[slug].html,[slug].meta,[slug].segments
+result: blogShell=ok blogNoCookie=light blogFallbackFirst=true blogDarkCookie=dark shopTopAwaitExit=1 shopTopAwaitRuntimeData=true shopSuspenseExit=0 shopShell=ok shopStream=boots
+```
+
+The table records what next 16.5.2 did in that run ✅[^probe-18].
+
+| Moment / variant | Observed outcome | Where it comes from |
 |---|---|---|
-| Prerendering | The header (static), the blog posts (cached with `use cache`) and the fallback `Loading your preferences...` become part of the static shell ✅[^caching] | Nothing here needs a request |
-| A request arrives without a `theme` cookie | The static shell is sent; static and cached content still ship in the initial HTML ✅[^caching] | The shell |
-| Same request, shortly after | `Your theme: light` streams in and replaces the fallback: the UI preferences stored in cookies stream in at request time ✅[^caching] | `UserPreferences`, rendered at request time |
+| Prerendering `/blog` | `.next/server/app/blog.html` contained `Our Blog`, `Cached Post 1` and `Loading your preferences...`, and no `Your theme:` | Static header, cached component and Suspense fallback in the static shell ✅[^caching] |
+| `GET /blog` (no `theme` cookie) | The fallback arrived in an earlier chunk of the response than `Your theme: light` | `UserPreferences` ran at request time behind `<Suspense>` ✅[^caching] |
+| `GET /blog` (`Cookie: theme=dark`) | Streamed `Your theme: dark` | Cookie-specific content streamed per request ✅[^caching] |
+| `app/shop/[slug]/layout.js`, Build A | `next build` exited `1` with `Route "/shop/[slug]": Next.js encountered uncached or runtime data during prerendering` | A param not provided by `generateStaticParams` is runtime data, so a layout that awaits it at the top cannot be prerendered ✅[^caching]; under Cache Components, this build then failed |
+| `app/shop/[slug]/layout.js`, Build B | `next build` exited `0`; `.next/server/app/shop/[slug].html` held `Sidebar` and `Loading title...` (no `boots`); `GET /shop/boots` streamed `<h1>boots</h1>` | Passing the `params` promise into `<Suspense>` keeps siblings in the shell and streams the heading ✅[^caching] |
 
 Reading `cookies()` in `UserPreferences` does not opt the whole route into dynamic rendering, the way the previous rendering model did ✅[^caching].
-
-A second run, for params: `app/shop/[slug]/layout.tsx` awaits `params` at the top and renders `<Sidebar />`, an `<h1>` with the slug, and `{children}`. If `slug` is not provided by `generateStaticParams`, the layout cannot be prerendered. When the layout instead passes the `params` promise into a `<Suspense>` boundary and the await happens inside it, `<Sidebar />`, `{children}` and the Suspense fallback are all part of the static shell, and only the heading streams in at request time ✅[^caching].
 
 ## Edge cases
 | Case | What happens | Why |
@@ -122,7 +140,7 @@ A second run, for params: `app/shop/[slug]/layout.tsx` awaits `params` at the to
 - Set both `cacheComponents` and `partialPrefetching` explicitly in an existing app.
 
 ## Verification status
-- Verified: 72 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 73 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/rendering-and-routing/rendering-and-routing-deep-dive.md` — the deep dive this doc was synthesized from.
@@ -136,6 +154,7 @@ A second run, for params: `app/shop/[slug]/layout.tsx` awaits `params` at the to
 - [Next.js 16](https://nextjs.org/blog/next-16) — Vercel (Next.js team), 2025. Rank 1. Backs: Edge cases, caching is opt-in with Cache Components. [^next16]
 - [Next.js 16.4](https://nextjs.org/blog/next-16-4) — Vercel (Next.js team), 2026. Rank 1. Backs: Edge cases, Cache Components as the recommended model. [^next164]
 - [Common mistakes with the Next.js App Router and how to fix them](https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them) — Vercel blog, 2024 (updated December 2026). Rank 4. Backs: Edge cases, Suspense placement. [^mistakes]
+- [`research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-18/probes/probe-18.js`](../../../research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-18/probes/probe-18.js) — the `probe-18` block of `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-18/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network). Its `result:` line, which `expect=` checks whole, carries the `/blog` shell check, both themes, whether the fallback came in an earlier response chunk than the theme, both builds' exit codes, whether Build A's message is the runtime-data message for `/shop/[slug]`, the shop shell check and the streamed heading; the harness result is in `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-18/verdicts/round-1.harness.json`. Backs: Worked example. [^probe-18]
 
 ## Related
 - `nextjs/rendering-and-routing/server-and-client-components.md` — where code runs, the other axis of a route.

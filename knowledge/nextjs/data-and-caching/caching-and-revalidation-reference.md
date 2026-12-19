@@ -68,9 +68,9 @@ All rows ✅[^cachelife].
 
 | Item | Rule |
 |---|---|
-| `stale` | How long the client can use cached data without checking the server; if omitted, the `default` profile's value (5 minutes) |
-| `revalidate` | After this time, the next request triggers a background refresh: the server serves the cached version immediately, if one is available, and regenerates in the background; if omitted, 15 minutes |
-| `expire` | After this time with no requests, the next one waits for fresh content; if omitted, never expires |
+| `stale` | How long the client can use cached data without checking the server; if omitted, the `default` profile's `stale` value (5 minutes unless changed through `staleTimes.static` or by redefining `default` in `next.config.ts`) |
+| `revalidate` | After this time, the next request triggers a background refresh: the server serves the cached version immediately, if one is available, and regenerates in the background; if omitted, the `default` profile's `revalidate` value (15 minutes unless `default` is redefined in `next.config.ts`) |
+| `expire` | After this time with no requests, the next one waits for fresh content; if omitted, the `default` profile's `expire` value (never expires unless `default` is redefined in `next.config.ts`) |
 | Where it may be called | Only within a cache directive scope; calling it at the top level of a file throws an error |
 | `revalidate` and `expire` together | `expire` must be longer than `revalidate`; Next.js validates this and raises an error |
 | Custom profile | Defined under the `cacheLife` key of `next.config.ts`, for example `biweekly: { stale, revalidate, expire }` in seconds, then used as `cacheLife('biweekly')` |
@@ -204,11 +204,23 @@ All rows ✅[^use-cache] unless another source is marked.
 - **The single-argument `revalidateTag(tag)`** currently works if TypeScript errors are suppressed, and may be removed in a future version ✅[^revalidate-tag].
 - **`revalidatePath` in a Server Function** currently also causes all previously visited pages to refresh when navigated to again; the reference calls this temporary ✅[^revalidate-path].
 - **A Route Handler call** invalidates server-side cached data without immediately refreshing an open page's Client Cache ✅[^revalidate-tag].
-- **Error or insight.** With Cache Components, a `cookies()`, `headers()` or `searchParams` read outside `<Suspense>` is the `blocking-prerender-runtime` insight in the migration guide ✅[^migrating] (Rank 1), while other Rank 1 pages call it an error: `nextjs/rendering-and-routing/client-cache-and-request-time-data.md` (Edge cases) cites them and records the two sides as an open conflict, with a lab observation on next 16.5.2.
+- **Error or insight.** This reference cites the migration guide's description only: with Cache Components, a `cookies()`, `headers()` or `searchParams` read outside `<Suspense>` is the `blocking-prerender-runtime` insight ✅[^migrating] (Rank 1). For the error-message pages, their citations and the open conflict with this wording, see `nextjs/rendering-and-routing/client-cache-and-request-time-data.md` (Edge cases), which also records a lab observation on next 16.5.2.
 - **`use cache` storage is not the Data Cache.** The `fetch` Data Cache and `unstable_cache` persist values across deployments and serverless instances; `use cache` defaults to in-memory storage and needs `use cache: remote` or a cache handler for storage that survives instance teardown ✅[^migrating].
 - **`next-request-in-use-cache` can appear late.** On a dynamically rendered route it surfaces when the route runs, so it can pass `next build` and fail under `next start` ✅[^use-cache].
 - **"Next 16.3+".** A Vercel audit checklist names `revalidateTag(tag, 'max')` for webhooks "on Next 16.3+" ✅[^antipatterns] (Rank 1); the upgrade guide makes the profile argument part of 16 itself ✅[^upgrade-16], so "16.3+" is narrower than the version that added it.
-- **Where `updateTag` may be called: ⚖️ open conflict between two Rank 1 pages; a lab run on next 16.5.2 observed five call sites (below), which is an observation, not a Rank 1 settlement.** The migration guide: only from a Server Action, and calling it elsewhere throws ✅[^migrating] (Rank 1). The `cacheTag` reference: only available inside Server Functions ✅[^cache-tag] (Rank 1). The two terms are not defined as the same thing (see the naming conflict in `nextjs/data-and-caching/server-functions.md`), and no page read for this doc settles which wording is exact. In the lab run (`cacheComponents: true`, `next build` and `next start`, a `'use cache'` function tagged with `cacheTag`), `updateTag` did not throw and the tagged data was refreshed, both in the page that made the call and on the next requests, when the Server Function was bound to `<form action>`, called directly from a client `onClick` handler, or called inside `startTransition` ✅[^lab]. It threw in a Route Handler, with `updateTag can only be called from within a Server Action. To invalidate cache tags in Route Handlers or other contexts, use revalidateTag instead.`, and during a Server Component render, with ``Route "/render-call": `updateTag("stamp")` can't be called during render. Call it from a Server Action or Route Handler instead.``; in both cases the data was not refreshed ✅[^lab]. The render-time message names Route Handlers, where the call threw. Not run: inside a `'use cache'` function, in Proxy, inside `after()`, and in `next dev`.
+- **Where `updateTag` may be called: ⚖️ open conflict between two Rank 1 pages; a lab run on next 16.5.2 observed five call sites (below), which is an observation, not a Rank 1 settlement.** The migration guide: only from a Server Action, and calling it elsewhere throws ✅[^migrating] (Rank 1); the Next.js 16 release post and `revalidateTag` reference also place `updateTag` in Server Actions ✅[^next16][^revalidate-tag] (Rank 1). The `cacheTag` reference: only available inside Server Functions ✅[^cache-tag] (Rank 1). The two terms are not defined as the same thing (see the naming conflict in `nextjs/data-and-caching/server-functions.md`), and no page read for this doc settles which wording is exact.
+
+  Lab conditions: next 16.5.2, `cacheComponents: true`, `next build` and `next start`, a `'use cache'` function tagged with `cacheTag`. All five rows are observations from that run ✅[^lab].
+
+  | Call site | Threw? | Tagged data refreshed? | Message |
+  |---|---|---|---|
+  | Server Function bound to `<form action>` | No | Yes, in the calling page and on the next requests | — |
+  | Server Function called directly from a client `onClick` handler | No | Yes, in the calling page and on the next requests | — |
+  | Server Function called inside `startTransition` | No | Yes, in the calling page and on the next requests | — |
+  | Route Handler | Yes | No | `updateTag can only be called from within a Server Action. To invalidate cache tags in Route Handlers or other contexts, use revalidateTag instead.` |
+  | Server Component render | Yes | No | ``Route "/render-call": `updateTag("stamp")` can't be called during render. Call it from a Server Action or Route Handler instead.`` |
+
+  The render-time message names Route Handlers, where the call threw. Not run: inside a `'use cache'` function, in Proxy, inside `after()`, and in `next dev`.
 
 ## Takeaways
 - Before quoting a default, name the version and whether `cacheComponents` is on. [rule-candidate]
@@ -237,7 +249,7 @@ All rows ✅[^use-cache] unless another source is marked.
 - [How to upgrade to version 16 (v16.5.2 docs source)](https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx) — Vercel / Next.js, 2026. Rank 1. Backs: the 16 API changes, PPR flag removal. [^upgrade-16]
 - [How to upgrade to version 15 (v16.5.2 docs source)](https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-15.mdx) — Vercel / Next.js, 2026. Rank 1. Backs: the 15 changes of defaults. [^upgrade-15]
 - [Migrating to Cache Components (v16.5.2 docs source)](https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx) — Vercel / Next.js, 2026. Rank 1. Backs: defaults with Cache Components, `updateTag`, Route Handler and runtime rules, persistence. [^migrating]
-- [Next.js 16](https://nextjs.org/blog/next-16) — Next.js blog, 2025. Rank 1. Backs: `refresh()`. [^next16]
+- [Next.js 16](https://nextjs.org/blog/next-16) — Next.js blog, 2025. Rank 1. Backs: `refresh()` and the Server Actions-only `updateTag` wording. [^next16]
 - [Caching audits: Five antipatterns that cost you performance and money](https://vercel.com/kb/fde/caching-antipatterns) — Vercel Knowledge Base, 2026. Rank 1. Backs: the "Next 16.3+" note. [^antipatterns]
 - [Common mistakes with the Next.js App Router and how to fix them](https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them) — Vercel blog, 2024. Rank 4. Backs: `GET` Route Handlers before 15. [^mistakes]
 

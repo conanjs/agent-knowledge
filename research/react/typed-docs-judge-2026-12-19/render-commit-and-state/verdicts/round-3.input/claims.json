@@ -1,0 +1,97 @@
+{
+ "doc_claims": 36,
+ "pool": 10,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 10,
+ "seed": 20261219,
+ "strata": {
+  "## Mental model": [
+   1,
+   1
+  ],
+  "## How it works": [
+   3,
+   3
+  ],
+  "## Edge cases": [
+   5,
+   5
+  ],
+  "## Trade-offs": [
+   1,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 25,
+   "heading": "## Mental model",
+   "claim": "The waiter does not run to the kitchen at the first dish mentioned: they let the guest finish the whole order first, which is how updates in one event handler are batched ✅[^queueing]",
+   "context": "**Analogy:** react.dev compares React to a restaurant: components are cooks in the kitchen, React is the waiter, and an update is an order that is delivered to the kitchen (trigger), prepared (render) and placed on the table (commit) ✅[^render-commit]. The waiter does not run to the kitchen at the first dish mentioned: they let the guest finish the whole order first, which is how updates in one event handler are batched ✅[^queueing]. State works like a photograph taken when the render starts: every line of that render, and every event handler created in it, looks at the same photograph, however many new photographs have been ordered since."
+  },
+  {
+   "id": "S2",
+   "line": 54,
+   "heading": "## How it works",
+   "claim": "**Purity is what makes step 2 safe.** Rendering must always be a pure calculation: given the same inputs a component should always return the same JSX, and it should not change any objects or variables that existed before rendering ✅[^render-commit]",
+   "context": "3. **Purity is what makes step 2 safe.** Rendering must always be a pure calculation: given the same inputs a component should always return the same JSX, and it should not change any objects or variables that existed before rendering ✅[^render-commit]. The Rules of React state it as: components must be idempotent (they are assumed to always return the same output for the same props, state and context), a component's props and state are immutable snapshots with respect to a single render, and side effects should not run in render, because React can render components multiple times ✅[^rules]."
+  },
+  {
+   "id": "S3",
+   "line": 60,
+   "heading": "## How it works",
+   "claim": "Strict Mode also runs one extra setup and cleanup cycle for every Effect in development ✅[^strictmode]",
+   "context": "9. **Strict Mode doubles the pure parts in development.** Inside `<StrictMode>`, React calls some functions twice in development, only the ones that should be pure: the component function body (top-level logic, not the code inside event handlers) and the functions passed to `useState`, set functions, `useMemo` or `useReducer` ✅[^strictmode]. For an updater function React discards the second result ✅[^queueing]. In React 19 the second render reuses the `useMemo` and `useCallback` results of the first, and ref callback functions are double-invoked on initial mount, to simulate a mounted component being replaced by a Suspense fallback ✅[^upgrade]. Strict Mode also runs one extra setup and cleanup cycle for every Effect in development ✅[^strictmode]; `react/core/effects.md` explains what that tests. The checks run only in development ✅[^strictmode]."
+  },
+  {
+   "id": "S4",
+   "line": 60,
+   "heading": "## How it works",
+   "claim": "The checks run only in development ✅[^strictmode]",
+   "context": "9. **Strict Mode doubles the pure parts in development.** Inside `<StrictMode>`, React calls some functions twice in development, only the ones that should be pure: the component function body (top-level logic, not the code inside event handlers) and the functions passed to `useState`, set functions, `useMemo` or `useReducer` ✅[^strictmode]. For an updater function React discards the second result ✅[^queueing]. In React 19 the second render reuses the `useMemo` and `useCallback` results of the first, and ref callback functions are double-invoked on initial mount, to simulate a mounted component being replaced by a Suspense fallback ✅[^upgrade]. Strict Mode also runs one extra setup and cleanup cycle for every Effect in development ✅[^strictmode]; `react/core/effects.md` explains what that tests. The checks run only in development ✅[^strictmode]."
+  },
+  {
+   "id": "S5",
+   "line": 79,
+   "heading": "## Edge cases",
+   "claim": "React throws away the returned JSX and immediately retries rendering; a condition such as `items !== prevItems` is necessary to avoid loops ✅[^no-effect]",
+   "context": "| A component calls a set function during its own render | React throws away the returned JSX and immediately retries rendering; a condition such as `items !== prevItems` is necessary to avoid loops ✅[^no-effect] | Allowed only for the same component's state: updating another component's state during a render is an error ✅[^no-effect] |"
+  },
+  {
+   "id": "S6",
+   "line": 80,
+   "heading": "## Edge cases",
+   "claim": "The same inputs no longer give the same output; Strict Mode's double call helps surface it ✅[^render-commit]",
+   "context": "| A render changes an object or variable that existed before it | Confusing bugs and unpredictable behaviour as the codebase grows in complexity ✅[^render-commit] | The same inputs no longer give the same output; Strict Mode's double call helps surface it ✅[^render-commit] |"
+  },
+  {
+   "id": "S7",
+   "line": 81,
+   "heading": "## Edge cases",
+   "claim": "Every component nested inside it renders too, which is not optimal for performance ✅[^render-commit]",
+   "context": "| The updated component is very high in the tree | Every component nested inside it renders too, which is not optimal for performance ✅[^render-commit] | Recursion is the default; react.dev points to opt-in fixes and says not to optimize prematurely ✅[^render-commit] |"
+  },
+  {
+   "id": "S8",
+   "line": 82,
+   "heading": "## Edge cases",
+   "claim": "React only enables behaviours that are possible in production: child Effects firing twice without the parent's cannot happen there ✅[^strictmode]",
+   "context": "| `<StrictMode>` wraps only part of the app | Checks run only for the components inside it, and React does not re-run Effects an extra time on initial mount ✅[^strictmode] | React only enables behaviours that are possible in production: child Effects firing twice without the parent's cannot happen there ✅[^strictmode] |"
+  },
+  {
+   "id": "S9",
+   "line": 83,
+   "heading": "## Edge cases",
+   "claim": "Build for production and test on a device like your users have ✅[^no-effect]",
+   "context": "| Render time is measured in development | Each component renders twice when Strict Mode is on, so the timings are not the most accurate ✅[^no-effect] | Build for production and test on a device like your users have ✅[^no-effect] |"
+  },
+  {
+   "id": "S10",
+   "line": 90,
+   "heading": "## Trade-offs",
+   "claim": "An uncommon need according to react.dev; the function must be pure ✅[^queueing]",
+   "context": "| Pass an updater function | Each call builds on the queued state ✅[^queueing] | An uncommon need according to react.dev; the function must be pure ✅[^queueing] |"
+  }
+ ]
+}

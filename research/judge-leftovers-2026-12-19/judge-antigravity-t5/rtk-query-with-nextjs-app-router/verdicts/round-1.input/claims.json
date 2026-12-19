@@ -1,0 +1,174 @@
+{
+ "sampled": true,
+ "note": "Every claim in lines added or changed by commit aa5a49e0 (including moved How it works text and unmarked factual claims in Worked example / Takeaways / Edge cases where noted). doc_line is the line in the doc; line is the line in this doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "claims": 16,
+   "lines_kept": 29
+  }
+ },
+ "sample_size": 16,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 66,
+   "line": 9,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example intro, probe-03)",
+   "claim": "One recorded run of a `/posts` screen whose list comes from RTK Query, next to a Next.js page that renders the same posts and a \"new post\" form that runs a Server Function, in the harness probe `probe-03` on 2026-12-19: `@reduxjs/toolkit` 2.16.0, next 16.5.2 (Turbopack, `next build` then `next start`), react 19.3.1, Node.js 24.22.1 on Linux, no network ✅[^probe-03]",
+   "context": "One recorded run of a `/posts` screen whose list comes from RTK Query, next to a Next.js page that renders the same posts and a \"new post\" form that runs a Server Function, in the harness probe `probe-03` on 2026-12-19: `@reduxjs/toolkit` 2.16.0, next 16.5.2 (Turbopack, `next build` then `next start`), react 19.3.1, Node.js 24.22.1 on Linux, no network ✅[^probe-03]."
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 69,
+   "line": 12,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example input 1, rtkq-refetch)",
+   "claim": "A posts API on loopback holding posts 1, 2 and 3, the RTK Query page's own example values ✅[^D1-rtkq-refetch]",
+   "context": "- A posts API on loopback holding posts 1, 2 and 3, the RTK Query page's own example values ✅[^D1-rtkq-refetch]."
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 70,
+   "line": 13,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example input 2, API slice)",
+   "claim": "The page's API slice: `getPosts` with `providesTags` giving `{ type: 'Post', id }` per post plus `'Post'`, and `editPost` with `invalidatesTags: ['Post']` ✅[^D1-rtkq-refetch]",
+   "context": "- The page's API slice: `getPosts` with `providesTags` giving `{ type: 'Post', id }` per post plus `'Post'`, and `editPost` with `invalidatesTags: ['Post']` ✅[^D1-rtkq-refetch], in a store built with `configureStore`. The probe renders no React component, so it subscribes with `api.endpoints.getPosts.initiate()` where the page's component calls `useGetPostsQuery()` ✅[^D1-rtkq-refetch]."
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 70,
+   "line": 13,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example input 2, initiate vs useGetPostsQuery)",
+   "claim": "The probe renders no React component, so it subscribes with `api.endpoints.getPosts.initiate()` where the page's component calls `useGetPostsQuery()` ✅[^D1-rtkq-refetch]",
+   "context": "- The page's API slice: `getPosts` with `providesTags` giving `{ type: 'Post', id }` per post plus `'Post'`, and `editPost` with `invalidatesTags: ['Post']` ✅[^D1-rtkq-refetch], in a store built with `configureStore`. The probe renders no React component, so it subscribes with `api.endpoints.getPosts.initiate()` where the page's component calls `useGetPostsQuery()` ✅[^D1-rtkq-refetch]."
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 87,
+   "line": 30,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 1, probe-03)",
+   "claim": "1 request to `/posts`, which returned posts 1, 2 and 3 ✅[^probe-03]",
+   "context": "| 1 | Subscribe to `getPosts`; no cached data exists yet | 1 request to `/posts`, which returned posts 1, 2 and 3 ✅[^probe-03] | RTK Query |"
+  },
+  {
+   "id": "D1-J6",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 88,
+   "line": 31,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 2, probe-03 4 tags)",
+   "claim": "Tags provided for `getPosts(undefined)`: `{\"type\":\"Post\",\"id\":1}`, `{\"type\":\"Post\",\"id\":2}`, `{\"type\":\"Post\",\"id\":3}` and `{\"type\":\"Post\"}` ✅[^probe-03]",
+   "context": "| 2 | `getPosts` stores the data | Tags provided for `getPosts(undefined)`: `{\"type\":\"Post\",\"id\":1}`, `{\"type\":\"Post\",\"id\":2}`, `{\"type\":\"Post\",\"id\":3}` and `{\"type\":\"Post\"}` ✅[^probe-03]. The page's scenario lists the three tags with an id ✅[^D1-rtkq-refetch]; the fourth comes from the `'Post'` that its example's `providesTags` also returns ✅[^D1-rtkq-refetch] | RTK Query |"
+  },
+  {
+   "id": "D1-J7",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 88,
+   "line": 31,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 2, rtkq-refetch scenario)",
+   "claim": "The page's scenario lists the three tags with an id ✅[^D1-rtkq-refetch]",
+   "context": "| 2 | `getPosts` stores the data | Tags provided for `getPosts(undefined)`: `{\"type\":\"Post\",\"id\":1}`, `{\"type\":\"Post\",\"id\":2}`, `{\"type\":\"Post\",\"id\":3}` and `{\"type\":\"Post\"}` ✅[^probe-03]. The page's scenario lists the three tags with an id ✅[^D1-rtkq-refetch]; the fourth comes from the `'Post'` that its example's `providesTags` also returns ✅[^D1-rtkq-refetch] | RTK Query |"
+  },
+  {
+   "id": "D1-J8",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 88,
+   "line": 31,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 2, rtkq-refetch example)",
+   "claim": "the fourth comes from the `'Post'` that its example's `providesTags` also returns ✅[^D1-rtkq-refetch]",
+   "context": "| 2 | `getPosts` stores the data | Tags provided for `getPosts(undefined)`: `{\"type\":\"Post\",\"id\":1}`, `{\"type\":\"Post\",\"id\":2}`, `{\"type\":\"Post\",\"id\":3}` and `{\"type\":\"Post\"}` ✅[^probe-03]. The page's scenario lists the three tags with an id ✅[^D1-rtkq-refetch]; the fourth comes from the `'Post'` that its example's `providesTags` also returns ✅[^D1-rtkq-refetch] | RTK Query |"
+  },
+  {
+   "id": "D1-J9",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 89,
+   "line": 32,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 3, probe-03)",
+   "claim": "One more request to `/posts`; RTK Query's cache then held `post 1 (edited)`, with the same four tags provided again ✅[^probe-03]",
+   "context": "| 3 | `editPost({ id: 1, name: 'post 1 (edited)' })` completes while the subscription is active | One more request to `/posts`; RTK Query's cache then held `post 1 (edited)`, with the same four tags provided again ✅[^probe-03]. In between, per the page, the `'Post'` tag is registered as invalidated and the previously provided `'Post'` tags are removed ✅[^D1-rtkq-refetch] | RTK Query |"
+  },
+  {
+   "id": "D1-J10",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 89,
+   "line": 32,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 3, rtkq-refetch)",
+   "claim": "In between, per the page, the `'Post'` tag is registered as invalidated and the previously provided `'Post'` tags are removed ✅[^D1-rtkq-refetch]",
+   "context": "| 3 | `editPost({ id: 1, name: 'post 1 (edited)' })` completes while the subscription is active | One more request to `/posts`; RTK Query's cache then held `post 1 (edited)`, with the same four tags provided again ✅[^probe-03]. In between, per the page, the `'Post'` tag is registered as invalidated and the previously provided `'Post'` tags are removed ✅[^D1-rtkq-refetch] | RTK Query |"
+  },
+  {
+   "id": "D1-J11",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 90,
+   "line": 33,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 4, probe-03)",
+   "claim": "Still 3 posts, post 1 named `post 1`: RTK Query's invalidation did not reach the page Next.js had prerendered ✅[^probe-03]",
+   "context": "| 4 | `GET /posts` from `next start` | Still 3 posts, post 1 named `post 1`: RTK Query's invalidation did not reach the page Next.js had prerendered ✅[^probe-03] | Next.js |"
+  },
+  {
+   "id": "D1-J12",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 91,
+   "line": 34,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 5, probe-03)",
+   "claim": "Status 303 with `location: /posts`; the next `GET /posts` showed 4 posts and `post 1 (edited)`; the `next start` log had no `after redirect` ✅[^probe-03]",
+   "context": "| 5 | The form is posted to `createPost`, as a form without JavaScript does | Status 303 with `location: /posts`; the next `GET /posts` showed 4 posts and `post 1 (edited)`; the `next start` log had no `after redirect` ✅[^probe-03]. That fits the order the Next.js docs give: `redirect` throws a framework-handled control-flow exception, and no code after it runs, so `revalidatePath` goes before it ✅[^D1-next-mutating] | Next.js |"
+  },
+  {
+   "id": "D1-J13",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 91,
+   "line": 34,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 5, next-mutating)",
+   "claim": "That fits the order the Next.js docs give: `redirect` throws a framework-handled control-flow exception, and no code after it runs, so `revalidatePath` goes before it ✅[^D1-next-mutating]",
+   "context": "| 5 | The form is posted to `createPost`, as a form without JavaScript does | Status 303 with `location: /posts`; the next `GET /posts` showed 4 posts and `post 1 (edited)`; the `next start` log had no `after redirect` ✅[^probe-03]. That fits the order the Next.js docs give: `redirect` throws a framework-handled control-flow exception, and no code after it runs, so `revalidatePath` goes before it ✅[^D1-next-mutating] | Next.js |"
+  },
+  {
+   "id": "D1-J14",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 92,
+   "line": 35,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 6 event, rdx-next)",
+   "claim": "Not run, since it needs a browser: the guide's \"Mutations\" check, perform a mutation, navigate away from the route and back ✅[^D1-rdx-next]",
+   "context": "| 6 | Not run, since it needs a browser: the guide's \"Mutations\" check, perform a mutation, navigate away from the route and back ✅[^D1-rdx-next] | Expected: the data on the original route is updated ✅[^D1-rdx-next] | Both |"
+  },
+  {
+   "id": "D1-J15",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 92,
+   "line": 35,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 6 expected, rdx-next)",
+   "claim": "Expected: the data on the original route is updated ✅[^D1-rdx-next]",
+   "context": "| 6 | Not run, since it needs a browser: the guide's \"Mutations\" check, perform a mutation, navigate away from the route and back ✅[^D1-rdx-next] | Expected: the data on the original route is updated ✅[^D1-rdx-next] | Both |"
+  },
+  {
+   "id": "D1-J16",
+   "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+   "doc_line": 94,
+   "line": 37,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example conclusion, probe-03)",
+   "claim": "On these versions, steps 3 and 4 show the two caches apart: tag invalidation refreshed only RTK Query's cache, and the prerendered page changed only after step 5, the call the Redux guide asks for after a mutation (How it works step 7) ✅[^probe-03]",
+   "context": "On these versions, steps 3 and 4 show the two caches apart: tag invalidation refreshed only RTK Query's cache, and the prerendered page changed only after step 5, the call the Redux guide asks for after a mutation (How it works step 7) ✅[^probe-03]."
+  }
+ ]
+}

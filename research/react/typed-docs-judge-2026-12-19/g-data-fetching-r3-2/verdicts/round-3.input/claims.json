@@ -1,0 +1,339 @@
+{
+ "sampled": true,
+ "note": "Round 3: every added claim (per analyze.mjs) that rounds 1 and 2 did not judge (excluding Task B patch-round-2 sentence in primitives-in-server-components.md). doc_line is the line in that doc; line is the line in the joined doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_claims": 124,
+   "pool": 36,
+   "judged_now": 36
+  }
+ },
+ "sample_size": 36,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 17,
+   "line": 10,
+   "heading": "## [D1] Summary",
+   "claim": "TanStack Query and SWR key entries by a key you pass ✅[^D1-tq-overview][^D1-swr-api]",
+   "context": "**TL;DR:** All four libraries keep a client-side cache of server data, and they differ in what names an entry and how a mutation marks entries out of date. TanStack Query and SWR key entries by a key you pass ✅[^D1-tq-overview][^D1-swr-api], RTK Query by endpoint plus serialized arguments, with tags for invalidation ✅[^D1-rtk-cache-behavior][^D1-rtk-createapi], and Apollo Client normalizes GraphQL objects by cache ID ✅[^D1-apollo-cache]. Their defaults differ just as much: TanStack Query treats cached data as stale at once ✅[^D1-tq-defaults], SWR deduplicates same-key requests for 2000 ms ✅[^D1-swr-api], RTK Query sends a request only if no cache data exists ✅[^D1-rtk-refetching], and Apollo Client answers from the cache when it holds all the requested data ✅[^D1-apollo-queries]."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 17,
+   "line": 10,
+   "heading": "## [D1] Summary",
+   "claim": "Their defaults differ just as much: TanStack Query treats cached data as stale at once ✅[^D1-tq-defaults]",
+   "context": "**TL;DR:** All four libraries keep a client-side cache of server data, and they differ in what names an entry and how a mutation marks entries out of date. TanStack Query and SWR key entries by a key you pass ✅[^D1-tq-overview][^D1-swr-api], RTK Query by endpoint plus serialized arguments, with tags for invalidation ✅[^D1-rtk-cache-behavior][^D1-rtk-createapi], and Apollo Client normalizes GraphQL objects by cache ID ✅[^D1-apollo-cache]. Their defaults differ just as much: TanStack Query treats cached data as stale at once ✅[^D1-tq-defaults], SWR deduplicates same-key requests for 2000 ms ✅[^D1-swr-api], RTK Query sends a request only if no cache data exists ✅[^D1-rtk-refetching], and Apollo Client answers from the cache when it holds all the requested data ✅[^D1-apollo-queries]."
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 31,
+   "line": 24,
+   "heading": "## [D1] Catalog",
+   "claim": "The endpoint plus its serialized parameters, stored as a `queryCacheKey` ✅[^D1-rtk-cache-behavior]",
+   "context": "| RTK Query | `createApi` defines \"endpoints\" and generates an \"API slice\" holding Redux logic and, optionally, React hooks; endpoint types are `query`, `infiniteQuery` and `mutation` ✅[^D1-rtk-createapi] | The endpoint plus its serialized parameters, stored as a `queryCacheKey` ✅[^D1-rtk-cache-behavior] | One entry per endpoint and parameter combination; a later request with the same `queryCacheKey` is de-duped against the first and shares its data ✅[^D1-rtk-cache-behavior] |"
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 32,
+   "line": 25,
+   "heading": "## [D1] Catalog",
+   "claim": "A flat lookup table of objects that can reference each other; a query for already-cached data is answered without a network request ✅[^D1-apollo-cache]",
+   "context": "| Apollo Client | A local, normalized, in-memory cache of GraphQL results (`InMemoryCache`) ✅[^D1-apollo-cache] | A cache ID per object: by default `__typename` and `id` (or `_id`) joined by a colon, such as `Planet:cGxhbmV0czox` ✅[^D1-apollo-cache] | A flat lookup table of objects that can reference each other; a query for already-cached data is answered without a network request ✅[^D1-apollo-cache] |"
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 48,
+   "line": 41,
+   "heading": "## [D1] Catalog",
+   "claim": "cached data is considered stale by default; the caching guide gives the default as 0 ✅[^D1-tq-defaults][^D1-tq-caching]",
+   "context": "| TanStack Query | `staleTime` | cached data is considered stale by default; the caching guide gives the default as 0 ✅[^D1-tq-defaults][^D1-tq-caching] |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 54,
+   "line": 47,
+   "heading": "## [D1] Catalog",
+   "claim": "`5000` ms / `true` / `5000` ms ✅[^D1-swr-api]",
+   "context": "| SWR | `focusThrottleInterval` / `shouldRetryOnError` / `errorRetryInterval` | `5000` ms / `true` / `5000` ms ✅[^D1-swr-api] |"
+  },
+  {
+   "id": "D1-S7",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 58,
+   "line": 51,
+   "heading": "## [D1] Catalog",
+   "claim": "`false` / `false` / `false` ✅[^D1-rtk-createapi]",
+   "context": "| RTK Query | `refetchOnMountOrArgChange` / `refetchOnFocus` / `refetchOnReconnect` | `false` / `false` / `false` ✅[^D1-rtk-createapi] |"
+  },
+  {
+   "id": "D1-S8",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 61,
+   "line": 54,
+   "heading": "## [D1] Catalog",
+   "claim": "`false`: queries are refetched asynchronously ✅[^D1-apollo-mutations]",
+   "context": "| Apollo Client | mutation `awaitRefetchQueries` | `false`: queries are refetched asynchronously ✅[^D1-apollo-mutations] |"
+  },
+  {
+   "id": "D1-S9",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 78,
+   "line": 71,
+   "heading": "## [D1] Catalog",
+   "claim": "Periodic, independent of `staleTime` ✅[^D1-tq-defaults]",
+   "context": "| TanStack Query | `refetchInterval` | Periodic, independent of `staleTime` ✅[^D1-tq-defaults] |"
+  },
+  {
+   "id": "D1-S10",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 81,
+   "line": 74,
+   "heading": "## [D1] Catalog",
+   "claim": "`revalidateIfStale` controls whether SWR revalidates when it mounts and there is stale data ✅[^D1-swr-revalidation]",
+   "context": "| SWR | A hook mounts | `revalidateOnMount` is `undefined` by default; when defined, `true` starts a request and `false` stops it ✅[^D1-swr-revalidation]. `revalidateIfStale` controls whether SWR revalidates when it mounts and there is stale data ✅[^D1-swr-revalidation] |"
+  },
+  {
+   "id": "D1-S11",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 81,
+   "line": 74,
+   "heading": "## [D1] Catalog",
+   "claim": "`revalidateOnMount` is `undefined` by default; when defined, `true` starts a request and `false` stops it ✅[^D1-swr-revalidation]",
+   "context": "| SWR | A hook mounts | `revalidateOnMount` is `undefined` by default; when defined, `true` starts a request and `false` stops it ✅[^D1-swr-revalidation]. `revalidateIfStale` controls whether SWR revalidates when it mounts and there is stale data ✅[^D1-swr-revalidation] |"
+  },
+  {
+   "id": "D1-S12",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 83,
+   "line": 76,
+   "heading": "## [D1] Catalog",
+   "claim": "`true` always refetches when a new subscriber is added; a number (seconds) refetches only if that much time has passed since the last fulfilled result ✅[^D1-rtk-createapi]",
+   "context": "| RTK Query | `refetchOnMountOrArgChange` | `true` always refetches when a new subscriber is added; a number (seconds) refetches only if that much time has passed since the last fulfilled result ✅[^D1-rtk-createapi] |"
+  },
+  {
+   "id": "D1-S13",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 84,
+   "line": 77,
+   "heading": "## [D1] Catalog",
+   "claim": "Off by default, and both require `setupListeners` to have been called ✅[^D1-rtk-createapi]",
+   "context": "| RTK Query | `refetchOnFocus` / `refetchOnReconnect` | Off by default, and both require `setupListeners` to have been called ✅[^D1-rtk-createapi] |"
+  },
+  {
+   "id": "D1-S14",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 86,
+   "line": 79,
+   "heading": "## [D1] Catalog",
+   "claim": "Used for the query's first execution; `nextFetchPolicy`, when provided, decides how the query responds to future cache updates ✅[^D1-apollo-queries]",
+   "context": "| Apollo Client | `fetchPolicy` per query | Used for the query's first execution; `nextFetchPolicy`, when provided, decides how the query responds to future cache updates ✅[^D1-apollo-queries] |"
+  },
+  {
+   "id": "D1-S15",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 92,
+   "line": 85,
+   "heading": "## [D1] Catalog",
+   "claim": "Called in a mutation's `onSettled`, it refetches after error or success ✅[^D1-tq-optimistic]",
+   "context": "| TanStack Query | `queryClient.invalidateQueries({ queryKey })` | Called in a mutation's `onSettled`, it refetches after error or success ✅[^D1-tq-optimistic]; it has no effect on a query with `staleTime: 'static'` ✅[^D1-tq-defaults] |"
+  },
+  {
+   "id": "D1-S16",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 95,
+   "line": 88,
+   "heading": "## [D1] Catalog",
+   "claim": "The function receives each existing cache key and returns which keys to revalidate ✅[^D1-swr-mutation]",
+   "context": "| SWR | Global `mutate` with a filter function | The function receives each existing cache key and returns which keys to revalidate ✅[^D1-swr-mutation] |"
+  },
+  {
+   "id": "D1-S17",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 97,
+   "line": 90,
+   "heading": "## [D1] Catalog",
+   "claim": "IDs are compared as strings, so `1` and `'1'` match ✅[^D1-rtk-refetching]",
+   "context": "| RTK Query | Tag matching | A tag with only a type, such as `'Post'`, invalidates every provided tag of that type; a tag with a type and an ID, such as `{ type: 'Post', id: 1 }`, invalidates only that exact type and ID ✅[^D1-rtk-refetching]. IDs are compared as strings, so `1` and `'1'` match ✅[^D1-rtk-refetching] |"
+  },
+  {
+   "id": "D1-S18",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 98,
+   "line": 91,
+   "heading": "## [D1] Catalog",
+   "claim": "Apollo caches each by its key, for example `Todo:5`, and overwrites the fields the response includes ✅[^D1-apollo-mutations]",
+   "context": "| Apollo Client | A mutation response that contains the changed objects | Apollo caches each by its key, for example `Todo:5`, and overwrites the fields the response includes ✅[^D1-apollo-mutations] |"
+  },
+  {
+   "id": "D1-S19",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 99,
+   "line": 92,
+   "heading": "## [D1] Catalog",
+   "claim": "Needed when a list must change: a newly cached object is not automatically added to list fields that should now include it ✅[^D1-apollo-mutations]",
+   "context": "| Apollo Client | `update` function with `cache.modify` | Needed when a list must change: a newly cached object is not automatically added to list fields that should now include it ✅[^D1-apollo-mutations] |"
+  },
+  {
+   "id": "D1-S20",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 100,
+   "line": 93,
+   "heading": "## [D1] Catalog",
+   "claim": "Refetches the named queries after the mutation; each must be an active query, and an inactive or unknown one logs a console warning ✅[^D1-apollo-mutations]",
+   "context": "| Apollo Client | `refetchQueries` | Refetches the named queries after the mutation; each must be an active query, and an inactive or unknown one logs a console warning ✅[^D1-apollo-mutations] |"
+  },
+  {
+   "id": "D1-S21",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 106,
+   "line": 99,
+   "heading": "## [D1] Catalog",
+   "claim": "`useMutation` with `onMutate`, `onError`, `onSettled` ✅[^D1-tq-optimistic]",
+   "context": "| TanStack Query | `useMutation` with `onMutate`, `onError`, `onSettled` ✅[^D1-tq-optimistic] | Write the cache in `onMutate`, or render the mutation's `variables` ✅[^D1-tq-optimistic] | `onError` restores the snapshot that `onMutate` returned ✅[^D1-tq-optimistic]; the recipe is in `react/data-fetching/client-cache-model.md` |"
+  },
+  {
+   "id": "D1-S22",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 106,
+   "line": 99,
+   "heading": "## [D1] Catalog",
+   "claim": "Write the cache in `onMutate`, or render the mutation's `variables` ✅[^D1-tq-optimistic]",
+   "context": "| TanStack Query | `useMutation` with `onMutate`, `onError`, `onSettled` ✅[^D1-tq-optimistic] | Write the cache in `onMutate`, or render the mutation's `variables` ✅[^D1-tq-optimistic] | `onError` restores the snapshot that `onMutate` returned ✅[^D1-tq-optimistic]; the recipe is in `react/data-fetching/client-cache-model.md` |"
+  },
+  {
+   "id": "D1-S23",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 107,
+   "line": 100,
+   "heading": "## [D1] Catalog",
+   "claim": "`mutate(key, data, options)`; `useSWRMutation`, whose remote mutations are only triggered manually ✅[^D1-swr-mutation]",
+   "context": "| SWR | `mutate(key, data, options)`; `useSWRMutation`, whose remote mutations are only triggered manually ✅[^D1-swr-mutation] | `optimisticData`: data that updates the client cache immediately ✅[^D1-swr-mutation] | `rollbackOnError`, `true` by default ✅[^D1-swr-mutation] |"
+  },
+  {
+   "id": "D1-S24",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 107,
+   "line": 100,
+   "heading": "## [D1] Catalog",
+   "claim": "`optimisticData`: data that updates the client cache immediately ✅[^D1-swr-mutation]",
+   "context": "| SWR | `mutate(key, data, options)`; `useSWRMutation`, whose remote mutations are only triggered manually ✅[^D1-swr-mutation] | `optimisticData`: data that updates the client cache immediately ✅[^D1-swr-mutation] | `rollbackOnError`, `true` by default ✅[^D1-swr-mutation] |"
+  },
+  {
+   "id": "D1-S25",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 108,
+   "line": 101,
+   "heading": "## [D1] Catalog",
+   "claim": "Dispatch `api.util.updateQueryData` inside `onQueryStarted` ✅[^D1-rtk-manual]",
+   "context": "| RTK Query | `mutation` endpoints ✅[^D1-rtk-createapi] | Dispatch `api.util.updateQueryData` inside `onQueryStarted` ✅[^D1-rtk-manual] | The `.undo` property of the dispatch result, or `api.util.invalidateTags` to refetch ✅[^D1-rtk-manual] |"
+  },
+  {
+   "id": "D1-S26",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 109,
+   "line": 102,
+   "heading": "## [D1] Catalog",
+   "claim": "`useMutation`, which does not run on render: you call the mutate function ✅[^D1-apollo-mutations]",
+   "context": "| Apollo Client | `useMutation`, which does not run on render: you call the mutate function ✅[^D1-apollo-mutations] | `optimisticResponse`: Apollo caches this temporary response until the mutation completes ✅[^D1-apollo-mutations] | — |"
+  },
+  {
+   "id": "D1-S27",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 109,
+   "line": 102,
+   "heading": "## [D1] Catalog",
+   "claim": "`optimisticResponse`: Apollo caches this temporary response until the mutation completes ✅[^D1-apollo-mutations]",
+   "context": "| Apollo Client | `useMutation`, which does not run on render: you call the mutate function ✅[^D1-apollo-mutations] | `optimisticResponse`: Apollo caches this temporary response until the mutation completes ✅[^D1-apollo-mutations] | — |"
+  },
+  {
+   "id": "D1-S28",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 128,
+   "line": 121,
+   "heading": "## [D1] Catalog",
+   "claim": "Server Components are a place to prefetch, nothing more ✅[^D1-tq-ssr]",
+   "context": "| TanStack Query | Avoid rendering the result of `queryClient.query` on the server or passing it to another component, even a Client Component (a rule of thumb) ✅[^D1-tq-ssr] | Server Components are a place to prefetch, nothing more ✅[^D1-tq-ssr] |"
+  },
+  {
+   "id": "D1-S29",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 139,
+   "line": 132,
+   "heading": "## [D1] Lookup notes",
+   "claim": "`staleTime: Infinity` still allows manual invalidation; `'static'` does not ✅[^D1-tq-defaults]",
+   "context": "- **TanStack Query `staleTime` versus `gcTime`.** The first decides refetching, the second memory. `staleTime: Infinity` still allows manual invalidation; `'static'` does not ✅[^D1-tq-defaults]."
+  },
+  {
+   "id": "D1-S30",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 141,
+   "line": 134,
+   "heading": "## [D1] Lookup notes",
+   "claim": "- **SWR `revalidateIfStale` on mount.** Set to `true`, it refetches only if there is cache data ✅[^D1-swr-revalidation]",
+   "context": "- **SWR `revalidateIfStale` on mount.** Set to `true`, it refetches only if there is cache data ✅[^D1-swr-revalidation]. `useSWRImmutable` is the same as turning off `revalidateIfStale`, `revalidateOnFocus` and `revalidateOnReconnect` ✅[^D1-swr-revalidation]."
+  },
+  {
+   "id": "D1-S31",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 143,
+   "line": 136,
+   "heading": "## [D1] Lookup notes",
+   "claim": "- **RTK Query `keepUnusedDataFor` is a memory setting.** It controls how long unused data stays in the store and does not decide when data refetches ✅[^D1-rtk-cache-behavior]",
+   "context": "- **RTK Query `keepUnusedDataFor` is a memory setting.** It controls how long unused data stays in the store and does not decide when data refetches ✅[^D1-rtk-cache-behavior]. Subscriptions are reference-counted, and the timer starts when the count reaches zero ✅[^D1-rtk-cache-behavior]."
+  },
+  {
+   "id": "D1-S32",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 143,
+   "line": 136,
+   "heading": "## [D1] Lookup notes",
+   "claim": "Subscriptions are reference-counted, and the timer starts when the count reaches zero ✅[^D1-rtk-cache-behavior]",
+   "context": "- **RTK Query `keepUnusedDataFor` is a memory setting.** It controls how long unused data stays in the store and does not decide when data refetches ✅[^D1-rtk-cache-behavior]. Subscriptions are reference-counted, and the timer starts when the count reaches zero ✅[^D1-rtk-cache-behavior]."
+  },
+  {
+   "id": "D1-S33",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 147,
+   "line": 140,
+   "heading": "## [D1] Lookup notes",
+   "claim": "`'LIST'` is an arbitrary string, and a custom ID must not be able to collide with an ID a query result returns ✅[^D1-rtk-refetching]",
+   "context": "- **RTK Query: a list and its items.** A mutation that invalidates `{ type: 'Post', id: 1 }` does not invalidate a query that provides only `'Post'`; a list query that should refetch when any item changes has to provide a tag for each item, or a tag with an ID such as `'LIST'` that mutations also invalidate ✅[^D1-rtk-refetching]. `'LIST'` is an arbitrary string, and a custom ID must not be able to collide with an ID a query result returns ✅[^D1-rtk-refetching]."
+  },
+  {
+   "id": "D1-S34",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 147,
+   "line": 140,
+   "heading": "## [D1] Lookup notes",
+   "claim": "- **RTK Query: a list and its items.** A mutation that invalidates `{ type: 'Post', id: 1 }` does not invalidate a query that provides only `'Post'`; a list query that should refetch when any item changes has to provide a tag for each item, or a tag with an ID such as `'LIST'` that mutations also invalidate ✅[^D1-rtk-refetching]",
+   "context": "- **RTK Query: a list and its items.** A mutation that invalidates `{ type: 'Post', id: 1 }` does not invalidate a query that provides only `'Post'`; a list query that should refetch when any item changes has to provide a tag for each item, or a tag with an ID such as `'LIST'` that mutations also invalidate ✅[^D1-rtk-refetching]. `'LIST'` is an arbitrary string, and a custom ID must not be able to collide with an ID a query result returns ✅[^D1-rtk-refetching]."
+  },
+  {
+   "id": "D1-S35",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 151,
+   "line": 144,
+   "heading": "## [D1] Lookup notes",
+   "claim": "- **Apollo Client: `update` runs twice with an optimistic response.** Once with the optimistic result and again with the actual result ✅[^D1-apollo-mutations]",
+   "context": "- **Apollo Client: `update` runs twice with an optimistic response.** Once with the optimistic result and again with the actual result ✅[^D1-apollo-mutations]."
+  },
+  {
+   "id": "D1-S36",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 153,
+   "line": 146,
+   "heading": "## [D1] Lookup notes",
+   "claim": "- **Apollo Client with Next.js: `fetch` options and tests.** `fetchOptions` on the `HttpLink` pass Next.js-related `fetch` options, and `context.fetchOptions` overrides them for one query ✅[^D1-apollo-nextjs-readme]",
+   "context": "- **Apollo Client with Next.js: `fetch` options and tests.** `fetchOptions` on the `HttpLink` pass Next.js-related `fetch` options, and `context.fetchOptions` overrides them for one query ✅[^D1-apollo-nextjs-readme]. The package uses some singleton instances on the browser side; tests must reset them between tests, and the `resetApolloClientSingletons` helper does that (`afterEach(resetApolloClientSingletons)`) ✅[^D1-apollo-nextjs-readme]."
+  }
+ ]
+}

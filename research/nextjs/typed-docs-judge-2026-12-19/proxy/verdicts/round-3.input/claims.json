@@ -1,0 +1,108 @@
+{
+ "doc_claims": 48,
+ "pool": 11,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 11,
+ "seed": 20261219,
+ "strata": {
+  "## Problem": [
+   1,
+   1
+  ],
+  "## Mental model": [
+   1,
+   1
+  ],
+  "## How it works": [
+   2,
+   2
+  ],
+  "## Edge cases": [
+   5,
+   5
+  ],
+  "## Trade-offs": [
+   2,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "It was also skipped for every affected app in CVE-2025-29927 (CVE = Common Vulnerabilities and Exposures, the public catalog of security flaws), where authorization checks could be bypassed when they occurred in middleware ✅[^ghsa]",
+   "context": "A file that sees every request looks like the natural place for access control, and many apps put their only authorization check there. That check is skipped whenever the request does not pass through Proxy: a `matcher` that excludes the path also skips Server Function calls on that path, and a matcher change or a refactor that moves a Server Function to another route can silently remove Proxy coverage ✅[^proxy-ref]. It was also skipped for every affected app in CVE-2025-29927 (CVE = Common Vulnerabilities and Exposures, the public catalog of security flaws), where authorization checks could be bypassed when they occurred in middleware ✅[^ghsa]."
+  },
+  {
+   "id": "S2",
+   "line": 27,
+   "heading": "## Mental model",
+   "claim": "**Artifact:** the file from the official convention page; it redirects every request under `/about/` to `/home` ✅[^proxy-ref]",
+   "context": "**Artifact:** the file from the official convention page; it redirects every request under `/about/` to `/home` ✅[^proxy-ref]:"
+  },
+  {
+   "id": "S3",
+   "line": 48,
+   "heading": "## How it works",
+   "claim": "Only one `proxy.ts` file is supported per project; its logic can be split into modules that the file imports ✅[^proxy-guide]",
+   "context": "1. **The file.** `proxy.ts` (or `.js`) sits in the project root, or inside `src`, at the same level as `pages` or `app`; it must export a single function, either as the default export or named `proxy`, and multiple proxies from the same file are not supported ✅[^proxy-ref]. Only one `proxy.ts` file is supported per project; its logic can be split into modules that the file imports ✅[^proxy-guide]."
+  },
+  {
+   "id": "S4",
+   "line": 53,
+   "heading": "## How it works",
+   "claim": "**What it is for.** Common uses are modifying headers for all pages or a subset, rewriting to different pages for A/B tests or experiments, and programmatic redirects based on request properties; for simple redirects the `redirects` configuration in `next.config.ts` comes first ✅[^proxy-guide]",
+   "context": "6. **What it is for.** Common uses are modifying headers for all pages or a subset, rewriting to different pages for A/B tests or experiments, and programmatic redirects based on request properties; for simple redirects the `redirects` configuration in `next.config.ts` comes first ✅[^proxy-guide]."
+  },
+  {
+   "id": "S5",
+   "line": 73,
+   "heading": "## Edge cases",
+   "claim": "Auth logic or redirects can unintentionally block CSS, JS or images from loading ✅[^proxy-ref]",
+   "context": "| No `matcher`, and Proxy redirects unauthenticated requests | Auth logic or redirects can unintentionally block CSS, JS or images from loading ✅[^proxy-ref] | Proxy then runs on static files, image optimizations and `public/` assets too ✅[^proxy-ref] |"
+  },
+  {
+   "id": "S6",
+   "line": 77,
+   "heading": "## Edge cases",
+   "claim": "Proxy does not apply directive transforms; reuse cached data through an external cache or data store, or move the work to a Server Component or Route Handler ✅[^proxy-guide]",
+   "context": "| Slow data fetching, or `use cache` / `use server` inside Proxy | Not intended for slow data fetching; the directives have no effect; `fetch` options such as `cache`, `next.revalidate` and `next.tags` do not cache responses ✅[^proxy-guide] | Proxy does not apply directive transforms; reuse cached data through an external cache or data store, or move the work to a Server Component or Route Handler ✅[^proxy-guide] |"
+  },
+  {
+   "id": "S7",
+   "line": 77,
+   "heading": "## Edge cases",
+   "claim": "Not intended for slow data fetching; the directives have no effect; `fetch` options such as `cache`, `next.revalidate` and `next.tags` do not cache responses ✅[^proxy-guide]",
+   "context": "| Slow data fetching, or `use cache` / `use server` inside Proxy | Not intended for slow data fetching; the directives have no effect; `fetch` options such as `cache`, `next.revalidate` and `next.tags` do not cache responses ✅[^proxy-guide] | Proxy does not apply directive transforms; reuse cached data through an external cache or data store, or move the work to a Server Component or Route Handler ✅[^proxy-guide] |"
+  },
+  {
+   "id": "S8",
+   "line": 81,
+   "heading": "## Edge cases",
+   "claim": "`waitUntil` only extends the Proxy invocation until the promise settles ✅[^proxy-ref]",
+   "context": "| Background work started with `event.waitUntil()` | Best effort: it is not retried, and it stops when Proxy reaches its time limit or the server stops ✅[^proxy-ref] | `waitUntil` only extends the Proxy invocation until the promise settles ✅[^proxy-ref] |"
+  },
+  {
+   "id": "S9",
+   "line": 81,
+   "heading": "## Edge cases",
+   "claim": "Best effort: it is not retried, and it stops when Proxy reaches its time limit or the server stops ✅[^proxy-ref]",
+   "context": "| Background work started with `event.waitUntil()` | Best effort: it is not retried, and it stops when Proxy reaches its time limit or the server stops ✅[^proxy-ref] | `waitUntil` only extends the Proxy invocation until the promise settles ✅[^proxy-ref] |"
+  },
+  {
+   "id": "S10",
+   "line": 87,
+   "heading": "## Trade-offs",
+   "claim": "Must not query the database; not sufficient alone ✅[^auth]",
+   "context": "| Optimistic check in Proxy (read the session cookie, redirect) | Runs on every route, so it centralizes redirect logic and pre-filters unauthorized users; the way to protect static routes ✅[^auth] | Must not query the database; not sufficient alone ✅[^auth] |"
+  },
+  {
+   "id": "S11",
+   "line": 88,
+   "heading": "## Trade-offs",
+   "claim": "The placement the guides call for: as close as possible to the data source, and inside each Server Function rather than in Proxy alone ✅[^auth][^proxy-ref]",
+   "context": "| Check in a Data Access Layer, and inside each Server Function | The placement the guides call for: as close as possible to the data source, and inside each Server Function rather than in Proxy alone ✅[^auth][^proxy-ref] | Does not cover static routes whose shared data was fetched at build time ✅[^auth] |"
+  }
+ ]
+}

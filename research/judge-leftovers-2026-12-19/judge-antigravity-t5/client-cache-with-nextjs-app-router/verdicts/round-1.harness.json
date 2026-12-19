@@ -1,0 +1,38 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "reactlibs1": {
+   "image": "kb-probe-reactlibs1:1.0.0",
+   "id": "sha256:6b30eeca896c7fbc978ce985c1cf05eaba8669cdbd95480c20fc4a86ca510ef6",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   }
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-02",
+   "mode": "verify",
+   "runtime": "reactlibs1",
+   "expect": "stdout:result: first load server 10, hydrated 10 with +0 GET; refocus 90 s later: client 11, server 10; invalidateQueries: client 12, server 10; after revalidatePath: server 13",
+   "uses": null,
+   "repeat": 1,
+   "line": 69,
+   "file": "probe-02.js",
+   "block_sha": "756b89f19f65",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: next 16.5.2, react 19.3.1, @tanstack/react-query 5.108.9, @tanstack/query-core 5.108.9, node v24.22.1\nreact-query source: useQuery.js: return useBaseQuery(options, QueryObserver, queryClient); | QueryClientProvider.js: client.mount();\n--- next build: exit 0\n✓ Compiled successfully in 5.5s\n┌ ○ /_not-found\n└ ○ /posts\n--- first load, GET /posts: Nr of posts: 10, <li> 10; API GETs so far: 1; dehydrated: [\"posts\"] with 10 posts, status success\n--- first load, client cache hydrated and observed: 10 posts, isStale false; API GETs +0\n--- one post added, clock moved 90 s ahead, refocus: client cache 11 posts; API GETs +1; GET /posts: Nr of posts: 10, <li> 10\n--- mutation with invalidateQueries only: client cache 12 posts; GET /posts: Nr of posts: 10, <li> 10\n--- Server Function addPost with revalidatePath('/posts'): POST 200; GET /posts: Nr of posts: 13, <li> 13; API has 13 posts\nresult: first load server 10, hydrated 10 with +0 GET; refocus 90 s later: client 11, server 10; invalidateQueries: client 12, server 10; after revalidatePath: server 13\n",
+   "stderr": "",
+   "duration_ms": 9681,
+   "runs": 1
+  }
+ ]
+}

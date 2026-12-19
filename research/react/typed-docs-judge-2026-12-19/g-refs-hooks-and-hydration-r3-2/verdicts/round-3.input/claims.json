@@ -1,0 +1,237 @@
+{
+ "sampled": true,
+ "note": "Round 3: every added claim (per analyze.mjs) that rounds 1 and 2 did not judge (excluding Task B patch-round-2 sentence in primitives-in-server-components.md). doc_line is the line in that doc; line is the line in the joined doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_claims": 48,
+   "pool": 12,
+   "judged_now": 12
+  },
+  "D2": {
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_claims": 49,
+   "pool": 12,
+   "judged_now": 12
+  }
+ },
+ "sample_size": 24,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 59,
+   "line": 52,
+   "heading": "## [D1] How it works",
+   "claim": "**Creating the ref.** `useRef(initialValue)` returns an object with a single property, `current`, set at first to `initialValue`; on the next renders it returns the same object, and the argument is ignored after the initial render ✅[^D1-useref]",
+   "context": "1. **Creating the ref.** `useRef(initialValue)` returns an object with a single property, `current`, set at first to `initialValue`; on the next renders it returns the same object, and the argument is ignored after the initial render ✅[^D1-useref]."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 60,
+   "line": 53,
+   "heading": "## [D1] How it works",
+   "claim": "The new value is there at once: after `ref.current = 5`, `console.log(ref.current)` prints 5, unlike state, which acts like a snapshot for every render ✅[^D1-refvalues]",
+   "context": "2. **Changing it.** When code changes `ref.current`, React does not re-render the component, because a ref is a plain JavaScript object and React is not aware of the change ✅[^D1-useref]. The new value is there at once: after `ref.current = 5`, `console.log(ref.current)` prints 5, unlike state, which acts like a snapshot for every render ✅[^D1-refvalues]."
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 63,
+   "line": 56,
+   "heading": "## [D1] How it works",
+   "claim": ", and they also work for refs to class components and for `useImperativeHandle` ✅[^D1-r19]",
+   "context": "5. **Ref callbacks.** A function passed to `ref` is a ref callback: React calls it with the DOM node when the node is added to the screen, and calls the cleanup function it returned when the node is removed ✅[^D1-common]. React 19 added these cleanup functions ✅[^D1-common], and they also work for refs to class components and for `useImperativeHandle` ✅[^D1-r19]. When a different callback is passed on a re-render (an inline arrow function is a new function every render), React calls the previous function's cleanup and then the next function with the node; if no cleanup was returned, it calls the previous function with `null` instead ✅[^D1-common]."
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 109,
+   "line": 102,
+   "heading": "## [D1] Edge cases",
+   "claim": "Setting `ref.current` does not trigger a re-render; information used for rendering belongs in state ✅[^D1-useref]",
+   "context": "| A click count kept in a ref and shown as `{ref.current}` | The number on the screen does not update on click ✅[^D1-useref] | Setting `ref.current` does not trigger a re-render; information used for rendering belongs in state ✅[^D1-useref] |"
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 111,
+   "line": 104,
+   "heading": "## [D1] Edge cases",
+   "claim": "Your own components do not expose refs to their inner DOM nodes until they pass `ref` on (How it works 6) ✅[^D1-useref]",
+   "context": "| `<MyInput ref={inputRef} />` where `MyInput` does not accept `ref` | The console can show `TypeError: Cannot read properties of null` ✅[^D1-useref] | Your own components do not expose refs to their inner DOM nodes until they pass `ref` on (How it works 6) ✅[^D1-useref] |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 111,
+   "line": 104,
+   "heading": "## [D1] Edge cases",
+   "claim": "The console can show `TypeError: Cannot read properties of null` ✅[^D1-useref]",
+   "context": "| `<MyInput ref={inputRef} />` where `MyInput` does not accept `ref` | The console can show `TypeError: Cannot read properties of null` ✅[^D1-useref] | Your own components do not expose refs to their inner DOM nodes until they pass `ref` on (How it works 6) ✅[^D1-useref] |"
+  },
+  {
+   "id": "D1-S7",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 117,
+   "line": 110,
+   "heading": "## [D1] Edge cases",
+   "claim": "Ref callbacks run twice ✅[^D1-domrefs]",
+   "context": "| Strict Mode in development | Ref callbacks run twice ✅[^D1-domrefs] | A stress test of the cleanup; see `react/core/render-commit-and-state.md` |"
+  },
+  {
+   "id": "D1-S8",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 125,
+   "line": 118,
+   "heading": "## [D1] Trade-offs",
+   "claim": "; if much of the logic relies on refs, react.dev suggests rethinking the approach ✅[^D1-refvalues]",
+   "context": "| A ref for a value the screen does not show | Changing it does not re-render; it can be changed outside rendering ✅[^D1-refvalues] | It should not be read or written during rendering ✅[^D1-refvalues]; if much of the logic relies on refs, react.dev suggests rethinking the approach ✅[^D1-refvalues] |"
+  },
+  {
+   "id": "D1-S9",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 125,
+   "line": 118,
+   "heading": "## [D1] Trade-offs",
+   "claim": "Changing it does not re-render; it can be changed outside rendering ✅[^D1-refvalues]",
+   "context": "| A ref for a value the screen does not show | Changing it does not re-render; it can be changed outside rendering ✅[^D1-refvalues] | It should not be read or written during rendering ✅[^D1-refvalues]; if much of the logic relies on refs, react.dev suggests rethinking the approach ✅[^D1-refvalues] |"
+  },
+  {
+   "id": "D1-S10",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 126,
+   "line": 119,
+   "heading": "## [D1] Trade-offs",
+   "claim": "Each render has its own snapshot of state, which does not update synchronously ✅[^D1-refvalues]",
+   "context": "| State for the same value | Changing it re-renders, and it can be read at any time ✅[^D1-refvalues] | Each render has its own snapshot of state, which does not update synchronously ✅[^D1-refvalues] |"
+  },
+  {
+   "id": "D1-S11",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 126,
+   "line": 119,
+   "heading": "## [D1] Trade-offs",
+   "claim": "Changing it re-renders, and it can be read at any time ✅[^D1-refvalues]",
+   "context": "| State for the same value | Changing it re-renders, and it can be read at any time ✅[^D1-refvalues] | Each render has its own snapshot of state, which does not update synchronously ✅[^D1-refvalues] |"
+  },
+  {
+   "id": "D1-S12",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 127,
+   "line": 120,
+   "heading": "## [D1] Trade-offs",
+   "claim": "The parent can also do anything else to the node ✅[^D1-domrefs]",
+   "context": "| Pass the `ref` straight to the inner DOM node | The parent can call `focus()` on the node ✅[^D1-domrefs] | The parent can also do anything else to the node ✅[^D1-domrefs] |"
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 31,
+   "line": 154,
+   "heading": "## [D2] Catalog",
+   "claim": "Web Streams; on Node.js the page points to `resumeToPipeableStream` ✅[^D2-resume]",
+   "context": "| `resume(reactNode, postponedState, options?)` | `react-dom/server` | Web Streams; on Node.js the page points to `resumeToPipeableStream` ✅[^D2-resume]; available in Node.js since 19.2 ✅[^D2-r192] | A Promise that resolves to a Readable Web Stream if a shell was produced and rejects with the error if the shell fails; the stream has `allReady` ✅[^D2-resume] | 19.2 ✅[^D2-r192] |"
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 31,
+   "line": 154,
+   "heading": "## [D2] Catalog",
+   "claim": "A Promise that resolves to a Readable Web Stream if a shell was produced and rejects with the error if the shell fails; the stream has `allReady` ✅[^D2-resume]",
+   "context": "| `resume(reactNode, postponedState, options?)` | `react-dom/server` | Web Streams; on Node.js the page points to `resumeToPipeableStream` ✅[^D2-resume]; available in Node.js since 19.2 ✅[^D2-r192] | A Promise that resolves to a Readable Web Stream if a shell was produced and rejects with the error if the shell fails; the stream has `allReady` ✅[^D2-resume] | 19.2 ✅[^D2-r192] |"
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 33,
+   "line": 156,
+   "heading": "## [D2] Catalog",
+   "claim": "Web Streams: browsers, Deno and some modern edge runtimes; Node.js has it for compatibility, but it is not recommended there due to worse performance ✅[^D2-static]",
+   "context": "| `prerender(reactNode, options?)` | `react-dom/static` | Web Streams: browsers, Deno and some modern edge runtimes; Node.js has it for compatibility, but it is not recommended there due to worse performance ✅[^D2-static] | A Promise of `{ prelude, postponed }`; rejected if rendering fails ✅[^D2-prerender] | 19.0 ✅[^D2-r19]; returns a postponed state since 19.2 ✅[^D2-r192] |"
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 33,
+   "line": 156,
+   "heading": "## [D2] Catalog",
+   "claim": "A Promise of `{ prelude, postponed }`; rejected if rendering fails ✅[^D2-prerender]",
+   "context": "| `prerender(reactNode, options?)` | `react-dom/static` | Web Streams: browsers, Deno and some modern edge runtimes; Node.js has it for compatibility, but it is not recommended there due to worse performance ✅[^D2-static] | A Promise of `{ prelude, postponed }`; rejected if rendering fails ✅[^D2-prerender] | 19.0 ✅[^D2-r19]; returns a postponed state since 19.2 ✅[^D2-r192] |"
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 35,
+   "line": 158,
+   "heading": "## [D2] Catalog",
+   "claim": "In the 19.2 post's example, an object with `prelude`, the complete HTML for SSG ✅[^D2-r192]",
+   "context": "| `resumeAndPrerender` | `react-dom/static` | Web Streams ✅[^D2-static] | In the 19.2 post's example, an object with `prelude`, the complete HTML for SSG ✅[^D2-r192] | 19.2 ✅[^D2-r192] |"
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 46,
+   "line": 169,
+   "heading": "## [D2] Catalog",
+   "claim": "The prefix of the IDs `useId` generates; must be the same prefix as passed to `hydrateRoot` ✅[^D2-rps]",
+   "context": "| `identifierPrefix` | `renderToPipeableStream`, `renderToReadableStream`, `prerender`; not `resume` | The prefix of the IDs `useId` generates; must be the same prefix as passed to `hydrateRoot` ✅[^D2-rps] |"
+  },
+  {
+   "id": "D2-S7",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 47,
+   "line": 170,
+   "heading": "## [D2] Catalog",
+   "claim": "✅[^D2-resume]",
+   "context": "| `onError` | all of them, `resume` included | Fires on every server error, recoverable or not; by default it only calls `console.error`, and an override that logs crash reports should still call `console.error` ✅[^D2-rrs] ✅[^D2-resume]; on the streaming APIs it can also adjust the status code before the shell is emitted ✅[^D2-rrs] |"
+  },
+  {
+   "id": "D2-S8",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 50,
+   "line": 173,
+   "heading": "## [D2] Catalog",
+   "claim": "Fires when all rendering is complete, shell and other content; for crawlers and static generation, at the cost of progressive loading ✅[^D2-rps]",
+   "context": "| `onAllReady` | `renderToPipeableStream` | Fires when all rendering is complete, shell and other content; for crawlers and static generation, at the cost of progressive loading ✅[^D2-rps] |"
+  },
+  {
+   "id": "D2-S9",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 51,
+   "line": 174,
+   "heading": "## [D2] Catalog",
+   "claim": "An abort signal: aborting stops server rendering (or prerendering) and leaves the rest to the client ✅[^D2-rrs]",
+   "context": "| `signal` | `renderToReadableStream`, `prerender`, `resume` | An abort signal: aborting stops server rendering (or prerendering) and leaves the rest to the client ✅[^D2-rrs] ✅[^D2-prerender] |"
+  },
+  {
+   "id": "D2-S10",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 58,
+   "line": 181,
+   "heading": "## [D2] Catalog",
+   "claim": "A Web Stream of HTML, sent in chunks or read into a string ✅[^D2-prerender]",
+   "context": "| `prelude` | `prerender` | A Web Stream of HTML, sent in chunks or read into a string ✅[^D2-prerender] |"
+  },
+  {
+   "id": "D2-S11",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 67,
+   "line": 190,
+   "heading": "## [D2] Catalog",
+   "claim": "An Error Boundary catches an error; called with the error and an `errorInfo` holding the `componentStack` ✅[^D2-hydrate]",
+   "context": "| `onCaughtError` | An Error Boundary catches an error; called with the error and an `errorInfo` holding the `componentStack` ✅[^D2-hydrate] |"
+  },
+  {
+   "id": "D2-S12",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 77,
+   "line": 200,
+   "heading": "## [D2] Lookup notes",
+   "claim": "- **One `hydrateRoot` per app.** An app will likely have only one `hydrateRoot` call, and a framework may make it for you ✅[^D2-hydrate]",
+   "context": "- **One `hydrateRoot` per app.** An app will likely have only one `hydrateRoot` call, and a framework may make it for you ✅[^D2-hydrate]."
+  }
+ ]
+}

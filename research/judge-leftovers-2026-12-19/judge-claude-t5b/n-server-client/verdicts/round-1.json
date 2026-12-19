@@ -1,0 +1,165 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "fa08cae",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: …",
+      "role": "envelope",
+      "note": "excerpt wrapper"
+    },
+    {
+      "heading": "## [D1] Server and Client Components in the Next.js App Router",
+      "role": "envelope",
+      "note": "document-metadata heading; metadata line gives type: concept"
+    },
+    {
+      "heading": "## [D1] How it works",
+      "role": 3,
+      "note": "knowledge-doc map; context only (step 6, which the Worked example points to)"
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-sc]",
+      "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
+      "cache": "cache/f66d8e2f74a8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^probe-19]",
+      "url": "probes/probe-19.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/, result in harness.json (status pass, image kb-probe-next16:16.5.2)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 6,
+    "checked_roles_1_5": 6,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The JavaScript form of the composition example in the Next.js docs ✅[^D1-sc]",
+      "source": "[^D1-sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"For example, a <Cart> component that fetches data on the server, inside a <Modal> component that uses client state to toggle visibility.\"",
+      "note": "The probe keeps the shape (Server Component Cart passed as children to a 'use client' Modal) and adds markers and import 'server-only'; the rest of the sentence says so."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The table records what next 16.5.2 with react 19.3.1 did in that run ✅[^probe-19]",
+      "source": "[^probe-19]",
+      "verdict": "observed",
+      "probe": "probe-19",
+      "severity": "none",
+      "page_says": "probe-19 stdout: \"versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\"",
+      "note": "Status pass, exit 0, 18.3 s. Build A failing exits 1; expect= is the whole result line (both build statuses and the four Build A flags and serverOnlyError). The doc's output block keeps recorded lines only (the two Error: lines are cut at the sentence end; the recording continues them)."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "| 1 | Bundler (`.next/static/chunks/*.js`) | `CLIENT_MODAL_MARKER` appeared in built client JS chunks; `SERVER_CART_MARKER` did not (`cart.js` stayed off the client module graph) ✅[^D1-sc]",
+      "source": "[^probe-19] [^D1-sc]",
+      "verdict": "observed",
+      "probe": "probe-19",
+      "severity": "none",
+      "page_says": "probe-19 stdout: \"buildA exit=0 clientHasModal=true clientHasCart=false\"; [^D1-sc]: \"It does not apply to Server Components passed as children or other props. Those components are not imported into the Client Component’s module graph.\"",
+      "note": "Both markers are in expect. The marker absence alone is weak evidence (cart.js uses the string only as secret.length, which a minifier may fold to 18), but Build A exiting 0 while cart.js imports 'server-only' is checked too, and Build B shows that such an import in the client graph fails the build, so 'stayed off the client module graph' is shown."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "| 2 | Server (`next start`, `GET /`) | The SSR HTML contained both `data-modal=\"CLIENT_MODAL_MARKER\"` and `Cart: 2 items` ✅[^D1-sc]",
+      "source": "[^probe-19] [^D1-sc]",
+      "verdict": "observed",
+      "probe": "probe-19",
+      "severity": "none",
+      "page_says": "probe-19 stdout: \"ssrHasCart=true\"; [^D1-sc]: \"HTML is used to immediately show a fast non-interactive preview of the route to the user.\"",
+      "note": "ssrHasCart is true only when the HTML holds both strings."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "| 3 | RSC Payload (`self.__next_f.push` scripts) | The serialized flight payload contained `Cart: 2 items` (rendered server output passed as `children`) ✅[^D1-sc]",
+      "source": "[^probe-19] [^D1-sc]",
+      "verdict": "observed",
+      "probe": "probe-19",
+      "severity": "none",
+      "page_says": "probe-19 stdout: \"rscHasCart=true\"; [^D1-sc]: \"The React Server Component Payload contains the rendered result of those Server Components\"",
+      "note": "rscHasCart searches only the self.__next_f.push script text."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "| 4 | Counter-case (Build B: `modal.js` imports `cart.js`) | `next build` exited `1` with `'server-only' cannot be imported from a Client Component module`, confirming all imports of a marked file enter the client module graph ✅[^D1-sc]",
+      "source": "[^probe-19] [^D1-sc]",
+      "verdict": "observed",
+      "probe": "probe-19",
+      "severity": "none",
+      "page_says": "probe-19 stdout: \"buildB exit=1 serverOnlyError=true\" and \"Error: 'server-only' cannot be imported from a Client Component module\"; [^D1-sc]: \"Once a file is marked with \"use client\", all of its imports and the components it directly renders are included in the client bundle.\"",
+      "note": "Exit status and the server-only flag are in expect; the message is the recorded text beside them. The recording also lists cart.js under 'Client Component Browser'."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Worked example",
+      "action": "Optional: in row 1, say that Build A succeeding with import 'server-only' in cart.js is what shows cart.js stayed off the client graph, or make cart.js render the marker string so its absence from the chunks is a test on its own."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 6,
+    "claims": 6,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

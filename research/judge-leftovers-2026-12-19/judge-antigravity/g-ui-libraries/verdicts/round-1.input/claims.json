@@ -1,0 +1,101 @@
+{
+ "sampled": true,
+ "note": "Phase 2 judge check of commit 55a0f674: every claim added, changed, or moved by commit 55a0f674 in the passages shown. earlier_finding names the prior judge finding it addresses, or null for an additional changed passage. doc_line is the line in the doc; line is the line in this doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "earlier_group": "react/g-primitives-in-server-components-r3",
+   "claims": 1,
+   "lines_kept": 3
+  },
+  "D2": {
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "earlier_group": "react/g-ui-libraries-r3-1",
+   "claims": 7,
+   "lines_kept": 11
+  }
+ },
+ "sample_size": 8,
+ "claims": [
+  {
+   "id": "D1-P1",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 127,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "earlier_finding": "D1-S15",
+   "claim": "React Aria documents its own rule: `SSRProvider` is required for server rendering with React 16 or 17, and unnecessary with React 18 or newer ✅[^D1-ra-ssrprovider]",
+   "context": "| Generated ids in Radix, Base UI or Headless UI | No saved page of these three describes an `SSRProvider` equivalent or an id hydration rule | React Aria documents its own rule: `SSRProvider` is required for server rendering with React 16 or 17, and unnecessary with React 18 or newer ✅[^D1-ra-ssrprovider] |"
+  },
+  {
+   "id": "D2-P1",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 81,
+   "line": 20,
+   "heading": "## [D2] How it works",
+   "earlier_finding": "violation:structure (moved from Worked example)",
+   "claim": "A walkthrough of the integration page: Material UI 9.6.0 in a Next.js App Router project, following Material UI's Next.js integration page ✅[^D2-mui-nextjs]",
+   "context": "A walkthrough of the integration page: Material UI 9.6.0 in a Next.js App Router project, following Material UI's Next.js integration page ✅[^D2-mui-nextjs] (the build and its output were not run for this doc):"
+  },
+  {
+   "id": "D2-P2",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 109,
+   "line": 25,
+   "heading": "## [D2] Worked example",
+   "earlier_finding": "violation:structure (moved from Edge cases)",
+   "claim": "In the lab run (next 16.5.2 with Turbopack, react 19.3.1, `@mui/material` 9.6.0 with `AppRouterCacheProvider`, `@mantine/core` 9.9.1 with `MantineProvider`), each library's `<Button component={Link} href=...>` sat in a page file without `'use client'`, with `Link` imported from `next/link`. `next build` failed with exit code 1 for both, while prerendering the page: \"Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\"\", pointing at `component: function i` ✅[^D2-lab]",
+   "context": "In the lab run (next 16.5.2 with Turbopack, react 19.3.1, `@mui/material` 9.6.0 with `AppRouterCacheProvider`, `@mantine/core` 9.9.1 with `MantineProvider`), each library's `<Button component={Link} href=...>` sat in a page file without `'use client'`, with `Link` imported from `next/link`. `next build` failed with exit code 1 for both, while prerendering the page: \"Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\"\", pointing at `component: function i` ✅[^D2-lab]. With `Link` imported instead from a `'use client'` module that re-exports it (Material UI's fix), both builds passed, both pages returned HTTP 200 with the button rendered as `<a ... href=\"/...-target\">`, and a click in headless Edge navigated to the target without a full page load ✅[^D2-lab]. So, on these versions, Mantine's direct form failed in a Server Component file and Material UI's wrapper was needed for both libraries. Not run: a page file that itself starts with `'use client'`, `next dev`, and dynamically rendered pages."
+  },
+  {
+   "id": "D2-P3",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 109,
+   "line": 25,
+   "heading": "## [D2] Worked example",
+   "earlier_finding": "violation:structure (moved from Edge cases)",
+   "claim": "With `Link` imported instead from a `'use client'` module that re-exports it (Material UI's fix), both builds passed, both pages returned HTTP 200 with the button rendered as `<a ... href=\"/...-target\">`, and a click in headless Edge navigated to the target without a full page load ✅[^D2-lab]",
+   "context": "In the lab run (next 16.5.2 with Turbopack, react 19.3.1, `@mui/material` 9.6.0 with `AppRouterCacheProvider`, `@mantine/core` 9.9.1 with `MantineProvider`), each library's `<Button component={Link} href=...>` sat in a page file without `'use client'`, with `Link` imported from `next/link`. `next build` failed with exit code 1 for both, while prerendering the page: \"Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\"\", pointing at `component: function i` ✅[^D2-lab]. With `Link` imported instead from a `'use client'` module that re-exports it (Material UI's fix), both builds passed, both pages returned HTTP 200 with the button rendered as `<a ... href=\"/...-target\">`, and a click in headless Edge navigated to the target without a full page load ✅[^D2-lab]. So, on these versions, Mantine's direct form failed in a Server Component file and Material UI's wrapper was needed for both libraries. Not run: a page file that itself starts with `'use client'`, `next dev`, and dynamically rendered pages."
+  },
+  {
+   "id": "D2-P4",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 135,
+   "line": 36,
+   "heading": "## [D2] Trade-offs",
+   "earlier_finding": "D2-S12",
+   "claim": "Next.js describes an opt-in style registry wrapping the root layout’s children ✅[^D2-next-cssinjs]",
+   "context": "| Runtime CSS-in-JS (Emotion in Material UI and Chakra UI v3) | Chakra kept it to reduce the breaking-change surface and preserve the dynamic styling benefits ✅[^D2-chakra-v3] | Theming through context keeps components on the client ✅[^D2-mui-pigment]; Next.js describes an opt-in style registry wrapping the root layout’s children ✅[^D2-next-cssinjs]; Material UI recommends its `AppRouterCacheProvider`, but does not require it ✅[^D2-mui-nextjs] |"
+  },
+  {
+   "id": "D2-P5",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 135,
+   "line": 36,
+   "heading": "## [D2] Trade-offs",
+   "earlier_finding": "D2-S12",
+   "claim": "Material UI recommends its `AppRouterCacheProvider`, but does not require it ✅[^D2-mui-nextjs]",
+   "context": "| Runtime CSS-in-JS (Emotion in Material UI and Chakra UI v3) | Chakra kept it to reduce the breaking-change surface and preserve the dynamic styling benefits ✅[^D2-chakra-v3] | Theming through context keeps components on the client ✅[^D2-mui-pigment]; Next.js describes an opt-in style registry wrapping the root layout’s children ✅[^D2-next-cssinjs]; Material UI recommends its `AppRouterCacheProvider`, but does not require it ✅[^D2-mui-nextjs] |"
+  },
+  {
+   "id": "D2-P6",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 136,
+   "line": 37,
+   "heading": "## [D2] Trade-offs",
+   "earlier_finding": "D2-S14",
+   "claim": "Early alpha in the 2024 announcement, which planned incremental opt-in after upgrading to v6 ✅[^D2-mui-pigment]",
+   "context": "| Build-time CSS-in-JS (Pigment CSS) | For the same Material UI app built with Next.js, MUI observed First Load JS of 131 kB with Emotion against 104 kB with Pigment CSS (-20%), and total blocking time of 280 ms against 210 ms (-25%) ✅[^D2-mui-pigment] | Early alpha in the 2024 announcement, which planned incremental opt-in after upgrading to v6 ✅[^D2-mui-pigment]; Material UI’s current saved docs name Emotion as the default ✅[^D2-mui-sc] |"
+  },
+  {
+   "id": "D2-P7",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 136,
+   "line": 37,
+   "heading": "## [D2] Trade-offs",
+   "earlier_finding": "D2-S14",
+   "claim": "Material UI’s current saved docs name Emotion as the default ✅[^D2-mui-sc]",
+   "context": "| Build-time CSS-in-JS (Pigment CSS) | For the same Material UI app built with Next.js, MUI observed First Load JS of 131 kB with Emotion against 104 kB with Pigment CSS (-20%), and total blocking time of 280 ms against 210 ms (-25%) ✅[^D2-mui-pigment] | Early alpha in the 2024 announcement, which planned incremental opt-in after upgrading to v6 ✅[^D2-mui-pigment]; Material UI’s current saved docs name Emotion as the default ✅[^D2-mui-sc] |"
+  }
+ ]
+}

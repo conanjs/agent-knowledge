@@ -1,0 +1,368 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3
+    },
+    {
+      "heading": "## Goal & prerequisites",
+      "role": 1
+    },
+    {
+      "heading": "## Steps",
+      "role": 3
+    },
+    {
+      "heading": "## Verify",
+      "role": 3
+    },
+    {
+      "heading": "## Troubleshooting",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    },
+    {
+      "heading": "## Related",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^i18n]",
+      "url": "https://nextjs.org/docs/app/guides/internationalization",
+      "cache": "cache/9fbcd807163b.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^arm]",
+      "url": "https://nextjs.org/docs/app/guides/migrating/app-router-migration",
+      "cache": "cache/be6b9433b2ac.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^proxy]",
+      "url": "https://nextjs.org/docs/app/api-reference/file-conventions/proxy",
+      "cache": "cache/cd5749a71a79.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^iss]",
+      "url": "https://github.com/vercel/next.js/issues/55331",
+      "cache": "cache/05aad042a7c2.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "local",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "Local artifact or harness probe"
+    },
+    {
+      "ref": "[^probe-02]",
+      "url": "local",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "Local artifact or harness probe"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 18,
+    "checked_roles_1_5": 18,
+    "claims_role_6": 3,
+    "checked_role_6": 3,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "The guide's `hasLocale` check uses the `in` operator, which a probe showed also accepts inherited names such as `toString` ✅[^probe-02]",
+      "source": "[^probe-02]",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "probes/probe-02.js:1: \"en=true nl=true de=false toString=true constructor=true | hasOwn toString=false\"",
+      "note": "Computed output in harness.json, status pass; read probe code: actual in/hasOwn/path checks, not hard-coded success. Runtime node:24.22.1-alpine; observed once outside Next.js.",
+      "probe": "probe-02"
+    },
+    {
+      "id": "S2",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "- A *locale* is an identifier for a set of language and formatting preferences, usually the user's preferred language and possibly their region; `en-US` is English as spoken in the United States, `nl` is Dutch with no specific region ✅[^i18n]",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9fbcd807163b.txt:323: \"nl: Dutch, no specific region\"",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "- *Proxy* is the code in `proxy.js` that runs on the server before a request is completed and can, among other things, redirect it ✅[^proxy]",
+      "source": "[^proxy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/cd5749a71a79.txt:241: \"run code on the server before a request is completed.\"",
+      "note": ""
+    },
+    {
+      "id": "S4",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "- A *dictionary* is an object that maps a key to a localized string, like a phrase book: `{ \"products\": { \"cart\": \"Add to Cart\" } }` in `dictionaries/en.json` ✅[^i18n]",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9fbcd807163b.txt:406: \"objects that give us a mapping from some key to a localized string.\"",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "- *Sub-path routing* puts the locale in the path (`/fr/products`); *domain routing* puts it in the host name (`my-site.fr/products`); the guide says routing can be internationalized either way ✅[^i18n]",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9fbcd807163b.txt:343: \"either the sub-path (/fr/products) or domain (my-site.fr/products).\"",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Its example, with the guide's own values ✅[^i18n]",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9fbcd807163b.txt:341: \"match(languages, locales, defaultLocale) // -> 'en-US'\"",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "A page reads it from `params`, typed with the global `PageProps` helper ✅[^i18n]",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9fbcd807163b.txt:390: \"PageProps<'/[lang]'>\"",
+      "note": ""
+    },
+    {
+      "id": "S8",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "**Move every special file under `app/[lang]`.** The router then handles the locale as a dynamic segment and forwards `lang` to every layout and page; the root layout can move too, to `app/[lang]/layout.tsx` ✅[^i18n]",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9fbcd807163b.txt:380: \"ensure all special files inside app/ are nested under app/[lang].\"",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "**Add one dictionary file per locale.** The guide's two files ✅[^i18n]",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9fbcd807163b.txt:408: \"dictionaries/en.json\"",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "**Use the dictionary in a page.** `lang` is typed as `string`, so `hasLocale` narrows it to the supported locales, and `notFound()` renders the not-found UI (user interface) for an unsupported one ✅[^i18n]",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9fbcd807163b.txt:449: \"using hasLocale narrows the type to your supported locales.\"",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Layouts and pages are Server Components by default, so the translation files do not add to the client-side JavaScript bundle; only the resulting HTML is sent to the browser ✅[^i18n]",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9fbcd807163b.txt:470: \"only the resulting HTML will be sent to the browser.\"",
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "**Optional: read the locale anywhere on the server with `next/root-params`.** It exports a getter for each dynamic segment above the root layout, so with every route under `app/[lang]`, `lang` is a root parameter; the guide moves the lookup into `getDictionary`, which then takes no argument and calls `notFound()` itself ✅[^i18n]",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9fbcd807163b.txt:476: \"next/root-params exports a getter for each dynamic segment above the root layout.\"",
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "A file that imports `next/root-params` needs no `import 'server-only'`, because the import already fails at build time in a Client Component ✅[^i18n]",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9fbcd807163b.txt:506: \"The import already fails at build time if used in a Client Component.\"",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "**Generate the locales as static routes.** Add `generateStaticParams` to a page or layout; in the root layout it covers the whole app, and the layout sets `<html lang>` from `params` ✅[^i18n]",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9fbcd807163b.txt:530: \"we can use generateStaticParams with any page or layout.\"",
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "section": "## Verify",
+      "role": 3,
+      "claim": "Expected and observed: `/products->/en-US/products; /nl-NL/products->keep; /nl->keep; /nlx/products->/en-US/nlx/products; /->/en-US/` ✅[^probe-01]",
+      "source": "[^probe-01]",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "probes/probe-01.js:1: \"/products->/en-US/products; /nl-NL/products->keep; /nl->keep; /nlx/products->/en-US/nlx/products; /->/en-US/\"",
+      "note": "Computed output in harness.json, status pass; read probe code: actual in/hasOwn/path checks, not hard-coded success. Runtime node:24.22.1-alpine; observed once outside Next.js.",
+      "probe": "probe-01"
+    },
+    {
+      "id": "S16",
+      "section": "## Verify",
+      "role": 3,
+      "claim": "Expected: a redirect to `/<locale>/products`, where `<locale>` is what `getLocale` returned; the guide's comment gives `/products` becoming `/en-US/products` ✅[^i18n]",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9fbcd807163b.txt:365: \"request.nextUrl.pathname = `/${locale}${pathname}`\"",
+      "note": ""
+    },
+    {
+      "id": "S17",
+      "section": "## Verify",
+      "role": 3,
+      "claim": "Expected: no redirect, because the pathname equals a supported locale and Proxy returns early ✅[^i18n]",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9fbcd807163b.txt:358: \"pathname === `/${locale}`\"",
+      "note": ""
+    },
+    {
+      "id": "S18",
+      "section": "## Verify",
+      "role": 3,
+      "claim": "Expected: the file itself, not a redirect, because the matcher sets the paths Proxy runs on ✅[^proxy]",
+      "source": "[^proxy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/cd5749a71a79.txt:297: \"Consider using a negative match pattern\"",
+      "note": ""
+    },
+    {
+      "id": "S19",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Check own keys, for example `Object.hasOwn(dictionaries, locale)`, which returned `false` for `toString` in the same run ✅[^probe-02]",
+      "source": "[^probe-02]",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "probes/probe-02.js:1: \"hasOwn toString=false\"",
+      "note": "Computed output in harness.json, status pass; read probe code: actual in/hasOwn/path checks, not hard-coded success. Runtime node:24.22.1-alpine; observed once outside Next.js.",
+      "probe": "probe-02"
+    },
+    {
+      "id": "S20",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "; on Node.js 24.22.1 the probe's copy of the guide's `hasLocale` returned `false` for `de`, a code that is not a dictionary key, and `true` for inherited names such as `toString` (row above) ✅[^probe-02]",
+      "source": "[^probe-02]",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "probes/probe-02.js:1: \"en=true nl=true de=false toString=true constructor=true | hasOwn toString=false\"",
+      "note": "Computed output in harness.json, status pass; read probe code: actual in/hasOwn/path checks, not hard-coded success. Runtime node:24.22.1-alpine; observed once outside Next.js.",
+      "probe": "probe-02"
+    },
+    {
+      "id": "S21",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": ", and another of its examples also excludes files ending in `.png` ✅[^proxy]",
+      "source": "[^proxy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/cd5749a71a79.txt:318: \"'/((?!api|_next/static|_next/image|.*\\\\.png$).*)',\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 21,
+    "claims": 21,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

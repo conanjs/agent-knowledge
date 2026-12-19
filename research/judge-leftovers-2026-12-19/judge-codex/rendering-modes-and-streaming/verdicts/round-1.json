@@ -1,0 +1,104 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## References",
+      "role": "Envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^caching]",
+      "url": "https://nextjs.org/docs/app/getting-started/caching",
+      "cache": "cache/f13b7501daa8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 2,
+    "checked_roles_1_5": 2,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "**Source walkthrough, not a recorded run.** The docs' blog page from the Mental model, with Cache Components enabled; each row restates what the Caching page says happens ✅[^caching]. `BlogPosts` starts with `'use cache'` and fetches the posts; `UserPreferences` reads the `theme` cookie with `(await cookies()).get('theme')?.value || 'light'`.",
+      "source": "[^caching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const theme = (await cookies()).get('theme')?.value || 'light'",
+      "note": "caching:416-476 contains the BlogPosts/use cache/fetch and UserPreferences code and explicitly describes the shell and cookie-dependent streaming. The changed lead-in accurately calls this a restatement, not a run.",
+      "doc_line": 78
+    },
+    {
+      "id": "C2",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "A second source walkthrough, for params, from the same page: `app/shop/[slug]/layout.tsx` awaits `params` at the top and renders `<Sidebar />`, an `<h1>` with the slug, and `{children}`. If `slug` is not provided by `generateStaticParams`, the layout cannot be prerendered. When the layout instead passes the `params` promise into a `<Suspense>` boundary and the await happens inside it, `<Sidebar />`, `{children}` and the Suspense fallback are all part of the static shell, and only the heading streams in at request time ✅[^caching].",
+      "source": "[^caching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Only SlugHeading streams in at request time.",
+      "note": "caching:629-675 contains the exact shop layout and both versions, states the not-provided-by-generateStaticParams condition at :644, and explicitly lists Sidebar, children and the fallback as static-shell content at :675. The paragraph is a walkthrough of that example, not a universal claim about layouts with arbitrary children.",
+      "doc_line": 88
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "claim_id": "C1",
+      "doc_line": 78,
+      "evidence": "The rewritten section explicitly says it is a source walkthrough, not a recorded run. This is honest attribution, but step 7 requires role 4 to hold real runs with inputs and outputs; the disclosure alone does not meet that requirement."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Worked example",
+      "claim_id": "C1",
+      "action": "Keep the source-walkthrough disclosure at knowledge/nextjs/rendering-and-routing/rendering-modes-and-streaming.md:78. To satisfy role 4's real-run requirement, add a separately recorded run of the blog shell and params streaming examples with runtime version, actual inputs and actual outputs; cite the run and retain the existing official-page citations for the rules. Do not relabel the current deductions as observed results."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 2,
+    "claims": 2,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

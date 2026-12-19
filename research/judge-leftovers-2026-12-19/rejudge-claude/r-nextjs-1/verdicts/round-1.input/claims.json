@@ -1,0 +1,70 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/learning-path.md",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D2": {
+   "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+   "claims": 1,
+   "lines_kept": 3
+  },
+  "D3": {
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "claims": 1,
+   "lines_kept": 5
+  },
+  "D4": {
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "claims": 1,
+   "lines_kept": 1
+  }
+ },
+ "sample_size": 4,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_line": 21,
+   "line": 9,
+   "heading": "## [D1] Scope",
+   "change": "fdeb9fbd (patch for D1-J3)",
+   "claim": "while the one saved error-message page, blocking-route, shows the whole sidebar expanded ✅[^D1-route-msg]",
+   "context": "The map follows the sidebar of nextjs.org/docs as seven saved pages show it on 2026-12-16. The sidebar is labelled \"Using App Router\" and v16.5.2, and has the parts Getting Started (18 pages, from Installation to Upgrading), Guides, API Reference, Glossary, Architecture (Accessibility, Fast Refresh, Next.js Compiler, Supported Browsers) and Community (Contribution Guide, Rspack) ✅[^D1-guides-nav]. The API Reference has the groups Directives, Components, File-system conventions, Functions, Configuration, CLI, Adapters, Edge Runtime and Turbopack ✅[^D1-fc-nav]. An API Reference page shows the entries of its own group only ✅[^D1-fc-nav] ✅[^D1-comp-nav] ✅[^D1-config-nav], while the one saved error-message page, blocking-route, shows the whole sidebar expanded ✅[^D1-route-msg]. The entries of Directives, File-system conventions and Functions are copied from three API Reference pages ✅[^D1-dir-nav] ✅[^D1-fc-nav] ✅[^D1-fn-nav], those of Components from the Image Component page ✅[^D1-comp-nav], those of Configuration from the `staleTimes` page ✅[^D1-config-nav], and those of CLI and Adapters from the blocking-route message page ✅[^D1-route-msg]."
+  },
+  {
+   "id": "D2-J1",
+   "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+   "doc_line": 111,
+   "line": 17,
+   "heading": "## [D2] Trade-offs",
+   "change": "fdeb9fbd (patch for D3-J7)",
+   "claim": "Once the prefetch has finished, static routes arrive in full and dynamic routes with a loading state navigate immediately; on slow or unstable networks, prefetching may not finish before the click and the `loading.js` fallback may not appear immediately ✅[^D2-linking]",
+   "context": "| Default prefetch, with Partial Prefetching disabled | Once the prefetch has finished, static routes arrive in full and dynamic routes with a loading state navigate immediately; on slow or unstable networks, prefetching may not finish before the click and the `loading.js` fallback may not appear immediately ✅[^D2-linking] | When `prefetch` uses its default value and Partial Prefetching is disabled, dynamic routes without a loading state are not prefetched ✅[^D2-linking][^D2-link] |"
+  },
+  {
+   "id": "D3-J1",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 25,
+   "line": 26,
+   "heading": "## [D3] Mental model",
+   "change": "fdeb9fbd (patch for D9-J1)",
+   "note": "An analogy in the Mental model with no mark of its own; the behaviour it pictures is cited in the Problem line and in the Trade-offs row for `revalidateTag(tag, 'max')` (both shown) to [^D3-revalidate-tag] and [^D3-server-actions]. Ground it against those pages.",
+   "claim": "`revalidateTag` puts a sticker on the cover, \"outdated\": the next reader's request places the order for a new edition. Within the stale-serving window, readers keep borrowing the old copy until the new edition arrives; after that window expires, a reader waits for the new edition.",
+   "context": "**Analogy:** a library with one popular reference book. Time-based expiry is the rule \"order the new edition every year\". `revalidateTag` puts a sticker on the cover, \"outdated\": the next reader's request places the order for a new edition. Within the stale-serving window, readers keep borrowing the old copy until the new edition arrives; after that window expires, a reader waits for the new edition. `updateTag` is the librarian taking the book off the shelf at once: the next reader waits at the desk and gets the new edition. `refresh` reprints nothing; it only tells the reader standing at the desk to look at the notice board again."
+  },
+  {
+   "id": "D4-J1",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 17,
+   "line": 38,
+   "heading": "## [D4] Summary",
+   "change": "fdeb9fbd (patch for D3-J1)",
+   "claim": "with the default loader and optimization enabled, it points the browser at resized and re-encoded copies served from `/_next/image` (prefixed with `basePath` when configured), for sources that `next.config.js` allows; a custom `images.path` points the browser elsewhere and needs a proxy to route those requests to that server endpoint, and the `sizes` prop tells the browser which width to pick from the generated `srcset` and affects how `srcset` is generated ✅[^D4-img]",
+   "context": "**TL;DR:** The `next/image` component extends the HTML `<img>` element for automatic image optimization ✅[^D4-img]: with the default loader and optimization enabled, it points the browser at resized and re-encoded copies served from `/_next/image` (prefixed with `basePath` when configured), for sources that `next.config.js` allows; a custom `images.path` points the browser elsewhere and needs a proxy to route those requests to that server endpoint, and the `sizes` prop tells the browser which width to pick from the generated `srcset` and affects how `srcset` is generated ✅[^D4-img]. `next/font` downloads Google fonts at build time and serves every font from your own domain, so the browser sends no requests to Google ✅[^D4-font]; a font is preloaded only on the routes related to the type of file where it is used ✅[^D4-font]."
+  }
+ ]
+}

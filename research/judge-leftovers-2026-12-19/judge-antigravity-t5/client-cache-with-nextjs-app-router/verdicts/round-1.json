@@ -1,0 +1,327 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "fa08cae",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: T-rvf4k6 judge: knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md (commit aa5a49e0)",
+      "role": "envelope"
+    },
+    {
+      "heading": "## [D1] A client cache next to the Next.js App Router: which layer owns what",
+      "role": "envelope"
+    },
+    {
+      "heading": "## [D1] Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "### D1: `react/data-fetching/client-cache-with-nextjs-app-router.md`",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^probe-02]",
+      "url": "research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-02.js",
+      "cache": "probes/probe-02.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local probe artifact (code in probes/probe-02.js, run output in harness.json)"
+    },
+    {
+      "ref": "[^D1-tq-defaults]",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults",
+      "cache": "cache/e0ee51f6ec83.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: tanstack.com/query/"
+    },
+    {
+      "ref": "[^D1-tq-ssr]",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr",
+      "cache": "cache/e595a17845dd.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: tanstack.com/query/"
+    },
+    {
+      "ref": "[^D1-next-mutating]",
+      "url": "https://nextjs.org/docs/app/getting-started/mutating-data",
+      "cache": "cache/71e1d57d6ade.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 12,
+    "checked_roles_1_5": 12,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "One recorded run of a `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// With SSR, we usually want to set some default staleTime // above 0 to avoid refetching immediately on the client staleTime: 60 * 1000,",
+      "note": "Checked all three staleTime hits in cache/e595a17845dd.txt (lines 369-371, 724, 920); all set defaultOptions.queries.staleTime to 60 * 1000, and lines 651-675 match the posts artifact. The page omits the unit label 'ms', which is standard JS milliseconds for staleTime (also confirmed in cache/e0ee51f6ec83.txt lines 337 and 361). The recorded-run clause is backed by [^probe-02] at the end of the same sentence."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "in the harness probe `probe-02` on 2026-12-19: next 16.5.2 (Turbopack, `next build` then `next start`), react 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Node.js 24.22.1 on Linux, no network ✅[^probe-02]",
+      "source": "[^probe-02]",
+      "probe": "probe-02",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "versions: next 16.5.2, react 19.3.1, @tanstack/react-query 5.108.9, @tanstack/query-core 5.108.9, node v24.22.1",
+      "note": "Probe inspection passed: probe-02.js has no try/catch error swallowing, computes the result line dynamically from HTTP/observer state, reads versions from package.json and process.version, and matches harness.json expect with status 'pass' and exit_code 0 (note: b.status is logged as 0 rather than explicitly asserted before continuing, and process.exit(0) runs only if no exception is thrown). All five versions match stdout; harness.json kernel is 6.18.58.1-microsoft-standard-WSL2 (Linux); harness runs with no network; probe-02.js lines 23, 94, and 98 configure turbopack: { root: '/' } and run next build then next start. Minor provenance gaps logged in violations: stdout does not print the word 'Turbopack', and harness.json has no date field verifying 2026-12-19 (the date appears in the [^probe-02] References entry)."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "No browser runs in the harness. After the server steps, the probe's own Node.js process stands in for the browser: `@tanstack/query-core` in client mode (`environmentManager.setIsServer(() => false)`), `client.mount()`, then `hydrate()` with the dehydrated state read from the RSC payload inlined in the page's HTML, and a subscribed `QueryObserver`, the class `useQuery` passes to `useBaseQuery` in 5.108.9, as the source line the probe prints shows ✅[^probe-02]",
+      "source": "[^probe-02]",
+      "probe": "probe-02",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "react-query source: useQuery.js: return useBaseQuery(options, QueryObserver, queryClient); | QueryClientProvider.js: client.mount();",
+      "note": "Every positive statement in D1-J3 matches probe-02.js (lines 75-77, 82-91, 107-116) and harness.json stdout verbatim; the simulation is disclosed plainly as Node.js, not a browser. Note omissions in the broader disclosure paragraph (logged in violations): it omits MutationObserver (line 130), omits the standalone query-core QueryClient (line 111 vs app/providers.js), its trailing sentence omits focusManager.setFocused(false) before setFocused(true) (line 124), and 'After the server steps' glosses over later Node.js fetch calls to GET /posts and the step-5 FormData POST."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`Nr of posts: 10` and 10 `<li>`, and the API had served 1 request, the prerender's: the count and the list came from the same fetch ✅[^probe-02]",
+      "source": "[^probe-02]",
+      "probe": "probe-02",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "--- first load, GET /posts: Nr of posts: 10, <li> 10; API GETs so far: 1; dehydrated: [\"posts\"] with 10 posts, status success",
+      "note": "Matches harness.json stdout and probe-02.js lines 94-105. Because only 1 API GET occurred in total and /posts is marked static ('└ ○ /posts'), both Nr of posts: 10 and the 10 <li> elements (and dehydrated state) came from that single fetch. Minor notes (logged in violations): probe-02.js does not log gets between next build and GET /posts, and line 96 filters out the '○ (Static)' legend text quoted in the Event cell (stdout prints '└ ○ /posts')."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "10 posts, `isStale false`, no API request: fresh for 60 s (How it works step 4) ✅[^probe-02]",
+      "source": "[^probe-02]",
+      "probe": "probe-02",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "--- first load, client cache hydrated and observed: 10 posts, isStale false; API GETs +0",
+      "note": "probe-02 verifies 10 posts, isStale false, and API GETs +0 after sleep(300) ms (probe-02.js line 117), and then jumps directly to shift = 90 * 1000 ms in step 3 (line 123). It never checks the 60 s boundary (e.g., at 59 s or 61 s). Although staleTime: 60 * 1000 is configured on lines 28 and 111, stating 'fresh for 60 s' as an observed step-2 output overstates what the probe tested. Also '(How it works step 4)' is outside this excerpt and not checkable here. Step 2 wording honestly refers to the hydrated client cache and observer, not a browser."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "a window refocus refetches a stale query by default ✅[^D1-tq-defaults]",
+      "source": "[^D1-tq-defaults]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Stale queries are refetched automatically in the background when: ... The window is refocused",
+      "note": "Checked all hits in cache/e0ee51f6ec83.txt (lines 329, 343, 345-353). Line 329 establishes these are out-of-the-box defaults, lines 345 and 349 state stale queries refetch automatically when the window is refocused, and line 353 notes refetchOnWindowFocus can customize this. (staleTime: 'static' on line 343 prevents staleness-based refetches, so it does not contradict the rule for stale queries.)"
+    },
+    {
+      "id": "D1-J7",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The client cache refetched (1 request) and held 11 posts, while `GET /posts` still showed `Nr of posts: 10`: out of sync (How it works step 7) ✅[^probe-02]",
+      "source": "[^probe-02]",
+      "probe": "probe-02",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "--- one post added, clock moved 90 s ahead, refocus: client cache 11 posts; API GETs +1; GET /posts: Nr of posts: 10, <li> 10",
+      "note": "Matches probe-02.js lines 122-128 and harness.json stdout. Because g0 was recorded before step 2 and step 2 made +0 API GETs, API GETs +1 in step 3 represents 1 GET request. Worded honestly as 'client cache' and 'GET /posts' rather than a browser DOM update. Minor note: Event cell omits focusManager.setFocused(false) before setFocused(true) and that post 11 was pushed directly into the in-memory array. '(How it works step 7)' is outside this excerpt."
+    },
+    {
+      "id": "D1-J8",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Client cache 12 posts, `GET /posts` still `Nr of posts: 10` ✅[^probe-02]",
+      "source": "[^probe-02]",
+      "probe": "probe-02",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "--- mutation with invalidateQueries only: client cache 12 posts; GET /posts: Nr of posts: 10, <li> 10",
+      "note": "Matches probe-02.js lines 130-138 and harness.json stdout. Both the claim and Event cell avoid saying 'useMutation' or claiming a browser DOM update; however, the Event cell and simulation disclosure never name MutationObserver (line 130) or note that mutationFn POSTed directly to http://127.0.0.1:4100/posts rather than a Server Function (logged in violations)."
+    },
+    {
+      "id": "D1-J9",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "the function calls `revalidatePath('/posts')`, as in the Next.js docs' example ✅[^D1-next-mutating]",
+      "source": "[^D1-next-mutating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "calling revalidatePath or revalidateTag within the Server Function: ... revalidatePath('/posts')",
+      "note": "Checked all revalidatePath hits in cache/71e1d57d6ade.txt (lines 471, 481-493, 520, 524, 599), which is marked v16.5.2 (line 101). Lines 483-493 show createPost calling revalidatePath('/posts') inside a Server Function (probe-02's addPost omits the example's auth() check, which is minor for a loopback fixture). Progressive enhancement for forms is also stated on line 261, though step 5 itself used Node.js fetch rather than a browser form (logged in violations)."
+    },
+    {
+      "id": "D1-J10",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`POST` 200; the next `GET /posts` showed `Nr of posts: 13` and 13 `<li>` ✅[^probe-02]",
+      "source": "[^probe-02]",
+      "probe": "probe-02",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "--- Server Function addPost with revalidatePath('/posts'): POST 200; GET /posts: Nr of posts: 13, <li> 13; API has 13 posts",
+      "note": "Matches probe-02.js lines 140-144 and harness.json stdout. Accurately reports the next GET /posts response without claiming a client-side router update or POST-body inspection. Note that the Event cell says 'The form posts to the Server Function, as a form without JavaScript does', whereas probe-02 actually extracted $ACTION_ID_<hex> by regex and sent a synthetic Node.js fetch FormData POST (logged in violations)."
+    },
+    {
+      "id": "D1-J11",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "On these versions the run matched the guide's statement that the server-rendered count ends up out of sync once the client refetches ✅[^D1-tq-ssr][^probe-02]",
+      "source": "[^D1-tq-ssr], [^probe-02]",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "the Nr of posts: {posts.length} will end up out of sync. | refocus 90 s later: client 11, server 10; invalidateQueries: client 12, server 10",
+      "note": "cache/e595a17845dd.txt lines 677-679 state that once staleTime has passed and React Query refetches on the client (causing React to rerender the list), Nr of posts: {posts.length} ends up out of sync. probe-02 observed divergence between the Node.js @tanstack/query-core client cache (11, then 12) and GET /posts (still 10). Because the run used query-core in Node.js (explicitly disclosed in the next sentence: 'no DOM, no React re-render of the list'), the combined verdict is observed."
+    },
+    {
+      "id": "D1-J12",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "and only the Server Function with `revalidatePath` changed what the server rendered ✅[^probe-02]",
+      "source": "[^probe-02]",
+      "probe": "probe-02",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "refocus 90 s later: client 11, server 10; invalidateQueries: client 12, server 10; after revalidatePath: server 13",
+      "note": "Governed by 'On these versions the run...' with past tense 'changed', so 'only' is scoped to the actions executed in probe-02 (steps 3 and 4 left GET /posts at 10; step 5 changed it to 13). However, it did not isolate revalidatePath from a Server Function without revalidatePath or test revalidateTag, refresh, or dynamic rendering (clarity suggestion logged in violations). The following 'Not run:' sentence plainly states no browser, no DOM, no React re-render, no visibilitychange, and no useMutation, though it omits naming MutationObserver, useQuery, HydrationBoundary, and step 5's synthetic fetch POST."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## [D1] Worked example",
+      "rule": "grounding",
+      "evidence": "D1-J5 (line 36) states 'fresh for 60 s' as an observed step-2 output backed by [^probe-02]. probe-02.js checks isStale only after sleep(300) ms (line 117) and jumps to shift = 90 * 1000 ms in step 3 (line 123); the 60 s boundary is never tested, though staleTime: 60 * 1000 is configured on lines 28 and 111."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "The Node.js simulation disclosure (lines 31, 38) omits MutationObserver (probe-02.js lines 130-134), omits that line 111 constructs a standalone @tanstack/query-core QueryClient rather than executing app/providers.js's getQueryClient(), omits focusManager.setFocused(false) before focusManager.setFocused(true) (line 124), and says 'After the server steps' even though server GET /posts and POST requests continue in steps 3-5. Step 4 (line 38) also omits that mutationFn POSTs directly to http://127.0.0.1:4100/posts."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "Step 5 Event cell (line 39) reads 'The form posts to the Server Function, as a form without JavaScript does', glossing over that probe-02.js lines 140-142 extract $ACTION_ID_<hex> by regex and issue a synthetic Node.js fetch FormData POST (no real browser or <form> submission, and neither the POST response body nor the client cache is inspected afterward)."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "The closing 'Not run:' sentence (line 41) discloses no browser, no DOM, no React re-render, no visibilitychange, and no useMutation, but omits naming no useQuery, no HydrationBoundary/QueryClientProvider running in React, MutationObserver, and step 5's synthetic fetch POST (no client-router cache check after revalidatePath)."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "Step 1 Event cell (line 35) quotes '`○ (Static)`', which is absent from harness.json stdout (probe-02.js line 96 filters build output with /^[┌├└] |Compiled|rror/, printing only '└ ○ /posts'). Also, probe-02.js logs 'API GETs so far: 1' only after GET /posts (line 105), not directly after next build."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "Line 23 states '2026-12-19' (absent from harness.json, which has no timestamp field; appears in [^probe-02] References prose) and 'Turbopack' (configured via turbopack: { root: '/' } in probe-02.js line 23, not printed in stdout). Line 41 says 'only the Server Function with revalidatePath changed what the server rendered' without explicitly adding 'among the steps run' (a Server Function without revalidatePath, revalidateTag, refresh, and dynamic rendering were not tested)."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "Input bullets (lines 26-29) omit helper files created by probe-02.js: app/posts/actions.js (defines addPost, lines 66-72), app/layout.js (line 24), app/get-posts.js (line 41), and next.config.js (line 23)."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "### D1: `react/data-fetching/client-cache-with-nextjs-app-router.md`",
+      "rule": "structure",
+      "evidence": "References entry [^probe-02] (line 46) says the probe 'prints the count Next.js serves and the client cache's posts after each step'; in probe-02.js, step 1 omits client cache (not hydrated yet), step 2 omits Next.js count (line 120), and step 5 omits client cache (line 144). The cited run date '2026-12-19' and external paths (run-code-harness.mjs, worked-react-claude) are outside INPUT and not checkable here."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 36 (step 2 Observed): replace 'fresh for 60 s' with 'checked after 300 ms with staleTime: 60 * 1000 configured; the 60 s boundary itself was not tested' (citing probes/probe-02.js lines 111 and 117 and harness.json stdout)."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Lines 31 and 38: update 'After the server steps' to clarify that server GET /posts and POST requests continue in steps 3-5; add that line 111 creates a standalone @tanstack/query-core QueryClient with staleTime: 60 * 1000; note focusManager.setFocused(false) before focusManager.setFocused(true) (line 124); and disclose that step 4 uses @tanstack/query-core's MutationObserver (line 130) POSTing directly to the loopback API http://127.0.0.1:4100/posts."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 39 (step 5 Event): reword to 'Node.js extracts $ACTION_ID_<hex> from the HTML and sends a FormData POST to the Server Function, mimicking a form without JavaScript' (and note the POST body and client cache were not inspected afterward), matching probes/probe-02.js lines 140-144."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 41 ('Not run:' sentence): also list 'no useQuery, no HydrationBoundary or QueryClientProvider running in React (steps 2-4 used QueryObserver and MutationObserver in @tanstack/query-core), and no real browser form submission or client-router check in step 5'."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 35 (step 1 Event): replace '`○ (Static)`' with '`└ ○ /posts`' (matching harness.json stdout) and clarify that API GETs so far: 1 was checked after GET /posts (probe-02.js line 105)."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 23: clarify '(turbopack: { root: \"/\" } in next.config.js)' rather than implying stdout named Turbopack, and note 2026-12-19 is recorded in the References entry rather than harness.json. Line 41: change 'and only the Server Function with revalidatePath' to 'and, among the steps run, only the Server Function with revalidatePath' (noting a Server Function without revalidatePath, revalidateTag, refresh, and dynamic rendering were not tested)."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Lines 26-29 (Input bullets): name app/posts/actions.js (where addPost lives), app/get-posts.js, app/layout.js, and next.config.js (probe-02.js lines 23-24, 41, 66-72)."
+    },
+    {
+      "section": "### D1: `react/data-fetching/client-cache-with-nextjs-app-router.md`",
+      "action": "Line 46 ([^probe-02] entry): replace 'prints the count Next.js serves and the client cache's posts after each step' with 'prints the count Next.js serves on step 1 and steps 3-5, and the client cache's posts on steps 2-4' (matching probes/probe-02.js lines 105, 120, 128, 138, 144)."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 12,
+    "claims": 12,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

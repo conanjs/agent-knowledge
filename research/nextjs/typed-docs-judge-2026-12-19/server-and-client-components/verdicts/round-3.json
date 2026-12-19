@@ -1,0 +1,306 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 2
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    },
+    {
+      "heading": "## Related",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^sc]",
+      "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
+      "cache": "cache/f66d8e2f74a8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^gloss]",
+      "url": "https://nextjs.org/docs/app/glossary",
+      "cache": "cache/6780609d4829.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^rsc]",
+      "url": "https://react.dev/reference/rsc/server-components",
+      "cache": "cache/4598115c4712.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^useclient]",
+      "url": "https://react.dev/reference/rsc/use-client",
+      "cache": "cache/710e8089a449.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^flight-refs]",
+      "url": "https://github.com/react/react/blob/v19.3.1/packages/react-server-dom-webpack/src/ReactFlightWebpackReferences.js",
+      "cache": null,
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/react/react/"
+    },
+    {
+      "ref": "[^mistakes]",
+      "url": "https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them",
+      "cache": "cache/85b839bb489a.txt",
+      "tier": "A",
+      "rank": 4,
+      "rank_basis": "tier A: vercel.com/blog/"
+    },
+    {
+      "ref": "[^rwg]",
+      "url": "https://github.com/reactwg/server-components/discussions/4",
+      "cache": "cache/669744f20806.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^hydration]",
+      "url": "https://github.com/vercel/next.js/discussions/72537",
+      "cache": "cache/3c4fe210d5e5.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^lab-client-fn]",
+      "url": "../../../research/nextjs/lab-client-function-2026-12-19/README.md",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "Local artifact or harness probe"
+    },
+    {
+      "ref": "[^app]",
+      "url": "../../../research/social-network-app-2026-12-16/README.md",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "Local artifact or harness probe"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 5,
+    "checked_roles_1_5": 5,
+    "claims_role_6": 6,
+    "checked_role_6": 6,
+    "no_cache": 1,
+    "not_checkable": 1
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "In Next.js terms, Server Components are the default component type in the App Router: they render on the server, can fetch data directly, do not add to the client JavaScript bundle, and cannot use state or browser APIs ✅[^gloss]",
+      "source": "[^gloss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/6780609d4829.txt:405: \"The default component type in the App Router. Server Components render on the server, can fetch data directly, and don't add to the client JavaScript bundle. They cannot\"",
+      "note": ""
+    },
+    {
+      "id": "S2",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "**The boundary is in the module graph.** A module graph is a graph of file dependencies: each file is a node, and import/export relationships form the edges ✅[^gloss]",
+      "source": "[^gloss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/6780609d4829.txt:295: \"A graph of file dependencies in your app. Each file (module) is a node, and import/export relationships form the edges. Next.js analyzes this graph to determine optimal bundling\"",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "; Next.js says it declares a boundary between the Server and Client module graphs ✅[^sc]",
+      "source": "[^sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/f66d8e2f74a8.txt:314: \"\"use client\" is used to declare a boundary between the Server and Client module graphs (trees).\"",
+      "note": ""
+    },
+    {
+      "id": "S4",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "React states the reason: Client Components can render Server Components because JSX can be passed as props, and a parent-child render relationship does not guarantee the same render environment ✅[^useclient]",
+      "source": "[^useclient]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/710e8089a449.txt:482: \"Client Components can render Server Components because you can pass JSX as props. In this case, InspirationGenerator receives Copyright as children. However, the InspirationGenerator module never directly imports\"",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Had `modal.tsx` imported `cart.tsx` itself, step 1 would put `Cart` and its data-fetching code into the client bundle, because all imports of a marked file are included ✅[^sc]",
+      "source": "[^sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/f66d8e2f74a8.txt:316: \"Once a file is marked with \"use client\", all of its imports and the components it directly renders are included in the client bundle. This means you don’t\"",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The `server-only` package exists to prevent that accidental usage; a matching `client-only` package marks modules with client-only logic such as code that accesses `window` ✅[^sc]",
+      "source": "[^sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/f66d8e2f74a8.txt:626: \"The corresponding client-only package can be used to mark modules that contain client-only logic like code that accesses the window object.\"",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Next.js does not know it uses client-only features; the fix is to re-export it from your own file that starts with `'use client'` ✅[^sc]",
+      "source": "[^sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/f66d8e2f74a8.txt:535: \"However, if you try to use it directly within a Server Component, you'll see an error. This is because Next.js doesn't know <Carousel /> is using client-only features.\"",
+      "note": ""
+    },
+    {
+      "id": "S8",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "It works inside a Client Component; used directly in a Server Component it causes an error ✅[^sc]",
+      "source": "[^sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/f66d8e2f74a8.txt:535: \"However, if you try to use it directly within a Server Component, you'll see an error. This is because Next.js doesn't know <Carousel /> is using client-only features.\"",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.\" ✅[^flight-refs][^lab-client-fn]",
+      "source": "[^flight-refs] [^lab-client-fn]",
+      "verdict": "no_cache",
+      "severity": "SOFT_WARN",
+      "page_says": "Local artifacts only; not checkable under judge step 4.",
+      "note": "ReactFlight source has no saved text in this INPUT. Defer the quoted error to Task C with its separately fetched evidence."
+    },
+    {
+      "id": "S10",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "An app on 16.5.2 hit it on such a per-request page, which `next build` had passed, and fixed it by moving the function to a module without the directive ✅[^app]",
+      "source": "[^app]",
+      "verdict": "not_checkable",
+      "severity": "SOFT_WARN",
+      "page_says": "Local artifacts only; not checkable under judge step 4.",
+      "note": "The app report cites only a local artifact, not a harness probe."
+    },
+    {
+      "id": "S11",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "The server part stays out of the Client Component's module graph ✅[^sc]",
+      "source": "[^sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/f66d8e2f74a8.txt:318: \"This behavior applies to components that are part of the Client Component’s module graph, which includes the modules it imports and the components it renders directly. It does\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "evidence": "Label the modal/cart sequence as a source walkthrough rather than a completed run."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Worked example",
+      "action": "Label the modal/cart sequence as a source walkthrough rather than a completed run."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 9,
+    "claims": 11,
+    "share": 0.82,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

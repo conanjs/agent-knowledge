@@ -1,0 +1,85 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "Envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^caching]",
+      "url": "https://nextjs.org/docs/app/getting-started/caching",
+      "cache": "cache/f13b7501daa8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^use-cache]",
+      "url": "https://nextjs.org/docs/app/api-reference/directives/use-cache",
+      "cache": "cache/2f3a334d36e7.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 0,
+    "checked_roles_1_5": 0,
+    "claims_role_6": 1,
+    "checked_role_6": 1,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "the docs say it might be needed very rarely, for compliance requirements or when code cannot be refactored to pass runtime data as arguments to a `use cache` scope ✅[^use-cache]",
+      "source": "[^use-cache]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Very rarely, for compliance requirements or when you can't refactor your code",
+      "note": "use-cache:207,470 says might need private caching under exactly these conditions. caching:357,695,750 supports direct request reads, prefetch inclusion, and browser-only result storage. No stronger recommendation is introduced.",
+      "doc_line": 106
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 1,
+    "claims": 1,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

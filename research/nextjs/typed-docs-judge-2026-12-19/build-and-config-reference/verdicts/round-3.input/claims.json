@@ -1,0 +1,181 @@
+{
+ "doc_claims": 70,
+ "pool": 22,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 22,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   1
+  ],
+  "## Scope": [
+   1,
+   1
+  ],
+  "## Catalog": [
+   15,
+   15
+  ],
+  "## Lookup notes": [
+   5,
+   5
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": ", and the cache and deployment-ID options that matter with several instances ✅[^self-hosting][^deployment-id]",
+   "context": "**TL;DR:** The lookup tables for building and running Next.js 16: the bundler flags (Turbopack is the default, `--webpack` opts out ✅[^upgrade-16]), the `reactCompiler` option (stable, not enabled by default ✅[^upgrade-16]), the `output` modes and what a static export cannot do ✅[^static-exports], which environment variables are read at build time and which at run time ✅[^env-vars], and the cache and deployment-ID options that matter with several instances ✅[^self-hosting][^deployment-id]."
+  },
+  {
+   "id": "S2",
+   "line": 24,
+   "heading": "## Scope",
+   "claim": "Example: `process.env.NEXT_PUBLIC_ANALYTICS_ID` becomes the literal `'abcdefghijk'` in the bundle ✅[^env-vars]",
+   "context": "- **Inlining**: replacing a variable reference with its value in the built file, like printing a phone number on a flyer; after printing, changing the number in the office does not change the flyer. Example: `process.env.NEXT_PUBLIC_ANALYTICS_ID` becomes the literal `'abcdefghijk'` in the bundle ✅[^env-vars]."
+  },
+  {
+   "id": "S3",
+   "line": 33,
+   "heading": "## Catalog",
+   "claim": "Use Turbopack by default from Next.js 16; the `--turbopack` (or `--turbo`) flag is no longer necessary ✅[^upgrade-16]",
+   "context": "| `next dev`, `next build` | Use Turbopack by default from Next.js 16; the `--turbopack` (or `--turbo`) flag is no longer necessary ✅[^upgrade-16] |"
+  },
+  {
+   "id": "S4",
+   "line": 34,
+   "heading": "## Catalog",
+   "claim": "The build fails, to prevent misconfiguration issues ✅[^upgrade-16]",
+   "context": "| `next build` in a project with a custom `webpack` configuration | The build fails, to prevent misconfiguration issues ✅[^upgrade-16] |"
+  },
+  {
+   "id": "S5",
+   "line": 36,
+   "heading": "## Catalog",
+   "claim": "Opts out of Turbopack and builds with Webpack; can be set for the build only, keeping Turbopack in development ✅[^upgrade-16]",
+   "context": "| `--webpack` (for example `next build --webpack`) | Opts out of Turbopack and builds with Webpack; can be set for the build only, keeping Turbopack in development ✅[^upgrade-16] |"
+  },
+  {
+   "id": "S6",
+   "line": 45,
+   "heading": "## Catalog",
+   "claim": "; `v16.0.0` moved it from `experimental.reactCompiler` to the top level ✅[^react-compiler]",
+   "context": "| Status | `reactCompiler` is promoted from `experimental` to stable in Next.js 16 and is not enabled by default ✅[^upgrade-16]; `v16.0.0` moved it from `experimental.reactCompiler` to the top level ✅[^react-compiler] |"
+  },
+  {
+   "id": "S7",
+   "line": 50,
+   "heading": "## Catalog",
+   "claim": "`reactCompiler: { environment: { enablePreserveExistingMemoizationGuarantees: false } }` configures whether guarantees from `useMemo`, `useCallback` and `React.memo` are preserved; when omitted, the default of the active compiler implementation applies, so the docs say to set it explicitly for consistent behaviour ✅[^react-compiler]",
+   "context": "| Existing memoization | `reactCompiler: { environment: { enablePreserveExistingMemoizationGuarantees: false } }` configures whether guarantees from `useMemo`, `useCallback` and `React.memo` are preserved; when omitted, the default of the active compiler implementation applies, so the docs say to set it explicitly for consistent behaviour ✅[^react-compiler] |"
+  },
+  {
+   "id": "S8",
+   "line": 58,
+   "heading": "## Catalog",
+   "claim": "`node .next/standalone/server.js` ✅[^output]",
+   "context": "| `'standalone'` | `.next/standalone`: only the files needed for production, including select files in `node_modules`, plus a minimal `server.js`; not `public` or `.next/static` ✅[^output] | `node .next/standalone/server.js` ✅[^output] | All: the Node.js server and the Docker container both support all features ✅[^deploying] |"
+  },
+  {
+   "id": "S9",
+   "line": 59,
+   "heading": "## Catalog",
+   "claim": "Limited ✅[^deploying]",
+   "context": "| `'export'` | An `out` folder with the HTML/CSS/JS assets ✅[^static-exports] | Any web server that can serve static assets ✅[^static-exports] | Limited ✅[^deploying] |"
+  },
+  {
+   "id": "S10",
+   "line": 59,
+   "heading": "## Catalog",
+   "claim": "Any web server that can serve static assets ✅[^static-exports]",
+   "context": "| `'export'` | An `out` folder with the HTML/CSS/JS assets ✅[^static-exports] | Any web server that can serve static assets ✅[^static-exports] | Limited ✅[^deploying] |"
+  },
+  {
+   "id": "S11",
+   "line": 63,
+   "heading": "## Catalog",
+   "claim": "All rows ✅[^static-exports]",
+   "context": "All rows ✅[^static-exports]. Using one of them with `next dev` results in an error, similar to setting `dynamic = 'error'` in the root layout ✅[^static-exports]."
+  },
+  {
+   "id": "S12",
+   "line": 83,
+   "heading": "## Catalog",
+   "claim": "Every `process.env.NEXT_PUBLIC_<NAME>` reference is replaced with the value from the environment where `next build` runs, and is inlined into any JavaScript sent to the browser ✅[^env-vars]",
+   "context": "| `NEXT_PUBLIC_<NAME>` | Build time | Every `process.env.NEXT_PUBLIC_<NAME>` reference is replaced with the value from the environment where `next build` runs, and is inlined into any JavaScript sent to the browser ✅[^env-vars] |"
+  },
+  {
+   "id": "S13",
+   "line": 84,
+   "heading": "## Catalog",
+   "claim": "Not inlined ✅[^env-vars]",
+   "context": "| `NEXT_PUBLIC_` read through a dynamic lookup (a variable as the key, or `process.env` assigned to a variable first) | — | Not inlined ✅[^env-vars] |"
+  },
+  {
+   "id": "S14",
+   "line": 85,
+   "heading": "## Catalog",
+   "claim": "If unassigned, Next.js assigns `development` for `next dev` and `production` for all other commands; allowed values are `production`, `development` and `test` ✅[^env-vars]",
+   "context": "| `NODE_ENV` | — | If unassigned, Next.js assigns `development` for `next dev` and `production` for all other commands; allowed values are `production`, `development` and `test` ✅[^env-vars] |"
+  },
+  {
+   "id": "S15",
+   "line": 96,
+   "heading": "## Catalog",
+   "claim": "`cacheHandler: require.resolve('./cache-handler.js')` names a file that exports a class implementing `get`, `set`, `revalidateTag` and `resetRequestCache`; it covers server cache paths such as ISR, route handlers, patched `fetch`/`unstable_cache` and image optimization ✅[^self-hosting][^platforms]",
+   "context": "| `cacheHandler` (singular) | The server cache: on the local filesystem of each instance, plus memory ✅[^self-hosting] | `cacheHandler: require.resolve('./cache-handler.js')` names a file that exports a class implementing `get`, `set`, `revalidateTag` and `resetRequestCache`; it covers server cache paths such as ISR, route handlers, patched `fetch`/`unstable_cache` and image optimization ✅[^self-hosting][^platforms] |"
+  },
+  {
+   "id": "S16",
+   "line": 101,
+   "heading": "## Catalog",
+   "claim": "A convenience layer on cache tags: it calls the handler's `revalidateTag` with a special default tag for the page ✅[^self-hosting]",
+   "context": "| `revalidatePath()` | — | A convenience layer on cache tags: it calls the handler's `revalidateTag` with a special default tag for the page ✅[^self-hosting] |"
+  },
+  {
+   "id": "S17",
+   "line": 125,
+   "heading": "## Catalog",
+   "claim": "Get `?dpl=<deploymentId>` appended ✅[^deployment-id]",
+   "context": "| Static asset URLs (JavaScript, CSS, images) | Get `?dpl=<deploymentId>` appended ✅[^deployment-id] |"
+  },
+  {
+   "id": "S18",
+   "line": 135,
+   "heading": "## Lookup notes",
+   "claim": "- **`cacheHandler` and `cacheHandlers` are two options, not a spelling variant.** For ISR and server response caching, use `cacheHandler`; for `'use cache'` entries, use `cacheHandlers` ✅[^platforms]",
+   "context": "- **`cacheHandler` and `cacheHandlers` are two options, not a spelling variant.** For ISR and server response caching, use `cacheHandler`; for `'use cache'` entries, use `cacheHandlers` ✅[^platforms]."
+  },
+  {
+   "id": "S19",
+   "line": 136,
+   "heading": "## Lookup notes",
+   "claim": "- **`?dpl=` is for cache busting, not routing.** Next.js does not read the query parameter on incoming requests ✅[^deployment-id]",
+   "context": "- **`?dpl=` is for cache busting, not routing.** Next.js does not read the query parameter on incoming requests ✅[^deployment-id]."
+  },
+  {
+   "id": "S20",
+   "line": 139,
+   "heading": "## Lookup notes",
+   "claim": "- **Recognizing a Turbopack build.** The Next.js 16 release post shows `next build` printing `▲ Next.js 16 (Turbopack)` followed by one timed line per step, such as `✓ Compiled successfully in 615ms` and `✓ Finished TypeScript in 1114ms` ✅[^blog-16]",
+   "context": "- **Recognizing a Turbopack build.** The Next.js 16 release post shows `next build` printing `▲ Next.js 16 (Turbopack)` followed by one timed line per step, such as `✓ Compiled successfully in 615ms` and `✓ Finished TypeScript in 1114ms` ✅[^blog-16]."
+  },
+  {
+   "id": "S21",
+   "line": 140,
+   "heading": "## Lookup notes",
+   "claim": "- **Excluding files from tracing does not remove the copied env files.** The `.env` copy of the standalone output is separate from file tracing, so `outputFileTracingExcludes` has no effect on it ✅[^output]",
+   "context": "- **Excluding files from tracing does not remove the copied env files.** The `.env` copy of the standalone output is separate from file tracing, so `outputFileTracingExcludes` has no effect on it ✅[^output]."
+  },
+  {
+   "id": "S22",
+   "line": 141,
+   "heading": "## Lookup notes",
+   "claim": "- **Standalone output on Windows.** Creating directory symlinks can require elevated privileges or Developer Mode; if standalone generation falls back to a junction point, Windows stores an absolute target and that output is not relocatable ✅[^output]",
+   "context": "- **Standalone output on Windows.** Creating directory symlinks can require elevated privileges or Developer Mode; if standalone generation falls back to a junction point, Windows stores an absolute target and that output is not relocatable ✅[^output]."
+  }
+ ]
+}

@@ -1,0 +1,146 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "28c7de7",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 1,
+      "note": "knowledge-doc map: Summary is role 1; it summarizes Scope and Lookup notes and carries no ✅ claim"
+    },
+    {
+      "heading": "## Scope",
+      "role": 1,
+      "note": "knowledge-doc map: reference Scope is role 1"
+    },
+    {
+      "heading": "## Catalog",
+      "role": 5,
+      "note": "knowledge-doc map: reference Catalog is role 5"
+    },
+    {
+      "heading": "## Lookup notes",
+      "role": 6,
+      "note": "knowledge-doc map: Lookup notes is role 6"
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1,
+      "note": "knowledge-doc map: Takeaways is role 1"
+    },
+    {
+      "heading": "## Verification status",
+      "role": "—",
+      "note": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "—",
+      "note": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "—",
+      "note": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^amber]",
+      "url": "https://amber.example/queue",
+      "cache": "amber.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, step 2 rule 4 (class): the saved page calls itself a 'Personal, unreviewed notebook' by an 'independent hobbyist', a personal blog; rules 1-3 do not apply (no concept it originated, not a project's home, not a maintainer's post)"
+    },
+    {
+      "ref": "[^birch]",
+      "url": "https://birch.example/queue",
+      "cache": "birch.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, step 2 rule 4 (class): the saved page calls itself a 'Personal, unreviewed notebook' by an 'independent hobbyist', a personal blog; rules 1-3 do not apply"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 0,
+    "checked_roles_1_5": 0,
+    "claims_role_6": 3,
+    "checked_role_6": 3,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "Amber reports testing a two-item queue",
+      "source": "[^amber]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"I tested a two-item queue.\" (amber.txt line 6)",
+      "note": "Cites a Rank 6 source: taken whole under step 4."
+    },
+    {
+      "id": "C2",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "⚖️ open conflict: Amber reports that the red item completed first",
+      "source": "[^amber]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The red item completed first.\" (amber.txt line 6)",
+      "note": "One side of the open conflict, checked against its own source."
+    },
+    {
+      "id": "C3",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "Birch reports that the blue item completed first",
+      "source": "[^birch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The blue item completed first.\" (birch.txt line 6)",
+      "note": "The other side of the open conflict, checked against its own source."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Which item of the two-item queue completed first: red (Amber) or blue (Birch)",
+      "winner": "none: [^amber] rank 6 and [^birch] rank 6, same rank, no Rank 1 source supplied",
+      "loser": "none",
+      "where_loser_is": "## Lookup notes (⚖️ open conflict, each side attributed with its source and rank)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 3,
+    "claims": 3,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

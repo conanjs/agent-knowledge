@@ -1,0 +1,83 @@
+{
+ "sampled": true,
+ "note": "Patch round 5: the claims written or rewritten after round 1 in the passages shown. round_1_claim names the round-1 claim (in that doc's round-1 group) that a claim replaces, or null for a claim added by a fix (a KB-17 or structure finding, or a sibling cell fixed with the same rule). doc_line is the line in the doc; line is the line in this doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "round_1_group": "react/r4-patched",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D2": {
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "round_1_group": "react/r4-patched",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D3": {
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "round_1_group": "react/r4-patched",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D4": {
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "round_1_group": "react/r4-patched",
+   "claims": 2,
+   "lines_kept": 4
+  }
+ },
+ "sample_size": 5,
+ "claims": [
+  {
+   "id": "D1-P1",
+   "doc": "knowledge/react/data-fetching/client-cache-model.md",
+   "doc_line": 17,
+   "line": 9,
+   "heading": "## [D1] Summary",
+   "round_1_claim": "D3-P1",
+   "claim": "`staleTime` sets how long data counts as fresh, `gcTime` sets how long an unused entry stays in memory, and you can update the UI optimistically before a mutation has completed (by rendering the mutation's returned `variables` or writing the expected result into the cache in `onMutate`) and invalidate a key in `onSettled` after error or success ✅[^D1-tq-defaults][^D1-tq-optimistic]",
+   "context": "**TL;DR:** A client server-state cache stores each server answer under a key, hands the stored copy to every component that asks for that key, and decides when to fetch it again. In TanStack Query 5 a cached answer is stale at once by default, and a stale query is refetched in the background when a new instance mounts, the window is refocused or the network reconnects ✅[^D1-tq-defaults]. `staleTime` sets how long data counts as fresh, `gcTime` sets how long an unused entry stays in memory, and you can update the UI optimistically before a mutation has completed (by rendering the mutation's returned `variables` or writing the expected result into the cache in `onMutate`) and invalidate a key in `onSettled` after error or success ✅[^D1-tq-defaults][^D1-tq-optimistic]."
+  },
+  {
+   "id": "D2-P1",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 17,
+   "line": 15,
+   "heading": "## [D2] Summary",
+   "round_1_claim": "D4-P2",
+   "claim": "What Next.js rendered on the server is handled the Next.js way: its docs show `refresh()` in a Server Action to refresh the client router (it does not revalidate tagged data) and `revalidatePath` or `revalidateTag` in a Server Function to revalidate cached data ✅[^D2-next-mutating]",
+   "context": "**TL;DR:** In the App Router a Server Component prefetches into a per-component or per-request library client (How it works, step 2) and hands the data to the browser's cache (step 3); React Query has no way to revalidate a Server Component, so data rendered in both a Server Component and a Client Component goes out of sync once the client refetches ✅[^D2-tq-ssr]. A mutation affecting data rendered on both sides therefore touches two layers. For the library's client cache, see How it works, step 8, and the invalidation APIs listed in `react/data-fetching/libraries-compared.md` (Invalidation after a mutation). What Next.js rendered on the server is handled the Next.js way: its docs show `refresh()` in a Server Action to refresh the client router (it does not revalidate tagged data) and `revalidatePath` or `revalidateTag` in a Server Function to revalidate cached data ✅[^D2-next-mutating]."
+  },
+  {
+   "id": "D3-P1",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 22,
+   "line": 21,
+   "heading": "## [D3] Problem",
+   "round_1_claim": "D10-P1",
+   "claim": "or they pass a function that is neither a Server Function nor exported from a client-marked module as a prop to a Client Component, or use an API such as `forwardRef` that must run on the client ✅[^D3-react-use-client]",
+   "context": "In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^D3-react-use-client]. A component defined in a file with no directive, and that is not a transitive dependency of a client-marked module (imported by one, directly or through other modules), is therefore a Server Component ✅[^D3-react-use-client], and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive ✅[^D3-radix-dialog][^D3-baseui-dialogroot][^D3-hui-dialog] (How it works, step 3), while React Aria Components marks its entry files client-only, which per its own comment causes a build-time error when they are imported from a React Server Component in a framework like Next.js ✅[^D3-rac-index][^D3-rac-button-entry]. Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^D3-react-use-client], or they pass a function that is neither a Server Function nor exported from a client-marked module as a prop to a Client Componen"
+  },
+  {
+   "id": "D4-P1",
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "doc_line": 104,
+   "line": 29,
+   "heading": "## [D4] Trade-offs",
+   "round_1_claim": "D14-P4",
+   "claim": "and Base UI states the visible focus indicator is the developer's responsibility ✅[^D4-baseui-a11y]",
+   "context": "| Unstyled primitives | Complete control over the look and feel, with many of the difficult accessibility implementation details handled ✅[^D4-radix-intro] | No styles ship with the components ✅[^D4-baseui-about][^D4-radix-intro], and Base UI states the visible focus indicator is the developer's responsibility ✅[^D4-baseui-a11y] |"
+  },
+  {
+   "id": "D4-P2",
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "doc_line": 107,
+   "line": 31,
+   "heading": "## [D4] Trade-offs",
+   "round_1_claim": "D14-P6",
+   "claim": "No class names to invent; Tailwind says adding or removing a utility class only affects that element (while also showing `group-hover:*` reacting to a parent with `group`, and arbitrary variants that target other elements directly) ✅[^D4-tw-utility]",
+   "context": "| Utility CSS | No class names to invent; Tailwind says adding or removing a utility class only affects that element (while also showing `group-hover:*` reacting to a parent with `group`, and arbitrary variants that target other elements directly) ✅[^D4-tw-utility] | By Tailwind's own account the approach contradicts a lot of traditional best practices; for repeated class lists it lists strategies including loops, multi-cursor editing, components, template partials and custom CSS ✅[^D4-tw-utility] |"
+  }
+ ]
+}

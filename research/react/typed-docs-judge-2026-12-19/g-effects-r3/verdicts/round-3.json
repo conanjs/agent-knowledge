@@ -1,0 +1,357 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] React Effects: setup, cleanup, dependencies and when not to use one",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Problem",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] How it works",
+      "role": 3
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Takeaways",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^probe-01]",
+      "url": "",
+      "cache": "probes/probe-01.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local probe artifact (harness.json round 2, status pass, node:24.22.1-alpine)"
+    },
+    {
+      "ref": "[^D1-changelog]",
+      "url": "https://github.com/react/react/blob/v19.3.1/CHANGELOG.md",
+      "cache": "cache/0e6b9a5d32d6.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/react/react/"
+    },
+    {
+      "ref": "[^D1-useeffect]",
+      "url": "https://react.dev/reference/react/useEffect",
+      "cache": "cache/4d23b49b0284.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-suspense]",
+      "url": "https://react.dev/reference/react/Suspense",
+      "cache": "cache/f8f3016ad77e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-no-effect]",
+      "url": "https://react.dev/learn/you-might-not-need-an-effect",
+      "cache": "cache/8b892800e16f.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-issue-24502]",
+      "url": "https://github.com/react/react/issues/24502",
+      "cache": "cache/9b1ad90399c8.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^D1-overreacted]",
+      "url": "https://overreacted.io/a-complete-guide-to-useeffect/",
+      "cache": "cache/9fbd18e91240.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: overreacted.io/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 5,
+    "checked_roles_1_5": 5,
+    "claims_role_6": 11,
+    "checked_role_6": 11,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-S1",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "\"External\" means any piece of code that is not controlled by React ✅[^D1-useeffect]",
+      "source": "[^D1-useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Here, external system means any piece of code that’s not controlled by React, such as:\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S2",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "**What an Effect is for.** Effects let a component step outside React and synchronize with an external system such as a non-React widget, the network or the browser DOM (Document Object Model, the browser's tree of page elements); when no external system is involved, you should not need an Effect ✅[^D1-no-effect]",
+      "source": "[^D1-no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"synchronize your components with some external system like a non-React widget, network, or the browser DOM. If there is no external system involved ... you shouldn’t need an Effect.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S3",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "The fix it gives is to create the object, or declare the function, inside the Effect, so that the Effect depends only on the primitive values it reads; creating a function from scratch on every re-render is not a problem by itself ✅[^D1-useeffect]",
+      "source": "[^D1-useeffect]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"create the object inside the Effect: ... only depends on the roomId string. ... By itself, creating a function from scratch on every re-render is not a problem.\"",
+      "note": "The cited page does not use the term \"primitive\" and only states that in its example the Effect \"only depends on the roomId string\" (a string like roomId); moving an object or function inside the Effect removes that dependency, but only leaves primitive dependencies if the values read inside are themselves primitives rather than other reactive objects or functions."
+    },
+    {
+      "id": "D1-S4",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "**Reading a value without reacting to it.** Code moved into an Effect Event, declared with the `useEffectEvent` Hook, reads the latest props and state without being reactive; Effect Events must always be omitted from the Effect's dependencies ✅[^D1-useeffect]",
+      "source": "[^D1-useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"useEffectEvent Hook ... Effect Events are not reactive and must always be omitted from dependencies of your Effect. ... read the latest value of some props and state\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S5",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The `async` function is declared inside the setup, and the Effect still returns a cleanup function, as react.dev requires for the `async` / `await` form ✅[^D1-useeffect]",
+      "source": "[^D1-useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"You can also rewrite using the async / await syntax, but you still need to provide a cleanup function:\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S6",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "After a page reload the notification appears again, every time ✅[^D1-no-effect]",
+      "source": "[^D1-no-effect]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"your app “remembers” the shopping cart between the page reloads. ... It will keep appearing every time you refresh that product’s page.\"",
+      "note": "Drops the condition from the cited example that the app persists/\"remembers\" the shopping cart between page reloads so that product.isInCart is already true on page load."
+    },
+    {
+      "id": "D1-S7",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "The logic is caused by a click, not by the component being displayed: put it in the event handler ✅[^D1-no-effect]",
+      "source": "[^D1-no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"In this example, the notification should appear because the user pressed the button, not because the page was displayed! ... called from both event handlers:\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S8",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "The test is why the code runs: because the user saw the component, or because of a particular interaction ✅[^D1-no-effect]",
+      "source": "[^D1-no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"caused by a particular interaction, keep it in the event handler. ... caused by the user seeing the component on the screen, keep it in the Effect.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S9",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "The component and its children re-render between each set call: in the worst case three unnecessary re-renders in react.dev's four-step example ✅[^D1-no-effect]",
+      "source": "[^D1-no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"the component (and its children) have to re-render between each set call in the chain. ... in the worst case ... there are three unnecessary re-renders\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S10",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "Works, but `useSyncExternalStore` is the purpose-built Hook and is preferred ✅[^D1-no-effect]",
+      "source": "[^D1-no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"React has a purpose-built Hook for subscribing to an external store that is preferred instead. Delete the Effect and replace it with a call to useSyncExternalStore:\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S11",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "Allowed, with four downsides react.dev lists: Effects do not run on the server, network waterfalls are easy to create, data is usually not preloaded or cached, and the race-safe code is boilerplate ✅[^D1-useeffect]",
+      "source": "[^D1-useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Effects don’t run on the server. ... easy to create “network waterfalls”. ... usually means you don’t preload or cache ... boilerplate code ... You can continue fetching data directly in Effects\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S12",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "react.dev recommends a framework's built-in data fetching, otherwise a client-side cache ✅[^D1-useeffect]",
+      "source": "[^D1-useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"we recommend the following approaches: If you use a framework, use its built-in data fetching mechanism. ... Otherwise, consider using or building a client-side cache.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S13",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "With `setCount(c => c + 1)` the Effect no longer needs to depend on `count` ✅[^D1-useeffect]",
+      "source": "[^D1-useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Now that you’re passing c => c + 1 instead of count + 1, your Effect no longer needs to depend on count.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S14",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "The list no longer matches the code; prove a value is not reactive (move it out of the component) instead ✅[^D1-useeffect]",
+      "source": "[^D1-useeffect]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"When dependencies don’t match the code, ... For example, you can move serverUrl out of your component ... Instead, prove they’re unnecessary.\"",
+      "note": "Drops the \"For example\" qualifier on moving a value out of the component and narrows \"prove they’re unnecessary\" (line 973) to \"prove a value is not reactive (move it out of the component)\"."
+    },
+    {
+      "id": "D1-S15",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "One of the dependencies is different on every re-render ✅[^D1-useeffect]",
+      "source": "[^D1-useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"If you’ve specified the dependency array but your Effect still re-runs in a loop, it’s because one of your dependencies is different on every re-render.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S16",
+      "section": "## [D1] Trade-offs",
+      "role": 6,
+      "claim": "Repetitive, and it is difficult to add optimizations such as caching and server rendering later ✅[^D1-useeffect]",
+      "source": "[^D1-useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Writing data fetching directly in Effects gets repetitive and makes it difficult to add optimizations like caching and server rendering later.\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## [D1] How it works",
+      "rule": "grounding",
+      "evidence": "D1-S3 overstates [^D1-useeffect]: generalizes the example's \"only depends on the roomId string\" to \"so that the Effect depends only on the primitive values it reads\"; the page never says \"primitive\" and moving an object or function inside the Effect removes that dependency rather than guaranteeing only primitive dependencies."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Edge cases",
+      "rule": "grounding",
+      "evidence": "D1-S6 overstates [^D1-no-effect] in role 6: says \"After a page reload the notification appears again, every time\" without stating the cited example's condition that the app remembers/persists the shopping cart between page reloads so product.isInCart is already true on load."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Edge cases",
+      "rule": "grounding",
+      "evidence": "D1-S14 overstates [^D1-useeffect] in role 6: says \"prove a value is not reactive (move it out of the component) instead\", dropping \"For example\" and narrowing line 973's \"prove they’re unnecessary\"."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] How it works",
+      "action": "In item 5 (D1-S3), change \"so that the Effect depends only on the primitive values it reads\" to match [^D1-useeffect], e.g., \"so that the Effect no longer depends on that object or function (in react.dev's example, only on the `roomId` string)\"."
+    },
+    {
+      "section": "## [D1] Edge cases",
+      "action": "In the `product.isInCart` notification row (D1-S6), restore the condition from [^D1-no-effect]: e.g., \"If the app persists the cart across page reloads, after a reload the notification appears again, every time (`product.isInCart` is already `true` on load)\"."
+    },
+    {
+      "section": "## [D1] Edge cases",
+      "action": "In the suppressed linter warning row (D1-S14), match [^D1-useeffect] by keeping \"for example\": e.g., \"The list no longer matches the code; prove the dependency is unnecessary instead (for example, move a non-reactive value out of the component)\"."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 16,
+    "claims": 16,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

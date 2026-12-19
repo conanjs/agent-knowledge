@@ -1,0 +1,55 @@
+# Patch-round judge input: excerpts of 4 typed docs of knowledge/react/
+
+Round 5 of the check of tracker item T-bda7xm. Round 1 judged a sample of the claims each doc adds beyond its deep dive; the docs were then patched. This file holds only the patched passages, so that one judge can re-check them: for each doc, the lines that were changed or that a round-1 finding named, under their own `## ` heading (prefixed with the doc's id), the header rows of the table a line sits in, and the References entries those lines cite. Lines left out are marked "…". Footnote labels start with the doc's id (`[^D1-…]`, probe labels excepted). The full text of each doc is in `knowledge/`; sections, tables and lists here are excerpts, so they are not complete. `claims.json` lists the claims to ground, each with its doc and the round-1 claim it replaces.
+
+## [D1] The client server-state cache: keys, staleness, refetching and invalidation
+Doc D1: `knowledge/react/data-fetching/client-cache-model.md` · type: concept · status: verified · applies-to: ["@tanstack/react-query v5 (docs marked v5 latest, read 2026-12-16; pending-query streaming since 5.40.0)", "swr 2.x (SWR docs read 2026-12-16; cacheData needs 2.5.0-beta.1 or later)", "RTK Query in @reduxjs/toolkit (docs read 2026-12-16; the pages state no version)", "@apollo/client 4 (docs marked v4 latest, read 2026-12-16)", "@apollo/client-integration-nextjs 0.14.5", "Next.js App Router"] · round-1 group: `react/r4-patched`
+
+## [D1] Summary
+**TL;DR:** A client server-state cache stores each server answer under a key, hands the stored copy to every component that asks for that key, and decides when to fetch it again. In TanStack Query 5 a cached answer is stale at once by default, and a stale query is refetched in the background when a new instance mounts, the window is refocused or the network reconnects ✅[^D1-tq-defaults]. `staleTime` sets how long data counts as fresh, `gcTime` sets how long an unused entry stays in memory, and you can update the UI optimistically before a mutation has completed (by rendering the mutation's returned `variables` or writing the expected result into the cache in `onMutate`) and invalidate a key in `onSettled` after error or success ✅[^D1-tq-defaults][^D1-tq-optimistic].
+
+## [D2] A client cache next to the Next.js App Router: which layer owns what
+Doc D2: `knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md` · type: concept · status: verified · applies-to: ["@tanstack/react-query v5 (docs marked v5 latest, read 2026-12-16; pending-query streaming since 5.40.0)", "swr 2.x (SWR docs read 2026-12-16; cacheData needs 2.5.0-beta.1 or later)", "RTK Query in @reduxjs/toolkit (docs read 2026-12-16; the pages state no version)", "@apollo/client 4 (docs marked v4 latest, read 2026-12-16)", "@apollo/client-integration-nextjs 0.14.5", "Next.js App Router"] · round-1 group: `react/r4-patched`
+
+## [D2] Summary
+**TL;DR:** In the App Router a Server Component prefetches into a per-component or per-request library client (How it works, step 2) and hands the data to the browser's cache (step 3); React Query has no way to revalidate a Server Component, so data rendered in both a Server Component and a Client Component goes out of sync once the client refetches ✅[^D2-tq-ssr]. A mutation affecting data rendered on both sides therefore touches two layers. For the library's client cache, see How it works, step 8, and the invalidation APIs listed in `react/data-fetching/libraries-compared.md` (Invalidation after a mutation). What Next.js rendered on the server is handled the Next.js way: its docs show `refresh()` in a Server Action to refresh the client router (it does not revalidate tagged data) and `revalidatePath` or `revalidateTag` in a Server Function to revalidate cached data ✅[^D2-next-mutating].
+
+## [D3] Unstyled primitive libraries and the server-client boundary
+Doc D3: `knowledge/react/ui-libraries/primitives-in-server-components.md` · type: concept · status: verified · applies-to: ["radix-ui 1.8.4 (@radix-ui/react-dialog 1.3.4, @radix-ui/react-slot 1.5.3)", "@base-ui/react 1.9.0", "react-aria-components 1.23.0", "@headlessui/react 2.2.10", "React Server Components (react.dev reference, living)", "Next.js App Router"] · round-1 group: `react/r4-patched`
+
+## [D3] Problem
+In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^D3-react-use-client]. A component defined in a file with no directive, and that is not a transitive dependency of a client-marked module (imported by one, directly or through other modules), is therefore a Server Component ✅[^D3-react-use-client], and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive ✅[^D3-radix-dialog][^D3-baseui-dialogroot][^D3-hui-dialog] (How it works, step 3), while React Aria Components marks its entry files client-only, which per its own comment causes a build-time error when they are imported from a React Server Component in a framework like Next.js ✅[^D3-rac-index][^D3-rac-button-entry]. Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^D3-react-use-client], or they pass a function that is neither a Server Function nor exported from a client-marked module as a prop to a Client Component, or use an API such as `forwardRef` that must run on the client ✅[^D3-react-use-client].
+
+## [D4] React UI library families
+Doc D4: `knowledge/react/ui-libraries/ui-library-families.md` · type: concept · status: verified · applies-to: ["@base-ui/react 1.9.0", "@mui/material 9.6.0", "Mantine 9.9.1", "Tailwind CSS 4.3", "Chakra UI v3", "radix-ui (version not confirmed)", "React Aria Components (version not confirmed)", "shadcn/ui CLI (version not confirmed)", "Next.js 16 App Router (docs 16.5.2)", "React Server Components"] · round-1 group: `react/r4-patched`
+
+## [D4] Trade-offs
+| Option | Gains | Costs |
+|---|---|---|
+| Unstyled primitives | Complete control over the look and feel, with many of the difficult accessibility implementation details handled ✅[^D4-radix-intro] | No styles ship with the components ✅[^D4-baseui-about][^D4-radix-intro], and Base UI states the visible focus indicator is the developer's responsibility ✅[^D4-baseui-a11y] |
+…
+| Utility CSS | No class names to invent; Tailwind says adding or removing a utility class only affects that element (while also showing `group-hover:*` reacting to a parent with `group`, and arbitrary variants that target other elements directly) ✅[^D4-tw-utility] | By Tailwind's own account the approach contradicts a lot of traditional best practices; for repeated class lists it lists strategies including loops, multi-cursor editing, components, template partials and custom CSS ✅[^D4-tw-utility] |
+
+## References
+
+### D1: `react/data-fetching/client-cache-model.md`
+- [Important Defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults) — TanStack Query docs (v5 latest), living. Rank 1. Backs: stale, fresh, inactive, refetch triggers, `refetchInterval`, `staleTime` values, `gcTime`, retries, structural sharing (Summary, How it works 3–8, Edge cases, Trade-offs). [^D1-tq-defaults]
+- [Optimistic Updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) — TanStack Query docs (v5 latest), living. Rank 1. Backs: invalidation in `onSettled`, the two optimistic approaches, the cache recipe (Summary, How it works 9–10, Trade-offs). [^D1-tq-optimistic]
+
+### D2: `react/data-fetching/client-cache-with-nextjs-app-router.md`
+- [Advanced Server Rendering](https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr) — TanStack Query docs (v5 latest), living. Rank 1. Backs: Server Components as loaders, client per request, hydration, streaming, data ownership, Server Actions, the experimental package (Summary, How it works, Worked example, Edge cases, Trade-offs). [^D2-tq-ssr]
+- [Mutating Data](https://nextjs.org/docs/app/getting-started/mutating-data) — Next.js docs (v16.5.2, last updated 2026-10-14), living. Rank 1. Backs: `refresh`, `revalidatePath`, `revalidateTag`, single roundtrip, one Server Function at a time (Summary, How it works 8, Worked example, Edge cases). [^D2-next-mutating]
+
+### D3: `react/ui-libraries/primitives-in-server-components.md`
+- ['use client' directive](https://react.dev/reference/rsc/use-client) — React team, living. Rank 1. Backs: Summary, Problem, How it works 1–3 and 5, Worked example, Edge cases, Trade-offs. [^D3-react-use-client]
+- [@radix-ui/react-dialog@1.3.4 dist/index.mjs](https://unpkg.com/@radix-ui/react-dialog@1.3.4/dist/index.mjs) — Radix, npm package file, fetched 2026. Rank 1. Backs: Summary, How it works 2, 3 and 6, Edge cases. [^D3-radix-dialog]
+- [@base-ui/react@1.9.0 dialog/root/DialogRoot.mjs](https://unpkg.com/@base-ui/react@1.9.0/dialog/root/DialogRoot.mjs) — Base UI, npm package file, fetched 2026. Rank 1. Backs: Summary, How it works 3, Worked example 1. [^D3-baseui-dialogroot]
+- [react-aria-components@1.23.0 dist/exports/index.mjs](https://unpkg.com/react-aria-components@1.23.0/dist/exports/index.mjs) — Adobe, npm package file, fetched 2026. Rank 1. Backs: Summary, Problem, How it works 3 and 7, Worked example 3, Trade-offs. [^D3-rac-index]
+- [react-aria-components@1.23.0 dist/exports/Button.mjs](https://unpkg.com/react-aria-components@1.23.0/dist/exports/Button.mjs) — Adobe, npm package file, fetched 2026. Rank 1. Backs: Summary, How it works 3. [^D3-rac-button-entry]
+- [@headlessui/react@2.2.10 dist/components/dialog/dialog.js](https://unpkg.com/@headlessui/react@2.2.10/dist/components/dialog/dialog.js) — Tailwind Labs, npm package file, fetched 2026. Rank 1. Backs: Summary, How it works 2, 3 and 6, Edge cases. [^D3-hui-dialog]
+
+### D4: `react/ui-libraries/ui-library-families.md`
+- [Introduction (Radix Primitives)](https://www.radix-ui.com/primitives/docs/overview/introduction) — Radix, living. Rank 1. Backs: low-level library, unstyled, accessibility handled "where possible", base layer or incremental adoption, the `radix-ui` package. [^D4-radix-intro]
+- [About Base UI](https://base-ui.com/react/overview/about) — Base UI, living. Rank 1. Backs: unstyled and headless, control of the CSS layer, the accessibility warning. [^D4-baseui-about]
+- [Accessibility](https://base-ui.com/react/overview/accessibility) — Base UI, living. Rank 1. Backs: what Base UI handles and what the developer must add (focus indication, contrast, accessible names). [^D4-baseui-a11y]
+- [Styling with utility classes](https://tailwindcss.com/docs/styling-with-utility-classes) — Tailwind Labs, living. Rank 1. Backs: utility classes, variants, reuse through components, the stated benefits and the "contradicts traditional best practices" remark. [^D4-tw-utility]

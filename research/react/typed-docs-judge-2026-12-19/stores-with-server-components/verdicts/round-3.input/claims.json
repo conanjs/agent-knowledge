@@ -1,0 +1,61 @@
+{
+ "doc_claims": 39,
+ "pool": 6,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## How it works": [
+   4,
+   4
+  ],
+  "## Edge cases": [
+   2,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 39,
+   "heading": "## How it works",
+   "claim": "- **Server Components** — their job: read data on the server; they cannot call hooks or read context and are not meant to hold state ✅[^z-next]",
+   "context": "- **Server Components** — their job: read data on the server; they cannot call hooks or read context and are not meant to hold state ✅[^z-next]."
+  },
+  {
+   "id": "S2",
+   "line": 43,
+   "heading": "## How it works",
+   "claim": "**A factory, not an instance.** The module exports a function that returns a new store: the Redux guide moves from a global or module-singleton `store` to a `makeStore` function that returns a new store for each request ✅[^redux-next]",
+   "context": "1. **A factory, not an instance.** The module exports a function that returns a new store: the Redux guide moves from a global or module-singleton `store` to a `makeStore` function that returns a new store for each request ✅[^redux-next]; the Zustand guide exports a function that creates the store from an initial state, with `createStore` from `zustand/vanilla`, because the store is passed through context instead of being used as a global hook ✅[^z-next]."
+  },
+  {
+   "id": "S3",
+   "line": 43,
+   "heading": "## How it works",
+   "claim": "; the Zustand guide exports a function that creates the store from an initial state, with `createStore` from `zustand/vanilla`, because the store is passed through context instead of being used as a global hook ✅[^z-next]",
+   "context": "1. **A factory, not an instance.** The module exports a function that returns a new store: the Redux guide moves from a global or module-singleton `store` to a `makeStore` function that returns a new store for each request ✅[^redux-next]; the Zustand guide exports a function that creates the store from an initial state, with `createStore` from `zustand/vanilla`, because the store is passed through context instead of being used as a global hook ✅[^z-next]."
+  },
+  {
+   "id": "S4",
+   "line": 46,
+   "heading": "## How it works",
+   "claim": "**Where the provider sits decides the store's lifetime.** In the root layout, one store is shared across the whole app; the layout is a Server Component, which can render the provider but not read the store ✅[^z-next]",
+   "context": "4. **Where the provider sits decides the store's lifetime.** In the root layout, one store is shared across the whole app; the layout is a Server Component, which can render the provider but not read the store ✅[^z-next]. Rendered in a page, the provider scopes the store to that route: it is created when the page mounts and discarded on navigating away ✅[^z-next]."
+  },
+  {
+   "id": "S5",
+   "line": 68,
+   "heading": "## Edge cases",
+   "claim": "The `unstable_ssrSafe` middleware replaces `set` and `setState` on the server with functions that throw `Cannot set state of Zustand store in SSR` ✅[^z-next]",
+   "context": "| You want a server write to a module-level Zustand store to fail loudly | The `unstable_ssrSafe` middleware replaces `set` and `setState` on the server with functions that throw `Cannot set state of Zustand store in SSR` ✅[^z-next] | It is experimental, and its name and behaviour may change in a minor release ✅[^z-next] |"
+  },
+  {
+   "id": "S6",
+   "line": 68,
+   "heading": "## Edge cases",
+   "claim": "It is experimental, and its name and behaviour may change in a minor release ✅[^z-next]",
+   "context": "| You want a server write to a module-level Zustand store to fail loudly | The `unstable_ssrSafe` middleware replaces `set` and `setState` on the server with functions that throw `Cannot set state of Zustand store in SSR` ✅[^z-next] | It is experimental, and its name and behaviour may change in a minor release ✅[^z-next] |"
+  }
+ ]
+}

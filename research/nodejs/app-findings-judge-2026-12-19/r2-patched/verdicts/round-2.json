@@ -1,0 +1,168 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D2] Approving dependency build scripts in pnpm with `allowBuilds`",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] Steps",
+      "role": 3
+    },
+    {
+      "heading": "## [D2] Verify",
+      "role": 4
+    },
+    {
+      "heading": "## [D2] Rollback",
+      "role": 3
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D2-pnpm-build]",
+      "url": "https://pnpm.io/settings/build",
+      "cache": "cache/39e04c365a7e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "claims about pnpm",
+      "rank_basis": "Tier B rule 2 (project's own home): pnpm's official Build Settings documentation (https://pnpm.io/settings/build); claims about pnpm"
+    },
+    {
+      "ref": "[^D2-app]",
+      "url": "../../research/social-network-app-2026-12-16/README.md",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local artifact (not in cache/ or stage1.json)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 6,
+    "checked_roles_1_5": 6,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 1
+  },
+  "claim_checks": [
+    {
+      "id": "D2-P1",
+      "section": "## [D2] Summary",
+      "role": 1,
+      "claim": "For npm dependencies not covered by `permissions` or `dangerouslyAllowAllBuilds`, a package not listed in `allowBuilds` is treated as unreviewed, and because `strictDepBuilds` defaults to `true`, `pnpm install` prints an error and exits non-zero (since v12.29.0, `crate:` dev dependencies fail with `ERR_PNPM_CRATE_BUILD_NOT_APPROVED` whatever `strictDepBuilds` says) ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"Packages not listed in allowBuilds are disallowed by default and are treated as unreviewed.\" ... \"Without that approval, the install fails with ERR_PNPM_CRATE_BUILD_NOT_APPROVED, whatever strictDepBuilds says.\"",
+      "note": "Dropped qualifier in the parenthetical: omits 'without approval' / 'unapproved' before '`crate:` dev dependencies fail with `ERR_PNPM_CRATE_BUILD_NOT_APPROVED`'. On line 517, the install fails only 'Without that approval' (via `crate:<name>: true`, `<name>@crate:<version>: true`, or `dangerouslyAllowAllBuilds`, unless denied). Minor secondary imprecision: 'not covered by `permissions`' means lacking a `build` entry in `permissions` (a `skills`-only entry does not decide builds). The npm/`strictDepBuilds` default behavior matches lines 473, 477, and 513."
+    },
+    {
+      "id": "D2-P2",
+      "section": "## [D2] Summary",
+      "role": 1,
+      "claim": "in the app run, `ERR_PNPM_IGNORED_BUILDS` occurred even though every package was linked ✅[^D2-app]",
+      "source": "[^D2-app]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "Not found (searched local artifact [^D2-app]; not in cache/)",
+      "note": "Cites only local artifact [^D2-app] (not in cache/ and not a probe)."
+    },
+    {
+      "id": "D2-P3",
+      "section": "## [D2] Steps",
+      "role": 3,
+      "claim": "During install, pnpm automatically adds dependencies with ignored builds that are not yet listed in `allowBuilds`, with a placeholder value for you to set to `true` or `false` (except `crate:` dev dependencies since v12.29.0, which are not added to `allowBuilds` for you) ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"automatically added to pnpm-workspace.yaml with a placeholder value, so you can manually set them to true or false.\" ... \"The key is not added to allowBuilds for you.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-P4",
+      "section": "## [D2] Steps",
+      "role": 3,
+      "claim": "Packages not listed in `allowBuilds` are disallowed by default and treated as unreviewed; replace any placeholder value with `true` or `false` ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Packages not listed in allowBuilds are disallowed by default and are treated as unreviewed.\" ... \"with a placeholder value, so you can manually set them to true or false.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-P5",
+      "section": "## [D2] Verify",
+      "role": 4,
+      "claim": "Under `strictDepBuilds: true` (default), `pnpm install` exits non-zero if any dependencies have unreviewed build scripts (other failures, such as `ERR_PNPM_CRATE_BUILD_NOT_APPROVED`, also fail the install) ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"When strictDepBuilds is enabled, the installation will exit with a non-zero exit code if any dependencies have unreviewed build scripts\" ... \"the install fails with ERR_PNPM_CRATE_BUILD_NOT_APPROVED, whatever strictDepBuilds says.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-P6",
+      "section": "## [D2] Rollback",
+      "role": 3,
+      "claim": "With the key removed (and assuming `strictDepBuilds` stays `true`, no `permissions` entry covers the package, and `dangerouslyAllowAllBuilds` is not `true`), the package is treated as unreviewed and the install fails as before ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"treated as unreviewed.\" ... \"the installation will exit with a non-zero exit code\" ... \"Outranks the package's allowBuilds entry.\" ... \"without requiring approval.\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## [D2] Summary",
+      "rule": "grounding",
+      "evidence": "D2-P1 parenthetical drops 'without approval' / 'unapproved': says '(since v12.29.0, `crate:` dev dependencies fail with `ERR_PNPM_CRATE_BUILD_NOT_APPROVED` whatever `strictDepBuilds` says)', whereas line 517 of cache/39e04c365a7e.txt qualifies 'Without that approval, the install fails with ERR_PNPM_CRATE_BUILD_NOT_APPROVED, whatever strictDepBuilds says.' (Also, 'not covered by `permissions`' is more precisely lacking a `build` entry in `permissions`.)"
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D2] Summary",
+      "action": "In D2-P1 (line 8 of excerpt / doc line 16), qualify the parenthetical as 'unapproved `crate:` dev dependencies' (or 'without `crate:<name>: true`, `<name>@crate:<version>: true`, or `dangerouslyAllowAllBuilds`, `crate:` dev dependencies fail with `ERR_PNPM_CRATE_BUILD_NOT_APPROVED` whatever `strictDepBuilds` says'), and optionally clarify 'not covered by a `build` entry in `permissions`'."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 5,
+    "claims": 6,
+    "share": 0.83,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

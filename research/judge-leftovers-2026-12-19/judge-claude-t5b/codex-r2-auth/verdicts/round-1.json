@@ -1,0 +1,100 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "fa08cae",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: …",
+      "role": "envelope",
+      "note": "excerpt wrapper"
+    },
+    {
+      "heading": "## [D1] Authentication and authorization with @nestjs/authentication and @nestjs/authorization",
+      "role": "envelope",
+      "note": "document-metadata heading; metadata line gives type: concept"
+    },
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^probe-05]",
+      "url": "probes/probe-05.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/ (block_sha df9eb10db599 matches), result in harness.json (status pass, image kb-probe-browser1:1.66.1)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 0,
+    "checked_roles_1_5": 0,
+    "claims_role_6": 1,
+    "checked_role_6": 1,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "In the recorded 2026-12-19 probe with Chromium 161.0.8219.4 (Playwright 1.66.1), a browser sign-in through this rewrite to `@nestjs/authentication` 1.0.0 (NestJS 12.6.3) behind `next dev` 16.5.2 reached the API with `Origin: http://localhost:3000`, the web app's origin, under both `cookie.secure: false` and the default cookie settings ✅[^probe-05]",
+      "source": "[^probe-05]",
+      "verdict": "invalid_probe",
+      "probe": "probe-05",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "probe-05 stdout: \"cookie.secure false: the API saw {\"origin\":\"http://localhost:3000\",\"sec-fetch-site\":\"same-origin\"}\" and \"default cookie settings: the API saw {\"origin\":\"http://localhost:3000\",\"sec-fetch-site\":\"same-origin\"}\"",
+      "note": "The recording does show the value, and it is measured, not printed blindly: the sign-in handler copies req.headers.origin into `seen`, and the gated 'sign-in 200' for both runs means the handler ran in each run, so the stale `seen` of the first run cannot leak into the second. Versions match (stdout: @nestjs/authentication 1.0.0, @nestjs/core 12.6.3, next 16.5.2, playwright 1.66.1, chromium 161.0.8219.4). But expect= is the result line only, which holds the sign-in statuses, stored cookie names and Proxy outcomes and no header; the Origin is printed on its own line. The probe therefore passes whatever Origin the API receives: with trustedOrigins set and Sec-Fetch-Site: same-origin, a sign-in with another or no Origin could also return 200, so the sentence's one point is not tested. The References entry's new wording ('prints the Origin and Sec-Fetch-Site headers the API received') is accurate: it prints them; it does not check them."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## [D1] Edge cases",
+      "rule": "grounding",
+      "evidence": "D1-J1 (doc line 71), invalid_probe: the Origin value the sentence reports is printed by probe-05 outside its expect= line (the result line has no header value), so the run cannot fail on it."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Edge cases",
+      "action": "probe-05: put the received Origin (and Sec-Fetch-Site) into each run's result entry, for example 'cookie.secure false: origin http://localhost:3000, sec-fetch-site same-origin, sign-in 200, …', extend expect= to match, and rerun once on browser1. Then the sentence can stay as written."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 1,
+    "claims": 1,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

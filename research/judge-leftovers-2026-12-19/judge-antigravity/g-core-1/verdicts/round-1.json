@@ -1,0 +1,194 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## [D2] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D3] Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## [D4] Edge cases",
+      "role": 6
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-hooks]",
+      "url": "https://react.dev/learn/reusing-logic-with-custom-hooks",
+      "cache": "cache/843b8436ddc6.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-useeffect]",
+      "url": "https://react.dev/reference/react/useEffect",
+      "cache": "cache/4d23b49b0284.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-no-effect]",
+      "url": "https://react.dev/learn/you-might-not-need-an-effect",
+      "cache": "cache/8b892800e16f.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D3-refvalues]",
+      "url": "https://react.dev/learn/referencing-values-with-refs",
+      "cache": "cache/c07e154cf9ea.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D3-domrefs]",
+      "url": "https://react.dev/learn/manipulating-the-dom-with-refs",
+      "cache": "cache/2472a2b152e1.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D4-render-commit]",
+      "url": "https://react.dev/learn/render-and-commit",
+      "cache": "cache/4da7647e12f3.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 0,
+    "checked_roles_1_5": 0,
+    "claims_role_6": 7,
+    "checked_role_6": 7,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-P1",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "Keep them as separate Effects; you can extract their shared code into one Hook (`useData(url)`) that is called twice ✅[^D1-hooks]",
+      "source": "[^D1-hooks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "keep these Effects separate from each other. ... extracting the common logic between them into your own useData Hook: ... calls to useData",
+      "note": "Lines 928, 1000-1002, and 1040-1048 show ShippingForm fetching cities and areas in two separate Effects, then replacing both with two calls to useData(url) (one for cities, one for areas). Line 1308 discusses future migration to use() without contradicting this."
+    },
+    {
+      "id": "D1-P2",
+      "section": "## [D1] Trade-offs",
+      "role": 6,
+      "claim": "A very abstract custom Hook API that does not constrain its use cases is likely, in the long run, to introduce more problems than it solves ✅[^D1-hooks]",
+      "source": "[^D1-hooks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If your custom Hook API doesn’t constrain the use cases and is very abstract, in the long run it’s likely to introduce more problems than it solves.",
+      "note": "Line 1166 matches the claim's condition (very abstract, does not constrain use cases), timeframe (in the long run), and likelihood qualifier (is likely)."
+    },
+    {
+      "id": "D2-P1",
+      "section": "## [D2] Edge cases",
+      "role": 6,
+      "claim": "In the example where the app remembers the cart across reloads, `product.isInCart` is already true on load, so the notification reappears whenever that product’s page is refreshed ✅[^D2-no-effect]",
+      "source": "[^D2-no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you add a product to the cart once and refresh the page, the notification will appear again. ... product.isInCart will already be true on the page load",
+      "note": "Line 481 scopes the scenario to an app that “remembers” the shopping cart between reloads after adding a product once; the claim cites that example and states that product.isInCart is already true on load so the notification reappears on every refresh (matching 'It will keep appearing every time you refresh that product’s page.')."
+    },
+    {
+      "id": "D2-P2",
+      "section": "## [D2] Edge cases",
+      "role": 6,
+      "claim": "The list no longer matches the code; instead prove the omitted dependencies are unnecessary, for example by moving `serverUrl` outside the component so it is not reactive ✅[^D2-useeffect]",
+      "source": "[^D2-useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "dependencies don’t match the code ... Instead, prove they’re unnecessary. ... move serverUrl out of your component to prove that it’s not reactive",
+      "note": "Lines 915-935 show moving serverUrl outside ChatRoom ('Not a reactive value anymore') to prove it needs no dependency entry; lines 961-973 warn that suppressing the linter lies about dependencies that do not match the code and advise proving they are unnecessary."
+    },
+    {
+      "id": "D3-P1",
+      "section": "## [D3] Trade-offs",
+      "role": 6,
+      "claim": "if much of your application logic and data flow relies on refs, react.dev suggests rethinking the approach ✅[^D3-refvalues]",
+      "source": "[^D3-refvalues]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If much of your application logic and data flow relies on refs, you might want to rethink your approach.",
+      "note": "Line 408 matches the condition and hedges the advice as a suggestion ('might want to rethink')."
+    },
+    {
+      "id": "D3-P2",
+      "section": "## [D3] Trade-offs",
+      "role": 6,
+      "claim": "The parent can also do something else, for example change the node’s CSS styles ✅[^D3-domrefs]",
+      "source": "[^D3-domrefs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, this also lets the parent component do something else—for example, change its CSS styles.",
+      "note": "Line 506 states that passing a ref through to the DOM input lets the parent call focus() and also do something else, giving changing CSS styles as an example."
+    },
+    {
+      "id": "D4-P1",
+      "section": "## [D4] Edge cases",
+      "role": 6,
+      "claim": "Rendering should not change objects or variables that existed before it; in development, Strict Mode's double call can help surface mistakes caused by impure functions ✅[^D4-render-commit]",
+      "source": "[^D4-render-commit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "should not change any objects or variables that existed before rendering. ... developing in “Strict Mode”, React calls each component’s function twice, which can help surface mistakes",
+      "note": "Lines 251-253 match both clauses and preserve both modals ('should not' and 'can help surface mistakes caused by impure functions'); 'in development' matches 'When developing in “Strict Mode”'."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 7,
+    "claims": 7,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

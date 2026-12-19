@@ -1,0 +1,244 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Next.js 16 caching, revalidation and Server Function reference",
+      "role": "envelope"
+    },
+    {
+      "heading": "## [D1] Catalog",
+      "role": 5
+    },
+    {
+      "heading": "## [D1] Lookup notes",
+      "role": 5
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-revalidate-tag]",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/revalidateTag",
+      "cache": "cache/c1c2fcf7b227.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-cache-tag]",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/cacheTag",
+      "cache": "cache/dfffbdcbf57a.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-cachelife]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx",
+      "cache": "cache/ecbe425e41ee.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-migrating]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx",
+      "cache": "cache/3ca9e5fc0045.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-next16]",
+      "url": "https://nextjs.org/blog/next-16",
+      "cache": "cache/7405f8a4072c.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/blog/next-"
+    },
+    {
+      "ref": "[^D1-lab]",
+      "url": "research/nextjs/lab-conflicts-2026-12-16/",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "Local lab run folder (not a web source, not a probe, not in stage1.json); no saved text in the input."
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 3,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 8,
+    "checked_roles_1_5": 8,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 1
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`stale`: How long the client can use cached data without checking the server; if omitted, the `default` profile's `stale` value (5 minutes unless changed through `staleTimes.static` or by redefining `default` in `next.config.ts`)",
+      "source": "[^D1-cachelife]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If omitted, defaults to the `default` profile's `stale` value (5 minutes, see [`staleTimes`]…) … Updating `staleTimes.static` also updates the `stale` value of the `default` cache profile.",
+      "note": "Definition matches line 95/101 word for word. The two override routes are both on the page: staleTimes.static (line 268) and redefining `default` in next.config.ts (lines 155, 159). The 30-second client minimum (line 258) concerns enforcement, not the omitted-value default, so it does not narrow the row."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`revalidate`: After this time, the next request triggers a background refresh: the server serves the cached version immediately, if one is available, and regenerates in the background; if omitted, the `default` profile's `revalidate` value (15 minutes unless `default` is redefined in `next.config.ts`)",
+      "source": "[^D1-cachelife]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Serves the cached version immediately (if available) … Regenerates content in the background … If omitted, defaults to the `default` profile's `revalidate` value (15 minutes)",
+      "note": "Line 96 gives the 'next request will trigger a background refresh' wording; lines 115-121 give the steps and the default. Lines 159-170 show redefining `default` changes the revalidate applied (example: 1 hour)."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`expire`: After this time with no requests, the next one waits for fresh content; if omitted, the `default` profile's `expire` value (never expires unless `default` is redefined in `next.config.ts`)",
+      "source": "[^D1-cachelife]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "After this time with no requests, the next one waits for fresh content … If omitted, defaults to the `default` profile's `expire` value (never expires)",
+      "note": "Lines 97 and 133; the preset table (line 145) also lists `default` expire as never, and lines 155-170 cover redefining `default`."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Lookup notes",
+      "role": 5,
+      "claim": "This reference cites the migration guide's description only: with Cache Components, a `cookies()`, `headers()` or `searchParams` read outside `<Suspense>` is the `blocking-prerender-runtime` insight",
+      "source": "[^D1-migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "With Cache Components, accessing them outside a [`<Suspense>`](…) boundary surfaces the [**blocking-prerender-runtime** insight](/docs/messages/blocking-prerender-runtime).",
+      "note": "Line 728, where 'them' is cookies(), headers() or searchParams. Other hits read: line 896 (generateMetadata reading runtime data raises an error) is a separate case about metadata and does not narrow this sentence. Grounding passes; see the KB-17 WARN on this bullet for the conflict the doc itself says exists with the error-message pages."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Lookup notes",
+      "role": 5,
+      "claim": "The migration guide: only from a Server Action, and calling it elsewhere throws",
+      "source": "[^D1-migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "`updateTag` can only be called from a Server Action; calling it elsewhere throws.",
+      "note": "Line 523. Line 497 ('Called from a Server Action, it expires the tag') agrees. One side of the open conflict; reported correctly as this page's wording."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Lookup notes",
+      "role": 5,
+      "claim": "the Next.js 16 release post and `revalidateTag` reference also place `updateTag` in Server Actions",
+      "source": "[^D1-next16][^D1-revalidate-tag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "next16: \"updateTag() is a new Server Actions-only API\"; revalidateTag: \"When the invalidation comes from outside a Server Action … updateTag is not available\"",
+      "note": "Searched both pages. next16 lines 426, 430, 570; revalidateTag lines 299, 311, 404 all tie updateTag to Server Actions."
+    },
+    {
+      "id": "D1-J7",
+      "section": "## [D1] Lookup notes",
+      "role": 5,
+      "claim": "The `cacheTag` reference: only available inside Server Functions",
+      "source": "[^D1-cache-tag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "updateTag is only available inside Server Functions.",
+      "note": "Line 321. Lines 319 and 323 (Server Function or Route Handler; revalidateTag for Route Handlers) do not narrow it. The other side of the open conflict; reported correctly as this page's wording."
+    },
+    {
+      "id": "D1-J8",
+      "section": "## [D1] Lookup notes",
+      "role": 5,
+      "claim": "Lab conditions: next 16.5.2, `cacheComponents: true`, `next build` and `next start`, a `'use cache'` function tagged with `cacheTag`. All five rows are observations from that run",
+      "source": "[^D1-lab]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found: the claim cites only a local lab folder (research/nextjs/lab-conflicts-2026-12-16/), which has no saved text in the input and is not a probe",
+      "note": "Covers the five-row call-site table. Not counted toward factual_grounding. See the structure WARN: lab observations marked ✅ sit in a role-5 section."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Where updateTag may be called: 'only from a Server Action; calling it elsewhere throws' (migration guide line 523; next16 'Server Actions-only API'; revalidateTag reference line 404) vs 'only available inside Server Functions' (cacheTag reference line 321). All four pages are Rank 1; none of the saved pages defines the two terms, so none settles it. The doc marks it ⚖️ open conflict but places it in Lookup notes, a role-5 section.",
+      "winner": "none: same rank (Rank 1 on both sides), unarbitrated",
+      "loser": "[^D1-cache-tag] rank 1 vs [^D1-migrating] / [^D1-next16] / [^D1-revalidate-tag] rank 1",
+      "where_loser_is": "## [D1] Lookup notes",
+      "ok": false
+    },
+    {
+      "topic": "Read of cookies()/headers()/searchParams outside <Suspense>: the doc states the migration guide's 'blocking-prerender-runtime insight' wording in role 5 and says an open conflict with this wording exists against the error-message pages, recorded in another doc. Those pages are neither cited here nor cached, so the judge cannot audit the other side.",
+      "winner": "[^D1-migrating] rank 1 (stated in role 5; not arbitrated against the other Rank 1 pages)",
+      "loser": "error-message pages (nextjs.org/docs/messages/…), not cited or cached in this input",
+      "where_loser_is": "outside this doc: nextjs/rendering-and-routing/client-cache-and-request-time-data.md (Edge cases)",
+      "ok": false
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## [D1] Lookup notes",
+      "rule": "KB-17",
+      "evidence": "Unarbitrated conflict between Rank 1 pages sits in a role-5 section. Migration guide: '`updateTag` can only be called from a Server Action; calling it elsewhere throws.' cacheTag reference: 'updateTag is only available inside Server Functions.' The doc itself says 'no page read for this doc settles which wording is exact'. KB-17 requires a same-rank conflict to be settled by a Rank 1 source or kept in role 6 as an open conflict. Lookup notes answers rule look-ups ('Where `updateTag` may be called', 'Error or insight'), so it maps to role 5. The doc's own patch for the other bullet sent its conflict to an 'Edge cases' section, which confirms the convention."
+    },
+    {
+      "severity": "WARN",
+      "section": "## [D1] Lookup notes",
+      "rule": "KB-17",
+      "evidence": "The 'Error or insight' bullet states the migration guide's wording ✅ in role 5 and says that 'the open conflict with this wording' lives in another doc's Edge cases. If that conflict is with Rank 1 error-message pages, as the bullet implies, one side of an unsettled same-rank conflict is governing a role-5 line. The attribution ('This reference cites the migration guide's description only') softens this. The other side is not cited or cached here, so it is recorded as a WARN, not a CRITICAL_FAIL."
+    },
+    {
+      "severity": "WARN",
+      "section": "## [D1] Lookup notes",
+      "rule": "structure",
+      "evidence": "A role-5 (reference) section holds a five-row table of lab observations marked ✅[^D1-lab], backed only by a local lab folder with no saved text. These are observations from one run (next 16.5.2) and not reference rules. They belong with the open conflict in the role-6 section, or in a worked-example section."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Lookup notes",
+      "action": "Move the whole 'Where `updateTag` may be called' bullet into the doc's role-6 section (edge cases / pitfalls / conflicts): the ⚖️ open conflict with each side's citation and rank, the lab conditions, the five-row call-site table and the 'Not run' list. Keep the ⚖️ open conflict marker. In Lookup notes, leave only what all four Rank 1 pages agree on, followed by a pointer to the role-6 entry. For example: 'Call `updateTag` from a Server Action. In Route Handlers or webhooks, use `revalidateTag` with a cache profile ✅[^D1-migrating][^D1-revalidate-tag].' Support: migration guide line 523, 'In Route Handlers or webhooks, use `revalidateTag` instead with a cache profile'; revalidateTag reference line 404, 'When the invalidation comes from outside a Server Action … updateTag is not available'. The cacheTag reference line 323 agrees on Route Handlers."
+    },
+    {
+      "section": "## [D1] Lookup notes",
+      "action": "In the 'Error or insight' bullet, either (a) cite the conflicting error-message page(s) in this doc and record the pair as a ⚖️ open conflict in the role-6 section, each side with its source and rank, keeping in role 5 only the wording both sides share, or (b) if no Rank 1 page actually disagrees with the migration guide line 728 wording, drop the 'open conflict with this wording' remark so the role-5 line is uncontested. Source for the current wording: [^D1-migrating] line 728."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 7,
+    "claims": 8,
+    "share": 0.88,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

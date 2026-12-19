@@ -1,0 +1,178 @@
+{
+ "doc_claims": 48,
+ "pool": 21,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 21,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   1
+  ],
+  "## Goal & prerequisites": [
+   4,
+   4
+  ],
+  "## Steps": [
+   9,
+   9
+  ],
+  "## Verify": [
+   4,
+   4
+  ],
+  "## Troubleshooting": [
+   3,
+   3
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "The guide's `hasLocale` check uses the `in` operator, which a probe showed also accepts inherited names such as `toString` ✅[^probe-02]",
+   "context": "**TL;DR:** The App Router has no built-in internationalization (i18n) routing: `useRouter` no longer returns `locale`, `locales`, `defaultLocale` or `domainLocales` ✅[^arm]. The Next.js guide builds it from ordinary parts: Proxy redirects a request without a supported locale in its path to a prefixed path, every special file sits under `app/[lang]`, and pages load per-locale dictionaries on the server ✅[^i18n]. The guide's `hasLocale` check uses the `in` operator, which a probe showed also accepts inherited names such as `toString` ✅[^probe-02]."
+  },
+  {
+   "id": "S2",
+   "line": 25,
+   "heading": "## Goal & prerequisites",
+   "claim": "- A *locale* is an identifier for a set of language and formatting preferences, usually the user's preferred language and possibly their region; `en-US` is English as spoken in the United States, `nl` is Dutch with no specific region ✅[^i18n]",
+   "context": "- A *locale* is an identifier for a set of language and formatting preferences, usually the user's preferred language and possibly their region; `en-US` is English as spoken in the United States, `nl` is Dutch with no specific region ✅[^i18n]."
+  },
+  {
+   "id": "S3",
+   "line": 26,
+   "heading": "## Goal & prerequisites",
+   "claim": "- *Proxy* is the code in `proxy.js` that runs on the server before a request is completed and can, among other things, redirect it ✅[^proxy]",
+   "context": "- *Proxy* is the code in `proxy.js` that runs on the server before a request is completed and can, among other things, redirect it ✅[^proxy]; the guide uses it to redirect by locale ✅[^i18n]. Like a receptionist who reads the visitor's language badge and sends them to the right floor before they reach any office."
+  },
+  {
+   "id": "S4",
+   "line": 27,
+   "heading": "## Goal & prerequisites",
+   "claim": "- A *dictionary* is an object that maps a key to a localized string, like a phrase book: `{ \"products\": { \"cart\": \"Add to Cart\" } }` in `dictionaries/en.json` ✅[^i18n]",
+   "context": "- A *dictionary* is an object that maps a key to a localized string, like a phrase book: `{ \"products\": { \"cart\": \"Add to Cart\" } }` in `dictionaries/en.json` ✅[^i18n]."
+  },
+  {
+   "id": "S5",
+   "line": 28,
+   "heading": "## Goal & prerequisites",
+   "claim": "- *Sub-path routing* puts the locale in the path (`/fr/products`); *domain routing* puts it in the host name (`my-site.fr/products`); the guide says routing can be internationalized either way ✅[^i18n]",
+   "context": "- *Sub-path routing* puts the locale in the path (`/fr/products`); *domain routing* puts it in the host name (`my-site.fr/products`); the guide says routing can be internationalized either way ✅[^i18n]. The steps below use sub-paths."
+  },
+  {
+   "id": "S6",
+   "line": 36,
+   "heading": "## Steps",
+   "claim": "Its example, with the guide's own values ✅[^i18n]",
+   "context": "1. **Learn how the locale is chosen.** The browser sends the user's language preferences as the `Accept-Language` header, and the guide recommends choosing the locale from it ✅[^i18n]. Its example, with the guide's own values ✅[^i18n]:"
+  },
+  {
+   "id": "S7",
+   "line": 71,
+   "heading": "## Steps",
+   "claim": "A page reads it from `params`, typed with the global `PageProps` helper ✅[^i18n]",
+   "context": "3. **Move every special file under `app/[lang]`.** The router then handles the locale as a dynamic segment and forwards `lang` to every layout and page; the root layout can move too, to `app/[lang]/layout.tsx` ✅[^i18n]. A page reads it from `params`, typed with the global `PageProps` helper ✅[^i18n]:"
+  },
+  {
+   "id": "S8",
+   "line": 71,
+   "heading": "## Steps",
+   "claim": "**Move every special file under `app/[lang]`.** The router then handles the locale as a dynamic segment and forwards `lang` to every layout and page; the root layout can move too, to `app/[lang]/layout.tsx` ✅[^i18n]",
+   "context": "3. **Move every special file under `app/[lang]`.** The router then handles the locale as a dynamic segment and forwards `lang` to every layout and page; the root layout can move too, to `app/[lang]/layout.tsx` ✅[^i18n]. A page reads it from `params`, typed with the global `PageProps` helper ✅[^i18n]:"
+  },
+  {
+   "id": "S9",
+   "line": 79,
+   "heading": "## Steps",
+   "claim": "**Add one dictionary file per locale.** The guide's two files ✅[^i18n]",
+   "context": "4. **Add one dictionary file per locale.** The guide's two files ✅[^i18n]: `dictionaries/en.json` with `{ \"products\": { \"cart\": \"Add to Cart\" } }` and `dictionaries/nl.json` with `{ \"products\": { \"cart\": \"Toevoegen aan Winkelwagen\" } }`."
+  },
+  {
+   "id": "S10",
+   "line": 93,
+   "heading": "## Steps",
+   "claim": "**Use the dictionary in a page.** `lang` is typed as `string`, so `hasLocale` narrows it to the supported locales, and `notFound()` renders the not-found UI (user interface) for an unsupported one ✅[^i18n]",
+   "context": "6. **Use the dictionary in a page.** `lang` is typed as `string`, so `hasLocale` narrows it to the supported locales, and `notFound()` renders the not-found UI (user interface) for an unsupported one ✅[^i18n]:"
+  },
+  {
+   "id": "S11",
+   "line": 106,
+   "heading": "## Steps",
+   "claim": "Layouts and pages are Server Components by default, so the translation files do not add to the client-side JavaScript bundle; only the resulting HTML is sent to the browser ✅[^i18n]",
+   "context": "Layouts and pages are Server Components by default, so the translation files do not add to the client-side JavaScript bundle; only the resulting HTML is sent to the browser ✅[^i18n]."
+  },
+  {
+   "id": "S12",
+   "line": 107,
+   "heading": "## Steps",
+   "claim": "**Optional: read the locale anywhere on the server with `next/root-params`.** It exports a getter for each dynamic segment above the root layout, so with every route under `app/[lang]`, `lang` is a root parameter; the guide moves the lookup into `getDictionary`, which then takes no argument and calls `notFound()` itself ✅[^i18n]",
+   "context": "7. **Optional: read the locale anywhere on the server with `next/root-params`.** It exports a getter for each dynamic segment above the root layout, so with every route under `app/[lang]`, `lang` is a root parameter; the guide moves the lookup into `getDictionary`, which then takes no argument and calls `notFound()` itself ✅[^i18n]. A file that imports `next/root-params` needs no `import 'server-only'`, because the import already fails at build time in a Client Component ✅[^i18n]."
+  },
+  {
+   "id": "S13",
+   "line": 107,
+   "heading": "## Steps",
+   "claim": "A file that imports `next/root-params` needs no `import 'server-only'`, because the import already fails at build time in a Client Component ✅[^i18n]",
+   "context": "7. **Optional: read the locale anywhere on the server with `next/root-params`.** It exports a getter for each dynamic segment above the root layout, so with every route under `app/[lang]`, `lang` is a root parameter; the guide moves the lookup into `getDictionary`, which then takes no argument and calls `notFound()` itself ✅[^i18n]. A file that imports `next/root-params` needs no `import 'server-only'`, because the import already fails at build time in a Client Component ✅[^i18n]."
+  },
+  {
+   "id": "S14",
+   "line": 108,
+   "heading": "## Steps",
+   "claim": "**Generate the locales as static routes.** Add `generateStaticParams` to a page or layout; in the root layout it covers the whole app, and the layout sets `<html lang>` from `params` ✅[^i18n]",
+   "context": "8. **Generate the locales as static routes.** Add `generateStaticParams` to a page or layout; in the root layout it covers the whole app, and the layout sets `<html lang>` from `params` ✅[^i18n]:"
+  },
+  {
+   "id": "S15",
+   "line": 123,
+   "heading": "## Verify",
+   "claim": "Expected and observed: `/products->/en-US/products; /nl-NL/products->keep; /nl->keep; /nlx/products->/en-US/nlx/products; /->/en-US/` ✅[^probe-01]",
+   "context": "- **Run:** the guide's pathname check on five paths, `node research/nextjs/client-cache-connection-and-i18n-2026-12-16/probes/probe-01.js` from the knowledge-base repository. Expected and observed: `/products->/en-US/products; /nl-NL/products->keep; /nl->keep; /nlx/products->/en-US/nlx/products; /->/en-US/` ✅[^probe-01]. So `/nl` and `/nl-NL/products` pass through, and `/nlx/products` is not mistaken for a `nl` path."
+  },
+  {
+   "id": "S16",
+   "line": 125,
+   "heading": "## Verify",
+   "claim": "Expected: a redirect to `/<locale>/products`, where `<locale>` is what `getLocale` returned; the guide's comment gives `/products` becoming `/en-US/products` ✅[^i18n]",
+   "context": "- **Not run:** with `next dev` running, `curl -i http://localhost:3000/products`. Expected: a redirect to `/<locale>/products`, where `<locale>` is what `getLocale` returned; the guide's comment gives `/products` becoming `/en-US/products` ✅[^i18n]."
+  },
+  {
+   "id": "S17",
+   "line": 126,
+   "heading": "## Verify",
+   "claim": "Expected: no redirect, because the pathname equals a supported locale and Proxy returns early ✅[^i18n]",
+   "context": "- **Not run:** `curl -i http://localhost:3000/nl`. Expected: no redirect, because the pathname equals a supported locale and Proxy returns early ✅[^i18n]."
+  },
+  {
+   "id": "S18",
+   "line": 128,
+   "heading": "## Verify",
+   "claim": "Expected: the file itself, not a redirect, because the matcher sets the paths Proxy runs on ✅[^proxy]",
+   "context": "- **Not run:** request a CSS (Cascading Style Sheets) file under `/_next/static/` and a file from `public/` that your matcher excludes. Expected: the file itself, not a redirect, because the matcher sets the paths Proxy runs on ✅[^proxy]."
+  },
+  {
+   "id": "S19",
+   "line": 133,
+   "heading": "## Troubleshooting",
+   "claim": "Check own keys, for example `Object.hasOwn(dictionaries, locale)`, which returned `false` for `toString` in the same run ✅[^probe-02]",
+   "context": "| `hasLocale('toString')` and `hasLocale('constructor')` return `true` ✅[^probe-02] | The guide's `hasLocale` uses `locale in dictionaries` ✅[^i18n]; `in` also finds names the object inherits ✅[^probe-02] | Check own keys, for example `Object.hasOwn(dictionaries, locale)`, which returned `false` for `toString` in the same run ✅[^probe-02] |"
+  },
+  {
+   "id": "S20",
+   "line": 134,
+   "heading": "## Troubleshooting",
+   "claim": "; on Node.js 24.22.1 the probe's copy of the guide's `hasLocale` returned `false` for `de`, a code that is not a dictionary key, and `true` for inherited names such as `toString` (row above) ✅[^probe-02]",
+   "context": "| A locale that Proxy accepts renders the not-found UI | The guide's snippets use three locale lists ✅[^i18n]; on Node.js 24.22.1 the probe's copy of the guide's `hasLocale` returned `false` for `de`, a code that is not a dictionary key, and `true` for inherited names such as `toString` (row above) ✅[^probe-02], and the page then calls `notFound()` ✅[^i18n] | Use the same list in `proxy.js`, the dictionary keys and `generateStaticParams` |"
+  },
+  {
+   "id": "S21",
+   "line": 135,
+   "heading": "## Troubleshooting",
+   "claim": ", and another of its examples also excludes files ending in `.png` ✅[^proxy]",
+   "context": "| CSS, JavaScript or images stop loading once Proxy redirects | Proxy runs on every request its matcher does not exclude, including `_next/static`, `_next/image` and `public/` assets, and redirects there can block those files ✅[^proxy]; the guide's matcher skips `_next` paths only ✅[^i18n] | Exclude those paths with a negative matcher, as the Proxy reference page advises; its documented matcher excludes `api`, `_next/static`, `_next/image`, `favicon.ico`, `sitemap.xml` and `robots.txt` ✅[^proxy], and another of its examples also excludes files ending in `.png` ✅[^proxy]. Add your own `public/` files the same way |"
+  }
+ ]
+}

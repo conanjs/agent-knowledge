@@ -65,11 +65,10 @@ Four actors take part:
 12. **Where the checks live.** For new projects the guide recommends a Data Access Layer, an internal library that only runs on the server, performs authorization checks and returns safe, minimal DTOs, and it says only the DAL should access `process.env`; the same pattern applies to mutations, so that `"use server"` actions stay thin and delegate to it ✅[^data-security].
 
 ## Worked example
-The `completeItem` action of the Server Actions guide ✅[^server-actions]. A to-do app lets a user mark their own items complete. Two versions of the function receive the same forged request.
+**Recorded run** (`probe-14`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). The JavaScript counterpart of the `completeItem` example in the Server Actions guide ✅[^server-actions]: `app/items/actions.js` (`'use server'`) exports `completeItemUnsafe(item)`, which marks `db[item.id].completed = true` with no session or ownership check, and `completeItem(itemId)`, which reads the session cookie in `auth()` and updates the row only when `item.ownerId === session.user.id`:
 
-The unsafe version takes the whole item from the client: `completeItemUnsafe(item: Item)` runs `db.item.update({ where: { id: item.id }, data: { completed: true } })` with no session and no ownership check. The safe version:
 ```ts
-// app/items/actions.ts
+// app/items/actions.ts (conceptual TypeScript form from the guide; probe-14 runs the .js equivalent over /tmp/items-db.json)
 'use server'
 
 export async function completeItem(itemId: string) {
@@ -84,14 +83,31 @@ export async function completeItem(itemId: string) {
   await db.item.update({ where: { id: item.id }, data: { completed: true } })
 }
 ```
-A signed-in user with id `u1` owns item `i1`. Item `i7` belongs to user `u2`. `u1` sends the action's POST by hand, with `i7` as the argument.
 
-| Step | `completeItemUnsafe({ id: 'i7', ... })` | `completeItem('i7')` |
+`/tmp/items-db.json` starts with `i1` (owner `u1`), `i7` (owner `u2`) and `i8` (owner `u2`), all with `completed: false`. A Client Component imports both actions so neither is eliminated; the probe reads the built action IDs from `.next/server/server-reference-manifest.json` and sends four direct `POST /items` requests carrying `Cookie: session=u1` and `Next-Action`, each with the call's argument list as a JSON array in the body:
+
+```text
+# command:
+node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-14 1
+
+# output (probe-14, exit 0, 7.3 s, trimmed):
+versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1
+build exit: 0
+evilOrigin body: 0:{"a":"$@1","q":"","i":false,"b":"5zLFMBFUYH-YHNezyFCjN"} 1:E{"digest":"2305204540"}
+safeForeign body: 0:{"a":"$@1","q":"","i":false,"b":"5zLFMBFUYH-YHNezyFCjN"} 1:{"ok":false,"reason":"forbidden"}
+result: evilOrigin status=500 digest=true i7=false; unsafeSameHost status=200 i7=true; safeForeign status=200 reason=forbidden i8=false; safeOwner status=200 i1=true
+```
+
+In the `result:` line, `digest=true` means that the response body held an error row with a digest (`E{"digest":"…"}`), and `reason` is the refusal reason in the action's returned object.
+
+The table records what next 16.5.2 did in that run ✅[^probe-14].
+
+| Request (`Cookie: session=u1`) | HTTP status | Outcome in `/tmp/items-db.json` |
 |---|---|---|
-| 1. Built-in checks (POST, `Origin` against `Host`) | Pass: the request comes from the user's own browser on the app's host | Pass, for the same reason |
-| 2. Who is calling? | Not asked | `auth()` returns the session of `u1` |
-| 3. May `u1` act on `i7`? | Not asked | `findFirst({ id: 'i7', ownerId: 'u1' })` finds nothing; the function returns |
-| 4. Result | `i7` is marked complete: anyone who can POST here can mark any item complete ✅[^server-actions] | Nothing is written |
+| `Origin: http://evil.example`, `completeItemUnsafe({ id: 'i7', ownerId: 'u2', completed: false })` (body `[{"id":"i7","ownerId":"u2","completed":false}]`) | `500` (error digest) | `i7.completed` stayed `false` (rejected by the built-in Origin/Host check) |
+| `Origin: http://127.0.0.1:3126`, `completeItemUnsafe({ id: 'i7', ownerId: 'u2', completed: false })` (same body) | `200` | `i7.completed` became `true`: with a matching `Origin`, anyone who can POST can mark any item complete ✅[^server-actions] |
+| `Origin: http://127.0.0.1:3126`, `completeItem('i8')` (body `["i8"]`) | `200` (`{ ok: false, reason: 'forbidden' }`) | `i8.completed` stayed `false`: ownership check blocked the foreign item |
+| `Origin: http://127.0.0.1:3126`, `completeItem('i1')` (body `["i1"]`) | `200` | `i1.completed` became `true`: owner's write succeeded |
 
 Validating the argument with a schema would not have helped the unsafe version: schema validation only checks the shape of the input, and a well-formed `Item` object can still refer to a row the caller does not own. The guide's rule is to send a reference, typically an ID, plus the user's change, and to re-read the rest from a trusted source using the session ✅[^server-actions].
 
@@ -132,7 +148,7 @@ Validating the argument with a schema would not have helped the unsafe version: 
 - Keep secrets out of closures of inline actions, and set one `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` for all instances.
 
 ## Verification status
-- Verified: 79 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 80 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/data-and-caching/data-and-caching-deep-dive.md` — the deep dive this doc was synthesized from.
@@ -153,6 +169,7 @@ Validating the argument with a schema would not have helped the unsafe version: 
 - [Are Next.js server actions a security risk?](https://blog.arcjet.com/next-js-server-action-security/) — Arcjet blog, 2024 (updated 2026). Rank 4. Backs: action IDs are not a control, keys across replicas, middleware alone. [^arcjet]
 - [Common mistakes with the Next.js App Router and how to fix them](https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them) — Vercel blog, 2024. Rank 4. Backs: the older advice on fetching with Server Actions. [^mistakes]
 - [Next.js innovation vs stability: Server Actions still lack parallelism and abort capabilities (Discussion #84893)](https://github.com/vercel/next.js/discussions/84893) — GitHub discussion, 2025. Rank 6. Backs: one report of queued Server Actions. [^discussion]
+- [`research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-14/probes/probe-14.js`](../../../research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-14/probes/probe-14.js) — the `probe-14` block of `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-14/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network). Its `result:` line, which `expect=` checks whole, carries each request's status and the `completed` flag read back from `/tmp/items-db.json`, whether the cross-origin call's body held an error digest, and the refusal reason of the foreign-item call; the harness result is in `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-14/verdicts/round-1.harness.json`. Backs: Worked example. [^probe-14]
 
 ## Related
 - `nextjs/data-and-caching/revalidation.md` — what to call after the write, and what the response then carries.

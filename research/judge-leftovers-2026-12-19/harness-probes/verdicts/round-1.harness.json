@@ -1,0 +1,122 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "typeorm1": {
+   "image": "kb-probe-typeorm1:1.1.4-pg18.7",
+   "id": "sha256:1e9827349d43ac7beea2efc24be2c81b9599f22a9d4d698dc0cd6c6f389ddc0f",
+   "limits": {
+    "timeout": 30,
+    "cpus": "1",
+    "memory": "512m",
+    "pids": 128,
+    "tmpfs": "256m"
+   }
+  },
+  "pnpm12": {
+   "image": "kb-probe-pnpm12:12.21.0",
+   "id": "sha256:9ebe61a5304aa17a714c8a4b86d7e303f2a55077941898fa83d22c8a6ad7806c",
+   "limits": {
+    "timeout": 60,
+    "cpus": "1",
+    "memory": "512m",
+    "pids": 128,
+    "tmpfs": "256m"
+   }
+  },
+  "next16": {
+   "image": "kb-probe-next16:16.5.2",
+   "id": "sha256:ebcbe88a935fc1c218d9a349f9aa82c13c243f25d0d488d363b8ffae8b2803a6",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   }
+  },
+  "nestauth1": {
+   "image": "kb-probe-nestauth1:1.0.0",
+   "id": "sha256:ad4639d067e03f941d043b6f6797c2a0bb46d5b1cacdbd13f2be67a2a9932f4f",
+   "limits": {
+    "timeout": 120,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   }
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-01",
+   "mode": "verify",
+   "runtime": "typeorm1",
+   "expect": "stdout:result: UPDATE … RETURNING with no row matched resolved to [[],0], so rows.length === 0 was false",
+   "uses": null,
+   "repeat": 1,
+   "line": 9,
+   "file": "probe-01.js",
+   "block_sha": "ade4c3d11167",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "typeorm 1.1.4, pg 8.23.1, PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5)\nUPDATE … RETURNING, no row matched: [[],0]\nUPDATE … RETURNING, one row: [[{\"id\":1,\"n\":1}],1]\nmanager.query(UPDATE … RETURNING), one row: [[{\"id\":1,\"n\":2}],1]\nINSERT … RETURNING: [{\"id\":2}]\nSELECT: [{\"id\":1,\"n\":2},{\"id\":2,\"n\":0}]\nDELETE … RETURNING: [[{\"id\":2}],1]\nresult: UPDATE … RETURNING with no row matched resolved to [[],0], so rows.length === 0 was false\n",
+   "stderr": "",
+   "duration_ms": 2131,
+   "runs": 1
+  },
+  {
+   "probe_id": "probe-02",
+   "mode": "verify",
+   "runtime": "pnpm12",
+   "expect": "stdout:result: exit 1, ERR_PNPM_IGNORED_BUILDS printed; require: kb-build-fixture loaded; postinstall ran: false",
+   "uses": null,
+   "repeat": 1,
+   "line": 37,
+   "file": "probe-02.js",
+   "block_sha": "1afb15f66089",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "pnpm 12.21.0, node v24.22.1\nProgress: resolved 1, reused 0, downloaded 0, added 0\nPackages are copied from the content-addressable store to the virtual store.\n  Content-addressable store is at: /tmp/.local/share/pnpm/store/v11\n  Virtual store is at:             node_modules/.pnpm\nPackages: +1\n+\nProgress: resolved 1, reused 0, downloaded 1, added 1, done\n\ndependencies:\n+ kb-build-fixture 1.0.0\n\nError: ERR_PNPM_IGNORED_BUILDS\n\n  × installing dependencies\n  ╰─▶ Ignored build scripts: kb-build-fixture@file:../../opt/kb/fixtures/kb-\n      build-fixture-1.0.0.tgz\n  help: Run \"pnpm approve-builds\" to pick which dependencies should be allowed\n        to run scripts.\n\n\nresult: exit 1, ERR_PNPM_IGNORED_BUILDS printed; require: kb-build-fixture loaded; postinstall ran: false\n",
+   "stderr": "",
+   "duration_ms": 5894,
+   "runs": 1
+  },
+  {
+   "probe_id": "probe-03",
+   "mode": "verify",
+   "runtime": "next16",
+   "expect": "stdout:result: build A exit 1, error on /static; build B exit 0; GET /dynamic 500 with the error logged; GET /fixed 200 tab: b",
+   "uses": null,
+   "repeat": 1,
+   "line": 60,
+   "file": "probe-03.js",
+   "block_sha": "d0b5afcfa128",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\n--- build A (/static and /dynamic): exit 1\n✓ Compiled successfully in 5.6s\nError occurred prerendering page \"/static\". Read more: https://nextjs.org/docs/messages/prerender-error\nError: Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.\nat <unknown> (app/static/page.js:3:27)\nExport encountered an error on /static/page: /static, exiting the build.\n--- build B (/dynamic and /fixed): exit 0\n✓ Compiled successfully in 5.0s\n┌ ○ /_not-found\n├ ƒ /dynamic\n└ ƒ /fixed\n--- GET /dynamic?tab=b: 500\n--- GET /fixed?tab=b: 200 tab: b\n--- next start log has the error: true\nresult: build A exit 1, error on /static; build B exit 0; GET /dynamic 500 with the error logged; GET /fixed 200 tab: b\n",
+   "stderr": "",
+   "duration_ms": 17259,
+   "runs": 1
+  },
+  {
+   "probe_id": "probe-04",
+   "mode": "verify",
+   "runtime": "nestauth1",
+   "expect": "stdout:result: with the entry: sign-in 200, PATCH with no Origin 200, from localhost:3000 200, from evil.example 401; without the entry: sign-in 403, PATCH with no Origin 200, from localhost:3000 401, from evil.example 401",
+   "uses": null,
+   "repeat": 1,
+   "line": 118,
+   "file": "probe-04.js",
+   "block_sha": "80d84a380b1c",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "@nestjs/authentication 1.0.0, @nestjs/core 12.6.3, next 16.5.2, node v24.22.1\nheaders the API saw through the rewrite: {\"host\":\"localhost:4000\",\"x-forwarded-host\":\"localhost:3000\"}\ntrustedOrigins [\"http://localhost:3000\"]: session cookie name sid\nno trustedOrigins: session cookie name sid\nresult: with the entry: sign-in 200, PATCH with no Origin 200, from localhost:3000 200, from evil.example 401; without the entry: sign-in 403, PATCH with no Origin 200, from localhost:3000 401, from evil.example 401\n",
+   "stderr": "",
+   "duration_ms": 3085,
+   "runs": 1
+  }
+ ]
+}

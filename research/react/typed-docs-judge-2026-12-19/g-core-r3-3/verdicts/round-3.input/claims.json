@@ -1,0 +1,258 @@
+{
+ "sampled": true,
+ "note": "Round 3: every added claim (per analyze.mjs) that rounds 1 and 2 did not judge (excluding Task B patch-round-2 sentence in primitives-in-server-components.md). doc_line is the line in that doc; line is the line in the joined doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_claims": 46,
+   "pool": 27,
+   "judged_now": 27
+  }
+ },
+ "sample_size": 27,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 30,
+   "line": 23,
+   "heading": "## [D1] Catalog",
+   "claim": "Required in React 19; without it React logs a warning that the app or one of its dependencies is using an outdated JSX transform ✅[^D1-upgrade]",
+   "context": "| 2 | Enable the new JSX transform | Required in React 19; without it React logs a warning that the app or one of its dependencies is using an outdated JSX transform ✅[^D1-upgrade] |"
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 33,
+   "line": 26,
+   "heading": "## [D1] Catalog",
+   "claim": "`npx codemod@latest react/19/migration-recipe`; it runs `replace-reactdom-render`, `replace-string-ref`, `replace-act-import`, `replace-use-form-state` and `prop-types-typescript`, and does not include the TypeScript changes ✅[^D1-upgrade]",
+   "context": "| 5 | Run the codemod recipe | `npx codemod@latest react/19/migration-recipe`; it runs `replace-reactdom-render`, `replace-string-ref`, `replace-act-import`, `replace-use-form-state` and `prop-types-typescript`, and does not include the TypeScript changes ✅[^D1-upgrade] |"
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 34,
+   "line": 27,
+   "heading": "## [D1] Catalog",
+   "claim": "`npx types-react-codemod@latest preset-19 ./path-to-app`; with a lot of unsound access to `element.props`, also `npx types-react-codemod@latest react-element-default-any-props ./path-to-your-react-ts-files` ✅[^D1-upgrade]",
+   "context": "| 6 | Run the type codemods (TypeScript only) | `npx types-react-codemod@latest preset-19 ./path-to-app`; with a lot of unsound access to `element.props`, also `npx types-react-codemod@latest react-element-default-any-props ./path-to-your-react-ts-files` ✅[^D1-upgrade] |"
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 40,
+   "line": 33,
+   "heading": "## [D1] Catalog",
+   "claim": "`propTypes` checks: using them is silently ignored ✅[^D1-upgrade]",
+   "context": "| `propTypes` checks: using them is silently ignored ✅[^D1-upgrade] | April 2017 (v15.5.0) | TypeScript or another type-checking solution | `react/prop-types-typescript` |"
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 41,
+   "line": 34,
+   "heading": "## [D1] Catalog",
+   "claim": "`defaultProps` on function components ✅[^D1-upgrade]",
+   "context": "| `defaultProps` on function components ✅[^D1-upgrade] | — | ES6 default parameters; class components continue to support `defaultProps` | — |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 42,
+   "line": 35,
+   "heading": "## [D1] Catalog",
+   "claim": "Legacy Context (`contextTypes`, `getChildContext`) ✅[^D1-upgrade]",
+   "context": "| Legacy Context (`contextTypes`, `getChildContext`) ✅[^D1-upgrade] | October 2018 (v16.6.0) | `contextType` | — |"
+  },
+  {
+   "id": "D1-S7",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 44,
+   "line": 37,
+   "heading": "## [D1] Catalog",
+   "claim": "Module pattern factories ✅[^D1-upgrade]",
+   "context": "| Module pattern factories ✅[^D1-upgrade] | August 2019 (v16.9.0) | Regular functions | — |"
+  },
+  {
+   "id": "D1-S8",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 45,
+   "line": 38,
+   "heading": "## [D1] Catalog",
+   "claim": "`React.createFactory` ✅[^D1-upgrade]",
+   "context": "| `React.createFactory` ✅[^D1-upgrade] | February 2020 (v16.13.0) | JSX | — |"
+  },
+  {
+   "id": "D1-S9",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 46,
+   "line": 39,
+   "heading": "## [D1] Catalog",
+   "claim": "`react-test-renderer/shallow` ✅[^D1-upgrade]",
+   "context": "| `react-test-renderer/shallow` ✅[^D1-upgrade] | — | Install `react-shallow-renderer` directly; the guide recommends migrating tests to `@testing-library/react` or `@testing-library/react-native` | — |"
+  },
+  {
+   "id": "D1-S10",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 48,
+   "line": 41,
+   "heading": "## [D1] Catalog",
+   "claim": "`ReactDOM.render` ✅[^D1-upgrade]",
+   "context": "| `ReactDOM.render` ✅[^D1-upgrade] | March 2022 (v18.0.0) | `createRoot` from `react-dom/client` | `react/19/replace-reactdom-render` |"
+  },
+  {
+   "id": "D1-S11",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 49,
+   "line": 42,
+   "heading": "## [D1] Catalog",
+   "claim": "`ReactDOM.hydrate` ✅[^D1-upgrade]",
+   "context": "| `ReactDOM.hydrate` ✅[^D1-upgrade] | March 2022 (v18.0.0) | `hydrateRoot` from `react-dom/client` | `react/19/replace-reactdom-render` |"
+  },
+  {
+   "id": "D1-S12",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 50,
+   "line": 43,
+   "heading": "## [D1] Catalog",
+   "claim": "`ReactDOM.unmountComponentAtNode` ✅[^D1-upgrade]",
+   "context": "| `ReactDOM.unmountComponentAtNode` ✅[^D1-upgrade] | March 2022 (v18.0.0) | `root.unmount()` | `react/19/replace-reactdom-render` |"
+  },
+  {
+   "id": "D1-S13",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 51,
+   "line": 44,
+   "heading": "## [D1] Catalog",
+   "claim": "`ReactDOM.findDOMNode` ✅[^D1-upgrade]",
+   "context": "| `ReactDOM.findDOMNode` ✅[^D1-upgrade] | October 2018 (v16.6.0) | DOM refs | — |"
+  },
+  {
+   "id": "D1-S14",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 52,
+   "line": 45,
+   "heading": "## [D1] Catalog",
+   "claim": "UMD builds ✅[^D1-upgrade]",
+   "context": "| UMD builds ✅[^D1-upgrade] | — | For a script tag, an ESM-based CDN such as esm.sh | — |"
+  },
+  {
+   "id": "D1-S15",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 70,
+   "line": 63,
+   "heading": "## [D1] Catalog",
+   "claim": "Caught and rethrown; in development also logged to `console.error`, giving duplicate logs ✅[^D1-upgrade]",
+   "context": "| Errors thrown during render | Caught and rethrown; in development also logged to `console.error`, giving duplicate logs ✅[^D1-upgrade] | Not re-thrown: errors not caught by an Error Boundary are reported to `window.reportError`, and caught ones to `console.error`; `createRoot` and `hydrateRoot` accept `onUncaughtError` and `onCaughtError` for custom handling ✅[^D1-upgrade] |"
+  },
+  {
+   "id": "D1-S16",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 70,
+   "line": 63,
+   "heading": "## [D1] Catalog",
+   "claim": "Not re-thrown: errors not caught by an Error Boundary are reported to `window.reportError`, and caught ones to `console.error`; `createRoot` and `hydrateRoot` accept `onUncaughtError` and `onCaughtError` for custom handling ✅[^D1-upgrade]",
+   "context": "| Errors thrown during render | Caught and rethrown; in development also logged to `console.error`, giving duplicate logs ✅[^D1-upgrade] | Not re-thrown: errors not caught by an Error Boundary are reported to `window.reportError`, and caught ones to `console.error`; `createRoot` and `hydrateRoot` accept `onUncaughtError` and `onCaughtError` for custom handling ✅[^D1-upgrade] |"
+  },
+  {
+   "id": "D1-S17",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 73,
+   "line": 66,
+   "heading": "## [D1] Catalog",
+   "claim": "Suffix renamed to `_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE`; libraries that depend on internals may block the upgrade ✅[^D1-upgrade]",
+   "context": "| React internals | `SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED` | Suffix renamed to `_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE`; libraries that depend on internals may block the upgrade ✅[^D1-upgrade] |"
+  },
+  {
+   "id": "D1-S18",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 79,
+   "line": 72,
+   "heading": "## [D1] Catalog",
+   "claim": "A ref callback may only return a cleanup function; any other return value is rejected ✅[^D1-upgrade]",
+   "context": "| A ref callback may only return a cleanup function; any other return value is rejected ✅[^D1-upgrade] | Stop using implicit returns: `ref={current => (instance = current)}` becomes `ref={current => {instance = current}}` | `no-implicit-ref-callback-return` (in `preset-19`) |"
+  },
+  {
+   "id": "D1-S19",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 80,
+   "line": 73,
+   "heading": "## [D1] Catalog",
+   "claim": "`useRef` requires an argument; all refs are mutable; `MutableRefObject` is deprecated in favour of a single `RefObject` type ✅[^D1-upgrade]",
+   "context": "| `useRef` requires an argument; all refs are mutable; `MutableRefObject` is deprecated in favour of a single `RefObject` type ✅[^D1-upgrade] | Pass an initial value, for example `useRef<T>(null)` or `useRef(undefined)` | `refobject-defaults` (in `preset-19`) |"
+  },
+  {
+   "id": "D1-S20",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 81,
+   "line": 74,
+   "heading": "## [D1] Catalog",
+   "claim": "The props of a `ReactElement` default to `unknown` instead of `any` ✅[^D1-upgrade]",
+   "context": "| The props of a `ReactElement` default to `unknown` instead of `any` ✅[^D1-upgrade] | Pass a type argument to `ReactElement`, or handle `unknown` | `react-element-default-any-props` (separate) |"
+  },
+  {
+   "id": "D1-S21",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 83,
+   "line": 76,
+   "heading": "## [D1] Catalog",
+   "claim": "`useReducer` no longer accepts the full reducer type as a type parameter ✅[^D1-upgrade]",
+   "context": "| `useReducer` no longer accepts the full reducer type as a type parameter ✅[^D1-upgrade] | Pass no type arguments and annotate the reducer's parameters, or pass both the state and the action type | — |"
+  },
+  {
+   "id": "D1-S22",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 86,
+   "line": 79,
+   "heading": "## [D1] Lookup notes",
+   "claim": "- **How much breaks.** The guide's own estimate is that the breaking changes are not expected to impact most apps ✅[^D1-upgrade]",
+   "context": "- **How much breaks.** The guide's own estimate is that the breaking changes are not expected to impact most apps ✅[^D1-upgrade]. The 19.0.0 changelog repeats the advice with a patch number: upgrade to 18.3.1 first ✅[^D1-changelog]."
+  },
+  {
+   "id": "D1-S23",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 86,
+   "line": 79,
+   "heading": "## [D1] Lookup notes",
+   "claim": "The 19.0.0 changelog repeats the advice with a patch number: upgrade to 18.3.1 first ✅[^D1-changelog]",
+   "context": "- **How much breaks.** The guide's own estimate is that the breaking changes are not expected to impact most apps ✅[^D1-upgrade]. The 19.0.0 changelog repeats the advice with a patch number: upgrade to 18.3.1 first ✅[^D1-changelog]."
+  },
+  {
+   "id": "D1-S24",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 87,
+   "line": 80,
+   "heading": "## [D1] Lookup notes",
+   "claim": "- **One codemod, three removals.** `react/19/replace-reactdom-render` covers `ReactDOM.render`, `ReactDOM.hydrate` and `unmountComponentAtNode` ✅[^D1-upgrade]",
+   "context": "- **One codemod, three removals.** `react/19/replace-reactdom-render` covers `ReactDOM.render`, `ReactDOM.hydrate` and `unmountComponentAtNode` ✅[^D1-upgrade]."
+  },
+  {
+   "id": "D1-S25",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 89,
+   "line": 82,
+   "heading": "## [D1] Lookup notes",
+   "claim": "- **Error reporting in production.** The guide says the error change should not impact most apps, but an app whose production error reporting relies on errors being re-thrown may need to update its error handling ✅[^D1-upgrade]",
+   "context": "- **Error reporting in production.** The guide says the error change should not impact most apps, but an app whose production error reporting relies on errors being re-thrown may need to update its error handling ✅[^D1-upgrade]."
+  },
+  {
+   "id": "D1-S26",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 90,
+   "line": 83,
+   "heading": "## [D1] Lookup notes",
+   "claim": "- **Tests.** Shallow rendering depends on React internals and can block future upgrades ✅[^D1-upgrade]",
+   "context": "- **Tests.** Shallow rendering depends on React internals and can block future upgrades ✅[^D1-upgrade]; plan the move off `react-test-renderer` with the upgrade, not after it."
+  },
+  {
+   "id": "D1-S27",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 92,
+   "line": 85,
+   "heading": "## [D1] Lookup notes",
+   "claim": "- **Dates on the two posts.** The release post was first published on 04/25/2024 and updated on 12/05/2024 with the stable release ✅[^D1-blog-19]",
+   "context": "- **Dates on the two posts.** The release post was first published on 04/25/2024 and updated on 12/05/2024 with the stable release ✅[^D1-blog-19]; 19.0.0 itself is dated December 5, 2024 in the changelog ✅[^D1-changelog]."
+  }
+ ]
+}

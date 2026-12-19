@@ -1,0 +1,527 @@
+[
+ {
+  "line": 17,
+  "heading": "## Summary",
+  "claim": "It reads like a local function call, but it is reachable by direct POST requests, not just through the application's UI, so authentication and authorization are verified inside every Server Function ✅[^mutating]",
+  "context": "**TL;DR:** A Server Function is an asynchronous function that runs on the server and is called from the client through a network request; it is marked with the `use server` directive ✅[^mutating]. It reads like a local function call, but it is reachable by direct POST requests, not just through the application's UI, so authentication and authorization are verified inside every Server Function ✅[^mutating]. Server Functions are designed for server-side mutations, and the client dispatches and awaits them one at a time ✅[^mutating].",
+  "labels": [
+   "mutating"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/mutating-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 19,
+  "cover_same_url": 0.32,
+  "cover_any": 0.37,
+  "cover_ctx": 0.47,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**\"Server Actions are a good way to fetch data.\"** Wrong: Server Functions are designed for server-side mutations, and the client dispatches and awaits them one at a time; for parallel data fetching, fetch in Server Components, or do the parallel work inside a single Server Function or Route Handler ✅[^mutating]"
+ },
+ {
+  "line": 22,
+  "heading": "## Problem",
+  "claim": "But render-time gating, only rendering a form on an authenticated page, is not a security boundary, because requests can be sent without going through the UI ✅[^server-actions]",
+  "context": "The code hides the network. `await deletePost(id)` in a click handler looks like a call between two functions of one program, so the function gets the trust of a private helper: no session check, because \"the button is only rendered for admins\". But render-time gating, only rendering a form on an authenticated page, is not a security boundary, because requests can be sent without going through the UI ✅[^server-actions]. A second surprise is speed: a developer who uses Server Functions to read data finds the calls queued one behind another (see Edge cases).",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0.06,
+  "cover_any": 0.31,
+  "cover_ctx": 0.13,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Next.js dispatches Server Actions one at a time per client: a second action waits for the first to finish, which keeps the re-rendered server tree consistent with the result that produced it ✅[^server-actions]"
+ },
+ {
+  "line": 27,
+  "heading": "## Mental model",
+  "claim": "**Artifact:** a Server Function that checks the sender and the right to act on this one row, from the data-security guide ✅[^data-security]",
+  "context": "**Artifact:** a Server Function that checks the sender and the right to act on this one row, from the data-security guide ✅[^data-security]:",
+  "labels": [
+   "data-security"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/data-security"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.23,
+  "cover_any": 0.38,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Mutations (logging out users, updating databases, invalidating caches) should never be a side effect in Server or Client Components, and Next.js prevents setting cookies or triggering cache revalidation within render ✅[^data-security]"
+ },
+ {
+  "line": 54,
+  "heading": "## How it works",
+  "claim": "A Server Function can be inlined in a Server Component; it is not possible to define one in a Client Component, which instead imports it from a file that has `\"use server\"` at the top, or receives it as a prop ✅[^mutating]",
+  "context": "1. **Marking.** Place `use server` at the top of an asynchronous function to mark that function, or at the top of a separate file to mark all exports of that file ✅[^mutating]. A Server Function can be inlined in a Server Component; it is not possible to define one in a Client Component, which instead imports it from a file that has `\"use server\"` at the top, or receives it as a prop ✅[^mutating].",
+  "labels": [
+   "mutating"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/mutating-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 19,
+  "cover_same_url": 0.42,
+  "cover_any": 0.42,
+  "cover_ctx": 0.53,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Server Components support progressive enhancement by default: their forms that call Server Actions submit even when JavaScript has not loaded or is disabled, while forms in Client Components queue submissions until JavaScript has loaded ✅[^mutating]"
+ },
+ {
+  "line": 56,
+  "heading": "## How it works",
+  "claim": "**The request.** A Server Action runs as a POST request against the page that invokes it ✅[^server-actions]",
+  "context": "3. **The request.** A Server Action runs as a POST request against the page that invokes it ✅[^server-actions]. Behind the scenes actions use the POST method, and only this HTTP method can invoke them ✅[^mutating].",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.44,
+  "cover_any": 0.56,
+  "cover_ctx": 0.44,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "When `updateTag`, `revalidatePath` or `refresh` runs, Next.js re-renders the current route on the server and puts the new RSC Payload in the action's response; `revalidateTag` with a stale-while-revalidate profile skips that re-render ✅[^server-actions]"
+ },
+ {
+  "line": 58,
+  "heading": "## How it works",
+  "claim": "In Client Components, forms invoking Server Actions queue submissions if JavaScript is not loaded yet and are prioritized for hydration; after hydration, the browser does not refresh on form submission ✅[^mutating]",
+  "context": "5. **Progressive enhancement.** Server Components support progressive enhancement by default: forms that call Server Actions are submitted even if JavaScript has not loaded yet or is disabled ✅[^mutating]. In Client Components, forms invoking Server Actions queue submissions if JavaScript is not loaded yet and are prioritized for hydration; after hydration, the browser does not refresh on form submission ✅[^mutating].",
+  "labels": [
+   "mutating"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/mutating-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 22,
+  "cover_same_url": 0.45,
+  "cover_any": 0.45,
+  "cover_ctx": 0.59,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Server Components support progressive enhancement by default: their forms that call Server Actions submit even when JavaScript has not loaded or is disabled, while forms in Client Components queue submissions until JavaScript has loaded ✅[^mutating]"
+ },
+ {
+  "line": 59,
+  "heading": "## How it works",
+  "claim": "**Calling from an event handler or an effect.** A Client Component can invoke a Server Function from an event handler such as `onClick`, or from `useEffect` ✅[^mutating]",
+  "context": "6. **Calling from an event handler or an effect.** A Client Component can invoke a Server Function from an event handler such as `onClick`, or from `useEffect` ✅[^mutating]; the Server Actions guide describes these calls as wrapped in `startTransition` ✅[^server-actions].",
+  "labels": [
+   "mutating"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/mutating-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.42,
+  "cover_any": 0.5,
+  "cover_ctx": 0.42,
+  "best_file": "knowledge\\react\\data-fetching\\rtk-query-with-app-router-deep-dive.md",
+  "best_claim": "Server Functions cannot be defined in Client Components, but Client Components can invoke them by importing them from a file with the `\"use server\"` directive ✅[^next-mutating]"
+ },
+ {
+  "line": 59,
+  "heading": "## How it works",
+  "claim": "; the Server Actions guide describes these calls as wrapped in `startTransition` ✅[^server-actions]",
+  "context": "6. **Calling from an event handler or an effect.** A Client Component can invoke a Server Function from an event handler such as `onClick`, or from `useEffect` ✅[^mutating]; the Server Actions guide describes these calls as wrapped in `startTransition` ✅[^server-actions].",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.38,
+  "cover_any": 0.5,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Next.js dispatches Server Actions one at a time per client: a second action waits for the first to finish, which keeps the re-rendered server tree consistent with the result that produced it ✅[^server-actions]"
+ },
+ {
+  "line": 60,
+  "heading": "## How it works",
+  "claim": "**`useActionState`.** The hook returns the current state, a dispatch function and a pending flag: `const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState, permalink?)` ✅[^use-action-state]",
+  "context": "7. **`useActionState`.** The hook returns the current state, a dispatch function and a pending flag: `const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState, permalink?)` ✅[^use-action-state]. Called with a Server Function, the function receives the previous state as its first argument and the submitted `FormData` as its second, and its return value becomes the next state ✅[^react-sf]. When the function passed to it is a Server Function, users can submit the form before hydration finishes, and with a `permalink` the browser navigates to that URL when the form is submitted before the JavaScript bundle loads ✅[^react-sf]. With Server Functions, `initialState` needs to be serializable ✅[^use-action-state].",
+  "labels": [
+   "use-action-state"
+  ],
+  "urls": [
+   "https://react.dev/reference/react/useActionState"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 17,
+  "cover_same_url": 0,
+  "cover_any": 0.41,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 60,
+  "heading": "## How it works",
+  "claim": "With Server Functions, `initialState` needs to be serializable ✅[^use-action-state]",
+  "context": "7. **`useActionState`.** The hook returns the current state, a dispatch function and a pending flag: `const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState, permalink?)` ✅[^use-action-state]. Called with a Server Function, the function receives the previous state as its first argument and the submitted `FormData` as its second, and its return value becomes the next state ✅[^react-sf]. When the function passed to it is a Server Function, users can submit the form before hydration finishes, and with a `permalink` the browser navigates to that URL when the form is submitted before the JavaScript bundle loads ✅[^react-sf]. With Server Functions, `initialState` needs to be serializable ✅[^use-action-state].",
+  "labels": [
+   "use-action-state"
+  ],
+  "urls": [
+   "https://react.dev/reference/react/useActionState"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0,
+  "cover_any": 0.6,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 61,
+  "heading": "## How it works",
+  "claim": "This is a property of the client dispatcher: the server does not queue Server Actions, and each one runs in its own request as it arrives ✅[^server-actions]",
+  "context": "8. **One at a time.** Next.js dispatches Server Actions one at a time per client: if a user triggers three in quick succession, the second waits for the first to finish, then the third waits for the second, which keeps the re-rendered server tree consistent with the action result that produced it ✅[^server-actions]. This is a property of the client dispatcher: the server does not queue Server Actions, and each one runs in its own request as it arrives ✅[^server-actions].",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 15,
+  "cover_same_url": 0.33,
+  "cover_any": 0.47,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Next.js dispatches Server Actions one at a time per client: a second action waits for the first to finish, which keeps the re-rendered server tree consistent with the result that produced it ✅[^server-actions]"
+ },
+ {
+  "line": 62,
+  "heading": "## How it works",
+  "claim": "**The answer.** When an action is invoked, Next.js can return both the updated UI and new data in a single server roundtrip ✅[^mutating]",
+  "context": "9. **The answer.** When an action is invoked, Next.js can return both the updated UI and new data in a single server roundtrip ✅[^mutating]. Which invalidation calls put a re-rendered page into that response is covered in `nextjs/data-and-caching/revalidation.md`. After a mutation the function calls `revalidatePath` or `revalidateTag` to revalidate the Next.js cache and show the updated data, or `refresh` to refresh the client router ✅[^mutating].",
+  "labels": [
+   "mutating"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/mutating-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 14,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\react\\data-fetching\\rtk-query-with-app-router-deep-dive.md",
+  "best_claim": "**\"Server Actions are a good way to fetch data.\"** Wrong: Server Functions are designed for server-side mutations, and the client dispatches and awaits them one at a time; for parallel data fetching, fetch in Server Components, or do the parallel work inside a single Server Function or Route Handler ✅[^mutating]"
+ },
+ {
+  "line": 63,
+  "heading": "## How it works",
+  "claim": "Variables that an action defined inside a component closes over are sent to the client and back, and Next.js automatically encrypts them, with a new private key generated for each action every time the application is built ✅[^data-security]",
+  "context": "10. **What the framework checks.** Next.js compares the request's `Origin` header to the `Host` header (or `X-Forwarded-Host`) and aborts the request if they do not match, so Server Actions can only be invoked on the same host as the page that hosts them ✅[^data-security]. It creates encrypted, non-deterministic IDs for the client to reference and call the action, and removes unused Server Actions from the client bundle ✅[^data-security]. Variables that an action defined inside a component closes over are sent to the client and back, and Next.js automatically encrypts them, with a new private key generated for each action every time the application is built ✅[^data-security]. Action requests are capped at 1MB by default ✅[^server-actions].",
+  "labels": [
+   "data-security"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/data-security"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 23,
+  "cover_same_url": 0.22,
+  "cover_any": 0.3,
+  "cover_ctx": 0.43,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "`NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` keeps keys persistent across builds and the same on all server instances; it must be base64 that decodes to 16, 24 or 32 bytes ✅[^data-security]"
+ },
+ {
+  "line": 64,
+  "heading": "## How it works",
+  "claim": "**What you check.** Framework protections are not a substitute for application-level checks ✅[^server-actions]",
+  "context": "11. **What you check.** Framework protections are not a substitute for application-level checks ✅[^server-actions]. Inside every action: authenticate and authorize, because a page-level authentication check does not extend to the Server Actions defined within it, and checking permission on the specific resource prevents IDOR ✅[^data-security]; validate input from the client, such as form data, URL parameters, headers and `searchParams` ✅[^data-security]; and return only what the UI needs, not raw database records, because return values are serialized and sent to the client ✅[^data-security].",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.1,
+  "cover_any": 0.4,
+  "cover_ctx": 0.2,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Action requests are capped at 1MB by default (`experimental.serverActions.bodySizeLimit` raises it) ✅[^server-actions]"
+ },
+ {
+  "line": 102,
+  "heading": "## Edge cases",
+  "claim": "Calls wait for each other; `Promise.all` on the client does not parallelize them ✅[^server-actions]",
+  "context": "| Server Functions used to fetch data | Calls wait for each other; `Promise.all` on the client does not parallelize them ✅[^server-actions] | They are designed for mutations. For parallel reads, fetch in Server Components, or do the parallel work inside a single Server Function or Route Handler ✅[^mutating] |",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.38,
+  "cover_any": 0.5,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Next.js dispatches Server Actions one at a time per client: a second action waits for the first to finish, which keeps the re-rendered server tree consistent with the result that produced it ✅[^server-actions]"
+ },
+ {
+  "line": 105,
+  "heading": "## Edge cases",
+  "claim": "Dead code elimination removes unused actions from the client bundle, but the guide says to still treat Server Actions as reachable and verify authentication and authorization inside each one ✅[^data-security]",
+  "context": "| An exported action that nothing imports | It can still be called externally: a created and exported Server Action is reachable via a direct POST request ✅[^data-security] | Dead code elimination removes unused actions from the client bundle, but the guide says to still treat Server Actions as reachable and verify authentication and authorization inside each one ✅[^data-security] |",
+  "labels": [
+   "data-security"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/data-security"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 22,
+  "cover_same_url": 0.23,
+  "cover_any": 0.32,
+  "cover_ctx": 0.55,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Only POST can invoke an action, and Next.js aborts a request whose `Origin` does not match `Host` or `X-Forwarded-Host`; behind reverse proxies the guide recommends `experimental.serverActions.allowedOrigins` for additional trusted hosts ✅[^data-security]"
+ },
+ {
+  "line": 107,
+  "heading": "## Edge cases",
+  "claim": "The Rank 1 data-security guide of the 16 docs describes encrypted, non-deterministic IDs and governs ✅[^data-security]",
+  "context": "| Version note: action IDs in 2023 | A security post from October 2023, written before Next.js 14 was released, says the identifier is currently a hash of the source code location ✅[^security-2023] (Rank 4) | The Rank 1 data-security guide of the 16 docs describes encrypted, non-deterministic IDs and governs ✅[^data-security] |",
+  "labels": [
+   "data-security"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/data-security"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.27,
+  "cover_any": 0.45,
+  "cover_ctx": 0.55,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Only POST can invoke an action, and Next.js aborts a request whose `Origin` does not match `Host` or `X-Forwarded-Host`; behind reverse proxies the guide recommends `experimental.serverActions.allowedOrigins` for additional trusted hosts ✅[^data-security]"
+ },
+ {
+  "line": 108,
+  "heading": "## Edge cases",
+  "claim": "It is encrypted, but it is sent to the client and back ✅[^data-security]",
+  "context": "| A secret in a variable that an inline action closes over | It is encrypted, but it is sent to the client and back ✅[^data-security] | The guide does not recommend relying on encryption alone to keep sensitive values from the client ✅[^data-security] |",
+  "labels": [
+   "data-security"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/data-security"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.43,
+  "cover_any": 0.57,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Only POST can invoke an action, and Next.js aborts a request whose `Origin` does not match `Host` or `X-Forwarded-Host`; behind reverse proxies the guide recommends `experimental.serverActions.allowedOrigins` for additional trusted hosts ✅[^data-security]"
+ },
+ {
+  "line": 109,
+  "heading": "## Edge cases",
+  "claim": "The 2023 post says these are not encrypted, as an opt-out for performance ✅[^security-2023]",
+  "context": "| Arguments bound with `.bind()` | The 2023 post says these are not encrypted, as an opt-out for performance ✅[^security-2023] (Rank 4) | Stated for Next.js 14; no page of the 16 docs read for this doc repeats or withdraws it |",
+  "labels": [
+   "security-2023"
+  ],
+  "urls": [
+   "https://nextjs.org/blog/security-nextjs-server-components-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.4,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **Action IDs in 2023.** The October 2023 security post, written just before Next.js 14 (it calls 14 the upcoming release), says an action's identifier is currently a hash of the source code location ✅[^security-2023]"
+ },
+ {
+  "line": 110,
+  "heading": "## Edge cases",
+  "claim": "Each instance may end up with a different encryption key ✅[^data-security]",
+  "context": "| Several self-hosted instances | Each instance may end up with a different encryption key ✅[^data-security]; requests that land on a different replica fail if the keys do not match ✅[^arcjet] (Rank 4) | Set `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`, so keys are persistent across builds and all instances use the same one ✅[^data-security]; see `nextjs/build-and-deployment/build-outputs-and-self-hosting.md` |",
+  "labels": [
+   "data-security"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/data-security"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0,
+  "cover_any": 0.5,
+  "cover_ctx": 0.33,
+  "best_file": null,
+  "best_claim": "`NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` keeps keys persistent across builds and the same on all server instances; it must be base64 that decodes to 16, 24 or 32 bytes ✅[^data-security]"
+ },
+ {
+  "line": 111,
+  "heading": "## Edge cases",
+  "claim": "Requests are aborted ✅[^data-security]",
+  "context": "| A reverse proxy in front, so `Origin` and `Host` differ | Requests are aborted ✅[^data-security] | The guide recommends `experimental.serverActions.allowedOrigins` to name additional trusted hosts ✅[^data-security] |",
+  "labels": [
+   "data-security"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/data-security"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 3,
+  "cover_same_url": 0.33,
+  "cover_any": 1,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "You should always validate input from the client (form data, URL parameters, headers, `searchParams`), and Server Action return values are serialized to the client, so return only what the UI needs, not raw database records ✅[^data-security]"
+ },
+ {
+  "line": 114,
+  "heading": "## Edge cases",
+  "claim": "The UI must reflect the new cookie value ✅[^mutating]",
+  "context": "| A cookie set or deleted in a Server Action | Next.js re-renders the current page and its layouts on the server ✅[^mutating] | The UI must reflect the new cookie value ✅[^mutating] |",
+  "labels": [
+   "mutating"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/mutating-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.2,
+  "cover_any": 0.6,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\react\\data-fetching\\rtk-query-with-app-router-deep-dive.md",
+  "best_claim": "**\"Server Actions are a good way to fetch data.\"** Wrong: Server Functions are designed for server-side mutations, and the client dispatches and awaits them one at a time; for parallel data fetching, fetch in Server Components, or do the parallel work inside a single Server Function or Route Handler ✅[^mutating]"
+ },
+ {
+  "line": 122,
+  "heading": "## Trade-offs",
+  "claim": "Callable from handlers such as `onClick`, and from `useEffect` ✅[^mutating]",
+  "context": "| Server Function from an event handler | Callable from handlers such as `onClick`, and from `useEffect` ✅[^mutating] | One at a time per client here too ✅[^server-actions] |",
+  "labels": [
+   "mutating"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/mutating-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.2,
+  "cover_any": 0.6,
+  "cover_ctx": 0.2,
+  "best_file": "knowledge\\react\\data-fetching\\rtk-query-with-app-router-deep-dive.md",
+  "best_claim": ", while the Next.js cache is revalidated by `revalidatePath` or `revalidateTag` in a Server Function ✅[^next-mutating]"
+ },
+ {
+  "line": 123,
+  "heading": "## Trade-offs",
+  "claim": "The guide's choice for non-mutation requests that need parallelism ✅[^server-actions]",
+  "context": "| Route Handler | The guide's choice for non-mutation requests that need parallelism ✅[^server-actions], and for webhooks and other callers outside a Server Action ✅[^revalidate-tag] | No single-roundtrip re-render: a Route Handler call does not immediately refresh an open page's Client Cache ✅[^revalidate-tag] |",
+  "labels": [
+   "server-actions"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/server-actions"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.25,
+  "cover_any": 0.5,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Next.js dispatches Server Actions one at a time per client: a second action waits for the first to finish, which keeps the re-rendered server tree consistent with the result that produced it ✅[^server-actions]"
+ },
+ {
+  "line": 123,
+  "heading": "## Trade-offs",
+  "claim": ", and for webhooks and other callers outside a Server Action ✅[^revalidate-tag]",
+  "context": "| Route Handler | The guide's choice for non-mutation requests that need parallelism ✅[^server-actions], and for webhooks and other callers outside a Server Action ✅[^revalidate-tag] | No single-roundtrip re-render: a Route Handler call does not immediately refresh an open page's Client Cache ✅[^revalidate-tag] |",
+  "labels": [
+   "revalidate-tag"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/revalidateTag"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.43,
+  "cover_any": 0.57,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**\"`revalidateTag` and `revalidatePath` refresh the data in the current response.\"** Not `revalidateTag` with a profile whose `expire` is nonzero, such as `'max'`: it marks data stale, the next request is served stale content while the revalidation runs, and in a Server Action it does not trigger the client refresh that `{ expire: 0 }` triggers ✅[^revalidate-tag]"
+ }
+]

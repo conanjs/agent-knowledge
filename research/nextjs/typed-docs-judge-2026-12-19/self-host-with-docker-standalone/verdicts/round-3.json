@@ -1,0 +1,427 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3
+    },
+    {
+      "heading": "## Goal & prerequisites",
+      "role": 1
+    },
+    {
+      "heading": "## Steps",
+      "role": 3
+    },
+    {
+      "heading": "## Verify",
+      "role": 3
+    },
+    {
+      "heading": "## Troubleshooting",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    },
+    {
+      "heading": "## Related",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^self-hosting]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/self-hosting.mdx",
+      "cache": "cache/cf52cfd5c3a5.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^output]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/output.mdx",
+      "cache": "cache/ea65f04bc058.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^env-vars]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/environment-variables.mdx",
+      "cache": "cache/35b80779c714.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^docker-file]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/examples/with-docker/Dockerfile",
+      "cache": "cache/e0d5da2f05dc.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^docker-readme]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/examples/with-docker/README.md",
+      "cache": "cache/d8f1168d8da6.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^issue-74275]",
+      "url": "https://github.com/vercel/next.js/issues/74275",
+      "cache": "cache/d1c9b44b3f45.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^lab]",
+      "url": "local",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "Local artifact or harness probe"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 17,
+    "checked_roles_1_5": 17,
+    "claims_role_6": 7,
+    "checked_role_6": 7,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "**TL;DR:** Set `output: \"standalone\"`, build with the three-stage Dockerfile of the official `with-docker` example, and start the container with `node server.js` as the non-root `node` user ✅[^docker-file][^docker-readme]",
+      "source": "[^docker-file] [^docker-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/e0d5da2f05dc.txt:111: \"USER node\"",
+      "note": ""
+    },
+    {
+      "id": "S2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": ") and environment variables (`.env` is kept out of the image, and `NEXT_PUBLIC_` values must exist while the image is built ✅[^docker-readme]",
+      "source": "[^docker-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d8f1168d8da6.txt:203: \"so they have to be present while `next build` runs.\"",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "A *multi-stage build* is a Dockerfile with several `FROM` stages, where a later stage copies files out of an earlier one; the example has three, `dependencies`, `builder` and `runner` ✅[^docker-readme]",
+      "source": "[^docker-readme]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "cache/d8f1168d8da6.txt:133: \"**Multi-stage build**: Separates dependency installation (`dependencies`), build (`builder`), and runtime (`runner`) stages\"",
+      "note": "README names stages but does not show FROM or copying between stages. Add docker-file citation, whose code explicitly backs those details. Searched full README for FROM and COPY."
+    },
+    {
+      "id": "S4",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "**Terms.** The *standalone output* is like a packed suitcase: the build puts only what the trip needs into one folder, `.next/standalone`, instead of shipping the whole wardrobe (`node_modules`); the folder can be deployed without installing `node_modules` ✅[^output]",
+      "source": "[^output]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/ea65f04bc058.txt:49: \"which can then be deployed on its own without installing `node_modules`.\"",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "- Docker, and Node.js 20+ according to the example's README ✅[^docker-readme]",
+      "source": "[^docker-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d8f1168d8da6.txt:21: \"- [Node.js 20+](https://nodejs.org/)\"",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "- The example's `Dockerfile` and `.dockerignore`, from the `with-docker` example in the Next.js repository ✅[^docker-readme]",
+      "source": "[^docker-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d8f1168d8da6.txt:78: \"to your project root.\"",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "- A lockfile in the project (`package-lock.json`, `yarn.lock` or `pnpm-lock.yaml`): the Dockerfile picks the package manager from it and exits with \"No lockfile found.\" without one ✅[^docker-file]",
+      "source": "[^docker-file]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/e0d5da2f05dc.txt:33: \"echo \"No lockfile found.\" && exit 1;\"",
+      "note": ""
+    },
+    {
+      "id": "S8",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Turn on the standalone output in `next.config.js` (or `next.config.ts`) ✅[^docker-readme]",
+      "source": "[^docker-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d8f1168d8da6.txt:84: \"output: \"standalone\",\"",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Copy the example's `.dockerignore` to the project root ✅[^docker-readme]",
+      "source": "[^docker-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d8f1168d8da6.txt:78: \"Copy the [`.dockerignore`]\"",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "With the value of step 5, add `--build-arg NEXT_PUBLIC_SITE_URL=https://example.com` ✅[^docker-readme]",
+      "source": "[^docker-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d8f1168d8da6.txt:213: \"--build-arg NEXT_PUBLIC_SITE_URL=https://example.com\"",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Values read on the server at request time (Route Handlers, dynamically rendered Server Components, Server Actions) are read from the environment when the request happens, so they need nothing at build time; the README prefers this wherever it works, because it keeps one image promotable across environments ✅[^docker-readme]",
+      "source": "[^docker-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d8f1168d8da6.txt:190: \"Prefer this wherever it works: it keeps one image promotable across environments instead of baking values into a per-environment build.\"",
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "To listen on another port or host name, define `PORT` or `HOSTNAME` before running `server.js`; for example `PORT=8080 HOSTNAME=0.0.0.0 node server.js` starts the server on `http://0.0.0.0:8080` ✅[^output]",
+      "source": "[^output]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/ea65f04bc058.txt:73: \"PORT=8080 HOSTNAME=0.0.0.0 node server.js\"",
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "**Optional build cache.** The Dockerfile's comments offer `--mount=type=cache,target=/app/.next/cache` on the build step to speed up rebuilds, with a stated cost: `.next/cache/fetch-cache` is then not included in the final image, so cached `fetch` responses from the build are not available at run time ✅[^docker-file]",
+      "source": "[^docker-file]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/e0d5da2f05dc.txt:62: \"# .next/cache/fetch-cache from being included in the final image, meaning\"",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## Verify",
+      "role": 3,
+      "claim": "- Open `http://localhost:3000` in a browser, the README's own check after `docker run` ✅[^docker-readme]",
+      "source": "[^docker-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d8f1168d8da6.txt:71: \"Navigate to [http://localhost:3000](http://localhost:3000)\"",
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "section": "## Verify",
+      "role": 3,
+      "claim": "Expected: 404 for the files they carry ✅[^output]",
+      "source": "[^output]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "cache/ea65f04bc058.txt:55: \"This minimal server does not copy the `public` or `.next/static` folders by default\"",
+      "note": "The exact 404 status is not specified in the cited output page (searched 404, not found, status). Say assets are unavailable from this output; leave observed 404 to the following lab citation."
+    },
+    {
+      "id": "S16",
+      "section": "## Verify",
+      "role": 3,
+      "claim": "Expected: `value`, because such code reads the environment when the request happens ✅[^docker-readme]",
+      "source": "[^docker-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d8f1168d8da6.txt:175: \"docker run -p 3000:3000 -e MY_SECRET=value nextjs-standalone-image\"",
+      "note": ""
+    },
+    {
+      "id": "S17",
+      "section": "## Verify",
+      "role": 3,
+      "claim": "Expected: the browser shows the build's value, because it was inlined while `next build` ran ✅[^docker-readme]",
+      "source": "[^docker-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d8f1168d8da6.txt:203: \"are inlined into the JavaScript sent to the browser\"",
+      "note": ""
+    },
+    {
+      "id": "S18",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Copy both folders (the `COPY` lines of step 4, or the `cp` command above), or serve them from a CDN (content delivery network) ✅[^output]",
+      "source": "[^output]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/ea65f04bc058.txt:55: \"these should ideally be handled by a CDN instead\"",
+      "note": ""
+    },
+    {
+      "id": "S19",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Pass it at run time (step 8), or put non-secret defaults in `.env.production`, which is intentionally not ignored ✅[^docker-readme]",
+      "source": "[^docker-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d8f1168d8da6.txt:194: \"`.env.production` is intentionally **not** ignored\"",
+      "note": ""
+    },
+    {
+      "id": "S20",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "It is inlined into the JavaScript sent to the browser, so it has to be present while `next build` runs ✅[^docker-readme]",
+      "source": "[^docker-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d8f1168d8da6.txt:203: \"so they have to be present while `next build` runs.\"",
+      "note": ""
+    },
+    {
+      "id": "S21",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Never pass secrets as build arguments; keep credentials out of committed env files and pass them at run time ✅[^docker-readme]",
+      "source": "[^docker-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d8f1168d8da6.txt:218: \"Never pass secrets as build arguments.\"",
+      "note": ""
+    },
+    {
+      "id": "S22",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "To remove copied files after the build: `rm -f .next/standalone/.env .next/standalone/.env.production`, then set every variable the server needs at run time ✅[^output]",
+      "source": "[^output]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/ea65f04bc058.txt:100: \"Deleting the files also removes their fallback values, so set every variable the server needs at runtime.\"",
+      "note": ""
+    },
+    {
+      "id": "S23",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Stay on the `slim` tag, or test all dependencies on Alpine first ✅[^docker-readme]",
+      "source": "[^docker-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d8f1168d8da6.txt:156: \"You've verified all your dependencies work correctly with musl libc\"",
+      "note": ""
+    },
+    {
+      "id": "S24",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Per-instance caches, per-build encryption keys and version skew ✅[^self-hosting]",
+      "source": "[^self-hosting]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/cf52cfd5c3a5.txt:253: \"encryption key, deployment ID, shared cache\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## Goal & prerequisites",
+      "rule": "grounding",
+      "evidence": "S3: README names stages but does not show FROM or copying between stages. Add docker-file citation, whose code explicitly backs those details. Searched full README for FROM and COPY."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## Verify",
+      "rule": "grounding",
+      "evidence": "S15: The exact 404 status is not specified in the cited output page (searched 404, not found, status). Say assets are unavailable from this output; leave observed 404 to the following lab citation."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Goal & prerequisites",
+      "action": "S3: README names stages but does not show FROM or copying between stages. Add docker-file citation, whose code explicitly backs those details. Searched full README for FROM and COPY."
+    },
+    {
+      "section": "## Verify",
+      "action": "S15: The exact 404 status is not specified in the cited output page (searched 404, not found, status). Say assets are unavailable from this output; leave observed 404 to the following lab citation."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 24,
+    "claims": 24,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

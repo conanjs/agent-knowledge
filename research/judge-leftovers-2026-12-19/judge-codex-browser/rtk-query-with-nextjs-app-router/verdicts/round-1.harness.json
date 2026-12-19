@@ -1,0 +1,79 @@
+{
+  "round": 2,
+  "doc": "doc.md",
+  "engine": "29.9.2",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "runtimes": {
+    "browser1": {
+      "image": "kb-probe-browser1:1.66.1",
+      "id": "sha256:e281d312ea41b17eeed225a7ba948afe0ffe827264c3595a51f076deaae41307",
+      "limits": {
+        "timeout": 180,
+        "cpus": "1",
+        "memory": "2g",
+        "pids": 1024,
+        "tmpfs": "1g"
+      },
+      "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+    },
+    "reactbrowser1": {
+      "image": "kb-probe-reactbrowser1:1.0.0",
+      "id": "sha256:9d72b509b7a1db8ec043638e3f796a1893aebf9c19b69e8b799db36c89db85ea",
+      "limits": {
+        "timeout": 180,
+        "cpus": "1",
+        "memory": "2g",
+        "pids": 1024,
+        "tmpfs": "1g"
+      },
+      "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+    },
+    "reactlibs1": {
+      "image": "kb-probe-reactlibs1:1.0.0",
+      "id": "sha256:6b30eeca896c7fbc978ce985c1cf05eaba8669cdbd95480c20fc4a86ca510ef6",
+      "limits": {
+        "timeout": 180,
+        "cpus": "1",
+        "memory": "2g",
+        "pids": 1024,
+        "tmpfs": "1g"
+      }
+    }
+  },
+  "probes": [
+    {
+      "probe_id": "probe-03",
+      "mode": "verify",
+      "runtime": "reactlibs1",
+      "expect": "stdout:result: RTK Query refetched after editPost (+1 GET) and holds 'post 1 (edited)'; Next.js page after it: 3 posts, post 1 'post 1'; Server Function: 303; Next.js page after it: 4 posts, post 1 'post 1 (edited)'; code after redirect ran: false",
+      "uses": null,
+      "repeat": 1,
+      "line": 225,
+      "file": "probe-03.js",
+      "block_sha": "50b0b2642025",
+      "status": "pass",
+      "exit_code": 0,
+      "stdout": "versions: @reduxjs/toolkit 2.16.0, next 16.5.2, react 19.3.1, node v24.22.1\n--- next build: exit 0\n✓ Compiled successfully in 4.4s\n┌ ○ /_not-found\n└ ○ /posts\n--- GET /posts (Next.js): 3 posts, post 1 'post 1'; API GETs so far: 1\n--- RTK Query getPosts: ids 1, 2, 3; API GETs +1\n    tags provided by getPosts(undefined): [{\"type\":\"Post\",\"id\":1},{\"type\":\"Post\",\"id\":2},{\"type\":\"Post\",\"id\":3},{\"type\":\"Post\"}]\n--- RTK Query editPost (invalidatesTags ['Post']) while subscribed: API GETs +1; post 1 in RTK Query's cache: post 1 (edited)\n    tags provided by getPosts(undefined) after the refetch: [{\"type\":\"Post\",\"id\":1},{\"type\":\"Post\",\"id\":2},{\"type\":\"Post\",\"id\":3},{\"type\":\"Post\"}]\n--- GET /posts (Next.js) after the RTK Query mutation: 3 posts, post 1 'post 1'\n--- POST the form (Server Function createPost): status 303, location /posts\n--- GET /posts (Next.js) after the Server Function: 4 posts, post 1 'post 1 (edited)'\n--- next start log has \"after redirect\": false\nresult: RTK Query refetched after editPost (+1 GET) and holds 'post 1 (edited)'; Next.js page after it: 3 posts, post 1 'post 1'; Server Function: 303; Next.js page after it: 4 posts, post 1 'post 1 (edited)'; code after redirect ran: false\n",
+      "stderr": "",
+      "duration_ms": 8488,
+      "runs": 1
+    },
+    {
+      "probe_id": "probe-24",
+      "mode": "verify",
+      "runtime": "reactbrowser1",
+      "expect": "stdout:result: first load: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1'; editPost: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1 (edited)'; away and back: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1 (edited)'; Server Function createPost: Server Component: 4 posts, post 1 'post 1 (edited)'; RTK Query: 3 posts, post 1 'post 1 (edited)', URL /posts; away and back: Server Component: 4 posts, post 1 'post 1 (edited)'; RTK Query: 3 posts, post 1 'post 1 (edited)'",
+      "uses": null,
+      "repeat": 1,
+      "line": 447,
+      "file": "probe-24.js",
+      "block_sha": "8a29ae52a3ab",
+      "status": "pass",
+      "exit_code": 0,
+      "stdout": "--- next build: exit 0\n✓ Compiled successfully in 5.1s\n┌ ○ /_not-found\n├ ○ /about\n└ ○ /posts\nversions: @reduxjs/toolkit 2.16.0, react-redux 9.3.1, next 16.5.2, react 19.3.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1\n--- first load: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1' (browser GETs 1)\n--- editPost: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1 (edited)' (browser GETs +1)\n--- away and back: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1 (edited)' (browser GETs +0)\n--- Server Function createPost: Server Component: 4 posts, post 1 'post 1 (edited)'; RTK Query: 3 posts, post 1 'post 1 (edited)', URL /posts (browser GETs +0)\n--- away and back: Server Component: 4 posts, post 1 'post 1 (edited)'; RTK Query: 3 posts, post 1 'post 1 (edited)' (browser GETs +0)\n--- next start log has \"after redirect\": false\nresult: first load: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1'; editPost: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1 (edited)'; away and back: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1 (edited)'; Server Function createPost: Server Component: 4 posts, post 1 'post 1 (edited)'; RTK Query: 3 posts, post 1 'post 1 (edited)', URL /posts; away and back: Server Component: 4 posts, post 1 'post 1 (edited)'; RTK Query: 3 posts, post 1 'post 1 (edited)'\n",
+      "stderr": "",
+      "duration_ms": 13096,
+      "runs": 1
+    }
+  ]
+}

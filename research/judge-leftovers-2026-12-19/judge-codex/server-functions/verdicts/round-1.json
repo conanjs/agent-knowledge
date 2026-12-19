@@ -1,0 +1,92 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## References",
+      "role": "Envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^server-actions]",
+      "url": "https://nextjs.org/docs/app/guides/server-actions",
+      "cache": "cache/2afa4435ee71.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 1,
+    "checked_roles_1_5": 1,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "**Source walkthrough, not a recorded run.** The `completeItem` action of the Server Actions guide ✅[^server-actions]. A to-do app lets a user mark their own items complete. The table traces, from the guide's code, what two versions of the function do with the same forged request.",
+      "source": "[^server-actions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A well-formed Item object can still refer to a row the caller does not own.",
+      "note": "server-actions:419-444 contains both completeItemUnsafe and completeItem, including session-derived identity, ownership lookup, early return and update. The forged u1/i7 request is a hypothetical input used to trace that code, not a measurement.",
+      "doc_line": 68
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "claim_id": "C1",
+      "doc_line": 68,
+      "evidence": "The rewritten section explicitly says it is a source walkthrough, not a recorded run. This is honest attribution, but step 7 requires role 4 to hold real runs with inputs and outputs; the disclosure alone does not meet that requirement."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Worked example",
+      "claim_id": "C1",
+      "action": "Keep the source-walkthrough disclosure at knowledge/nextjs/data-and-caching/server-functions.md:68. To satisfy role 4's real-run requirement, add a separately recorded run of the forged ownership request with runtime version, actual inputs and actual outputs; cite the run and retain the existing official-page citations for the rules. Do not relabel the current deductions as observed results."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 1,
+    "claims": 1,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

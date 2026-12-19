@@ -68,7 +68,7 @@ One probe, PostgreSQL 18.7, databases `lab` and `lab_analytics` ✅[^lab]:
 | `synchronize: true` in production | Can lose data ✅[^docs-typeorm] | The schema is altered to match the entities |
 | `synchronize` off, no migrations | No tables; first query fails ✅[^docs-typeorm][^lab] | Nothing created the schema |
 | Database down at startup | Startup waits `retryAttempts × retryDelay`, then fails ✅[^docs-typeorm][^lab] | Default 10 × 3 s |
-| `dataSource.query()` or `manager.query()` with `UPDATE … RETURNING` or `DELETE … RETURNING` on PostgreSQL | Resolves to `[rows, affectedCount]`, not to the rows; other statements, such as `SELECT` and `INSERT … RETURNING`, resolve to the rows ✅[^typeorm-pg-qr]. An app on TypeORM 1.1.4 found it when a `rows.length === 0` check on an `UPDATE … RETURNING` never held, and reads such results through a small helper ✅[^app] | The PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` when the command is `UPDATE` or `DELETE`, and returns that raw result unless a structured result is asked for; `DataSource.query()` and `EntityManager.query()` pass it through ✅[^typeorm-pg-qr][^typeorm-ds] |
+| `dataSource.query()` or `manager.query()` with `UPDATE … RETURNING` or `DELETE … RETURNING` on PostgreSQL | In TypeORM 1.1.4 with pg, resolves to `[rows, rowCount]`, not to the rows; other commands, such as `SELECT` and `INSERT`, resolve to the rows array ✅[^typeorm-pg-qr][^typeorm-ds][^typeorm-em][^pg-result][^pg-update][^pg-delete]. In a probe on TypeORM 1.1.4 with pg 8.23.1 and PostgreSQL 18.7, `dataSource.query()` of an `UPDATE … RETURNING` that matched no row resolved to `[[],0]`, so a `rows.length === 0` check on the result was `false` ✅[^probe-01]. An app on TypeORM 1.1.4 found it when such a check never held, and reads such results through a small helper ✅[^app] | When the driver returns a result, the PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` if the command is `UPDATE` or `DELETE` and to `raw.rows` for any other command, and returns that raw result unless a structured result is asked for (`useStructuredResult`, `false` by default) ✅[^typeorm-pg-qr]. `DataSource.query()` returns what the query runner's `query()` returns, called without that flag, and `EntityManager.query()` returns what `DataSource.query()` returns ✅[^typeorm-ds][^typeorm-em]. node-postgres gives the command type in `result.command` ✅[^pg-result]; PostgreSQL ends a successful `UPDATE` or `DELETE` with the command tag `UPDATE count` or `DELETE count`, and with a `RETURNING` clause also returns rows, like a `SELECT` ✅[^pg-update][^pg-delete] |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -84,14 +84,19 @@ One probe, PostgreSQL 18.7, databases `lab` and `lab_analytics` ✅[^lab]:
 - Lower `retryAttempts` and `retryDelay` in tests so a missing database fails fast.
 
 ## Verification status
-- Verified: 29 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 33 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [`research/nestjs/data-caching-2026-12-04/`](../../../research/nestjs/data-caching-2026-12-04/README.md) — the lab of 2026-12-04: `@nestjs/typeorm` 12.0.3, TypeORM 1.1.4, pg 8.23.1, PostgreSQL 18.7 (`postgres:18`), `node:24.22.1-bookworm-slim`; raw output `out/probe-typeorm.txt`, source `src/probe-typeorm.ts`. [^lab]
 - [TypeORM](https://docs.nestjs.com/data/typeorm) — NestJS, living. Rank 1. Backs: options and defaults, async configuration, repositories and tokens, `autoLoadEntities`, named data sources, transactions, `synchronize`. [^docs-typeorm]
 - [PostgresQueryRunner.ts at 1.1.4](https://github.com/typeorm/typeorm/blob/1.1.4/packages/typeorm/src/driver/postgres/PostgresQueryRunner.ts) — TypeORM team, 2026. Rank 1. Backs: Edge cases, the raw result of `UPDATE` and `DELETE`. [^typeorm-pg-qr]
 - [DataSource.ts at 1.1.4](https://github.com/typeorm/typeorm/blob/1.1.4/packages/typeorm/src/data-source/DataSource.ts) — TypeORM team, 2026. Rank 1. Backs: Edge cases, `query()` returns the query runner's result. [^typeorm-ds]
+- [EntityManager.ts at 1.1.4](https://github.com/typeorm/typeorm/blob/1.1.4/packages/typeorm/src/entity-manager/EntityManager.ts) — TypeORM team, 2026. Rank 1. Backs: Edge cases, `EntityManager.query()` returns `DataSource.query()`'s result. [^typeorm-em]
+- [pg.Result](https://node-postgres.com/apis/result) — node-postgres authors, living. Rank 1. Backs: Edge cases, `result.command`, `result.rows` and `result.rowCount`. [^pg-result]
+- [UPDATE](https://www.postgresql.org/docs/18/sql-update.html) — PostgreSQL 18 docs, 2026. Rank 1. Backs: Edge cases, the `UPDATE count` command tag and the `RETURNING` output. [^pg-update]
+- [DELETE](https://www.postgresql.org/docs/18/sql-delete.html) — PostgreSQL 18 docs, 2026. Rank 1. Backs: Edge cases, the `DELETE count` command tag and the `RETURNING` output. [^pg-delete]
 - [`research/social-network-app-2026-12-16/`](../../../research/social-network-app-2026-12-16/README.md) — findings from building an app on TypeORM 1.1.4 and PostgreSQL 17 (entry E2). [^app]
+- [`research/judge-leftovers-2026-12-19/harness-probes/probes/probe-01.js`](../../../research/judge-leftovers-2026-12-19/harness-probes/probes/probe-01.js) — the `probe-01` block of `research/judge-leftovers-2026-12-19/harness-probes/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-typeorm1:1.1.4-pg18.7` (TypeORM 1.1.4, pg 8.23.1, Node.js 24.22.1, a PostgreSQL 18.7 server in the same container); printed `[[],0]` for an `UPDATE … RETURNING` that matched no row and `rows.length === 0 was false`; the harness result is in `research/judge-leftovers-2026-12-19/harness-probes/verdicts/round-1.harness.json`. [^probe-01]
 - `nestjs/data/data-and-caching-deep-dive.md` — the deep dive this doc was synthesized from.
 
 ## Related

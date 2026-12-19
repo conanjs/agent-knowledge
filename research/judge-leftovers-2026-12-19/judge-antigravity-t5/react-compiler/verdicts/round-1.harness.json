@@ -1,0 +1,38 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "reactlibs1": {
+   "image": "kb-probe-reactlibs1:1.0.0",
+   "id": "sha256:6b30eeca896c7fbc978ce985c1cf05eaba8669cdbd95480c20fc4a86ca510ef6",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   }
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-01",
+   "mode": "verify",
+   "runtime": "reactlibs1",
+   "expect": "stdout:result: first line imports react/compiler-runtime; MyApp cached; Counter left as written; eslint exit 1, react-hooks/refs error on line 10",
+   "uses": null,
+   "repeat": 1,
+   "line": 9,
+   "file": "probe-01.js",
+   "block_sha": "7a2fc6ca8b26",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: @babel/core 8.1.8, babel-plugin-react-compiler 1.0.0, @babel/plugin-syntax-jsx 8.1.5, eslint 10.17.0, eslint-plugin-react-hooks 7.1.1, react 19.3.1, node v24.22.1\n--- babel output of src/App.jsx\nimport { c as _c } from \"react/compiler-runtime\";\nimport { useRef, useState } from 'react';\nexport default function MyApp() {\n  const $ = _c(1);\n  let t0;\n  if ($[0] === Symbol.for(\"react.memo_cache_sentinel\")) {\n    t0 = <div>Hello World</div>;\n    $[0] = t0;\n  } else {\n    t0 = $[0];\n  }\n  return t0;\n}\nexport function Counter() {\n  const [n, setN] = useState(0);\n  const renders = useRef(0);\n  renders.current = renders.current + 1;\n  return <button onClick={() => setN(n + 1)}>{n}</button>;\n}\n--- end\n--- eslint src/App.jsx: exit 1\n/tmp/proj/src/App.jsx\n  10:3   error  Error: Cannot access refs during render\n\nReact refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).\n\n   8 |   const [n, setN] = useState(0);\n   9 |   const renders = useRef(0);\n> 10 |   renders.current = renders.current + 1;\n     |   ^^^^^^^^^^^^^^^ Cannot update ref during render\n  11 |   return <button onClick={() => setN(n + 1)}>{n}</button>;\n  12 | }\n  13 |                          react-hooks/refs\n  10:21  error  Error: Cannot access refs during render\n\nReact refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).\n\n   8 |   const [n, setN] = useState(0);\n   9 |   const renders = useRef(0);\n> 10 |   renders.current = renders.current + 1;\n     |                     ^^^^^^^^^^^^^^^ Cannot access ref value during render\n  11 |   return <button onClick={() => setN(n + 1)}>{n}</button>;\n  12 | }\n  13 |  react-hooks/refs\n\n✖ 2 problems (2 errors, 0 warnings)\nresult: first line imports react/compiler-runtime; MyApp cached; Counter left as written; eslint exit 1, react-hooks/refs error on line 10\n",
+   "stderr": "",
+   "duration_ms": 2258,
+   "runs": 1
+  }
+ ]
+}

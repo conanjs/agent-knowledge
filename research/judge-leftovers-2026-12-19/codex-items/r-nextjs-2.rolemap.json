@@ -1,0 +1,213 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "28c7de7",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Next.js 16 caching, revalidation and Server Function reference",
+      "role": "—",
+      "note": "doc metadata line of the excerpt (type: reference), no claims; envelope"
+    },
+    {
+      "heading": "## [D1] Catalog",
+      "role": 5,
+      "note": "typed-doc excerpt (type: reference): reference Catalog is role 5 in the knowledge-doc map"
+    },
+    {
+      "heading": "## [D1] Lookup notes",
+      "role": 6,
+      "note": "Lookup notes is role 6 in the knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "—",
+      "note": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-revalidate-tag]",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/revalidateTag",
+      "cache": "cache/c1c2fcf7b227.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-cache-tag]",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/cacheTag",
+      "cache": "cache/dfffbdcbf57a.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-cachelife]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx",
+      "cache": "cache/ecbe425e41ee.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-migrating]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx",
+      "cache": "cache/3ca9e5fc0045.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-next16]",
+      "url": "https://nextjs.org/blog/next-16",
+      "cache": "cache/7405f8a4072c.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/blog/next-"
+    },
+    {
+      "ref": "[^D1-lab]",
+      "url": "research/nextjs/lab-conflicts-2026-12-16/",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local lab run (README and out/ files), not a harness probe"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 3,
+    "checked_roles_1_5": 3,
+    "claims_role_6": 5,
+    "checked_role_6": 5,
+    "no_cache": 0,
+    "not_checkable": 1
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`stale`: How long the client can use cached data without checking the server; if omitted, the `default` profile's `stale` value (5 minutes unless changed through `staleTimes.static` or by redefining `default` in `next.config.ts`)",
+      "source": "[^D1-cachelife]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"If omitted, defaults to the `default` profile's `stale` value (5 minutes, see [`staleTimes`]\" (line 105); \"Updating `staleTimes.static` also updates the `stale` value of the `default` cache profile.\" (line 268)",
+      "note": "Line 95 gives the definition word for word; line 155 says any profile, `default` included, can be redefined in next.config.ts."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`revalidate`: After this time, the next request triggers a background refresh: the server serves the cached version immediately, if one is available, and regenerates in the background; if omitted, the `default` profile's `revalidate` value (15 minutes unless `default` is redefined in `next.config.ts`)",
+      "source": "[^D1-cachelife]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Serves the cached version immediately (if available)\" ... \"Regenerates content in the background\" ... \"If omitted, defaults to the `default` profile's `revalidate` value (15 minutes)\" (lines 117-121)",
+      "note": "Line 96 has the 'background refresh' sentence; lines 159-172 show redefining `default` in next.config.ts."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "`expire`: After this time with no requests, the next one waits for fresh content; if omitted, the `default` profile's `expire` value (never expires unless `default` is redefined in `next.config.ts`)",
+      "source": "[^D1-cachelife]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"After this time with no requests, the next one waits for fresh content\" (line 97); \"If omitted, defaults to the `default` profile's `expire` value (never expires)\" (line 133)",
+      "note": ""
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "This reference cites the migration guide's description only: with Cache Components, a `cookies()`, `headers()` or `searchParams` read outside `<Suspense>` is the `blocking-prerender-runtime` insight",
+      "source": "[^D1-migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"With Cache Components, accessing them outside a [`<Suspense>`](https://react.dev/reference/react/Suspense) boundary surfaces the [**blocking-prerender-runtime** insight]\" (line 728)",
+      "note": "'them' is cookies(), headers() and searchParams, named earlier in the same sentence."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "The migration guide: only from a Server Action, and calling it elsewhere throws",
+      "source": "[^D1-migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"`updateTag` can only be called from a Server Action; calling it elsewhere throws.\" (line 523)",
+      "note": "Line 497 also says 'Called from a Server Action'."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "the Next.js 16 release post and `revalidateTag` reference also place `updateTag` in Server Actions",
+      "source": "[^D1-next16][^D1-revalidate-tag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "next-16: \"updateTag() is a new Server Actions-only API\" (line 430); revalidateTag: \"Migrate to updateTag in Server Actions\" (line 299)",
+      "note": "revalidateTag line 404 adds that outside a Server Action 'updateTag is not available'."
+    },
+    {
+      "id": "D1-J7",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "The `cacheTag` reference: only available inside Server Functions",
+      "source": "[^D1-cache-tag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"updateTag is only available inside Server Functions.\" (line 321)",
+      "note": ""
+    },
+    {
+      "id": "D1-J8",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "Lab conditions: next 16.5.2, `cacheComponents: true`, `next build` and `next start`, a `'use cache'` function tagged with `cacheTag`. All five rows are observations from that run",
+      "source": "[^D1-lab]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found: the only citation is a local lab folder with no saved text in INPUT",
+      "note": "Cites only a local artifact that is not a probe; the five table rows rest on it."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Where updateTag may be called: Server Action (migration guide, next-16 post, revalidateTag reference) versus Server Functions (cacheTag reference)",
+      "winner": "none: [^D1-migrating] rank 1 and [^D1-cache-tag] rank 1, same rank",
+      "loser": "none",
+      "where_loser_is": "## [D1] Lookup notes (⚖️ open conflict, each side with its source and rank)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 7,
+    "claims": 8,
+    "share": 0.88,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

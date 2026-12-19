@@ -1,0 +1,356 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "c69dca7",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Unstyled primitive libraries and the server-client boundary",
+      "role": "envelope"
+    },
+    {
+      "heading": "## [D1] Problem",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-react-use-client]",
+      "url": "https://react.dev/reference/rsc/use-client",
+      "cache": "cache/710e8089a449.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-baseui-composition]",
+      "url": "https://base-ui.com/react/handbook/composition",
+      "cache": "cache/4a7e101b5193.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: base-ui.com/react/"
+    },
+    {
+      "ref": "[^D1-ra-styling]",
+      "url": "https://react-spectrum.adobe.com/react-aria/styling.html",
+      "cache": "cache/ee8ddb72bc12.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react-spectrum.adobe.com/react-aria/"
+    },
+    {
+      "ref": "[^D1-radix-dialog]",
+      "url": "https://unpkg.com/@radix-ui/react-dialog@1.3.4/dist/index.mjs",
+      "cache": "cache/fb2104892069.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@radix-ui/"
+    },
+    {
+      "ref": "[^D1-baseui-dialog-index]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/dialog/index.mjs",
+      "cache": "cache/81d7cccf58b4.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@base-ui/"
+    },
+    {
+      "ref": "[^D1-baseui-dialog-parts]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/dialog/index.parts.mjs",
+      "cache": "cache/fa67e9c83ec2.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@base-ui/"
+    },
+    {
+      "ref": "[^D1-baseui-dialogroot]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/dialog/root/DialogRoot.mjs",
+      "cache": "cache/4c6a93e8e476.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@base-ui/"
+    },
+    {
+      "ref": "[^D1-rac-index]",
+      "url": "https://unpkg.com/react-aria-components@1.23.0/dist/exports/index.mjs",
+      "cache": "cache/572f9a930159.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/react-aria-components@"
+    },
+    {
+      "ref": "[^D1-hui-dialog]",
+      "url": "https://unpkg.com/@headlessui/react@2.2.10/dist/components/dialog/dialog.js",
+      "cache": "cache/7181b4c4419e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@headlessui/"
+    },
+    {
+      "ref": "[^probe-04]",
+      "url": "probes/probe-04.js",
+      "cache": "probes/probe-04.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe; harness.json row status pass, exit 0 (fix-t5-react-antigravity round 1)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 16,
+    "checked_roles_1_5": 16,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Problem",
+      "role": 1,
+      "claim": "while for React Aria Components (whose entry file carries `import \"client-only\";` ✅[^D1-rac-index]",
+      "source": "[^D1-rac-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "`import \"client-only\";` (line 76 of the saved entry file)",
+      "note": "Earlier WARN fixed: [^rac-index] is now cited in Problem."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Problem",
+      "role": 1,
+      "claim": "importing from a Server Component may need a client wrapper module ✅[^D1-react-use-client]",
+      "source": "[^D1-react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"you may need to add your own Client Component file in between the third-party Client Component and your Server Component where you’d like to use it\"",
+      "note": "Earlier WARN fixed: 'may need' as on the page, 'from a Server Component' restored, and the Worked example is pointed to for page C's Button re-export (not a dialog). The page's condition (a library not updated with its own 'use client' markers) fits the entry file D1-J1 cites."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "One recorded run of a settings page, `app/settings/page.js`, a file with no `'use client'`, using `next` 16.5.2, `react` 19.3.1, `@base-ui/react` 1.9.0, `react-aria-components` 1.23.0, and Node.js v24.22.1 ✅[^probe-04]",
+      "source": "[^probe-04]",
+      "verdict": "observed",
+      "probe": "probe-04",
+      "severity": "none",
+      "page_says": "probe-04 stdout: \"result: versions next 16.5.2, react 19.3.1, @base-ui/react 1.9.0, react-aria-components 1.23.0, node v24.22.1\"",
+      "note": "Earlier CRITICAL_FAIL fixed: date, Turbopack, Linux and network are out of the mark; the versions are in expect."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`next build` exited with code 1 while collecting configuration for `/settings`: `Failed to collect configuration for /settings`, caused by a `createContext is not a function` `TypeError`, with no `client-only` text ✅[^probe-04]",
+      "source": "[^probe-04]",
+      "verdict": "invalid_probe",
+      "probe": "probe-04",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "probe-04 stdout prints \"TypeError: l.default.createContext is not a function\" on a cause line outside the checked \"build A exit 1 (collect config /settings, createContext is not a function, client-only no)\"",
+      "note": "The expect checks the exit code, the 'Failed to collect configuration for /settings' text, the 'createContext is not a function' text anywhere in the output, and the absence of 'client-only' (probe-04.js line 66). That the error is a TypeError and that it is the cause of the collect failure are printed only, so the run would pass if either were false."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`next build` exited with code 1 with the same failure: `Failed to collect configuration for /settings`, `createContext is not a function`, no `client-only` text ✅[^probe-04]",
+      "source": "[^probe-04]",
+      "verdict": "observed",
+      "probe": "probe-04",
+      "severity": "none",
+      "page_says": "probe-04 stdout: \"build A2 exit 1 (collect config /settings, createContext is not a function, client-only no)\"",
+      "note": "New build A2 (React Aria Button alone, probe-04.js line 22) isolates Button from Dialog."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`next build` exited with code 1 while prerendering `/settings`: \"Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\".\", pointing at `{render: function render, children: </>}` ✅[^probe-04]",
+      "source": "[^probe-04]",
+      "verdict": "observed",
+      "probe": "probe-04",
+      "severity": "none",
+      "page_says": "probe-04 stdout: \"build B exit 1 (prerendering /settings, exact use-server error yes, render obj yes)\"",
+      "note": "The exact sentence, with its period, and the object are compared as strings (probe-04.js lines 67-68)."
+    },
+    {
+      "id": "D1-J7",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`next build` exited with code 0, `○ /settings` (static); `GET /settings` returned 200 with the Base UI trigger `<button type=\"button\" … aria-haspopup=\"dialog\" aria-expanded=\"false\">`, the accordion header as `<h2 data-orientation=\"vertical\" …>` and React Aria's `<button class=\"react-aria-Button\" … type=\"button\" …>` ✅[^probe-04]",
+      "source": "[^probe-04]",
+      "verdict": "observed",
+      "probe": "probe-04",
+      "severity": "none",
+      "page_says": "probe-04 stdout: \"build C exit 0 (route /settings static-mark), GET /settings 200 (dialog trigger yes, h2 header yes, React Aria button yes)\"",
+      "note": "Each 'yes' is a regex for the tag shape the doc quotes (probe-04.js lines 57-59). Earlier WARN on '(Static)' fixed: the doc now says '○ /settings (static)'."
+    },
+    {
+      "id": "D1-J8",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`next build` exited with code 0, `○ /settings` (static); `GET /settings` returned 200 with the same Base UI trigger, `<h2 data-orientation=\"vertical\" …>`, and React Aria `<button class=\"react-aria-Button\" … type=\"button\" …>` ✅[^probe-04]",
+      "source": "[^probe-04]",
+      "verdict": "observed",
+      "probe": "probe-04",
+      "severity": "none",
+      "page_says": "probe-04 stdout: \"build D exit 0 (route /settings static-mark), GET /settings 200 (dialog trigger yes, h2 header yes, React Aria button yes)\"",
+      "note": "Build D serves on its own port (3128) from a fresh .next, so its GET is not build C's."
+    },
+    {
+      "id": "D1-J9",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The `./dialog` subpath resolves to a file without the directive ✅[^D1-baseui-dialog-index]",
+      "source": "[^D1-baseui-dialog-index]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "dialog/index.mjs: `export * as Dialog from \"./index.parts.mjs\";` (no directive); not found: './dialog' or any subpath mapping (searched cache/81d7cccf58b4.txt)",
+      "note": "The page shows the file has no directive, but not that the './dialog' subpath resolves to it: that mapping is in the package's package.json exports, which this claim does not cite and the input does not hold. The '(How it works, step 3)' pointer later in the sentence is not a citation."
+    },
+    {
+      "id": "D1-J10",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "that re-exports the parts ✅[^D1-baseui-dialog-parts]",
+      "source": "[^D1-baseui-dialog-index][^D1-baseui-dialog-parts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "dialog/index.mjs: `export * as Dialog from \"./index.parts.mjs\";`; index.parts.mjs: `export { DialogRoot as Root } from \"./root/DialogRoot.mjs\";`",
+      "note": "Judged with the sentence's earlier citation; the subpath mapping is D1-J9's finding."
+    },
+    {
+      "id": "D1-J11",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "including `./root/DialogRoot.mjs`, which starts with `'use client';` ✅[^D1-baseui-dialogroot]",
+      "source": "[^D1-baseui-dialog-parts][^D1-baseui-dialogroot]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "DialogRoot.mjs first code line: `'use client';`",
+      "note": "Earlier WARN (generalizing to every part file) fixed: the claim names DialogRoot.mjs only."
+    },
+    {
+      "id": "D1-J12",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "and a server module may import components from a `'use client'` module ✅[^D1-react-use-client]",
+      "source": "[^D1-react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"When a server evaluated module imports values from a 'use client' module, the values must either be a React component or supported serializable prop values\"",
+      "note": ""
+    },
+    {
+      "id": "D1-J13",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Pages A and A2 failed at build time, as the package's entry file announces with its comment on `import \"client-only\";` ✅[^D1-rac-index], but with a `createContext is not a function` error rather than a message naming `client-only` ✅[^probe-04]",
+      "source": "[^D1-rac-index][^probe-04]",
+      "verdict": "observed",
+      "probe": "probe-04",
+      "severity": "none",
+      "page_says": "rac-index: \"This will cause a build time error if you try\" … \"to import it from a React Server Component in a framework like Next.js.\"; probe-04 stdout: \"build A exit 1 (collect config /settings, createContext is not a function, client-only no); build A2 exit 1\"",
+      "note": ""
+    },
+    {
+      "id": "D1-J14",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The element form passed in page C, the function form failed in page B, and the function form inside `'use client'` `./header-accordion` passed in page D ✅[^probe-04]",
+      "source": "[^probe-04]",
+      "verdict": "observed",
+      "probe": "probe-04",
+      "severity": "none",
+      "page_says": "probe-04 stdout: \"build B exit 1 (prerendering /settings, exact use-server error yes, render obj yes)\" … \"build D exit 0 (route /settings static-mark), GET /settings 200 (dialog trigger yes, h2 header yes\"",
+      "note": "Build D (probe-04.js lines 19 and 25) is the new client-file test the earlier invalid_probe asked for."
+    },
+    {
+      "id": "D1-J15",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "a function that is neither a Server Function nor exported from a client-marked module is not a supported prop from a Server Component to a Client Component, while JSX is ✅[^D1-react-use-client]",
+      "source": "[^D1-react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Prop values passed from a Server Component to Client Component must be serializable.\" … \"Functions that are not exported from client-marked modules or marked with 'use server'\"",
+      "note": "Earlier WARN fixed: both exemptions and 'to a Client Component' are now in the claim."
+    },
+    {
+      "id": "D1-J16",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "So, on these versions, for `app/settings/page.js` (no `'use client'`, statically built; no server-only API was run to test server execution), the tested Base UI parts (`Dialog.Root`, `Dialog.Trigger`, and the `Accordion` parts above) built without a wrapper, React Aria's `Button` failed alone (A2) and built via `./save-button` (C, D), and the `render` function failed from server code (B) while passing as an element (C) or inside a `'use client'` file (D) ✅[^probe-04]",
+      "source": "[^probe-04]",
+      "verdict": "observed",
+      "probe": "probe-04",
+      "severity": "none",
+      "page_says": "probe-04 stdout: \"build A2 exit 1\" … \"build C exit 0 (route /settings static-mark), GET /settings 200 (dialog trigger yes, h2 header yes, React Aria button yes)\"",
+      "note": "Earlier CRITICAL_FAIL (invalid_probe) fixed: each part of the summary now maps to a checked build (A2, B, C, D), and the Accordion parts built without a wrapper in page C."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## [D1] Worked example",
+      "rule": "grounding",
+      "evidence": "D1-J4 (doc line 122): invalid_probe. 'caused by a … TypeError' reports the error class and the cause link, which probe-04 prints but its expect does not check."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## [D1] Worked example",
+      "rule": "grounding",
+      "evidence": "D1-J9 (doc line 129): unsupported. 'The ./dialog subpath resolves to' cites dialog/index.mjs, which does not show the subpath mapping; package.json's exports does, and it is not cited here."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 122: write 'with a createContext is not a function error' (drop 'caused by' and 'TypeError'), or add the error class and the [cause] line to probe-04's result line and expect and rerun once."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 129: add [^baseui-pkg] (package.json exports \"./dialog\" → \"./dialog/index.mjs\", already cited in How it works step 3) to the first mark: '… resolves to a file without the directive ✅[^baseui-pkg][^baseui-dialog-index]'."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 16,
+    "claims": 16,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

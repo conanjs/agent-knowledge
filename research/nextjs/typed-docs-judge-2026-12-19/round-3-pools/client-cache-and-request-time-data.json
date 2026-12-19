@@ -1,0 +1,445 @@
+[
+ {
+  "line": 22,
+  "heading": "## Problem",
+  "claim": "A team expects the browser to keep a dynamic page for 30 seconds, but that default ended with v15.0.0 ✅[^st]",
+  "context": "Three habits from older Next.js versions break quietly in Next.js 16. A team expects the browser to keep a dynamic page for 30 seconds, but that default ended with v15.0.0 ✅[^st]. A team forces fresh data with `export const dynamic = 'force-dynamic'` or `unstable_noStore()`, but once Cache Components is on, a segment that still exports `dynamic` errors ✅[^mig]. A team reads `cookies()` or awaits a database call at the top of a page and gets a message that the route blocks navigations, because nothing gave Next.js a fallback to show ✅[^bpd][^bpr].",
+  "labels": [
+   "st"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/config/next-config-js/staleTimes"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.46,
+  "cover_any": 0.46,
+  "cover_ctx": 0.54,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "**TL;DR:** `staleTimes` is an experimental `next.config` option that caches page segments in the browser's Client Cache, with a `dynamic` default of 0 seconds and a `static` default of 5 minutes; its page names Cache Components with `use cache` and `cacheLife` as the stable alternative ✅[^st]"
+ },
+ {
+  "line": 22,
+  "heading": "## Problem",
+  "claim": "A team reads `cookies()` or awaits a database call at the top of a page and gets a message that the route blocks navigations, because nothing gave Next.js a fallback to show ✅[^bpd][^bpr]",
+  "context": "Three habits from older Next.js versions break quietly in Next.js 16. A team expects the browser to keep a dynamic page for 30 seconds, but that default ended with v15.0.0 ✅[^st]. A team forces fresh data with `export const dynamic = 'force-dynamic'` or `unstable_noStore()`, but once Cache Components is on, a segment that still exports `dynamic` errors ✅[^mig]. A team reads `cookies()` or awaits a database call at the top of a page and gets a message that the route blocks navigations, because nothing gave Next.js a fallback to show ✅[^bpd][^bpr].",
+  "labels": [
+   "bpd",
+   "bpr"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/messages/blocking-prerender-dynamic",
+   "https://nextjs.org/docs/messages/blocking-prerender-runtime"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 21,
+  "cover_same_url": 0.33,
+  "cover_any": 0.33,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "; the runtime-data page says \"This error is part of the Instant Navigations feature introduced in Next.js 16.3\" ✅[^bpr]"
+ },
+ {
+  "line": 55,
+  "heading": "## Mental model",
+  "claim": "- **Uncached data:** a `fetch()` request, a database call, `await connection()` or other asynchronous IO (input/output) ✅[^bpd]",
+  "context": "- **Uncached data:** a `fetch()` request, a database call, `await connection()` or other asynchronous IO (input/output) ✅[^bpd]. Example: the `await connection()` in the artifact.",
+  "labels": [
+   "bpd"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/messages/blocking-prerender-dynamic"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.4,
+  "cover_any": 0.7,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": ", while the 16.3 pages file `await connection()` under uncached data and the request-bound reads under runtime data, with different fixes ✅[^bpd]"
+ },
+ {
+  "line": 74,
+  "heading": "## How it works",
+  "claim": "It is for a component that uses no Request-time APIs such as `cookies` or `headers` but still needs different output per request, such as `Math.random()` or `new Date()` ✅[^conn]",
+  "context": "7. **`connection()`.** Its type is `function connection(): Promise<void>`; it takes no parameters and its promise is not meant to be consumed ✅[^conn]. It is for a component that uses no Request-time APIs such as `cookies` or `headers` but still needs different output per request, such as `Math.random()` or `new Date()` ✅[^conn]. Queries from synchronous database drivers such as `better-sqlite3` complete during prerendering unless `connection()` is called before them ✅[^conn].",
+  "labels": [
+   "conn"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/connection"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0.19,
+  "cover_any": 0.38,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "`connection()` makes rendering wait for a real user request and replaces `unstable_noStore` ✅[^conn]"
+ },
+ {
+  "line": 74,
+  "heading": "## How it works",
+  "claim": "Queries from synchronous database drivers such as `better-sqlite3` complete during prerendering unless `connection()` is called before them ✅[^conn]",
+  "context": "7. **`connection()`.** Its type is `function connection(): Promise<void>`; it takes no parameters and its promise is not meant to be consumed ✅[^conn]. It is for a component that uses no Request-time APIs such as `cookies` or `headers` but still needs different output per request, such as `Math.random()` or `new Date()` ✅[^conn]. Queries from synchronous database drivers such as `better-sqlite3` complete during prerendering unless `connection()` is called before them ✅[^conn].",
+  "labels": [
+   "conn"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/connection"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.45,
+  "cover_any": 0.45,
+  "cover_ctx": 0.45,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "The page's second example: a `better-sqlite3` query completes during prerendering unless `await connection()` comes before it, which makes it wait for an incoming request ✅[^conn]"
+ },
+ {
+  "line": 93,
+  "heading": "## Worked example",
+  "claim": "✅[^conn]",
+  "context": "| `next build` prerenders `/` | Rendering of `LuckyNumber` stops at `await connection()`; the `<h1>` and the nearest boundary's fallback `Drawing…` are prerendered into the static shell | ✅[^conn] |",
+  "labels": [
+   "conn"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/connection"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 0,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 94,
+  "heading": "## Worked example",
+  "claim": "✅[^cc]",
+  "context": "| A visitor opens `/` | The static shell is served immediately and the dynamic content streams in when ready | ✅[^cc] |",
+  "labels": [
+   "cc"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 0,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 95,
+  "heading": "## Worked example",
+  "claim": "✅[^conn]",
+  "context": "| Same request | The code after `connection()` runs at request time, so `Your number: …` replaces the fallback with a new value per request | ✅[^conn] |",
+  "labels": [
+   "conn"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/connection"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 0,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 96,
+  "heading": "## Worked example",
+  "claim": "✅[^bpd]",
+  "context": "| Variant: the `<Suspense>` is removed | `await connection()` now runs outside `<Suspense>`: navigations to `/` block instead of being instant, and the message's Cache fix does not apply to `connection()` | ✅[^bpd] |",
+  "labels": [
+   "bpd"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/messages/blocking-prerender-dynamic"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 0,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 97,
+  "heading": "## Worked example",
+  "claim": "✅[^mig]",
+  "context": "| Variant: `unstable_noStore()` is called instead of `connection()` | Not needed under Cache Components, because nothing is cached without `use cache`; the guide's replacement is `connection()` plus `<Suspense>` | ✅[^mig] |",
+  "labels": [
+   "mig"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 0,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 103,
+  "heading": "## Worked example",
+  "claim": "Restored from cache, so the browser can restore the scroll position ✅[^n15]",
+  "context": "| No `staleTimes` (since v15.0.0, `dynamic` is 0 seconds) ✅[^st] | The client reflects the latest data of the Page components that the navigation activates ✅[^n15] | Restored from cache, so the browser can restore the scroll position ✅[^n15] |",
+  "labels": [
+   "n15"
+  ],
+  "urls": [
+   "https://nextjs.org/blog/next-15"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.25,
+  "cover_any": 0.5,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "The Next.js 15 post gives `dynamic: 30` alone as the way to opt back into the Client Cache behavior from before version 15 ✅[^n15]"
+ },
+ {
+  "line": 106,
+  "heading": "## Worked example",
+  "claim": "In both rows, `loading.js` stays cached for 5 minutes, or for the `staleTimes.static` value ✅[^n15]",
+  "context": "In both rows, `loading.js` stays cached for 5 minutes, or for the `staleTimes.static` value ✅[^n15].",
+  "labels": [
+   "n15"
+  ],
+  "urls": [
+   "https://nextjs.org/blog/next-15"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.11,
+  "cover_any": 0.44,
+  "cover_ctx": 0.11,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "The Next.js 15 post gives `dynamic: 30` alone as the way to opt back into the Client Cache behavior from before version 15 ✅[^n15]"
+ },
+ {
+  "line": 118,
+  "heading": "## Edge cases",
+  "claim": "A lower boundary keeps more prerendered content visible during the navigation ✅[^bpd]",
+  "context": "| One `<Suspense>` around the whole page body | It can pass validation with an empty shell, which defeats instant navigation ✅[^bpd] | A lower boundary keeps more prerendered content visible during the navigation ✅[^bpd] |",
+  "labels": [
+   "bpd"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/messages/blocking-prerender-dynamic"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.44,
+  "cover_any": 0.44,
+  "cover_ctx": 0.44,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "An ancestor boundary can let the initial route prerender, yet on a later client navigation the content without a closer boundary delays the route update ✅[^bpd][^bpr]"
+ },
+ {
+  "line": 119,
+  "heading": "## Edge cases",
+  "claim": "The document root cannot suspend ✅[^bpd]",
+  "context": "| A cookie-dependent `<html lang>` or other root-element attribute | It cannot be wrapped in `<Suspense>`; move the read to a pre-paint client script and add `suppressHydrationWarning` on `<html>` ✅[^bpd] | The document root cannot suspend ✅[^bpd] |",
+  "labels": [
+   "bpd"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/messages/blocking-prerender-dynamic"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.2,
+  "cover_any": 0.6,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "An ancestor boundary can let the initial route prerender, yet on a later client navigation the content without a closer boundary delays the route update ✅[^bpd][^bpr]"
+ },
+ {
+  "line": 127,
+  "heading": "## Trade-offs",
+  "claim": "Per-function or per-route control ✅[^cl]",
+  "context": "| `cacheLife({ stale })` inside `use cache` | Per-function or per-route control ✅[^cl] | Needs Cache Components ✅[^st]; never below 30 seconds for time-based expiration ✅[^cl] |",
+  "labels": [
+   "cl"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 3,
+  "cover_same_url": 0,
+  "cover_any": 0.33,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 128,
+  "heading": "## Trade-offs",
+  "claim": "The static shell ships instantly while the dynamic region streams in ✅[^bpd]",
+  "context": "| Stream: `<Suspense>` around the read | The static shell ships instantly while the dynamic region streams in ✅[^bpd] | The user sees a loading state for that region on every request ✅[^bpr] |",
+  "labels": [
+   "bpd"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/messages/blocking-prerender-dynamic"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.25,
+  "cover_any": 0.63,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "; without one, navigations to the route block instead of being instant ✅[^bpd][^bpr]"
+ },
+ {
+  "line": 128,
+  "heading": "## Trade-offs",
+  "claim": "The user sees a loading state for that region on every request ✅[^bpr]",
+  "context": "| Stream: `<Suspense>` around the read | The static shell ships instantly while the dynamic region streams in ✅[^bpd] | The user sees a loading state for that region on every request ✅[^bpr] |",
+  "labels": [
+   "bpr"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/messages/blocking-prerender-runtime"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.25,
+  "cover_any": 0.63,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "; without one, navigations to the route block instead of being instant ✅[^bpd][^bpr]"
+ },
+ {
+  "line": 129,
+  "heading": "## Trade-offs",
+  "claim": "The cached response is reused until `cacheLife` revalidates or expires it, or its `cacheTag` is invalidated ✅[^bpd]",
+  "context": "| Cache: `use cache` on the component or data | The cached response is reused until `cacheLife` revalidates or expires it, or its `cacheTag` is invalidated ✅[^bpd] | Freshness becomes a property of the cache configuration, not the data source ✅[^bpd]; not available for `connection()` ✅[^bpd] |",
+  "labels": [
+   "bpd"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/messages/blocking-prerender-dynamic"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.18,
+  "cover_any": 0.36,
+  "cover_ctx": 0.27,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "; without one, navigations to the route block instead of being instant ✅[^bpd][^bpr]"
+ },
+ {
+  "line": 129,
+  "heading": "## Trade-offs",
+  "claim": "Freshness becomes a property of the cache configuration, not the data source ✅[^bpd]",
+  "context": "| Cache: `use cache` on the component or data | The cached response is reused until `cacheLife` revalidates or expires it, or its `cacheTag` is invalidated ✅[^bpd] | Freshness becomes a property of the cache configuration, not the data source ✅[^bpd]; not available for `connection()` ✅[^bpd] |",
+  "labels": [
+   "bpd"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/messages/blocking-prerender-dynamic"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.33,
+  "cover_any": 0.44,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "; without one, navigations to the route block instead of being instant ✅[^bpd][^bpr]"
+ },
+ {
+  "line": 129,
+  "heading": "## Trade-offs",
+  "claim": "; not available for `connection()` ✅[^bpd]",
+  "context": "| Cache: `use cache` on the component or data | The cached response is reused until `cacheLife` revalidates or expires it, or its `cacheTag` is invalidated ✅[^bpd] | Freshness becomes a property of the cache configuration, not the data source ✅[^bpd]; not available for `connection()` ✅[^bpd] |",
+  "labels": [
+   "bpd"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/messages/blocking-prerender-dynamic"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.5,
+  "cover_any": 0.75,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "; without one, navigations to the route block instead of being instant ✅[^bpd][^bpr]"
+ },
+ {
+  "line": 130,
+  "heading": "## Trade-offs",
+  "claim": "For a route that renders per request and has no useful static shell ✅[^bpd]",
+  "context": "| Block: `export const instant = false` | For a route that renders per request and has no useful static shell ✅[^bpd] | The navigation blocks until the render completes ✅[^bpd] |",
+  "labels": [
+   "bpd"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/messages/blocking-prerender-dynamic"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.3,
+  "cover_any": 0.6,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "; without one, navigations to the route block instead of being instant ✅[^bpd][^bpr]"
+ }
+]

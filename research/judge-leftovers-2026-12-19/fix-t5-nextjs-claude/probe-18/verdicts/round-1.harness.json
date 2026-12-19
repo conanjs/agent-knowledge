@@ -1,0 +1,39 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "next16": {
+   "image": "kb-probe-next16:16.5.2",
+   "id": "sha256:e75f3a36b01d6b6f8b0fac7ac3afcccb40cdb4fff3c82f6fa948ebb055ed1a51",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   },
+   "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-18",
+   "mode": "verify",
+   "runtime": "next16",
+   "expect": "stdout:result: blogShell=ok blogNoCookie=light blogFallbackFirst=true blogDarkCookie=dark shopTopAwaitExit=1 shopTopAwaitRuntimeData=true shopSuspenseExit=0 shopShell=ok shopStream=boots",
+   "uses": null,
+   "repeat": 1,
+   "line": 5,
+   "file": "probe-18.js",
+   "block_sha": "d444fda76fef",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\n--- build A (shop top-level await params): exit 1\nError: Route \"/shop/[slug]\": Next.js encountered uncached or runtime data during prerendering.\n- [cache] For uncached data (`fetch`, database calls): cache the access with `\"use cache\"` (does not apply to `connection()`)\nExport encountered an error on /shop/[slug]/page: /shop/[slug], exiting the build.\n--- build B (blog + shop params in Suspense): exit 0\n┌ ○ /_not-found\n├ ◐ /blog                  15m      1y\n└   /shop/[slug]\nstream (no cookie): fallback in chunk 1 at 498 ms, theme in chunk 4 at 720 ms; shop files=[slug],[slug].html,[slug].meta,[slug].segments\nresult: blogShell=ok blogNoCookie=light blogFallbackFirst=true blogDarkCookie=dark shopTopAwaitExit=1 shopTopAwaitRuntimeData=true shopSuspenseExit=0 shopShell=ok shopStream=boots\n",
+   "stderr": "",
+   "duration_ms": 16632,
+   "runs": 1
+  }
+ ]
+}

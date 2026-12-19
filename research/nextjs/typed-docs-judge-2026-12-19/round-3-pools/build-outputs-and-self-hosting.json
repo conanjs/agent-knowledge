@@ -1,0 +1,338 @@
+[
+ {
+  "line": 17,
+  "heading": "## Summary",
+  "claim": "Several instances do not agree by themselves: each keeps its own cache, each build has its own Server Functions encryption key, and clients can meet two versions during a rollout, so a shared cache handler, one encryption key, a deployment ID and unbuffered streaming have to be set up ✅[^self-hosting]",
+  "context": "**TL;DR:** `next build` produces one of three things: the input of a Node.js server (`next start`), a self-contained `.next/standalone` folder with its own `server.js`, or a static `out` folder with no server; the Node.js server and a Docker container support all Next.js features, a static export only a limited set ✅[^deploying][^output][^static-exports]. One server process handles every feature correctly ✅[^platforms]. Several instances do not agree by themselves: each keeps its own cache, each build has its own Server Functions encryption key, and clients can meet two versions during a rollout, so a shared cache handler, one encryption key, a deployment ID and unbuffered streaming have to be set up ✅[^self-hosting].",
+  "labels": [
+   "self-hosting"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/self-hosting.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 30,
+  "cover_same_url": 0.27,
+  "cover_any": 0.27,
+  "cover_ctx": 0.27,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- Server Function closure variables are encrypted with a key generated per build by default; with several instances all must use the same key, set with `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (base64, an AES key length of 16, 24 or 32 bytes), otherwise one instance cannot decrypt another's Server Function and requests fail with \"Failed to find Server Action\" errors ✅[^self-hosting]"
+ },
+ {
+  "line": 45,
+  "heading": "## How it works",
+  "claim": "**The build emits files for one output mode.** With no `output` option, the app is deployed as a Node.js server: the `build` script builds it and the `start` script starts the server ✅[^deploying]",
+  "context": "1. **The build emits files for one output mode.** With no `output` option, the app is deployed as a Node.js server: the `build` script builds it and the `start` script starts the server ✅[^deploying]. With `output: 'standalone'`, the build also creates `.next/standalone`, which copies only the files needed for a production deployment, including select files in `node_modules`, so it can be deployed without installing `node_modules`; it contains a minimal `server.js` that is used instead of `next start` ✅[^output]. That server does not get the `public` and `.next/static` folders by default, because a CDN (content delivery network) should ideally serve them; once they are copied to `standalone/public` and `standalone/.next/static`, `server.js` serves them automatically ✅[^output]. With `output: 'export'`, the build creates an `out` folder with the HTML/CSS/JS assets, and there is no Next.js server at request time, so all server-rendered content must be generated during the build ✅[^static-exports].",
+  "labels": [
+   "deploying"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/deploying"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 18,
+  "cover_same_url": 0.33,
+  "cover_any": 0.33,
+  "cover_ctx": 0.44,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "**TL;DR:** A Next.js 16 app is built with `next build` and runs as a Node.js server, a Docker container, a static export, or through a platform adapter; the Node.js server and Docker container support every feature ✅[^deploying]"
+ },
+ {
+  "line": 48,
+  "heading": "## How it works",
+  "claim": "The cache behind the `'use cache'` directives is separate and, without configuration, lives in the memory of each Next.js process and is lost on restart ✅[^cache-handlers]",
+  "context": "4. **Each instance caches for itself.** Page caching and ISR (Incremental Static Regeneration, re-generating a static page after it was built) use the same Next.js server cache, which is stored by default on the local filesystem of each server instance, plus an in-memory part; on Kubernetes each pod has its own copy ✅[^self-hosting]. The cache behind the `'use cache'` directives is separate and, without configuration, lives in the memory of each Next.js process and is lost on restart ✅[^cache-handlers]. Two different options replace the two caches: `cacheHandler` (singular) covers server cache paths such as ISR, route handlers, patched `fetch`/`unstable_cache` and image optimization, and `cacheHandlers` (plural) configures the `'use cache'` backends ✅[^platforms].",
+  "labels": [
+   "cache-handlers"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/cacheHandlers.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 14,
+  "cover_same_url": 0.57,
+  "cover_any": 0.57,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- Without a `cacheHandlers` configuration, `'use cache'` (`default`) and `'use cache: remote'` (`remote`) both use an in-memory LRU cache, and that default cache is isolated to each Next.js process and lost on restart ✅[^cache-handlers]"
+ },
+ {
+  "line": 49,
+  "heading": "## How it works",
+  "claim": "**Invalidation stays local unless the handler shares it.** By default `revalidateTag()` on one instance invalidates only that instance's cache, and the others keep serving stale content until they discover the invalidation on their own; a custom cache handler can implement `refreshTags()`, which is called before each request and should sync tag state from shared storage ✅[^self-hosting]",
+  "context": "5. **Invalidation stays local unless the handler shares it.** By default `revalidateTag()` on one instance invalidates only that instance's cache, and the others keep serving stale content until they discover the invalidation on their own; a custom cache handler can implement `refreshTags()`, which is called before each request and should sync tag state from shared storage ✅[^self-hosting].",
+  "labels": [
+   "self-hosting"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/self-hosting.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 33,
+  "cover_same_url": 0.58,
+  "cover_any": 0.58,
+  "cover_ctx": 0.58,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- By default `revalidateTag()` on one instance invalidates only that instance's cache; a custom cache handler can implement `refreshTags()`, which is called before each request and should sync tag state from shared storage ✅[^self-hosting]"
+ },
+ {
+  "line": 51,
+  "heading": "## How it works",
+  "claim": "**A rollout puts two versions online at once.** Next.js generates a build ID during `next build` to identify the version being served, and the same build should be used to boot every container ✅[^build-id]",
+  "context": "7. **A rollout puts two versions online at once.** Next.js generates a build ID during `next build` to identify the version being served, and the same build should be used to boot every container ✅[^build-id]. During a rolling deployment some instances run the new version and some the old one ✅[^deployment-id]; this version skew can cause missing JavaScript or CSS files, Server Function IDs from a previous build that the server no longer recognizes, and navigation failures ✅[^self-hosting]. With a `deploymentId` configured, the server tags asset URLs and navigation responses with it, and when the client detects that its deployment ID differs from the server's, it does a hard navigation (a full page reload) instead of a client-side navigation ✅[^deployment-id].",
+  "labels": [
+   "build-id"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/generateBuildId.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 18,
+  "cover_same_url": 0.28,
+  "cover_any": 0.33,
+  "cover_ctx": 0.28,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "When `deploymentId` is set, Next.js uses a constant build ID unless `generateBuildId` is configured, and version skew is detected from the deployment ID instead ✅[^build-id]"
+ },
+ {
+  "line": 51,
+  "heading": "## How it works",
+  "claim": "During a rolling deployment some instances run the new version and some the old one ✅[^deployment-id]",
+  "context": "7. **A rollout puts two versions online at once.** Next.js generates a build ID during `next build` to identify the version being served, and the same build should be used to boot every container ✅[^build-id]. During a rolling deployment some instances run the new version and some the old one ✅[^deployment-id]; this version skew can cause missing JavaScript or CSS files, Server Function IDs from a previous build that the server no longer recognizes, and navigation failures ✅[^self-hosting]. With a `deploymentId` configured, the server tags asset URLs and navigation responses with it, and when the client detects that its deployment ID differs from the server's, it does a hard navigation (a full page reload) instead of a client-side navigation ✅[^deployment-id].",
+  "labels": [
+   "deployment-id"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/deploymentId.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.45,
+  "cover_any": 0.64,
+  "cover_ctx": 0.55,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The build ID identifies which version of the app is served (§5); `deploymentId` sets an identifier used for version skew protection and cache busting during rolling deployments ✅[^deployment-id]"
+ },
+ {
+  "line": 52,
+  "heading": "## How it works",
+  "claim": "Behind nginx or a similar proxy, buffering must be disabled to enable streaming, for example by sending the `X-Accel-Buffering: no` header from `headers()` in `next.config.js`; load balancers must support chunked transfer encoding or HTTP/2 streaming, and reverse proxies between them and Next.js must pass chunked responses through without buffering ✅[^self-hosting]",
+  "context": "8. **The response has to stream through everything in front.** The self-hosting guide recommends a reverse proxy such as nginx in front of the Next.js server rather than exposing it directly to the internet ✅[^self-hosting]. Behind nginx or a similar proxy, buffering must be disabled to enable streaming, for example by sending the `X-Accel-Buffering: no` header from `headers()` in `next.config.js`; load balancers must support chunked transfer encoding or HTTP/2 streaming, and reverse proxies between them and Next.js must pass chunked responses through without buffering ✅[^self-hosting].",
+  "labels": [
+   "self-hosting"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/self-hosting.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 30,
+  "cover_same_url": 0.47,
+  "cover_any": 0.47,
+  "cover_ctx": 0.47,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- Behind nginx or a similar proxy, buffering must be disabled to enable streaming, for example by sending `X-Accel-Buffering: no` from `headers()` in `next.config.js` ✅[^self-hosting]"
+ },
+ {
+  "line": 70,
+  "heading": "## Edge cases",
+  "claim": "The cache is not shared between pods by default ✅[^self-hosting]",
+  "context": "| Several pods with the default cache | Each pod has its own copy; the guide says you can configure the Next.js cache to provide a cache handler and disable in-memory caching to prevent stale data ✅[^self-hosting] | The cache is not shared between pods by default ✅[^self-hosting] |",
+  "labels": [
+   "self-hosting"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/self-hosting.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.43,
+  "cover_any": 0.57,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- **Harm.** After `revalidateTag()` on one instance, the other instances keep serving stale content until they discover the invalidation on their own ✅[^self-hosting]"
+ },
+ {
+  "line": 74,
+  "heading": "## Edge cases",
+  "claim": "An entry can contain `Buffer` and `Map` values that `JSON.stringify`/`JSON.parse` cannot serialize and restore on their own ✅[^self-hosting]",
+  "context": "| A custom handler that stores entries outside the process without serializing them | Errors such as `segmentData.get is not a function` or `failed to pipe response` on client-side navigation or prefetch requests ✅[^self-hosting] | An entry can contain `Buffer` and `Map` values that `JSON.stringify`/`JSON.parse` cannot serialize and restore on their own ✅[^self-hosting] |",
+  "labels": [
+   "self-hosting"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/self-hosting.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.54,
+  "cover_any": 0.54,
+  "cover_ctx": 0.54,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- **Do instead, and what goes wrong half-way.** A handler that keeps entries inside the process, such as a `Map`, gives each pod its own copy again, so entries must live where every instance can reach them (Redis, an object store); a handler that does not serialize `Buffer` and `Map` values causes errors such as `segmentData.get is not a function` or `failed to pipe response` on client-side navigation or prefetch requests ✅[^self-hosting]"
+ },
+ {
+  "line": 75,
+  "heading": "## Edge cases",
+  "claim": "The ID is generated per `next build` ✅[^build-id]",
+  "context": "| Rebuilding for each environment stage | The build IDs differ unless `generateBuildId` returns a consistent ID, for example the latest git hash ✅[^build-id] | The ID is generated per `next build` ✅[^build-id] |",
+  "labels": [
+   "build-id"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/generateBuildId.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.4,
+  "cover_any": 0.8,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "When `deploymentId` is set, Next.js uses a constant build ID unless `generateBuildId` is configured, and version skew is detected from the deployment ID instead ✅[^build-id]"
+ },
+ {
+  "line": 77,
+  "heading": "## Edge cases",
+  "claim": "It reloads rather than navigates ✅[^deployment-id]",
+  "context": "| A client reaches an instance of another deployment during a rollout | It reloads rather than navigates ✅[^deployment-id] | Next.js does not read `?dpl=` on incoming requests; a per-deployment value avoids skew only if the host or CDN also routes requests by deployment ✅[^deployment-id] |",
+  "labels": [
+   "deployment-id"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/deploymentId.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 3,
+  "cover_same_url": 0.33,
+  "cover_any": 0.33,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- **The limit of the fix.** Next.js does not read `?dpl=` on incoming requests, so a per-deployment value avoids skew only if the host or CDN also routes requests by deployment; without that, clients that reach an instance of another deployment during a rollout reload rather than navigate ✅[^deployment-id]"
+ },
+ {
+  "line": 83,
+  "heading": "## Edge cases",
+  "claim": "Send `SIGINT` or `SIGTERM` and wait: the server finishes in-flight requests and pending `after()` callbacks before exiting; the guide recommends a drain period of 10 to 30 seconds, and callbacks still running when it ends are lost ✅[^self-hosting]",
+  "context": "| Stopping an instance | Send `SIGINT` or `SIGTERM` and wait: the server finishes in-flight requests and pending `after()` callbacks before exiting; the guide recommends a drain period of 10 to 30 seconds, and callbacks still running when it ends are lost ✅[^self-hosting] | Pending callbacks are part of what the server finishes before it exits ✅[^self-hosting] |",
+  "labels": [
+   "self-hosting"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/self-hosting.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 23,
+  "cover_same_url": 0.22,
+  "cover_any": 0.26,
+  "cover_ctx": 0.22,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- Server Function closure variables are encrypted with a key generated per build by default; with several instances all must use the same key, set with `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (base64, an AES key length of 16, 24 or 32 bytes), otherwise one instance cannot decrypt another's Server Function and requests fail with \"Failed to find Server Action\" errors ✅[^self-hosting]"
+ },
+ {
+  "line": 83,
+  "heading": "## Edge cases",
+  "claim": "Pending callbacks are part of what the server finishes before it exits ✅[^self-hosting]",
+  "context": "| Stopping an instance | Send `SIGINT` or `SIGTERM` and wait: the server finishes in-flight requests and pending `after()` callbacks before exiting; the guide recommends a drain period of 10 to 30 seconds, and callbacks still running when it ends are lost ✅[^self-hosting] | Pending callbacks are part of what the server finishes before it exits ✅[^self-hosting] |",
+  "labels": [
+   "self-hosting"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/self-hosting.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.38,
+  "cover_any": 0.5,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- Page caching and ISR use the same Next.js server cache, stored by default on the local filesystem of each server instance; generated cache assets are kept in memory (50mb by default) and on disk, and on Kubernetes each pod has its own copy ✅[^self-hosting]"
+ },
+ {
+  "line": 89,
+  "heading": "## Trade-offs",
+  "claim": "All files from the package's `dependencies` have to be installed to run `next start` ✅[^output]",
+  "context": "| Node.js server (`next build`, `next start`) | Supports all Next.js features; runs on any provider that supports Node.js ✅[^deploying] | All files from the package's `dependencies` have to be installed to run `next start` ✅[^output] |",
+  "labels": [
+   "output"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/output.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.33,
+  "cover_any": 0.56,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Makes `next build` create `.next/standalone`, a folder with only the files needed for a production deployment (including select files in `node_modules`) that can be deployed without installing `node_modules` ✅[^output]"
+ },
+ {
+  "line": 90,
+  "heading": "## Trade-offs",
+  "claim": "; several containers need the shared settings of this doc ✅[^self-hosting]",
+  "context": "| Docker container with `output: 'standalone'` | Supports all features; runs on any provider that supports Docker containers, including orchestrators such as Kubernetes ✅[^deploying]; no `node_modules` install in the image ✅[^output] | `public` and `.next/static` must be copied or served by a CDN ✅[^output]; several containers need the shared settings of this doc ✅[^self-hosting] |",
+  "labels": [
+   "self-hosting"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/self-hosting.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.29,
+  "cover_any": 0.43,
+  "cover_ctx": 0.29,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- On the server, a variable read during dynamic rendering (for example after `await connection()`) is evaluated at run time, which allows one Docker image to be promoted through several environments with different values ✅[^self-hosting]"
+ },
+ {
+  "line": 91,
+  "heading": "## Trade-offs",
+  "claim": "Can be hosted on any web server that serves HTML/CSS/JS static assets ✅[^static-exports]",
+  "context": "| Static export (`output: 'export'`) | Can be hosted on any web server that serves HTML/CSS/JS static assets ✅[^static-exports] | Features that need a Node.js server, or dynamic logic that cannot be computed during the build, are not supported ✅[^static-exports] |",
+  "labels": [
+   "static-exports"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/static-exports.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.22,
+  "cover_any": 0.33,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Makes `next build` create an `out` folder with the app's HTML/CSS/JS assets ✅[^static-exports]"
+ }
+]

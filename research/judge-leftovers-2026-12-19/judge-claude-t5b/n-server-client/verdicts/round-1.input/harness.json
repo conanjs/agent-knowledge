@@ -1,0 +1,39 @@
+{
+ "round": 2,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "next16": {
+   "image": "kb-probe-next16:16.5.2",
+   "id": "sha256:e75f3a36b01d6b6f8b0fac7ac3afcccb40cdb4fff3c82f6fa948ebb055ed1a51",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   }
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-19",
+   "mode": "verify",
+   "runtime": "next16",
+   "expect": "stdout:result: buildA exit=0 clientHasModal=true clientHasCart=false ssrHasCart=true rscHasCart=true; buildB exit=1 serverOnlyError=true",
+   "uses": null,
+   "repeat": 1,
+   "line": 768,
+   "file": "probe-19.js",
+   "block_sha": "1bef5e9c2672",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\nbuild A exit: 0\nbuild B exit: 1\nError: Turbopack build failed with 2 errors:\nError: You're importing a module that depends on \"server-only\" into a React Client Component module. This API is only available in Server Components b\n\u001b[31m\u001b[1m>\u001b[0m \u001b[90m1 |\u001b[0m \u001b[36mimport\u001b[0m \u001b[32m'server-only'\u001b[0m\nClient Component Browser:\n./tmp/app/app/ui/cart.js [Client Component Browser]\n./tmp/app/app/ui/modal.js [Client Component Browser]\nClient Component SSR:\n./tmp/app/app/ui/cart.js [Client Component SSR]\n./tmp/app/app/ui/modal.js [Client Component SSR]\nError: 'server-only' cannot be imported from a Client Component module\n\u001b[31m\u001b[1m>\u001b[0m \u001b[90m1 |\u001b[0m \u001b[36mimport\u001b[0m \u001b[32m'server-only'\u001b[0m\nClient Component Browser:\n./tmp/app/app/ui/cart.js [Client Component Browser]\n./tmp/app/app/ui/modal.js [Client Component Browser]\nClient Component SSR:\n./tmp/app/app/ui/cart.js [Client Component SSR]\n./tmp/app/app/ui/modal.js [Client Component SSR]\nresult: buildA exit=0 clientHasModal=true clientHasCart=false ssrHasCart=true rscHasCart=true; buildB exit=1 serverOnlyError=true\n",
+   "stderr": "",
+   "duration_ms": 18258,
+   "runs": 1
+  }
+ ],
+ "provenance": "research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/verdicts/round-2.harness.json, rows of the cited probes only"
+}

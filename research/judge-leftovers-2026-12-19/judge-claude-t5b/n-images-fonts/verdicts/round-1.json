@@ -1,0 +1,209 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "fa08cae",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: …",
+      "role": "envelope",
+      "note": "excerpt wrapper"
+    },
+    {
+      "heading": "## [D1] Images and fonts in Next.js: `next/image` and `next/font`",
+      "role": "envelope",
+      "note": "document-metadata heading; metadata line gives type: concept"
+    },
+    {
+      "heading": "## [D1] How it works",
+      "role": 3,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-font]",
+      "url": "https://nextjs.org/docs/app/api-reference/components/font",
+      "cache": "cache/1504be510b54.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-guide-font]",
+      "url": "https://nextjs.org/docs/app/getting-started/fonts",
+      "cache": "cache/baf24cb32d0a.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/ (context only: the unchanged first sentence of step 6)"
+    },
+    {
+      "ref": "[^D1-academy-font]",
+      "url": "https://vercel.com/academy/nextjs-foundations/fonts-with-next-font",
+      "cache": "cache/c22cfebbafab.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: vercel.com/academy/"
+    },
+    {
+      "ref": "[^probe-15]",
+      "url": "probes/probe-15.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/, result in harness.json (status pass, image kb-probe-next16:16.5.2)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 7,
+    "checked_roles_1_5": 7,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "In the Font Module reference's CSS variable example, the root layout loads `Inter` (`variable: '--font-inter'`) and `Roboto_Mono` (`variable: '--font-roboto-mono'`), puts both `.variable` class names on `<html>`, and global CSS sets `html { font-family: var(--font-inter); }` and `h1 { font-family: var(--font-roboto-mono); }`, applying Inter globally and Roboto Mono to every `<h1>` ✅[^D1-font]",
+      "source": "[^D1-font]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"<html lang=\"en\" className={`${inter.variable} ${roboto_mono.variable}`}>\" … \"In the example above, Inter will be applied globally, and any <h1> tags will be styled with Roboto Mono.\"",
+      "note": "Lines 591-630; the variables are '--font-inter' and '--font-roboto-mono', the CSS rules as written."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "With Tailwind CSS 4, the Vercel Academy fonts lesson maps `--font-sans` to `var(--font-inter)` inside `@theme inline` in `globals.css`, so `font-sans` uses the custom font ✅[^D1-academy-font]",
+      "source": "[^D1-academy-font]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"--font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif\" … \"so the font-sans utility class automatically uses your custom fonts\"",
+      "note": "Lines 239-254; the lesson also lists fallback fonts after var(--font-inter), which the doc leaves out without changing the meaning."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Observed in next 16.5.2 with sharp 0.35.6 in that run ✅[^probe-15]",
+      "source": "[^probe-15]",
+      "verdict": "observed",
+      "probe": "probe-15",
+      "severity": "none",
+      "page_says": "probe-15 stdout: \"versions: next 16.5.2, react 19.3.1, sharp 0.35.6, node v24.22.1\"",
+      "note": "Status pass. The code writes two generated PNGs, the lesson-like next.config.js and page, and two next/font/local fonts; a build failure exits 1. The doc's output block matches the recorded stdout. Which items below expect= checks: see each item."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`GET /` emitted a `<link rel=\"preload\" as=\"image\">` containing `q=85` for the hero, a hero `<img>` with `sizes=\"(max-width: 896px) 100vw, 896px\"` and a `srcset` entry `hero.png&amp;w=828&amp;q=85`, a card `<img>` with `sizes=\"(max-width: 768px) 50vw, 400px\"` and `card.png&amp;w=640&amp;q=80`, and a `<link rel=\"preload\" as=\"font\">`.",
+      "source": "[^probe-15]",
+      "verdict": "invalid_probe",
+      "probe": "probe-15",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "probe-15 stdout: \"preloadFont: true, html class sample\" and \"result: preloadLink=true heroSizes=true cardSizes=true\"",
+      "note": "The font preload link is printed on its own line ('preloadFont: true'), outside the result line that expect= names, so the probe passes whether or not the page has one: for that part of the item it cannot fail. The image parts are in expect, but heroSizes is a page-wide substring test (html.includes), not a test of the hero <img>: a responsive preload link written with imagesizes and imagesrcset attributes, as the hero preload link may be, contains the same two strings, so the probe does not show that the hero <img> carries them (the card is not preloaded, so its test does isolate the <img>)."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`GET /_next/image?url=%2Fhero.png&w=640&q=85` answered `200` with `content-type: image/avif` (415 bytes) for `Accept: image/avif,image/webp,*/*`, and `200` with `content-type: image/webp` (448 bytes) for `Accept: image/webp,*/*`.",
+      "source": "[^probe-15]",
+      "verdict": "observed",
+      "probe": "probe-15",
+      "severity": "none",
+      "page_says": "probe-15 stdout: \"avif=200:image/avif webp=200:image/webp\" and \"avif len=415, webp len=448\"",
+      "note": "Statuses and content types in expect; byte counts are recorded details."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`GET /_next/image` answered `400` both for an unlisted quality (`q=90`) and for an unlisted remote host (`https://evil.example/a.jpg`).",
+      "source": "[^probe-15]",
+      "verdict": "observed",
+      "probe": "probe-15",
+      "severity": "none",
+      "page_says": "probe-15 stdout: \"badQ=400 badHost=400 fontVars=true\"",
+      "note": "Both in expect. The q=90 request is a direct optimizer URL, not a quality prop; the item says so ('GET /_next/image')."
+    },
+    {
+      "id": "D1-J7",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Built CSS chunks contained `@font-face`, `.woff2`, `--font-geist`, and `--font-geist-mono`.",
+      "source": "[^probe-15]",
+      "verdict": "observed",
+      "probe": "probe-15",
+      "severity": "none",
+      "page_says": "probe-15 stdout: \"badHost=400 fontVars=true\"",
+      "note": "fontVars is true only when the built .css chunks contain all four strings. ('--font-geist' alone is also matched by '--font-geist-mono'; the item lists both, so this does not change it.)"
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## [D1] Worked example",
+      "rule": "grounding",
+      "evidence": "D1-J4 (doc line 91), invalid_probe: the '<link rel=\"preload\" as=\"font\">' part is printed outside probe-15's expect= line, so the run passes whatever the page holds; the hero '<img>' attribution rests on a page-wide substring test that a preload link's imagesizes/imagesrcset attributes could also satisfy."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "citation",
+      "evidence": "The intro (doc line 76) attributes values to the Vercel Academy images lesson ('adapts the Vercel Academy images lesson's responsive-gallery values (…)') with no citation; the lesson's References entry is no longer cited in the Worked example."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Worked example",
+      "action": "probe-15: add preloadFont to the result line and to expect=; test the hero <img> itself (match the <img …> tag that has alt=\"Hero\" and check its sizes and srcset); rerun once. If the rerun agrees, the item's text can stay."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Intro: cite the lesson where its values are named (✅[^academy-img]), and say which values the probe changed for the sandbox (local PNGs, and the remotePatterns host)."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 7,
+    "claims": 7,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

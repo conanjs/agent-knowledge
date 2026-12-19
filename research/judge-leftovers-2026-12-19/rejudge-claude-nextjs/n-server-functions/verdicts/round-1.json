@@ -1,0 +1,149 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "c69dca7",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: …",
+      "role": "envelope",
+      "note": "excerpt wrapper"
+    },
+    {
+      "heading": "## [D1] Server Functions in Next.js 16",
+      "role": "envelope",
+      "note": "document-metadata heading; metadata line gives type: concept"
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4,
+      "note": "the doc's own heading line, kept in the excerpt; knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-server-actions]",
+      "url": "https://nextjs.org/docs/app/guides/server-actions",
+      "cache": "cache/2afa4435ee71.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^probe-14]",
+      "url": "probes/probe-14.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/ (block_sha 68a4bfe71002 matches), result in harness.json (status pass, 1 run, image kb-probe-next16:16.5.2)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 5,
+    "checked_roles_1_5": 5,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "The table records what next 16.5.2 did in that run ✅[^probe-14]",
+      "verdict": "observed",
+      "source": "[^probe-14]",
+      "page_says": "probe-14 stdout: \"versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\"",
+      "note": "Status pass, exit 0, one run in kb-probe-next16:16.5.2; block_sha 68a4bfe71002 matches probes/probe-14.js. A failed build exits 1; a missing action id throws. expect= is the whole result line.",
+      "severity": "none",
+      "probe": "probe-14"
+    },
+    {
+      "id": "D1-J2",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "`Origin: http://evil.example`, `completeItemUnsafe({ id: 'i7', ownerId: 'u2', completed: false })` (body `[{\"id\":\"i7\",\"ownerId\":\"u2\",\"completed\":false}]`) | `500` (error digest) | `i7.completed` stayed `false` (rejected by the built-in Origin/Host check)",
+      "verdict": "observed",
+      "source": "[^probe-14]",
+      "page_says": "probe-14 stdout: \"evilOrigin status=500 digest=true i7=false\"",
+      "note": "Earlier SOFT_WARN fixed: the call is written as the function receives it, with the body apart; the body matches JSON.stringify([arg]) in the code. The error digest is now in expect. The attribution to the Origin check rests on the run's own contrast: the next request differs only in Origin and succeeds.",
+      "severity": "none",
+      "probe": "probe-14"
+    },
+    {
+      "id": "D1-J3",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "`Origin: http://127.0.0.1:3126`, `completeItemUnsafe({ id: 'i7', ownerId: 'u2', completed: false })` (same body) | `200` | `i7.completed` became `true`: with a matching `Origin`, anyone who can POST can mark any item complete ✅[^D1-server-actions]",
+      "verdict": "observed",
+      "source": "[^probe-14] [^D1-server-actions]",
+      "page_says": "probe-14 stdout: \"unsafeSameHost status=200 i7=true\"; server-actions: \"so anyone who can POST here can mark any item complete.\"",
+      "note": "server-actions line 429 (the guide's unsafe example); \"with a matching Origin\" is the condition of its CSRF check (line 383).",
+      "severity": "none",
+      "probe": "probe-14"
+    },
+    {
+      "id": "D1-J4",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "`Origin: http://127.0.0.1:3126`, `completeItem('i8')` (body `[\"i8\"]`) | `200` (`{ ok: false, reason: 'forbidden' }`) | `i8.completed` stayed `false`: ownership check blocked the foreign item",
+      "verdict": "observed",
+      "source": "[^probe-14]",
+      "page_says": "probe-14 stdout: \"safeForeign status=200 reason=forbidden i8=false\"",
+      "note": "The refusal reason is now in expect; the regex needs {\"ok\":false,\"reason\":\"…\"}, so ok:false is checked too.",
+      "severity": "none",
+      "probe": "probe-14"
+    },
+    {
+      "id": "D1-J5",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "`Origin: http://127.0.0.1:3126`, `completeItem('i1')` (body `[\"i1\"]`) | `200` | `i1.completed` became `true`: owner's write succeeded",
+      "verdict": "observed",
+      "source": "[^probe-14]",
+      "page_says": "probe-14 stdout: \"safeOwner status=200 i1=true\"",
+      "note": "",
+      "severity": "none",
+      "probe": "probe-14"
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 5,
+    "claims": 5,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

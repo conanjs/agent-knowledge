@@ -1,0 +1,139 @@
+{
+ "doc_claims": 61,
+ "pool": 16,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 16,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   1
+  ],
+  "## How it works": [
+   6,
+   6
+  ],
+  "## Edge cases": [
+   6,
+   6
+  ],
+  "## Trade-offs": [
+   3,
+   3
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "Several instances do not agree by themselves: each keeps its own cache, each build has its own Server Functions encryption key, and clients can meet two versions during a rollout, so a shared cache handler, one encryption key, a deployment ID and unbuffered streaming have to be set up ✅[^self-hosting]",
+   "context": "**TL;DR:** `next build` produces one of three things: the input of a Node.js server (`next start`), a self-contained `.next/standalone` folder with its own `server.js`, or a static `out` folder with no server; the Node.js server and a Docker container support all Next.js features, a static export only a limited set ✅[^deploying][^output][^static-exports]. One server process handles every feature correctly ✅[^platforms]. Several instances do not agree by themselves: each keeps its own cache, each build has its own Server Functions encryption key, and clients can meet two versions during a rollout, so a shared cache handler, one encryption key, a deployment ID and unbuffered streaming have to be set up ✅[^self-hosting]."
+  },
+  {
+   "id": "S2",
+   "line": 45,
+   "heading": "## How it works",
+   "claim": "**The build emits files for one output mode.** With no `output` option, the app is deployed as a Node.js server: the `build` script builds it and the `start` script starts the server ✅[^deploying]",
+   "context": "1. **The build emits files for one output mode.** With no `output` option, the app is deployed as a Node.js server: the `build` script builds it and the `start` script starts the server ✅[^deploying]. With `output: 'standalone'`, the build also creates `.next/standalone`, which copies only the files needed for a production deployment, including select files in `node_modules`, so it can be deployed without installing `node_modules`; it contains a minimal `server.js` that is used instead of `next start` ✅[^output]. That server does not get the `public` and `.next/static` folders by default, because a CDN (content delivery network) should ideally serve them; once they are copied to `standalone/public` and `standalone/.next/static`, `server.js` serves them automatically ✅[^output]. With `output: 'export'`, the build creates an `out` folder with the HTML/CSS/JS assets, and there is no Next.js server at request time, so all server-rendered content must be generated during the build ✅[^static-exports]."
+  },
+  {
+   "id": "S3",
+   "line": 48,
+   "heading": "## How it works",
+   "claim": "The cache behind the `'use cache'` directives is separate and, without configuration, lives in the memory of each Next.js process and is lost on restart ✅[^cache-handlers]",
+   "context": "4. **Each instance caches for itself.** Page caching and ISR (Incremental Static Regeneration, re-generating a static page after it was built) use the same Next.js server cache, which is stored by default on the local filesystem of each server instance, plus an in-memory part; on Kubernetes each pod has its own copy ✅[^self-hosting]. The cache behind the `'use cache'` directives is separate and, without configuration, lives in the memory of each Next.js process and is lost on restart ✅[^cache-handlers]. Two different options replace the two caches: `cacheHandler` (singular) covers server cache paths such as ISR, route handlers, patched `fetch`/`unstable_cache` and image optimization, and `cacheHandlers` (plural) configures the `'use cache'` backends ✅[^platforms]."
+  },
+  {
+   "id": "S4",
+   "line": 49,
+   "heading": "## How it works",
+   "claim": "**Invalidation stays local unless the handler shares it.** By default `revalidateTag()` on one instance invalidates only that instance's cache, and the others keep serving stale content until they discover the invalidation on their own; a custom cache handler can implement `refreshTags()`, which is called before each request and should sync tag state from shared storage ✅[^self-hosting]",
+   "context": "5. **Invalidation stays local unless the handler shares it.** By default `revalidateTag()` on one instance invalidates only that instance's cache, and the others keep serving stale content until they discover the invalidation on their own; a custom cache handler can implement `refreshTags()`, which is called before each request and should sync tag state from shared storage ✅[^self-hosting]."
+  },
+  {
+   "id": "S5",
+   "line": 51,
+   "heading": "## How it works",
+   "claim": "**A rollout puts two versions online at once.** Next.js generates a build ID during `next build` to identify the version being served, and the same build should be used to boot every container ✅[^build-id]",
+   "context": "7. **A rollout puts two versions online at once.** Next.js generates a build ID during `next build` to identify the version being served, and the same build should be used to boot every container ✅[^build-id]. During a rolling deployment some instances run the new version and some the old one ✅[^deployment-id]; this version skew can cause missing JavaScript or CSS files, Server Function IDs from a previous build that the server no longer recognizes, and navigation failures ✅[^self-hosting]. With a `deploymentId` configured, the server tags asset URLs and navigation responses with it, and when the client detects that its deployment ID differs from the server's, it does a hard navigation (a full page reload) instead of a client-side navigation ✅[^deployment-id]."
+  },
+  {
+   "id": "S6",
+   "line": 51,
+   "heading": "## How it works",
+   "claim": "During a rolling deployment some instances run the new version and some the old one ✅[^deployment-id]",
+   "context": "7. **A rollout puts two versions online at once.** Next.js generates a build ID during `next build` to identify the version being served, and the same build should be used to boot every container ✅[^build-id]. During a rolling deployment some instances run the new version and some the old one ✅[^deployment-id]; this version skew can cause missing JavaScript or CSS files, Server Function IDs from a previous build that the server no longer recognizes, and navigation failures ✅[^self-hosting]. With a `deploymentId` configured, the server tags asset URLs and navigation responses with it, and when the client detects that its deployment ID differs from the server's, it does a hard navigation (a full page reload) instead of a client-side navigation ✅[^deployment-id]."
+  },
+  {
+   "id": "S7",
+   "line": 52,
+   "heading": "## How it works",
+   "claim": "Behind nginx or a similar proxy, buffering must be disabled to enable streaming, for example by sending the `X-Accel-Buffering: no` header from `headers()` in `next.config.js`; load balancers must support chunked transfer encoding or HTTP/2 streaming, and reverse proxies between them and Next.js must pass chunked responses through without buffering ✅[^self-hosting]",
+   "context": "8. **The response has to stream through everything in front.** The self-hosting guide recommends a reverse proxy such as nginx in front of the Next.js server rather than exposing it directly to the internet ✅[^self-hosting]. Behind nginx or a similar proxy, buffering must be disabled to enable streaming, for example by sending the `X-Accel-Buffering: no` header from `headers()` in `next.config.js`; load balancers must support chunked transfer encoding or HTTP/2 streaming, and reverse proxies between them and Next.js must pass chunked responses through without buffering ✅[^self-hosting]."
+  },
+  {
+   "id": "S8",
+   "line": 70,
+   "heading": "## Edge cases",
+   "claim": "The cache is not shared between pods by default ✅[^self-hosting]",
+   "context": "| Several pods with the default cache | Each pod has its own copy; the guide says you can configure the Next.js cache to provide a cache handler and disable in-memory caching to prevent stale data ✅[^self-hosting] | The cache is not shared between pods by default ✅[^self-hosting] |"
+  },
+  {
+   "id": "S9",
+   "line": 74,
+   "heading": "## Edge cases",
+   "claim": "An entry can contain `Buffer` and `Map` values that `JSON.stringify`/`JSON.parse` cannot serialize and restore on their own ✅[^self-hosting]",
+   "context": "| A custom handler that stores entries outside the process without serializing them | Errors such as `segmentData.get is not a function` or `failed to pipe response` on client-side navigation or prefetch requests ✅[^self-hosting] | An entry can contain `Buffer` and `Map` values that `JSON.stringify`/`JSON.parse` cannot serialize and restore on their own ✅[^self-hosting] |"
+  },
+  {
+   "id": "S10",
+   "line": 75,
+   "heading": "## Edge cases",
+   "claim": "The ID is generated per `next build` ✅[^build-id]",
+   "context": "| Rebuilding for each environment stage | The build IDs differ unless `generateBuildId` returns a consistent ID, for example the latest git hash ✅[^build-id] | The ID is generated per `next build` ✅[^build-id] |"
+  },
+  {
+   "id": "S11",
+   "line": 77,
+   "heading": "## Edge cases",
+   "claim": "It reloads rather than navigates ✅[^deployment-id]",
+   "context": "| A client reaches an instance of another deployment during a rollout | It reloads rather than navigates ✅[^deployment-id] | Next.js does not read `?dpl=` on incoming requests; a per-deployment value avoids skew only if the host or CDN also routes requests by deployment ✅[^deployment-id] |"
+  },
+  {
+   "id": "S12",
+   "line": 83,
+   "heading": "## Edge cases",
+   "claim": "Pending callbacks are part of what the server finishes before it exits ✅[^self-hosting]",
+   "context": "| Stopping an instance | Send `SIGINT` or `SIGTERM` and wait: the server finishes in-flight requests and pending `after()` callbacks before exiting; the guide recommends a drain period of 10 to 30 seconds, and callbacks still running when it ends are lost ✅[^self-hosting] | Pending callbacks are part of what the server finishes before it exits ✅[^self-hosting] |"
+  },
+  {
+   "id": "S13",
+   "line": 83,
+   "heading": "## Edge cases",
+   "claim": "Send `SIGINT` or `SIGTERM` and wait: the server finishes in-flight requests and pending `after()` callbacks before exiting; the guide recommends a drain period of 10 to 30 seconds, and callbacks still running when it ends are lost ✅[^self-hosting]",
+   "context": "| Stopping an instance | Send `SIGINT` or `SIGTERM` and wait: the server finishes in-flight requests and pending `after()` callbacks before exiting; the guide recommends a drain period of 10 to 30 seconds, and callbacks still running when it ends are lost ✅[^self-hosting] | Pending callbacks are part of what the server finishes before it exits ✅[^self-hosting] |"
+  },
+  {
+   "id": "S14",
+   "line": 89,
+   "heading": "## Trade-offs",
+   "claim": "All files from the package's `dependencies` have to be installed to run `next start` ✅[^output]",
+   "context": "| Node.js server (`next build`, `next start`) | Supports all Next.js features; runs on any provider that supports Node.js ✅[^deploying] | All files from the package's `dependencies` have to be installed to run `next start` ✅[^output] |"
+  },
+  {
+   "id": "S15",
+   "line": 90,
+   "heading": "## Trade-offs",
+   "claim": "; several containers need the shared settings of this doc ✅[^self-hosting]",
+   "context": "| Docker container with `output: 'standalone'` | Supports all features; runs on any provider that supports Docker containers, including orchestrators such as Kubernetes ✅[^deploying]; no `node_modules` install in the image ✅[^output] | `public` and `.next/static` must be copied or served by a CDN ✅[^output]; several containers need the shared settings of this doc ✅[^self-hosting] |"
+  },
+  {
+   "id": "S16",
+   "line": 91,
+   "heading": "## Trade-offs",
+   "claim": "Can be hosted on any web server that serves HTML/CSS/JS static assets ✅[^static-exports]",
+   "context": "| Static export (`output: 'export'`) | Can be hosted on any web server that serves HTML/CSS/JS static assets ✅[^static-exports] | Features that need a Node.js server, or dynamic logic that cannot be computed during the build, are not supported ✅[^static-exports] |"
+  }
+ ]
+}

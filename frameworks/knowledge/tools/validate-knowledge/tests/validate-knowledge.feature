@@ -882,11 +882,14 @@ Feature: Knowledge validator
     Then it exits with 1 and prints:
       """
       FAIL (2)
-        DD-6  demo/deep-dive.md: line 24: runtime "deno" is not one of node24, python3, c, tsc, tsc7
+        DD-6  demo/deep-dive.md: line 24: runtime "deno" is not one of node24, python3, c, tsc, tsc7, next16, typeorm1, pnpm12, nestauth1, reactlibs1, browser1, reactbrowser1
         DD-6  demo/deep-dive.md: line 28: expect "" is not exit:<n>, throws:<Name> or stdout:<text>
       """
 
   # ---- traceability (TST-14) -------------------------------------------------------------------
+
+  Scenario: KB-15 the judge and schema knowledge-doc section maps stay in sync
+    Then the judge knowledge-doc section map agrees with the schema
 
   Scenario: Every rule code the validator prints has a scenario
     Then every rule code the tool prints is named by a scenario in this feature

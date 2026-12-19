@@ -1,0 +1,107 @@
+{
+ "doc_claims": 48,
+ "pool": 12,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 12,
+ "seed": 20261219,
+ "strata": {
+  "## How it works": [
+   3,
+   3
+  ],
+  "## Edge cases": [
+   4,
+   4
+  ],
+  "## Trade-offs": [
+   5,
+   5
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 59,
+   "heading": "## How it works",
+   "claim": "**Creating the ref.** `useRef(initialValue)` returns an object with a single property, `current`, set at first to `initialValue`; on the next renders it returns the same object, and the argument is ignored after the initial render ✅[^useref]",
+   "context": "1. **Creating the ref.** `useRef(initialValue)` returns an object with a single property, `current`, set at first to `initialValue`; on the next renders it returns the same object, and the argument is ignored after the initial render ✅[^useref]."
+  },
+  {
+   "id": "S2",
+   "line": 60,
+   "heading": "## How it works",
+   "claim": "The new value is there at once: after `ref.current = 5`, `console.log(ref.current)` prints 5, unlike state, which acts like a snapshot for every render ✅[^refvalues]",
+   "context": "2. **Changing it.** When code changes `ref.current`, React does not re-render the component, because a ref is a plain JavaScript object and React is not aware of the change ✅[^useref]. The new value is there at once: after `ref.current = 5`, `console.log(ref.current)` prints 5, unlike state, which acts like a snapshot for every render ✅[^refvalues]."
+  },
+  {
+   "id": "S3",
+   "line": 63,
+   "heading": "## How it works",
+   "claim": ", and they also work for refs to class components and for `useImperativeHandle` ✅[^r19]",
+   "context": "5. **Ref callbacks.** A function passed to `ref` is a ref callback: React calls it with the DOM node when the node is added to the screen, and calls the cleanup function it returned when the node is removed ✅[^common]. React 19 added these cleanup functions ✅[^common], and they also work for refs to class components and for `useImperativeHandle` ✅[^r19]. When a different callback is passed on a re-render (an inline arrow function is a new function every render), React calls the previous function's cleanup and then the next function with the node; if no cleanup was returned, it calls the previous function with `null` instead ✅[^common]."
+  },
+  {
+   "id": "S4",
+   "line": 109,
+   "heading": "## Edge cases",
+   "claim": "Setting `ref.current` does not trigger a re-render; information used for rendering belongs in state ✅[^useref]",
+   "context": "| A click count kept in a ref and shown as `{ref.current}` | The number on the screen does not update on click ✅[^useref] | Setting `ref.current` does not trigger a re-render; information used for rendering belongs in state ✅[^useref] |"
+  },
+  {
+   "id": "S5",
+   "line": 111,
+   "heading": "## Edge cases",
+   "claim": "Your own components do not expose refs to their inner DOM nodes until they pass `ref` on (How it works 6) ✅[^useref]",
+   "context": "| `<MyInput ref={inputRef} />` where `MyInput` does not accept `ref` | The console can show `TypeError: Cannot read properties of null` ✅[^useref] | Your own components do not expose refs to their inner DOM nodes until they pass `ref` on (How it works 6) ✅[^useref] |"
+  },
+  {
+   "id": "S6",
+   "line": 111,
+   "heading": "## Edge cases",
+   "claim": "The console can show `TypeError: Cannot read properties of null` ✅[^useref]",
+   "context": "| `<MyInput ref={inputRef} />` where `MyInput` does not accept `ref` | The console can show `TypeError: Cannot read properties of null` ✅[^useref] | Your own components do not expose refs to their inner DOM nodes until they pass `ref` on (How it works 6) ✅[^useref] |"
+  },
+  {
+   "id": "S7",
+   "line": 117,
+   "heading": "## Edge cases",
+   "claim": "Ref callbacks run twice ✅[^domrefs]",
+   "context": "| Strict Mode in development | Ref callbacks run twice ✅[^domrefs] | A stress test of the cleanup; see `react/core/render-commit-and-state.md` |"
+  },
+  {
+   "id": "S8",
+   "line": 125,
+   "heading": "## Trade-offs",
+   "claim": "; if much of the logic relies on refs, react.dev suggests rethinking the approach ✅[^refvalues]",
+   "context": "| A ref for a value the screen does not show | Changing it does not re-render; it can be changed outside rendering ✅[^refvalues] | It should not be read or written during rendering ✅[^refvalues]; if much of the logic relies on refs, react.dev suggests rethinking the approach ✅[^refvalues] |"
+  },
+  {
+   "id": "S9",
+   "line": 125,
+   "heading": "## Trade-offs",
+   "claim": "Changing it does not re-render; it can be changed outside rendering ✅[^refvalues]",
+   "context": "| A ref for a value the screen does not show | Changing it does not re-render; it can be changed outside rendering ✅[^refvalues] | It should not be read or written during rendering ✅[^refvalues]; if much of the logic relies on refs, react.dev suggests rethinking the approach ✅[^refvalues] |"
+  },
+  {
+   "id": "S10",
+   "line": 126,
+   "heading": "## Trade-offs",
+   "claim": "Each render has its own snapshot of state, which does not update synchronously ✅[^refvalues]",
+   "context": "| State for the same value | Changing it re-renders, and it can be read at any time ✅[^refvalues] | Each render has its own snapshot of state, which does not update synchronously ✅[^refvalues] |"
+  },
+  {
+   "id": "S11",
+   "line": 126,
+   "heading": "## Trade-offs",
+   "claim": "Changing it re-renders, and it can be read at any time ✅[^refvalues]",
+   "context": "| State for the same value | Changing it re-renders, and it can be read at any time ✅[^refvalues] | Each render has its own snapshot of state, which does not update synchronously ✅[^refvalues] |"
+  },
+  {
+   "id": "S12",
+   "line": 127,
+   "heading": "## Trade-offs",
+   "claim": "The parent can also do anything else to the node ✅[^domrefs]",
+   "context": "| Pass the `ref` straight to the inner DOM node | The parent can call `focus()` on the node ✅[^domrefs] | The parent can also do anything else to the node ✅[^domrefs] |"
+  }
+ ]
+}

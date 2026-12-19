@@ -1,0 +1,275 @@
+{
+ "doc_claims": 124,
+ "pool": 36,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 36,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   2,
+   2
+  ],
+  "## Catalog": [
+   26,
+   26
+  ],
+  "## Lookup notes": [
+   8,
+   8
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "TanStack Query and SWR key entries by a key you pass ✅[^tq-overview][^swr-api]",
+   "context": "**TL;DR:** All four libraries keep a client-side cache of server data, and they differ in what names an entry and how a mutation marks entries out of date. TanStack Query and SWR key entries by a key you pass ✅[^tq-overview][^swr-api], RTK Query by endpoint plus serialized arguments, with tags for invalidation ✅[^rtk-cache-behavior][^rtk-createapi], and Apollo Client normalizes GraphQL objects by cache ID ✅[^apollo-cache]. Their defaults differ just as much: TanStack Query treats cached data as stale at once ✅[^tq-defaults], SWR deduplicates same-key requests for 2000 ms ✅[^swr-api], RTK Query sends a request only if no cache data exists ✅[^rtk-refetching], and Apollo Client answers from the cache when it holds all the requested data ✅[^apollo-queries]."
+  },
+  {
+   "id": "S2",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "Their defaults differ just as much: TanStack Query treats cached data as stale at once ✅[^tq-defaults]",
+   "context": "**TL;DR:** All four libraries keep a client-side cache of server data, and they differ in what names an entry and how a mutation marks entries out of date. TanStack Query and SWR key entries by a key you pass ✅[^tq-overview][^swr-api], RTK Query by endpoint plus serialized arguments, with tags for invalidation ✅[^rtk-cache-behavior][^rtk-createapi], and Apollo Client normalizes GraphQL objects by cache ID ✅[^apollo-cache]. Their defaults differ just as much: TanStack Query treats cached data as stale at once ✅[^tq-defaults], SWR deduplicates same-key requests for 2000 ms ✅[^swr-api], RTK Query sends a request only if no cache data exists ✅[^rtk-refetching], and Apollo Client answers from the cache when it holds all the requested data ✅[^apollo-queries]."
+  },
+  {
+   "id": "S3",
+   "line": 31,
+   "heading": "## Catalog",
+   "claim": "The endpoint plus its serialized parameters, stored as a `queryCacheKey` ✅[^rtk-cache-behavior]",
+   "context": "| RTK Query | `createApi` defines \"endpoints\" and generates an \"API slice\" holding Redux logic and, optionally, React hooks; endpoint types are `query`, `infiniteQuery` and `mutation` ✅[^rtk-createapi] | The endpoint plus its serialized parameters, stored as a `queryCacheKey` ✅[^rtk-cache-behavior] | One entry per endpoint and parameter combination; a later request with the same `queryCacheKey` is de-duped against the first and shares its data ✅[^rtk-cache-behavior] |"
+  },
+  {
+   "id": "S4",
+   "line": 32,
+   "heading": "## Catalog",
+   "claim": "A flat lookup table of objects that can reference each other; a query for already-cached data is answered without a network request ✅[^apollo-cache]",
+   "context": "| Apollo Client | A local, normalized, in-memory cache of GraphQL results (`InMemoryCache`) ✅[^apollo-cache] | A cache ID per object: by default `__typename` and `id` (or `_id`) joined by a colon, such as `Planet:cGxhbmV0czox` ✅[^apollo-cache] | A flat lookup table of objects that can reference each other; a query for already-cached data is answered without a network request ✅[^apollo-cache] |"
+  },
+  {
+   "id": "S5",
+   "line": 48,
+   "heading": "## Catalog",
+   "claim": "cached data is considered stale by default; the caching guide gives the default as 0 ✅[^tq-defaults][^tq-caching]",
+   "context": "| TanStack Query | `staleTime` | cached data is considered stale by default; the caching guide gives the default as 0 ✅[^tq-defaults][^tq-caching] |"
+  },
+  {
+   "id": "S6",
+   "line": 54,
+   "heading": "## Catalog",
+   "claim": "`5000` ms / `true` / `5000` ms ✅[^swr-api]",
+   "context": "| SWR | `focusThrottleInterval` / `shouldRetryOnError` / `errorRetryInterval` | `5000` ms / `true` / `5000` ms ✅[^swr-api] |"
+  },
+  {
+   "id": "S7",
+   "line": 58,
+   "heading": "## Catalog",
+   "claim": "`false` / `false` / `false` ✅[^rtk-createapi]",
+   "context": "| RTK Query | `refetchOnMountOrArgChange` / `refetchOnFocus` / `refetchOnReconnect` | `false` / `false` / `false` ✅[^rtk-createapi] |"
+  },
+  {
+   "id": "S8",
+   "line": 61,
+   "heading": "## Catalog",
+   "claim": "`false`: queries are refetched asynchronously ✅[^apollo-mutations]",
+   "context": "| Apollo Client | mutation `awaitRefetchQueries` | `false`: queries are refetched asynchronously ✅[^apollo-mutations] |"
+  },
+  {
+   "id": "S9",
+   "line": 78,
+   "heading": "## Catalog",
+   "claim": "Periodic, independent of `staleTime` ✅[^tq-defaults]",
+   "context": "| TanStack Query | `refetchInterval` | Periodic, independent of `staleTime` ✅[^tq-defaults] |"
+  },
+  {
+   "id": "S10",
+   "line": 81,
+   "heading": "## Catalog",
+   "claim": "`revalidateIfStale` controls whether SWR revalidates when it mounts and there is stale data ✅[^swr-revalidation]",
+   "context": "| SWR | A hook mounts | `revalidateOnMount` is `undefined` by default; when defined, `true` starts a request and `false` stops it ✅[^swr-revalidation]. `revalidateIfStale` controls whether SWR revalidates when it mounts and there is stale data ✅[^swr-revalidation] |"
+  },
+  {
+   "id": "S11",
+   "line": 81,
+   "heading": "## Catalog",
+   "claim": "`revalidateOnMount` is `undefined` by default; when defined, `true` starts a request and `false` stops it ✅[^swr-revalidation]",
+   "context": "| SWR | A hook mounts | `revalidateOnMount` is `undefined` by default; when defined, `true` starts a request and `false` stops it ✅[^swr-revalidation]. `revalidateIfStale` controls whether SWR revalidates when it mounts and there is stale data ✅[^swr-revalidation] |"
+  },
+  {
+   "id": "S12",
+   "line": 83,
+   "heading": "## Catalog",
+   "claim": "`true` always refetches when a new subscriber is added; a number (seconds) refetches only if that much time has passed since the last fulfilled result ✅[^rtk-createapi]",
+   "context": "| RTK Query | `refetchOnMountOrArgChange` | `true` always refetches when a new subscriber is added; a number (seconds) refetches only if that much time has passed since the last fulfilled result ✅[^rtk-createapi] |"
+  },
+  {
+   "id": "S13",
+   "line": 84,
+   "heading": "## Catalog",
+   "claim": "Off by default, and both require `setupListeners` to have been called ✅[^rtk-createapi]",
+   "context": "| RTK Query | `refetchOnFocus` / `refetchOnReconnect` | Off by default, and both require `setupListeners` to have been called ✅[^rtk-createapi] |"
+  },
+  {
+   "id": "S14",
+   "line": 86,
+   "heading": "## Catalog",
+   "claim": "Used for the query's first execution; `nextFetchPolicy`, when provided, decides how the query responds to future cache updates ✅[^apollo-queries]",
+   "context": "| Apollo Client | `fetchPolicy` per query | Used for the query's first execution; `nextFetchPolicy`, when provided, decides how the query responds to future cache updates ✅[^apollo-queries] |"
+  },
+  {
+   "id": "S15",
+   "line": 92,
+   "heading": "## Catalog",
+   "claim": "Called in a mutation's `onSettled`, it refetches after error or success ✅[^tq-optimistic]",
+   "context": "| TanStack Query | `queryClient.invalidateQueries({ queryKey })` | Called in a mutation's `onSettled`, it refetches after error or success ✅[^tq-optimistic]; it has no effect on a query with `staleTime: 'static'` ✅[^tq-defaults] |"
+  },
+  {
+   "id": "S16",
+   "line": 95,
+   "heading": "## Catalog",
+   "claim": "The function receives each existing cache key and returns which keys to revalidate ✅[^swr-mutation]",
+   "context": "| SWR | Global `mutate` with a filter function | The function receives each existing cache key and returns which keys to revalidate ✅[^swr-mutation] |"
+  },
+  {
+   "id": "S17",
+   "line": 97,
+   "heading": "## Catalog",
+   "claim": "IDs are compared as strings, so `1` and `'1'` match ✅[^rtk-refetching]",
+   "context": "| RTK Query | Tag matching | A tag with only a type, such as `'Post'`, invalidates every provided tag of that type; a tag with a type and an ID, such as `{ type: 'Post', id: 1 }`, invalidates only that exact type and ID ✅[^rtk-refetching]. IDs are compared as strings, so `1` and `'1'` match ✅[^rtk-refetching] |"
+  },
+  {
+   "id": "S18",
+   "line": 98,
+   "heading": "## Catalog",
+   "claim": "Apollo caches each by its key, for example `Todo:5`, and overwrites the fields the response includes ✅[^apollo-mutations]",
+   "context": "| Apollo Client | A mutation response that contains the changed objects | Apollo caches each by its key, for example `Todo:5`, and overwrites the fields the response includes ✅[^apollo-mutations] |"
+  },
+  {
+   "id": "S19",
+   "line": 99,
+   "heading": "## Catalog",
+   "claim": "Needed when a list must change: a newly cached object is not automatically added to list fields that should now include it ✅[^apollo-mutations]",
+   "context": "| Apollo Client | `update` function with `cache.modify` | Needed when a list must change: a newly cached object is not automatically added to list fields that should now include it ✅[^apollo-mutations] |"
+  },
+  {
+   "id": "S20",
+   "line": 100,
+   "heading": "## Catalog",
+   "claim": "Refetches the named queries after the mutation; each must be an active query, and an inactive or unknown one logs a console warning ✅[^apollo-mutations]",
+   "context": "| Apollo Client | `refetchQueries` | Refetches the named queries after the mutation; each must be an active query, and an inactive or unknown one logs a console warning ✅[^apollo-mutations] |"
+  },
+  {
+   "id": "S21",
+   "line": 106,
+   "heading": "## Catalog",
+   "claim": "`useMutation` with `onMutate`, `onError`, `onSettled` ✅[^tq-optimistic]",
+   "context": "| TanStack Query | `useMutation` with `onMutate`, `onError`, `onSettled` ✅[^tq-optimistic] | Write the cache in `onMutate`, or render the mutation's `variables` ✅[^tq-optimistic] | `onError` restores the snapshot that `onMutate` returned ✅[^tq-optimistic]; the recipe is in `react/data-fetching/client-cache-model.md` |"
+  },
+  {
+   "id": "S22",
+   "line": 106,
+   "heading": "## Catalog",
+   "claim": "Write the cache in `onMutate`, or render the mutation's `variables` ✅[^tq-optimistic]",
+   "context": "| TanStack Query | `useMutation` with `onMutate`, `onError`, `onSettled` ✅[^tq-optimistic] | Write the cache in `onMutate`, or render the mutation's `variables` ✅[^tq-optimistic] | `onError` restores the snapshot that `onMutate` returned ✅[^tq-optimistic]; the recipe is in `react/data-fetching/client-cache-model.md` |"
+  },
+  {
+   "id": "S23",
+   "line": 107,
+   "heading": "## Catalog",
+   "claim": "`mutate(key, data, options)`; `useSWRMutation`, whose remote mutations are only triggered manually ✅[^swr-mutation]",
+   "context": "| SWR | `mutate(key, data, options)`; `useSWRMutation`, whose remote mutations are only triggered manually ✅[^swr-mutation] | `optimisticData`: data that updates the client cache immediately ✅[^swr-mutation] | `rollbackOnError`, `true` by default ✅[^swr-mutation] |"
+  },
+  {
+   "id": "S24",
+   "line": 107,
+   "heading": "## Catalog",
+   "claim": "`optimisticData`: data that updates the client cache immediately ✅[^swr-mutation]",
+   "context": "| SWR | `mutate(key, data, options)`; `useSWRMutation`, whose remote mutations are only triggered manually ✅[^swr-mutation] | `optimisticData`: data that updates the client cache immediately ✅[^swr-mutation] | `rollbackOnError`, `true` by default ✅[^swr-mutation] |"
+  },
+  {
+   "id": "S25",
+   "line": 108,
+   "heading": "## Catalog",
+   "claim": "Dispatch `api.util.updateQueryData` inside `onQueryStarted` ✅[^rtk-manual]",
+   "context": "| RTK Query | `mutation` endpoints ✅[^rtk-createapi] | Dispatch `api.util.updateQueryData` inside `onQueryStarted` ✅[^rtk-manual] | The `.undo` property of the dispatch result, or `api.util.invalidateTags` to refetch ✅[^rtk-manual] |"
+  },
+  {
+   "id": "S26",
+   "line": 109,
+   "heading": "## Catalog",
+   "claim": "`useMutation`, which does not run on render: you call the mutate function ✅[^apollo-mutations]",
+   "context": "| Apollo Client | `useMutation`, which does not run on render: you call the mutate function ✅[^apollo-mutations] | `optimisticResponse`: Apollo caches this temporary response until the mutation completes ✅[^apollo-mutations] | — |"
+  },
+  {
+   "id": "S27",
+   "line": 109,
+   "heading": "## Catalog",
+   "claim": "`optimisticResponse`: Apollo caches this temporary response until the mutation completes ✅[^apollo-mutations]",
+   "context": "| Apollo Client | `useMutation`, which does not run on render: you call the mutate function ✅[^apollo-mutations] | `optimisticResponse`: Apollo caches this temporary response until the mutation completes ✅[^apollo-mutations] | — |"
+  },
+  {
+   "id": "S28",
+   "line": 128,
+   "heading": "## Catalog",
+   "claim": "Server Components are a place to prefetch, nothing more ✅[^tq-ssr]",
+   "context": "| TanStack Query | Avoid rendering the result of `queryClient.query` on the server or passing it to another component, even a Client Component (a rule of thumb) ✅[^tq-ssr] | Server Components are a place to prefetch, nothing more ✅[^tq-ssr] |"
+  },
+  {
+   "id": "S29",
+   "line": 139,
+   "heading": "## Lookup notes",
+   "claim": "`staleTime: Infinity` still allows manual invalidation; `'static'` does not ✅[^tq-defaults]",
+   "context": "- **TanStack Query `staleTime` versus `gcTime`.** The first decides refetching, the second memory. `staleTime: Infinity` still allows manual invalidation; `'static'` does not ✅[^tq-defaults]."
+  },
+  {
+   "id": "S30",
+   "line": 141,
+   "heading": "## Lookup notes",
+   "claim": "- **SWR `revalidateIfStale` on mount.** Set to `true`, it refetches only if there is cache data ✅[^swr-revalidation]",
+   "context": "- **SWR `revalidateIfStale` on mount.** Set to `true`, it refetches only if there is cache data ✅[^swr-revalidation]. `useSWRImmutable` is the same as turning off `revalidateIfStale`, `revalidateOnFocus` and `revalidateOnReconnect` ✅[^swr-revalidation]."
+  },
+  {
+   "id": "S31",
+   "line": 143,
+   "heading": "## Lookup notes",
+   "claim": "- **RTK Query `keepUnusedDataFor` is a memory setting.** It controls how long unused data stays in the store and does not decide when data refetches ✅[^rtk-cache-behavior]",
+   "context": "- **RTK Query `keepUnusedDataFor` is a memory setting.** It controls how long unused data stays in the store and does not decide when data refetches ✅[^rtk-cache-behavior]. Subscriptions are reference-counted, and the timer starts when the count reaches zero ✅[^rtk-cache-behavior]."
+  },
+  {
+   "id": "S32",
+   "line": 143,
+   "heading": "## Lookup notes",
+   "claim": "Subscriptions are reference-counted, and the timer starts when the count reaches zero ✅[^rtk-cache-behavior]",
+   "context": "- **RTK Query `keepUnusedDataFor` is a memory setting.** It controls how long unused data stays in the store and does not decide when data refetches ✅[^rtk-cache-behavior]. Subscriptions are reference-counted, and the timer starts when the count reaches zero ✅[^rtk-cache-behavior]."
+  },
+  {
+   "id": "S33",
+   "line": 147,
+   "heading": "## Lookup notes",
+   "claim": "`'LIST'` is an arbitrary string, and a custom ID must not be able to collide with an ID a query result returns ✅[^rtk-refetching]",
+   "context": "- **RTK Query: a list and its items.** A mutation that invalidates `{ type: 'Post', id: 1 }` does not invalidate a query that provides only `'Post'`; a list query that should refetch when any item changes has to provide a tag for each item, or a tag with an ID such as `'LIST'` that mutations also invalidate ✅[^rtk-refetching]. `'LIST'` is an arbitrary string, and a custom ID must not be able to collide with an ID a query result returns ✅[^rtk-refetching]."
+  },
+  {
+   "id": "S34",
+   "line": 147,
+   "heading": "## Lookup notes",
+   "claim": "- **RTK Query: a list and its items.** A mutation that invalidates `{ type: 'Post', id: 1 }` does not invalidate a query that provides only `'Post'`; a list query that should refetch when any item changes has to provide a tag for each item, or a tag with an ID such as `'LIST'` that mutations also invalidate ✅[^rtk-refetching]",
+   "context": "- **RTK Query: a list and its items.** A mutation that invalidates `{ type: 'Post', id: 1 }` does not invalidate a query that provides only `'Post'`; a list query that should refetch when any item changes has to provide a tag for each item, or a tag with an ID such as `'LIST'` that mutations also invalidate ✅[^rtk-refetching]. `'LIST'` is an arbitrary string, and a custom ID must not be able to collide with an ID a query result returns ✅[^rtk-refetching]."
+  },
+  {
+   "id": "S35",
+   "line": 151,
+   "heading": "## Lookup notes",
+   "claim": "- **Apollo Client: `update` runs twice with an optimistic response.** Once with the optimistic result and again with the actual result ✅[^apollo-mutations]",
+   "context": "- **Apollo Client: `update` runs twice with an optimistic response.** Once with the optimistic result and again with the actual result ✅[^apollo-mutations]."
+  },
+  {
+   "id": "S36",
+   "line": 153,
+   "heading": "## Lookup notes",
+   "claim": "- **Apollo Client with Next.js: `fetch` options and tests.** `fetchOptions` on the `HttpLink` pass Next.js-related `fetch` options, and `context.fetchOptions` overrides them for one query ✅[^apollo-nextjs-readme]",
+   "context": "- **Apollo Client with Next.js: `fetch` options and tests.** `fetchOptions` on the `HttpLink` pass Next.js-related `fetch` options, and `context.fetchOptions` overrides them for one query ✅[^apollo-nextjs-readme]. The package uses some singleton instances on the browser side; tests must reset them between tests, and the `resetApolloClientSingletons` helper does that (`afterEach(resetApolloClientSingletons)`) ✅[^apollo-nextjs-readme]."
+  }
+ ]
+}

@@ -1,0 +1,181 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "fa08cae",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: …",
+      "role": "envelope",
+      "note": "excerpt wrapper"
+    },
+    {
+      "heading": "## [D1] The Next.js Metadata API and metadata files",
+      "role": "envelope",
+      "note": "document-metadata heading; metadata line gives type: concept"
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-og]",
+      "url": "https://raw.githubusercontent.com/vercel/next.js/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.mdx",
+      "cache": "cache/c699c65bc912.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: raw.githubusercontent.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-icons]",
+      "url": "https://raw.githubusercontent.com/vercel/next.js/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/01-metadata/app-icons.mdx",
+      "cache": "cache/97a30da6b102.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: raw.githubusercontent.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^probe-16]",
+      "url": "probes/probe-16.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/, result in harness.json (status pass, image kb-probe-next16:16.5.2)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 6,
+    "checked_roles_1_5": 6,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Observed in next 16.5.2 in that run ✅[^probe-16]",
+      "source": "[^probe-16]",
+      "verdict": "observed",
+      "probe": "probe-16",
+      "severity": "none",
+      "page_says": "probe-16 stdout: \"versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\"",
+      "note": "Status pass. The code writes the layout, /about with opengraph-image.js, /blog and icon.js the intro describes; a build failure exits 1. expect= is the result line: /about title, og:title, og:description, og:image:alt, the fetched og:image (status and PNG size), the fetched icon (status and PNG size), and whether /blog has og:description. The og:image:type/width/height tags and the icon link's attributes are printed on separate lines and not checked. The doc's output block matches the recorded stdout."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`/about` rendered `<title>About</title>`, inherited `og:title=\"Acme\"` and `og:description=\"Acme is a...\"`, and emitted `og:image`, `og:image:alt=\"About Acme\"`, `og:image:type=\"image/png\"`, `og:image:width=\"1200\"`, `og:image:height=\"630\"` plus `<link rel=\"icon\" href=\"/icon?835b59330fd488c9\" type=\"image/png\" sizes=\"32x32\"/>`.",
+      "source": "[^probe-16]",
+      "verdict": "observed",
+      "probe": "probe-16",
+      "severity": "none",
+      "page_says": "probe-16 stdout: \"result: aboutTitle=About ogTitle=Acme ogDesc=Acme is a... ogAlt=About Acme ogImg=200:1200x630 icon=200:32x32\"",
+      "note": "The item's point (title, the two inherited tags, og:image and its alt, an icon link) is checked: a missing og:image or icon link would make the fetch of its URL fail the PNG check. The type/width/height values and the icon link's type and sizes are recorded only (stdout: 'type=image/png size=1200x630', the full link); see the expect-coverage SOFT_WARN."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Fetching the generated `og:image` URL returned `200` with a PNG (`89 50 4e 47`) of `1200×630` pixels; fetching the icon URL returned `200` with a PNG of `32×32` pixels.",
+      "source": "[^probe-16]",
+      "verdict": "observed",
+      "probe": "probe-16",
+      "severity": "none",
+      "page_says": "probe-16 stdout: \"ogImg=200:1200x630 icon=200:32x32\"",
+      "note": "pngInfo checks the PNG signature 0x89504e47 and reads the IHDR width and height; both results in expect."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`/blog` rendered `<title>Blog</title>` and `og:title=\"Blog\"`, and omitted `og:description` because its `openGraph` object replaced the layout's.",
+      "source": "[^probe-16]",
+      "verdict": "observed",
+      "probe": "probe-16",
+      "severity": "none",
+      "page_says": "probe-16 stdout: \"blog title=Blog og:title=Blog\" and \"blogOgDesc=false\"",
+      "note": "blogOgDesc=false is in expect; the 'because' rests on the run's own contrast (/about sets no openGraph and keeps the layout's description; /blog sets openGraph with a title only and loses it). The /blog title and og:title are recorded only."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "By the reference, an explicit `openGraph.images` on `/about` would override the colocated `opengraph-image` file ✅[^D1-og]",
+      "source": "[^D1-og]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"A page's explicit `openGraph.images` or `twitter.images` from its [`metadata` object or `generateMetadata` function]\" … \"overrides the corresponding `opengraph-image` or `twitter-image` file. This includes files in the same segment\"",
+      "note": ""
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The `app/about/opengraph-image.js` and `app/icon.js` outputs match the file-convention references ✅[^D1-og][^D1-icons]",
+      "source": "[^probe-16] [^D1-og] [^D1-icons]",
+      "verdict": "invalid_probe",
+      "probe": "probe-16",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "[^D1-og]: `<meta property=\"og:image:type\" content=\"image/png\" />`; [^D1-icons]: `<link rel=\"icon\" href=\"/icon?<generated>\" type=\"image/png\" sizes=\"32x32\" />`; probe-16 stdout: \"type=image/png size=1200x630\"",
+      "note": "The pages' <head> outputs (opengraph-image lines 221-225, app-icons line 168) are what the run is compared with, and the recorded stdout does match them. But the comparison's substance, the og:image:type, og:image:width and og:image:height values and the icon link's type and sizes attributes, is printed outside the result line that expect= names, so the probe passes whatever those tags say. Only og:image:alt, the presence of og:image and of the icon link, and the image files' sizes are checked."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## [D1] Worked example",
+      "rule": "grounding",
+      "evidence": "D1-J6 (doc line 94), invalid_probe: 'outputs match the file-convention references' rests on og:image:type/width/height and the icon link's type and sizes, which probe-16 prints but its expect= does not check."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "Expect coverage, probe-16: item 1 (doc line 90) lists og:image:type, og:image:width, og:image:height and the icon link's type and sizes, and item 3 (line 92) the /blog title and og:title; all are recorded but not in expect=, so a rerun would not catch a change in them."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Worked example",
+      "action": "probe-16: add the og:image:type, og:image:width, og:image:height values, the icon link's type and sizes, and the /blog title and og:title to the result line and to expect=; rerun once. If the rerun agrees, the doc text can stay."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 6,
+    "claims": 6,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

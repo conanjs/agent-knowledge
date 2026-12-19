@@ -1,0 +1,356 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 3.5,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "fa08cae",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: T-rvf4k6 judge: knowledge/react/ui-libraries/styling-and-server-components.md (commit aa5a49e0)",
+      "role": "envelope"
+    },
+    {
+      "heading": "## [D1] UI library styling and React Server Components",
+      "role": "envelope"
+    },
+    {
+      "heading": "## [D1] How it works",
+      "role": 3
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "### D1: `react/ui-libraries/styling-and-server-components.md`",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-lab]",
+      "url": "research/nextjs/lab-conflicts-2026-12-16/",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local artifact (lab run directory, not present in INPUT)"
+    },
+    {
+      "ref": "[^probe-05]",
+      "url": "research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-05.js",
+      "cache": "probes/probe-05.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "code probe in probes/probe-05.js with harness result in harness.json"
+    },
+    {
+      "ref": "[^D1-mui-nextjs]",
+      "url": "https://mui.com/material-ui/integrations/nextjs/",
+      "cache": "cache/e6b4d66bbc1f.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: mui.com/material-ui/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": false,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 4,
+    "rank_compliance": 3,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 11,
+    "checked_roles_1_5": 11,
+    "claims_role_6": 1,
+    "checked_role_6": 1,
+    "no_cache": 0,
+    "not_checkable": 1
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "**Passing `next/link` to a component prop: settled for a Server Component file on next 16.5.2 by the lab run and the harness probe (Worked example); ⚖️ open conflict for the cases the lab did not run.**",
+      "source": "Worked example ([^probe-05], [^D1-lab]); two Rank 1 pages omitted from excerpt",
+      "verdict": "overstates",
+      "probe": "probe-05",
+      "severity": "SOFT_WARN",
+      "page_says": "result: build 1 exit 1 (Functions cannot be passed directly to Client Components, on /mui-direct); build 2 exit 1 (Functions cannot be passed directly to Client Components, on /mantine-direct);",
+      "note": "probe-05 only ran static next build and next start (no browser click) on pinned versions (next 16.5.2, react 19.3.1, @mui/material 9.6.0, @mantine/core 9.9.1). Saying 'settled for a Server Component file on next 16.5.2' overstates coverage because next dev and dynamically rendered pages (both possible in Server Component files) were not run per doc line 62. 'for the cases the lab did not run' is holdover wording inconsistent with mentioning both the lab run and harness probe, and [^D1-lab] plus the two Rank 1 pages referenced in the following sentence are not in INPUT."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "A walkthrough of the integration page: Material UI 9.6.0 in a Next.js App Router project, following Material UI's Next.js integration page ✅[^D1-mui-nextjs]",
+      "source": "[^D1-mui-nextjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Material UIv9.6.0 ; This section walks through the Material UI integration with the Next.js App Router",
+      "note": "Verified against cache/e6b4d66bbc1f.txt lines 10, 48, and 54-56; walkthrough steps 1-5 on the same page match App Router section lines 58-306 (Pages Router starts at line 308 and differs only in packages/provider names)."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "Of its steps, only step 2's layout was built and run, with `v16-appRouter` for Next.js 16, in the Worked example's probe; the install command of step 1 and steps 3 to 5 were not run:",
+      "source": "[^probe-05] (referenced as 'the Worked example's probe'; no inline citation)",
+      "verdict": "observed",
+      "probe": "probe-05",
+      "severity": "none",
+      "page_says": "import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';",
+      "note": "Inspected all 96 lines of probes/probe-05.js. It writes app/(mui)/layout.js (no 'use client', wrapping {children} in <body> with AppRouterCacheProvider from @mui/material-nextjs/v16-appRouter) and builds/runs it. Searched probe-05.js for npm install, theme, ThemeProvider, enableCssLayer, useSearchParams, and Suspense: none are present (packages come from symlinked /opt/kb/node_modules). Note minor differences: step 2 shows TS app/layout.tsx with props.children, while probe-05.js ran JS route-group app/(mui)/layout.js with { children }. Unmarked claim lacks an inline [^probe-05] citation (no ✅ mark, so not a core-citation error)."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "Result, as the page states it: during a server render the provider collects the CSS that MUI System generates while the HTML streams, and the styles are appended to `<head>` ✅[^D1-mui-nextjs]",
+      "source": "[^D1-mui-nextjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "collecting the CSS generated by MUI System on the server, as Next.js is streaming ; styles are appended to the <head>",
+      "note": "Verified against cache/e6b4d66bbc1f.txt lines 90-92 (App Router AppRouterCacheProvider) and checked later hit at lines 379-381 (Pages Router AppCacheProvider, which uses the same <head> vs <body> recommendation for rendering). The claim attributes the statement to the page and accurately paraphrases the behavior with the provider installed."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "In the Worked example's probe (next 16.5.2, `@mui/material-nextjs` 9.6.0), the Material UI page's one `<style data-emotion>` tag was in `<head>` ✅[^probe-05]",
+      "source": "[^probe-05]",
+      "verdict": "observed",
+      "probe": "probe-05",
+      "severity": "none",
+      "page_says": "<style data-emotion> tags: 1 in <head>, 0 in <body>",
+      "note": "probe-05.js is a valid probe (status pass, exit 0, builds isolated by deleting .next and all four test route dirs, no swallowed errors, dynamic output). harness.json stdout reports next 16.5.2, @mui/material-nextjs 9.6.0, and 1 <style data-emotion> tag in <head>, 0 in <body> on GET /mui-wrapped. Minor code note: emotion() matches /<style data-emotion=/g (valid without nonce) and indexOf('</head>') has no -1 guard (non-issue here since 0 tags followed the first </head>)."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "One recorded run of each library's `<Button component={Link}>` in a Server Component file, in the harness probe `probe-05` on 2026-12-19: next 16.5.2 (Turbopack), react 19.3.1, `@mui/material` and `@mui/material-nextjs` 9.6.0 with `@emotion/react` and `@emotion/cache` 11.14.0, `@mantine/core` 9.9.1, Node.js 24.22.1 on Linux, no network ✅[^probe-05]",
+      "source": "[^probe-05]",
+      "verdict": "overstates",
+      "probe": "probe-05",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "\"versions: next 16.5.2, react 19.3.1, @mui/material 9.6.0, @mui/material-nextjs 9.6.0, @emotion/react 11.14.0, @emotion/cache 11.14.0, @mantine/core 9.9.1, node v24.22.1\" not found: 2026-12-19, Turbopack",
+      "note": "Package versions, runs=1, probe_id='probe-05', Node v24.22.1, Linux kernel (6.18.58.1-microsoft-standard-WSL2), and no-network sandbox match harness.json and harness spec. However, harness.json and probe-05.js contain no run date/timestamp verifying '2026-12-19', and harness.json stdout does not confirm 'Turbopack' (probe-05.js line 13 sets turbopack: { root: '/' } in next.config.js, without stdout naming the bundler). Under step 9, a date or name lacking from the cited evidence is CRITICAL_FAIL."
+    },
+    {
+      "id": "D1-J7",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`next build` exited with code 1 while prerendering `/mui-direct`: \"Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\"\", pointing at `{id: \"nav\", component: function i, href: ..., variant: ..., children: ...}` ✅[^probe-05]",
+      "source": "[^probe-05]",
+      "verdict": "observed",
+      "probe": "probe-05",
+      "severity": "none",
+      "page_says": "Error: Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\".",
+      "note": "Verified against harness.json stdout for build 1 (mui-direct): exit 1, prerendering page \"/mui-direct\", exact error message, and exact object '{id: \"nav\", component: function i, href: ..., variant: ..., children: ...}'. Minor quoting trim: the doc omits the period after \"use server\" and the trailing sentence 'Or maybe you meant to call this function rather than return it.' without an ellipsis. Code block in doc.md lines 41-53 matches stdout byte-for-byte."
+    },
+    {
+      "id": "D1-J8",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Exit 1 while prerendering `/mantine-direct`, the same error, pointing at `{id: \"nav\", component: function i, href: ..., children: ...}` ✅[^probe-05]",
+      "source": "[^probe-05]",
+      "verdict": "observed",
+      "probe": "probe-05",
+      "severity": "none",
+      "page_says": "--- build 2 (mantine-direct): exit 1 ; {id: \"nav\", component: function i, href: ..., children: ...}",
+      "note": "Verified against harness.json stdout for build 2 (mantine-direct): exit 1, prerendering page \"/mantine-direct\", identical error message as build 1, and exact object shape (no variant prop). Builds 1 and 2 are properly isolated in probe-05.js lines 65-67."
+    },
+    {
+      "id": "D1-J9",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Exit 0, every page `○ (Static)`. Under `next start` both pages returned 200 with the button rendered as an anchor: `<a class=\"MuiButtonBase-root MuiButton-root … \" tabindex=\"0\" id=\"nav\" href=\"/mui-target\">` and `<a style=\"--button-color:var(--mantine-color-white)\" class=\"… mantine-Button-root … \" id=\"nav\" href=\"/mantine-target\">`. The Material UI page had one `<style data-emotion>` tag, in `<head>`, and none in `<body>` ✅[^probe-05]",
+      "source": "[^probe-05]",
+      "verdict": "overstates",
+      "probe": "probe-05",
+      "severity": "WARN",
+      "page_says": "`mui-1sbna68\" tabindex=\"0\" id=\"nav\" href=\"/mui-target\">` / `mantine-UnstyledButton-root\" id=\"nav\" href=\"/mantine-target\">` / `<style data-emotion> tags: 1 in <head>, 0 in <body>` not found: (Static)",
+      "note": "Exact whitespace mismatch in both quoted HTML anchors: doc.md puts a trailing space between '…' and '\"' inside class ('… \"'), whereas harness.json stdout has no trailing space ('mui-1sbna68\"' and 'mantine-UnstyledButton-root\"'). Also '(Static)' is not printed in harness.json stdout because probe-05.js line 71 keeps only lines matching /^[┌├└] / (printing ○ without the Next.js legend). Build 3 exit 0, all 5 routes marked ○, HTTP 200 on both wrapped pages (mui-wrapped and mantine-wrapped; target pages were not fetched), and 1 Emotion <style data-emotion> tag in <head>, 0 in <body> all match."
+    },
+    {
+      "id": "D1-J10",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "So, on these versions, Mantine's direct form failed in a Server Component file just as Material UI's did, and Material UI's wrapper made both build and render ✅[^probe-05]",
+      "source": "[^probe-05]",
+      "verdict": "observed",
+      "probe": "probe-05",
+      "severity": "none",
+      "page_says": "build 3 exit 0; GET /mui-wrapped 200 <a href=/mui-target>, Emotion styles in <head> 1, in <body> 0; GET /mantine-wrapped 200 <a href=/mantine-target>",
+      "note": "Scoped to 'on these versions'. Builds 1 and 2 exited 1 with the same Functions-cannot-be-passed error in Server Component files (no 'use client'), and build 3 with components/client-link.js exited 0 and returned HTTP 200 SSR HTML with <a id=\"nav\" href=\"/...-target\"> for both libraries. Next sentence transparently notes that browser clicks were not run by the probe."
+    },
+    {
+      "id": "D1-J11",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The lab run on Windows 11 got the same error for both direct pages and the same anchors with the wrapper, and there a click in headless Edge navigated to the target without a full page load ✅[^D1-lab]",
+      "source": "[^D1-lab]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not checkable: [^D1-lab] (research/nextjs/lab-conflicts-2026-12-16/) is a local non-probe artifact not present in INPUT",
+      "note": "Claim cites only [^D1-lab], a local non-probe artifact omitted from INPUT; gets not_checkable per step 4."
+    },
+    {
+      "id": "D1-J12",
+      "section": "## [D1] Takeaways",
+      "role": 1,
+      "claim": "In a Server Component file, pass `next/link` to a `component` prop through a `'use client'` module that re-exports it: on next 16.5.2 the direct form failed `next build` for both Material UI and Mantine in a lab run and in a harness probe (Worked example).",
+      "source": "Worked example ([^probe-05], [^D1-lab]); no inline citation (Takeaways convention)",
+      "verdict": "unsupported",
+      "probe": "probe-05",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "not found: Mantine (in cache/e6b4d66bbc1f.txt); harness.json: --- build 1 (mui-direct): exit 1; --- build 2 (mantine-direct): exit 1",
+      "note": "Missing ✅ mark is treated as a Takeaways doc convention, not a citation error. However, Takeaways maps to role 1 under knowledge-doc/v1, where step 5 states a probe alone supports nothing (probes back roles 3, 4, and 6 only). No Rank 1-5 source in INPUT supports the Mantine side (cache/e6b4d66bbc1f.txt mentions only Material UI and conditions the wrapper on encountering the error), and [^D1-lab] is not in INPUT. Factually, the past-tense clause ('on next 16.5.2 the direct form failed next build for both Material UI and Mantine ... in a harness probe') matches probe-05 builds 1 and 2, though the opening imperative drops the static-build scope (next dev and dynamic rendering were not run) and the pinned React/MUI/Mantine versions."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Passing next/link to a component prop (Material UI vs Mantine)",
+      "winner": "[^probe-05] (local probe, static next build/start on next 16.5.2) and [^D1-lab] (local, not in INPUT)",
+      "loser": "Two Rank 1 pages omitted from this excerpt",
+      "where_loser_is": "## [D1] Edge cases (omitted after line 66)",
+      "ok": false
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## [D1] Worked example",
+      "rule": "grounding",
+      "evidence": "D1-J6 (line 38) gives run date '2026-12-19' and bundler '(Turbopack)'; neither harness.json nor probe-05.js contains a run date/timestamp, and harness.json stdout does not name Turbopack (probe-05.js line 13 sets turbopack: { root: '/' } without stdout confirmation)."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## [D1] Takeaways",
+      "rule": "grounding",
+      "evidence": "D1-J12 (line 70) in role 1 states an unconditional wrapper directive covering both Material UI and Mantine with no Rank 1-5 source in INPUT backing Mantine (cache/e6b4d66bbc1f.txt covers Material UI only and is conditional on encountering the error); it also drops static-build scope and pinned React/MUI/Mantine versions."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## [D1] Takeaways",
+      "rule": "KB-15",
+      "evidence": "D1-J12 sits in Takeaways (role 1, allowed ranks 1-5; probes barred) and relies solely on Worked example's [^probe-05] (local probe) and [^D1-lab] (local non-probe artifact not in INPUT)."
+    },
+    {
+      "severity": "WARN",
+      "section": "## [D1] Worked example",
+      "rule": "grounding",
+      "evidence": "D1-J9 (line 60) quotes both rendered anchors with an extra trailing space before the closing quote of class ('… \"' instead of '…\"'), whereas harness.json stdout ends 'mui-1sbna68\"' and 'mantine-UnstyledButton-root\"' with no trailing space; it also adds '(Static)', which probe-05.js line 71 strips from stdout."
+    },
+    {
+      "severity": "WARN",
+      "section": "## References",
+      "rule": "citation",
+      "evidence": "Line 76 ([^probe-05]) lists '@emotion/styled 11.14.1' and '@mantine/hooks 9.9.1', neither of which appears anywhere in probe-05.js or harness.json; it also omits Compiled and route-table lines from what probe-05.js prints, says 'the button's tag in each page under next start' although only /mui-wrapped and /mantine-wrapped were fetched (not target pages), implies Emotion <style> counts are printed for each page although line 91 runs only for mui-wrapped, and includes external paths, '2026-12-19', and 'with Turbopack' not confirmed in harness.json stdout."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Edge cases",
+      "rule": "grounding",
+      "evidence": "D1-J1 (line 66) says 'settled for a Server Component file on next 16.5.2' without limiting to statically prerendered next build/next start and pinned React/MUI/Mantine versions (line 62 notes next dev and dynamically rendered pages were not run); 'for the cases the lab did not run' is holdover wording inconsistent with mentioning both the lab run and the harness probe."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "grounding",
+      "evidence": "Line 54 describes the Mantine page as 'the same with import { Button } from \"@mantine/core\" and no variant' without mentioning href=\"/mantine-target\"; line 58 trims the period after \"use server\" and the trailing sentence 'Or maybe you meant to call this function rather than return it.' without an ellipsis; line 60 says 'both pages returned 200' directly after 'every page ○ (Static)' (5 routes listed)."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] How it works",
+      "rule": "citation",
+      "evidence": "Unmarked claim D1-J3 (line 10) refers to 'the Worked example's probe' without an inline [^probe-05] footnote, and step 2 displays app/layout.tsx with props.children without noting probe-05.js ran JS route-group app/(mui)/layout.js with { children }."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## References",
+      "rule": "citation",
+      "evidence": "Line 75 ([^D1-lab]) states '`next dev` and a `'use client'` page file were not run', omitting 'dynamically rendered pages' listed as not run on line 62."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Takeaways",
+      "rule": "structure",
+      "evidence": "Takeaways generalizes a single-version static-build probe observation into an unconditional directive without mentioning the open conflict for next dev, dynamic rendering, or other library versions (and How it works mixes how-to steps 1-5 with a probe-verification note)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 38: verify and cite a harness run timestamp (or drop 'on 2026-12-19' until harness.json records a date field), and qualify 'Turbopack' as 'next.config.js sets turbopack: { root: \"/\" }' (default in Next.js 16) rather than asserting it from probe stdout."
+    },
+    {
+      "section": "## [D1] Takeaways",
+      "action": "Line 70: scope the directive to static next build on the tested versions (next 16.5.2, react 19.3.1, @mui/material 9.6.0, @mantine/core 9.9.1) and attribute Material UI's conditional wrapper guidance to [^D1-mui-nextjs] (Rank 1); mark Mantine's result explicitly as observed only in the Worked example probe/lab rather than a general Rank 1-5 rule."
+    },
+    {
+      "section": "## [D1] Takeaways",
+      "action": "Line 70: do not leave a role-1 bullet resting solely on a probe and local lab artifact; cite [^D1-mui-nextjs] for Material UI and frame the Mantine/combined finding as a pointer to the role-4 Worked example or keep the unverified/probe-only generalization out of role 1."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 60: remove the trailing space before the closing quote in both anchor snippets so they read '<a class=\"MuiButtonBase-root MuiButton-root …\" tabindex=\"0\" id=\"nav\" href=\"/mui-target\">' and '<a style=\"--button-color:var(--mantine-color-white)\" class=\"… mantine-Button-root …\" id=\"nav\" href=\"/mantine-target\">', and write 'every listed route marked `○`' (noting `○` denotes static routes in Next.js; the legend line is omitted from stdout)."
+    },
+    {
+      "section": "## References",
+      "action": "Line 76 ([^probe-05]): remove '@emotion/styled 11.14.1' and '@mantine/hooks 9.9.1' unless printed by probe-05.js or recorded in harness.json; qualify 'with Turbopack' (config only) and '2026-12-19' (not in harness.json); and rewrite the description to: 'prints each next build's exit code, Compiled line, error lines (builds 1-2) or route table (build 3), the button's <a> tag (truncated to 260 chars) for /mui-wrapped and /mantine-wrapped under next start, where Emotion <style data-emotion=> tags sit on /mui-wrapped (before vs after the first </head>), and a result: line.'"
+    },
+    {
+      "section": "## [D1] Edge cases",
+      "action": "Line 66: narrow 'settled for a Server Component file on next 16.5.2' to 'settled for statically prerendered next build/next start of a Server Component file on next 16.5.2 (with react 19.3.1, @mui/material 9.6.0, @mantine/core 9.9.1); browser click checked in the lab only' and change 'for the cases the lab did not run' to 'for the cases neither the lab nor the probe ran (next dev, dynamically rendered pages, and a \"use client\" page file)'."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 54: add 'and `href=\"/mantine-target\"`'. Line 58: add the period after '\"use server\"' and an ellipsis ('…') for the omitted second sentence of the build 1 error. Line 60: change 'both pages returned 200' to 'both wrapped pages (`/mui-wrapped` and `/mantine-wrapped`) returned 200'."
+    },
+    {
+      "section": "## [D1] How it works",
+      "action": "Line 10: append `[^probe-05]` (or explicit parenthetical reference to Worked example's probe-05) after 'Worked example's probe', and note that probe-05.js tested step 2 as JS route-group `app/(mui)/layout.js` with `{ children }` rather than TS `app/layout.tsx` with `props.children`."
+    },
+    {
+      "section": "## References",
+      "action": "Line 75 ([^D1-lab]): confirm against the lab folder whether dynamically rendered pages were omitted there, and align the not-run list between line 75 and line 62."
+    },
+    {
+      "section": "## [D1] Takeaways",
+      "action": "Line 70: add a caveat pointing to the open conflict for next dev, dynamic rendering, and other library versions (and consider noting that How it works lines 10-33 summarize the integration page's setup steps)."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 11,
+    "claims": 12,
+    "share": 0.92,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

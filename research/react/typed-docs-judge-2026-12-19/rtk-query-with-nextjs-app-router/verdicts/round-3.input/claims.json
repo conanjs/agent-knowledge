@@ -1,0 +1,54 @@
+{
+ "doc_claims": 69,
+ "pool": 5,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 5,
+ "seed": 20261219,
+ "strata": {
+  "## How it works": [
+   2,
+   2
+  ],
+  "## Worked example": [
+   3,
+   3
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 53,
+   "heading": "## How it works",
+   "claim": "With no store variable exported, the `AppStore`, `RootState` and `AppDispatch` types are inferred from the return type of `makeStore`, and `lib/hooks.ts` exports pre-typed `useAppDispatch`, `useAppSelector` and `useAppStore` built with `.withTypes` ✅[^rdx-next]",
+   "context": "1. **A store factory.** `lib/store.ts` exports `makeStore = () => configureStore({ reducer: {} })` instead of a store instance ✅[^rdx-next]. With no store variable exported, the `AppStore`, `RootState` and `AppDispatch` types are inferred from the return type of `makeStore`, and `lib/hooks.ts` exports pre-typed `useAppDispatch`, `useAppSelector` and `useAppStore` built with `.withTypes` ✅[^rdx-next]. Why a factory at all is the general rule in `react/state-management/stores-with-server-components.md`."
+  },
+  {
+   "id": "S2",
+   "line": 60,
+   "heading": "## How it works",
+   "claim": "; it refetches when there is an active subscription ✅[^rtkq-refetch]",
+   "context": "- *RTK Query:* a tag is a label attached to cached data, read after a mutation to decide whether the mutation affects that data ✅[^rtkq-refetch]. A query's `providesTags` determines which tags are attached to its cached data, and a mutation's `invalidatesTags` makes the matching cached data either refetched or removed from the cache ✅[^rtkq-refetch]; it refetches when there is an active subscription ✅[^rtkq-refetch]."
+  },
+  {
+   "id": "S3",
+   "line": 70,
+   "heading": "## Worked example",
+   "claim": "A Client Component renders and calls `useGetPostsQuery()`, subscribing to the `getPosts` endpoint's cached data ✅[^rtkq-refetch]",
+   "context": "| 1 | A Client Component renders and calls `useGetPostsQuery()`, subscribing to the `getPosts` endpoint's cached data ✅[^rtkq-refetch] | No cached data exists yet, so a request is sent ✅[^rtkq-refetch]: `/posts` returns posts 1, 2 and 3 ✅[^rtkq-refetch] | RTK Query |"
+  },
+  {
+   "id": "S4",
+   "line": 74,
+   "heading": "## Worked example",
+   "claim": "The form calls the Server Function `createPost`, which mutates data, calls `revalidatePath('/posts')` and then `redirect('/posts')` ✅[^next-mutating]",
+   "context": "| 5 | The form calls the Server Function `createPost`, which mutates data, calls `revalidatePath('/posts')` and then `redirect('/posts')` ✅[^next-mutating] | The Next.js cache for `/posts` is revalidated before the redirect. The order matters: `redirect` throws a framework-handled control-flow exception, and no code after it runs ✅[^next-mutating] | Next.js |"
+  },
+  {
+   "id": "S5",
+   "line": 75,
+   "heading": "## Worked example",
+   "claim": "Expected: the data on the original route is updated ✅[^rdx-next]",
+   "context": "| 6 | The guide's \"Mutations\" check: perform a mutation, navigate away from the route and back ✅[^rdx-next] | Expected: the data on the original route is updated ✅[^rdx-next] | Both |"
+  }
+ ]
+}

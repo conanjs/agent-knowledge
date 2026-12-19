@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: concept
 topic: nextjs/rendering-and-routing
 status: verified
-applies-to: ["Next.js 16.x App Router (docs at v16.5.2)", "React 19.3", "lab run 2026-12-19: next 16.5.2 (Turbopack), react 19.3.1, Node.js 24.22.1 on Windows 11"]
+applies-to: ["Next.js 16.x App Router (docs at v16.5.2)", "React 19.3", "lab run 2026-12-19: next 16.5.2 (Turbopack), react 19.3.1, Node.js 24.22.1 on Windows 11", "harness probe 2026-12-19: the same versions on Linux (image kb-probe-next16:16.5.2)"]
 last-verified: 2026-12-16
 last-updated: 2026-12-19
 tags: [nextjs, react, app-router, server-components, client-components, use-client, rsc-payload, hydration, serialization, server-only]
@@ -74,38 +74,32 @@ Four actors take part:
 10. **Context.** React context is not supported in Server Components; to use it, create a Client Component that accepts `children` and renders the provider ✅[^sc]. Providers should be rendered as deep as possible in the tree, wrapping `{children}` instead of the entire `<html>` document, which makes it easier for Next.js to optimize the static parts of the Server Components ✅[^sc].
 
 ## Worked example
-A cart inside a modal, the composition example of the Next.js docs ✅[^sc].
+**Recorded run** (`probe-19`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). The JavaScript form of the composition example in the Next.js docs ✅[^sc]: `app/ui/cart.js` imports `'server-only'`, holds a string marker `SERVER_CART_MARKER` (only its length is passed to a DOM attribute), and renders `<p>Cart: 2 items</p>`; `app/ui/modal.js` starts with `'use client'` and renders `<div data-modal="CLIENT_MODAL_MARKER">{children}</div>`. Build A passes `<Cart />` from `app/page.js` into `<Modal>` as `children`; Build B changes `modal.js` to import `cart.js` directly:
 
-```tsx
-// app/ui/modal.tsx
-'use client'
-export default function Modal({ children }: { children: React.ReactNode }) {
-  return <div>{children}</div>   // in the docs' description it toggles visibility with client state
-}
-```
-```tsx
-// app/page.tsx — Server Component
-import Modal from './ui/modal'
-import Cart from './ui/cart'   // no directive: fetches the cart on the server
+```text
+# command:
+node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/worked-nextjs-antigravity 1
 
-export default function Page() {
-  return (
-    <Modal>
-      <Cart />
-    </Modal>
-  )
-}
+# output (probe-19, exit 0, 18.3 s, trimmed):
+versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1
+build A exit: 0
+build B exit: 1
+Error: Turbopack build failed with 2 errors:
+Error: You're importing a module that depends on "server-only" into a React Client Component module.
+Error: 'server-only' cannot be imported from a Client Component module
+result: buildA exit=0 clientHasModal=true clientHasCart=false ssrHasCart=true rscHasCart=true; buildB exit=1 serverOnlyError=true
 ```
 
-| Step | Where | What happens |
+The table records what next 16.5.2 with react 19.3.1 did in that run ✅[^probe-19].
+
+| Step | Where | Observed outcome (Build A) / rule |
 |---|---|---|
-| 1 | Bundler | `modal.tsx` has `'use client'`, so it and everything it imports go into the client bundle. `cart.tsx` is imported by `page.tsx`, never by `modal.tsx`, so it stays a server module ✅[^sc] |
-| 2 | Server | `Page` and `Cart` render. `Cart` is rendered on the server ahead of time even though it is passed as a prop to a Client Component ✅[^sc] |
-| 3 | Server | The RSC Payload holds the rendered result of those Server Components, plus a placeholder for `Modal` and a reference to its JavaScript file ✅[^sc] |
-| 4 | Server | The Client Component and the RSC Payload are used to prerender HTML ✅[^sc] |
-| 5 | Browser | The HTML gives a fast non-interactive preview of the route; then JavaScript hydrates `Modal` ✅[^sc] |
+| 1 | Bundler (`.next/static/chunks/*.js`) | `CLIENT_MODAL_MARKER` appeared in built client JS chunks; `SERVER_CART_MARKER` did not (`cart.js` stayed off the client module graph) ✅[^sc] |
+| 2 | Server (`next start`, `GET /`) | The SSR HTML contained both `data-modal="CLIENT_MODAL_MARKER"` and `Cart: 2 items` ✅[^sc] |
+| 3 | RSC Payload (`self.__next_f.push` scripts) | The serialized flight payload contained `Cart: 2 items` (rendered server output passed as `children`) ✅[^sc] |
+| 4 | Counter-case (Build B: `modal.js` imports `cart.js`) | `next build` exited `1` with `'server-only' cannot be imported from a Client Component module`, confirming all imports of a marked file enter the client module graph ✅[^sc] |
 
-Had `modal.tsx` imported `cart.tsx` itself, step 1 would put `Cart` and its data-fetching code into the client bundle, because all imports of a marked file are included ✅[^sc].
+Browser hydration of `Modal` after the initial HTML preview was not observed (`probe-19` runs no browser); the hydration step is covered in How it works, step 6. The other recorded runs on next 16.5.2 are the lab and `probe-03` in Edge cases.
 
 ## Edge cases
 | Case | What happens | Why |
@@ -118,7 +112,7 @@ Had `modal.tsx` imported `cart.tsx` itself, step 1 would put `Cart` and its data
 | A module that reads `process.env.API_KEY` is imported by client code | It can be imported and executed on the client, but will not work as expected: only variables prefixed with `NEXT_PUBLIC_` are included in the client bundle, and others are replaced with an empty string ✅[^sc] | JavaScript modules can be shared between Server and Client Component modules ✅[^sc] |
 | The same module with `import 'server-only'` at the top | Importing it into a Client Component is a build-time error ✅[^sc] | The `server-only` package exists to prevent that accidental usage; a matching `client-only` package marks modules with client-only logic such as code that accesses `window` ✅[^sc] |
 | A third-party component that uses `useState` but whose module has no `"use client"` | It works inside a Client Component; used directly in a Server Component it causes an error ✅[^sc] | Next.js does not know it uses client-only features; the fix is to re-export it from your own file that starts with `'use client'` ✅[^sc]. Library-specific placement is in `react/ui-libraries/styling-and-server-components.md` |
-| A Server Component calls a plain function exported from a `'use client'` module, for example a parser kept next to the Client Component that uses it | The call throws "Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component." ✅[^flight-refs][^lab-client-fn]. In a lab on next 16.5.2, a prerendered page with the call failed `next build`; a page that awaits `searchParams` built cleanly and answered a request with status 500 ✅[^lab-client-fn]. An app on 16.5.2 hit it on such a per-request page, which `next build` had passed, and fixed it by moving the function to a module without the directive ✅[^app] | A server module that imports from a `'use client'` module may use what it imports only as a component or as serializable prop values: "Any other use case will throw an exception" ✅[^useclient]. The error is thrown where the page renders, so in the lab `next build` reported it only for the page it prerendered ✅[^lab-client-fn] |
+| A Server Component calls a plain function exported from a `'use client'` module, for example a parser kept next to the Client Component that uses it | The call throws "Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component." ✅[^flight-refs][^lab-client-fn]. In next 16.5.2 with react 19.3.1, in a lab on Windows 11 and in a harness probe on Linux, a prerendered page with the call failed `next build`; a page that awaits `searchParams` built cleanly and answered a request with status 500 ✅[^lab-client-fn][^probe-03]. In the probe, the same per-request page importing the function from a module without the directive answered 200 with the function's result ✅[^probe-03]. An app on 16.5.2 hit it on such a per-request page, which `next build` had passed, and fixed it by moving the function to a module without the directive ✅[^app] | A server module that imports from a `'use client'` module may use what it imports only as a component or as serializable prop values: "Any other use case will throw an exception" ✅[^useclient]. In `react-server-dom-webpack` 19.3.1, a named export read from a client module on the server is a client reference whose function throws that error when it is called ✅[^flight-refs]. In next 16.5.2, in the lab and in the probe, the error pointed to the call in the page's render (`app/static/page.js:3:27`), and `next build` reported it only for the page it prerendered: the per-request page that makes the same call built cleanly ✅[^lab-client-fn][^probe-03] |
 | `"use client"` added to every file below a boundary | Not needed ✅[^mistakes] | Siblings of a component that is already inside the client boundary become Client Components (a vendor engineering blog, Rank 4) ✅[^mistakes] |
 
 ## Trade-offs
@@ -139,7 +133,7 @@ The Next.js docs list when each type fits: Client Components for state and event
 - Render context providers as deep in the tree as possible, in a Client Component that takes `children`.
 
 ## Verification status
-- Verified: 62 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 63 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/rendering-and-routing/rendering-and-routing-deep-dive.md` — the deep dive this doc was synthesized from.
@@ -147,12 +141,14 @@ The Next.js docs list when each type fits: Client Components for state and event
 - [Glossary](https://nextjs.org/docs/app/glossary) — Vercel (Next.js docs), living (v16.5.2). Rank 1. Backs: definitions of Server Component, Client Component and module graph. [^gloss]
 - [Server Components](https://react.dev/reference/rsc/server-components) — React team, living (v19.3). Rank 1. Backs: React's definition of a Server Component, SSR as an optional step, no directive for Server Components. [^rsc]
 - ['use client'](https://react.dev/reference/rsc/use-client) — React team, living (v19.3). Rank 1. Backs: directive rules, the module dependency tree, serializable props, Server Components as JSX props. [^useclient]
-- [ReactFlightWebpackReferences.js at v19.3.1](https://github.com/react/react/blob/v19.3.1/packages/react-server-dom-webpack/src/ReactFlightWebpackReferences.js) — React team, 2026. Rank 1. Backs: Edge cases, the error a server call of a client function throws. [^flight-refs]
+- [ReactFlightWebpackReferences.js at v19.3.1](https://github.com/react/react/blob/v19.3.1/packages/react-server-dom-webpack/src/ReactFlightWebpackReferences.js) — React team, 2026. Rank 1. Backs: Edge cases, the error a server call of a client function throws, from the client reference's function body. [^flight-refs]
 - [Common mistakes with the Next.js App Router and how to fix them](https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them) — Vercel blog, 2024 (updated December 2026). Rank 4. Backs: Edge cases, `"use client"` on every file. [^mistakes]
 - [Why do Client Components get SSR'd to HTML? (reactwg/server-components discussion 4)](https://github.com/reactwg/server-components/discussions/4) — React working group discussion, 2023. Rank 6. Backs: Edge cases, the two "Client" and SSR misconceptions. [^rwg]
 - [Hydration Error (discussion 72537)](https://github.com/vercel/next.js/discussions/72537) — GitHub discussion, 2024. Rank 6. Backs: Edge cases, the hydration error text. [^hydration]
 - [`research/nextjs/lab-client-function-2026-12-19/`](../../../research/nextjs/lab-client-function-2026-12-19/README.md) — the lab of 2026-12-19: next 16.5.2 (Turbopack), react 19.3.1, Node.js 24.22.1 on Windows 11; raw outputs `out/build-1-static-and-dynamic.txt`, `out/build-2-dynamic-only.txt`, `out/start.txt`, `out/curl-dynamic.txt`. [^lab-client-fn]
 - [`research/social-network-app-2026-12-16/`](../../../research/social-network-app-2026-12-16/README.md) — findings from building an app on next 16.5.2 (entry E1). [^app]
+- [`research/judge-leftovers-2026-12-19/harness-probes/probes/probe-03.js`](../../../research/judge-leftovers-2026-12-19/harness-probes/probes/probe-03.js) — the `probe-03` block of `research/judge-leftovers-2026-12-19/harness-probes/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-next16:16.5.2` (next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network). It rebuilds the lab's four files, adds a per-request page that imports the function from a module without the directive, and sets `turbopack.root` to `/` because the app's `node_modules` links to the image's packages; it prints each `next build`'s exit code and error lines and each request's status. The harness result is in `research/judge-leftovers-2026-12-19/harness-probes/verdicts/round-1.harness.json`. [^probe-03]
+- [`research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-19.js`](../../../research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-19.js) — `probe-19`, verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network), 2026-12-19; result in `verdicts/round-1.harness.json`. Backs: Worked example. [^probe-19]
 
 ## Related
 - `nextjs/rendering-and-routing/rendering-modes-and-streaming.md` — when the server render happens: ahead of time or per request.

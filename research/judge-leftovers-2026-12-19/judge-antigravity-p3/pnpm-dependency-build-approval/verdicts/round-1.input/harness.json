@@ -1,0 +1,38 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "pnpm12": {
+   "image": "kb-probe-pnpm12:12.21.0",
+   "id": "sha256:9ebe61a5304aa17a714c8a4b86d7e303f2a55077941898fa83d22c8a6ad7806c",
+   "limits": {
+    "timeout": 60,
+    "cpus": "1",
+    "memory": "512m",
+    "pids": 128,
+    "tmpfs": "256m"
+   }
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-02",
+   "mode": "verify",
+   "runtime": "pnpm12",
+   "expect": "stdout:result: exit 1, ERR_PNPM_IGNORED_BUILDS printed; require: kb-build-fixture loaded; postinstall ran: false",
+   "uses": null,
+   "repeat": 1,
+   "line": 37,
+   "file": "probe-02.js",
+   "block_sha": "1afb15f66089",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "pnpm 12.21.0, node v24.22.1\nProgress: resolved 1, reused 0, downloaded 0, added 0\nPackages are copied from the content-addressable store to the virtual store.\n  Content-addressable store is at: /tmp/.local/share/pnpm/store/v11\n  Virtual store is at:             node_modules/.pnpm\nPackages: +1\n+\nProgress: resolved 1, reused 0, downloaded 1, added 1, done\n\ndependencies:\n+ kb-build-fixture 1.0.0\n\nError: ERR_PNPM_IGNORED_BUILDS\n\n  × installing dependencies\n  ╰─▶ Ignored build scripts: kb-build-fixture@file:../../opt/kb/fixtures/kb-\n      build-fixture-1.0.0.tgz\n  help: Run \"pnpm approve-builds\" to pick which dependencies should be allowed\n        to run scripts.\n\n\nresult: exit 1, ERR_PNPM_IGNORED_BUILDS printed; require: kb-build-fixture loaded; postinstall ran: false\n",
+   "stderr": "",
+   "duration_ms": 5894,
+   "runs": 1
+  }
+ ]
+}

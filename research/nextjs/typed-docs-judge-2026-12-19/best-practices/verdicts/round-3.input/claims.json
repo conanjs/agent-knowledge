@@ -1,0 +1,239 @@
+{
+ "doc_claims": 87,
+ "pool": 32,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 32,
+ "seed": 20261219,
+ "strata": {
+  "## Catalog": [
+   32,
+   32
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 42,
+   "heading": "## Catalog",
+   "claim": "; React's reference lists the supported types and excludes plain functions and class instances ✅[^useclient]",
+   "context": "| XB-2 | A Server Component passes data to a Client Component | Pass only the fields the Client Component uses, and only serializable values | always | The docs' instruction is to pass only the fields used, because props are serialized into the RSC Payload ✅[^sc]; React's reference lists the supported types and excludes plain functions and class instances ✅[^useclient]; `rendering-and-routing/server-and-client-components.md` §How it works 8, §Edge cases |"
+  },
+  {
+   "id": "S2",
+   "line": 43,
+   "heading": "## Catalog",
+   "claim": "The docs present the `server-only` package as the way to prevent this accidental usage: importing such a module into a Client Component becomes a build-time error ✅[^sc]",
+   "context": "| XB-3 | A module reads a secret or talks to the database, and client code could import it | Put `import 'server-only'` at the top of the module | always | The docs present the `server-only` package as the way to prevent this accidental usage: importing such a module into a Client Component becomes a build-time error ✅[^sc]; `rendering-and-routing/server-and-client-components.md` §Edge cases |"
+  },
+  {
+   "id": "S3",
+   "line": 50,
+   "heading": "## Catalog",
+   "claim": "The static-shell guide gives this fix, because the await can block the whole page ✅[^shell]",
+   "context": "| XB-5 | A layout or page awaits `params`, `searchParams`, `cookies()`, `headers()` or other request-time work near its top | Move the read into the Server Component for the region that needs it, and place that component behind `<Suspense>`, with the boundary above the async component and not inside it | cache-components | The static-shell guide gives this fix, because the await can block the whole page ✅[^shell]; the Caching page says components that access runtime APIs \"should\" be wrapped in `<Suspense>` ✅[^caching]; a boundary inside the async component does not work (a vendor engineering blog, Rank 4) ✅[^mistakes]; `rendering-and-routing/rendering-modes-and-streaming.md` §How it works 5, §Edge cases, §Trade-offs |"
+  },
+  {
+   "id": "S4",
+   "line": 51,
+   "heading": "## Catalog",
+   "claim": "The same guide words all three as instructions ✅[^shell]",
+   "context": "| XB-6 | One loading state hides headings, navigation or cached content together with the slow part | Take the stable UI out of the loading state and move the boundary down to the smaller region that can suspend; give a fallback that reserves space, and an empty fallback only when the resolved component shows nothing | cache-components | The same guide words all three as instructions ✅[^shell]; `rendering-and-routing/rendering-modes-and-streaming.md` §Edge cases, §Trade-offs |"
+  },
+  {
+   "id": "S5",
+   "line": 52,
+   "heading": "## Catalog",
+   "claim": "After streaming starts, `unauthorized()` and `forbidden()` can render their UI but the response status stays `200`; the guide's rule is conditional on the status mattering ✅[^shell]",
+   "context": "| XB-7 | A streamed route for which the HTTP `401` or `403` status matters | Check access before streaming begins | always | After streaming starts, `unauthorized()` and `forbidden()` can render their UI but the response status stays `200`; the guide's rule is conditional on the status mattering ✅[^shell]; `rendering-and-routing/rendering-modes-and-streaming.md` §Edge cases |"
+  },
+  {
+   "id": "S6",
+   "line": 54,
+   "heading": "## Catalog",
+   "claim": "Next.js expects a parent `<Suspense>` around such a component; without one, navigations to the route block instead of being instant, an ancestor boundary can still delay a later client navigation, and one boundary around the page body can pass validation with an empty shell ✅[^br][^bpd][^bpr]",
+   "context": "| XB-42 | A component reads runtime data (`cookies()`, `headers()`, `params`, `searchParams`) or uncached data (`fetch`, a database call, `connection()`) | Give it its own `<Suspense>` boundary close to the read (for uncached data, caching is the other fix, `XB-43`), not only one around the whole page body or an ancestor boundary; do not take a `200` from `next dev` as a pass | cache-components | Next.js expects a parent `<Suspense>` around such a component; without one, navigations to the route block instead of being instant, an ancestor boundary can still delay a later client navigation, and one boundary around the page body can pass validation with an empty shell ✅[^br][^bpd][^bpr]; in development the route still returns `200` and the problem shows only in the dev overlay, the dev-server log or the MCP `get_errors` tool ✅[^migrating]. In a lab run on Next.js 16.5.2, a page that awaited `cookies()` with no `<Suspense>` failed `next build` with exit code 1, while `next dev` served it with `200` and printed the error: an observation on that version ✅[^lab-gaps]; `rendering-and-routing/client-cache-and-request-time-data.md` §How it works 11 to 14, §Edge cases. `XB-5` is the same fix"
+  },
+  {
+   "id": "S7",
+   "line": 61,
+   "heading": "## Catalog",
+   "claim": "Without one, prefetching of a dynamic route is skipped and the user waits for the server, which the docs say can look as if the app is not responding; their answer is streaming with `loading.tsx` ✅[^linking]",
+   "context": "| XB-8 | A dynamic route that users reach through `<Link>` | Give it a `loading.tsx`, so that a loading state can be prefetched and shown on the click | always | Without one, prefetching of a dynamic route is skipped and the user waits for the server, which the docs say can look as if the app is not responding; their answer is streaming with `loading.tsx` ✅[^linking]; `rendering-and-routing/navigation-and-prefetching.md` §How it works 3, §Edge cases |"
+  },
+  {
+   "id": "S8",
+   "line": 62,
+   "heading": "## Catalog",
+   "claim": "The docs present disabling prefetch as a way to avoid unnecessary use of resources in large link lists ✅[^linking]",
+   "context": "| XB-9 | Choosing a `prefetch` value for a link | Leave the default; use `prefetch={false}`, or prefetching on hover only, in large lists of links; with Partial Prefetching, use `prefetch={true}` only where a server invocation per link is acceptable | always | The docs present disabling prefetch as a way to avoid unnecessary use of resources in large link lists ✅[^linking]; the per-link prefetch of URL-dependent cached content costs a server invocation per prefetchable link ✅[^caching]; `rendering-and-routing/navigation-and-prefetching.md` §How it works 4 and 5, §Trade-offs |"
+  },
+  {
+   "id": "S9",
+   "line": 64,
+   "heading": "## Catalog",
+   "claim": "The docs say there \"cannot\" be both files at one level, and that Route Handlers do not take part in client-side navigations ✅[^handlers]",
+   "context": "| XB-11 | Adding a Route Handler | Do not put `route.js` at the same route segment level as a `page.js`; link to a Route Handler with a plain `<a>`, not `<Link>` | always | The docs say there \"cannot\" be both files at one level, and that Route Handlers do not take part in client-side navigations ✅[^handlers]; `rendering-and-routing/file-conventions-reference.md` §Catalog (Route Handlers) |"
+  },
+  {
+   "id": "S10",
+   "line": 65,
+   "heading": "## Catalog",
+   "claim": "With Cache Components the function \"must\" return at least one param and an empty array is a build error; a placeholder is possible, but it prevents build-time validation from working effectively and may cause runtime errors ✅[^gsp]",
+   "context": "| XB-12 | `generateStaticParams` on a dynamic route | Return at least one real param; avoid a placeholder param handled with `notFound()` | cache-components | With Cache Components the function \"must\" return at least one param and an empty array is a build error; a placeholder is possible, but it prevents build-time validation from working effectively and may cause runtime errors ✅[^gsp]; `rendering-and-routing/file-conventions-reference.md` §Catalog (`generateStaticParams` and `dynamicParams`), §Lookup notes |"
+  },
+  {
+   "id": "S11",
+   "line": 66,
+   "heading": "## Catalog",
+   "claim": "The Internationalization guide routes through a `[lang]` segment and a Proxy redirect, and its snippets use three different locale lists, so a locale that Proxy accepts can fail `hasLocale` and render the not-found UI ✅[^i18n]",
+   "context": "| XB-44 | Locale prefixes in URLs (`/nl/products`) | Put every special file under `app/[lang]` and read the locale from `params` or `next/root-params`, not from built-in i18n routing, which the app directory no longer needs; use one locale list for `proxy.js`, the dictionary keys and `generateStaticParams`; the guide's `hasLocale` tests with `in`, which accepted inherited names such as `toString` in one probe (Lookup notes), so test a locale against own keys only, which is what `Object.hasOwn` checks (`javascript/prototypes/prototypal-inheritance.md` §How it works 3) | always | The Internationalization guide routes through a `[lang]` segment and a Proxy redirect, and its snippets use three different locale lists, so a locale that Proxy accepts can fail `hasLocale` and render the not-found UI ✅[^i18n]; the App Router migration guide says built-in i18n is no longer necessary in the app directory ✅[^arm]; `rendering-and-routing/internationalize-routes.md` §Steps 3 to 8, §Troubleshooting. The matcher that keeps static files out of the redirect is `XB-29` |"
+  },
+  {
+   "id": "S12",
+   "line": 72,
+   "heading": "## Catalog",
+   "claim": "An uncached `fetch` blocks the page until it completes, and the page names these two ways out; it recommends `<Suspense>` closer to the runtime or uncached data access, since a layout does not fall back to its own segment's `loading.js` ✅[^fetching]",
+   "context": "| XB-13 | A Server Component makes a `fetch` that is not cached | Decide for each one: cache the result with `use cache` (Cache Components), or wrap the fetching component in `<Suspense>`, as close to the data access as possible; in a layout, give the read its own boundary or move it into `page.js` | always | An uncached `fetch` blocks the page until it completes, and the page names these two ways out; it recommends `<Suspense>` closer to the runtime or uncached data access, since a layout does not fall back to its own segment's `loading.js` ✅[^fetching]; `data-and-caching/fetching-data-in-server-components.md` §How it works 2 and 8, §Edge cases |"
+  },
+  {
+   "id": "S13",
+   "line": 73,
+   "heading": "## Catalog",
+   "claim": "Awaits placed one after the other are sequential; requests begin as soon as `fetch` is called, and the docs say you \"can\" use `Promise.allSettled` ✅[^fetching]",
+   "context": "| XB-14 | One component makes several requests that do not depend on each other | Start them all before the first `await`, then await them together with `Promise.all`; use `Promise.allSettled` when one failure must not fail the rest | always | Awaits placed one after the other are sequential; requests begin as soon as `fetch` is called, and the docs say you \"can\" use `Promise.allSettled` ✅[^fetching]; `data-and-caching/fetching-data-in-server-components.md` §How it works 5 and 6, §Edge cases |"
+  },
+  {
+   "id": "S14",
+   "line": 75,
+   "heading": "## Catalog",
+   "claim": "Both run on the server, so the extra network hop only adds latency (a vendor engineering blog, Rank 4) ✅[^mistakes]",
+   "context": "| XB-16 | A Server Component needs data that one of the app's own Route Handlers also returns | Call the underlying logic directly; do not fetch the Route Handler from the Server Component | always | Both run on the server, so the extra network hop only adds latency (a vendor engineering blog, Rank 4) ✅[^mistakes]; `rendering-and-routing/file-conventions-reference.md` §Lookup notes |"
+  },
+  {
+   "id": "S15",
+   "line": 81,
+   "heading": "## Catalog",
+   "claim": "The `use cache` reference gives this as an instruction: it makes the cache behaviour clear at the call site instead of depending on the `default` profile or on surrounding caches ✅[^use-cache]",
+   "context": "| XB-17 | Writing a `use cache` scope | Call `cacheLife` with an explicit profile in every scope | cache-components | The `use cache` reference gives this as an instruction: it makes the cache behaviour clear at the call site instead of depending on the `default` profile or on surrounding caches ✅[^use-cache]; `data-and-caching/revalidation.md` §How it works 1, `data-and-caching/caching-and-revalidation-reference.md` §Catalog (`cacheLife` preset profiles) |"
+  },
+  {
+   "id": "S16",
+   "line": 82,
+   "heading": "## Catalog",
+   "claim": "Cached functions \"cannot\" access these APIs, also through a helper they call, and the error can pass `next build` and appear only under `next start` ✅[^use-cache]",
+   "context": "| XB-18 | A cached function needs a value from `cookies()`, `headers()` or `searchParams` | Read the value outside the cached scope and pass it in as an argument | cache-components | Cached functions \"cannot\" access these APIs, also through a helper they call, and the error can pass `next build` and appear only under `next start` ✅[^use-cache]; `data-and-caching/caching-layers.md` §Edge cases |"
+  },
+  {
+   "id": "S17",
+   "line": 84,
+   "heading": "## Catalog",
+   "claim": "; `revalidateTag` serves stale content while fresh data loads, `\"max\"` is its recommended profile, and the form without a second argument is deprecated ✅[^revalidate-tag]",
+   "context": "| XB-20 | A Server Function has written data and must invalidate what is cached | After the user's own write, call `updateTag`; for content where a slight delay is acceptable, call `revalidateTag(tag, 'max')`; always pass the second argument; make the call before `redirect()` | always | `updateTag` is for read-your-own-writes scenarios ✅[^cache-tag]; `revalidateTag` serves stale content while fresh data loads, `\"max\"` is its recommended profile, and the form without a second argument is deprecated ✅[^revalidate-tag]; code after `redirect` does not run ✅[^mutating]; `data-and-caching/revalidation.md` §How it works 3, 4 and 9, §Edge cases |"
+  },
+  {
+   "id": "S18",
+   "line": 85,
+   "heading": "## Catalog",
+   "claim": "; purge endpoints \"should\" fail closed (a Vercel audit write-up, Rank 1) ✅[^antipatterns]",
+   "context": "| XB-21 | A webhook or Route Handler has to invalidate cached data | Call `revalidateTag` with a profile, and `{ expire: 0 }` only when the data must be gone immediately; authenticate the endpoint and make it fail closed | always | `updateTag` can only be called from a Server Action, and the guide says to use `revalidateTag` with a cache profile in Route Handlers and webhooks ✅[^migrating]; `{ expire: 0 }` is for callers that cannot use `updateTag` ✅[^revalidate-tag]; purge endpoints \"should\" fail closed (a Vercel audit write-up, Rank 1) ✅[^antipatterns]; `data-and-caching/revalidation.md` §Worked example, §Edge cases |"
+  },
+  {
+   "id": "S19",
+   "line": 86,
+   "heading": "## Catalog",
+   "claim": "; a longer tag is skipped and tags past the 128th are dropped, each with a console warning ✅[^cache-tag]",
+   "context": "| XB-22 | Naming cache tags | Tag by entity (`product:${slug}`), not by content type alone; keep a tag within 256 characters and a `cacheTag()` call within 128 tags | always | Entity-specific tags are a Vercel audit's recommendation (Rank 1) ✅[^antipatterns]; a longer tag is skipped and tags past the 128th are dropped, each with a console warning ✅[^cache-tag]; `data-and-caching/revalidation.md` §Edge cases, `data-and-caching/caching-and-revalidation-reference.md` §Catalog (Tags and paths: limits) |"
+  },
+  {
+   "id": "S20",
+   "line": 94,
+   "heading": "## Catalog",
+   "claim": "The client \"should not\" supply a row's contents or ownership, and schema validation only checks the shape of the input ✅[^server-actions]",
+   "context": "| XB-24 | Choosing a Server Function's arguments and return value | Accept a reference (typically an ID) plus the user's change, and re-read the rest from a trusted source using the session; validate every input; return only what the UI renders | always | The client \"should not\" supply a row's contents or ownership, and schema validation only checks the shape of the input ✅[^server-actions]; input from the client \"should always\" be validated, and return values are serialized to the client ✅[^data-security]; `data-and-caching/server-functions.md` §Worked example, §How it works 11 |"
+  },
+  {
+   "id": "S21",
+   "line": 103,
+   "heading": "## Catalog",
+   "claim": "; it \"should not\" be the only line of defense, and because it runs on every route, prefetches included, the guide says to only read the session from the cookie ✅[^auth]",
+   "context": "| XB-28 | Access control in an app that has a `proxy.ts` | Use Proxy for optimistic checks only: read the session from the cookie and redirect, with no database query; keep the checks that protect data next to the data (`XB-23`, `XB-25`) | proxy | Proxy \"should not\" be used as a full session-management or authorization solution ✅[^proxy-guide]; it \"should not\" be the only line of defense, and because it runs on every route, prefetches included, the guide says to only read the session from the cookie ✅[^auth]; a matcher change can silently remove Proxy coverage of a Server Function ✅[^proxy-ref]; `build-and-deployment/proxy.md` §How it works 4 and 7, §Edge cases, §Trade-offs |"
+  },
+  {
+   "id": "S22",
+   "line": 104,
+   "heading": "## Catalog",
+   "claim": "Matcher values \"need to be\" constants, and dynamic values are ignored; without a matcher Proxy runs on every request, and the reference's word for the exclusion is \"consider\" ✅[^proxy-ref]",
+   "context": "| XB-29 | Writing the `matcher` | Write the values as constants; when Proxy holds auth logic or redirects, consider a negative match pattern that leaves out `_next/static`, `_next/image` and the assets in `public/` | proxy | Matcher values \"need to be\" constants, and dynamic values are ignored; without a matcher Proxy runs on every request, and the reference's word for the exclusion is \"consider\" ✅[^proxy-ref]; `build-and-deployment/proxy.md` §How it works 3, §Edge cases |"
+  },
+  {
+   "id": "S23",
+   "line": 112,
+   "heading": "## Catalog",
+   "claim": "The example's README says \"never\": build arguments are recoverable from the image history, and its `.dockerignore` excludes `.env` ✅[^docker-readme]",
+   "context": "| XB-32 | Secrets in a container build | Pass them when the container starts, never as build arguments; keep `.env` out of the build context | self-hosted | The example's README says \"never\": build arguments are recoverable from the image history, and its `.dockerignore` excludes `.env` ✅[^docker-readme]; `build-and-deployment/self-host-with-docker-standalone.md` §Steps 3 and 8, §Troubleshooting |"
+  },
+  {
+   "id": "S24",
+   "line": 116,
+   "heading": "## Catalog",
+   "claim": "A reverse proxy in front is \"recommended\"; buffering has to be disabled to enable streaming, and without streaming Partial Prerendering loses its time-to-first-byte advantage ✅[^self-hosting]",
+   "context": "| XB-36 | The server sits behind nginx or a load balancer | Put a reverse proxy in front of the server; disable response buffering on it (for nginx, the `X-Accel-Buffering: no` header) so that streamed responses pass through | self-hosted | A reverse proxy in front is \"recommended\"; buffering has to be disabled to enable streaming, and without streaming Partial Prerendering loses its time-to-first-byte advantage ✅[^self-hosting]; `build-and-deployment/build-outputs-and-self-hosting.md` §How it works 8, §Edge cases |"
+  },
+  {
+   "id": "S25",
+   "line": 122,
+   "heading": "## Catalog",
+   "claim": "The `generateMetadata` reference says metadata that does not depend on request information should be a static `metadata` object ✅[^gm]",
+   "context": "| XB-46 | Declaring a segment's `<head>` metadata | Export a static `metadata` object when the metadata does not depend on request information; write `generateMetadata` when it needs route params, fetched data or the parent's resolved metadata | always | The `generateMetadata` reference says metadata that does not depend on request information should be a static `metadata` object ✅[^gm]; `metadata-and-assets/metadata-api-and-files.md` §How it works 1 and 3, §Trade-offs |"
+  },
+  {
+   "id": "S26",
+   "line": 123,
+   "heading": "## Catalog",
+   "claim": "Segments are merged shallowly from the root down, so the page's `openGraph` replaces the layout's whole object and `og:description` disappears; the reference suggests a shared variable spread into each segment's `openGraph` ✅[^gm]",
+   "context": "| XB-47 | A page sets a nested metadata field such as `openGraph` under a layout that also sets it | Spread in, or repeat, every sub-field of the layout's object that must survive, for example from a shared variable | always | Segments are merged shallowly from the root down, so the page's `openGraph` replaces the layout's whole object and `og:description` disappears; the reference suggests a shared variable spread into each segment's `openGraph` ✅[^gm]; `metadata-and-assets/metadata-api-and-files.md` §Mental model, §How it works 2, §Edge cases |"
+  },
+  {
+   "id": "S27",
+   "line": 126,
+   "heading": "## Catalog",
+   "claim": "; the Image Optimization page asks for patterns as specific as possible ✅[^guide-img]",
+   "context": "| XB-50 | Allowing remote images in the Next config | Write `remotePatterns` entries with `protocol`, `hostname`, `pathname` and `search`, as specific as possible; do not use the deprecated `images.domains` | always | An omitted `pathname` or `search` implies `**`, which the Image reference does not recommend because it may let malicious actors optimize URLs you did not intend ✅[^img]; the Image Optimization page asks for patterns as specific as possible ✅[^guide-img]; the version 16 upgrade guide deprecates `images.domains` in favour of `remotePatterns` for improved security ✅[^upgrade-16]; `metadata-and-assets/images-and-fonts.md` §How it works (`next/image` 4), §Edge cases |"
+  },
+  {
+   "id": "S28",
+   "line": 126,
+   "heading": "## Catalog",
+   "claim": "; the version 16 upgrade guide deprecates `images.domains` in favour of `remotePatterns` for improved security ✅[^upgrade-16]",
+   "context": "| XB-50 | Allowing remote images in the Next config | Write `remotePatterns` entries with `protocol`, `hostname`, `pathname` and `search`, as specific as possible; do not use the deprecated `images.domains` | always | An omitted `pathname` or `search` implies `**`, which the Image reference does not recommend because it may let malicious actors optimize URLs you did not intend ✅[^img]; the Image Optimization page asks for patterns as specific as possible ✅[^guide-img]; the version 16 upgrade guide deprecates `images.domains` in favour of `remotePatterns` for improved security ✅[^upgrade-16]; `metadata-and-assets/images-and-fonts.md` §How it works (`next/image` 4), §Edge cases |"
+  },
+  {
+   "id": "S29",
+   "line": 127,
+   "heading": "## Catalog",
+   "claim": "Every call to a font function hosts one instance, so the Font Module reference says to load a font used in several places in one place; a font is preloaded only on the routes tied to the file that loads it ✅[^font]",
+   "context": "| XB-51 | A font used in more than one place | Load it once, in a font definitions file that the other files import, and in the root layout when the whole app uses it | always | Every call to a font function hosts one instance, so the Font Module reference says to load a font used in several places in one place; a font is preloaded only on the routes tied to the file that loads it ✅[^font]; applying a font to the whole app means adding it to the root layout ✅[^guide-font]; `metadata-and-assets/images-and-fonts.md` §How it works (`next/font` 2, 5 and 6), §Edge cases |"
+  },
+  {
+   "id": "S30",
+   "line": 133,
+   "heading": "## Catalog",
+   "claim": "The support policy \"highly encourages\" the first and does \"not recommend\" serving production traffic from canary ✅[^support-policy]",
+   "context": "| XB-37 | Choosing the Next.js version for production | Serve production from the latest Active LTS or Maintenance LTS release, not from canary | always | The support policy \"highly encourages\" the first and does \"not recommend\" serving production traffic from canary ✅[^support-policy]; `versions-and-upgrade.md` §Catalog (Release channels and support phases, Supported versions) |"
+  },
+  {
+   "id": "S31",
+   "line": 134,
+   "heading": "## Catalog",
+   "claim": "These are the stated minimum versions; the `upgrade` codemod does not run every migration codemod, and synchronous access to the request APIs is fully removed in 16 ✅[^upgrade-16]",
+   "context": "| XB-38 | Moving an app from Next.js 15 to 16 | Raise Node.js to 20.9.0 or later and TypeScript to 5.1.0 or later; run the `upgrade` codemod, then the `next-async-request-api` codemod; `await` every request API | upgrade | These are the stated minimum versions; the `upgrade` codemod does not run every migration codemod, and synchronous access to the request APIs is fully removed in 16 ✅[^upgrade-16]; `versions-and-upgrade.md` §Catalog (Minimum versions, Upgrade commands), `rendering-and-routing/rendering-modes-and-streaming.md` §How it works 9 and 10 |"
+  },
+  {
+   "id": "S32",
+   "line": 136,
+   "heading": "## Catalog",
+   "claim": "The migration guide gives these steps and the codemod for the opt-out ✅[^migrating]",
+   "context": "| XB-40 | Turning on Cache Components in an existing app | Enable `cacheComponents` and set `partialPrefetching` explicitly; in a large app, opt routes out with `instant = false` and convert them one at a time until none opts out; turn each removed `revalidate` or cached `fetch` into a `use cache` scope with `cacheLife`, or leave it uncached on purpose | upgrade | The migration guide gives these steps and the codemod for the opt-out ✅[^migrating]; `partialPrefetching` \"should\" be set explicitly, because leaving it unset logs a warning ✅[^caching]; `data-and-caching/migrate-fetch-cache-to-use-cache.md` §Steps, §Verify |"
+  }
+ ]
+}

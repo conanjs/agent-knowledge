@@ -22,7 +22,7 @@ ranked-sources: true
 "Revalidate" sounds like "refresh now", and for `revalidateTag` that is wrong: calling it marks the tagged data as stale, and the next request for that data starts a revalidation and is served stale content while it runs ✅[^revalidate-tag]. A form that saves a profile and then calls `revalidateTag('profile', 'max')` can therefore show the old profile to the very user who just changed it. The opposite mistake costs speed: expiring everything immediately when readers could have been served the cached copy for a moment longer.
 
 ## Mental model
-**Analogy:** a library with one popular reference book. Time-based expiry is the rule "order the new edition every year". `revalidateTag` is a sticker on the cover, "new edition ordered": readers keep borrowing the old copy until the new one is on the shelf, and nobody waits. `updateTag` is the librarian taking the book off the shelf at once: the next reader waits at the desk and gets the new edition. `refresh` reprints nothing; it only tells the reader standing at the desk to look at the notice board again.
+**Analogy:** a library with one popular reference book. Time-based expiry is the rule "order the new edition every year". `revalidateTag` puts a sticker on the cover, "outdated": the next reader's request places the order for a new edition. Within the stale-serving window, readers keep borrowing the old copy until the new edition arrives; after that window expires, a reader waits for the new edition. `updateTag` is the librarian taking the book off the shelf at once: the next reader waits at the desk and gets the new edition. `refresh` reprints nothing; it only tells the reader standing at the desk to look at the notice board again.
 
 **Artifact:** a tagged cached function and the two ways to invalidate it, following the `use cache` reference and the migration guide ✅[^use-cache] ✅[^migrating]:
 ```ts
@@ -70,19 +70,29 @@ Four actors take part:
 9. **Choosing.** The upgrade guide gives `revalidateTag` to content where a slight delay in updates is acceptable, such as blog posts, product catalogs or documentation ✅[^upgrade-16]. The `cacheTag` reference gives `updateTag` to read-your-own-writes scenarios, such as forms and other user-triggered mutations, and `revalidateTag` to cases where serving stale data during a background revalidation is acceptable, or where the call comes from a Route Handler or another context ✅[^cache-tag].
 
 ## Worked example
-A shop with the artifact above: `getProducts()` is cached with `cacheLife('hours')` and tagged `products`. The outcomes follow the cited pages.
+**Recorded run** (`probe-13`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). With `cacheComponents: true` and `partialPrefetching: true`, `getProducts()` uses `'use cache'`, `cacheLife('hours')` and `cacheTag('products')` to fetch from an in-process mock HTTP server returning `catalog-v<n>` (starting at `v1`). The probe builds `/products`, invokes the Server Action `updateProduct` (which bumps the backend to `v2` and calls `updateTag('products')`) via direct `POST` with `Next-Action` and `Accept: text/x-component`, bumps to `v3` and calls `POST /api/webhook/swr` (`revalidateTag('products', 'max')`), then bumps to `v4` and calls `POST /api/webhook/expire` (`revalidateTag('products', { expire: 0 })`):
 
-**A. A shop employee edits a price in the admin form (own write).**
-1. The form submits the Server Action `updateProduct`, which writes to the database and calls `updateTag('products')`.
-2. In the same HTTP request, Next.js re-renders the current route; that render reads `getProducts()` and waits for fresh data ✅[^server-actions].
-3. The response carries the new RSC Payload, so the employee's page shows the new price in the same roundtrip, with no follow-up fetch ✅[^server-actions]. Prefetched routes in the employee's Client Cache are cleared ✅[^cachelife].
+```text
+# command:
+node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-13 1
 
-**B. The supplier's system changes the catalog and calls the webhook (content update).**
-1. The Route Handler calls `revalidateTag('products', 'max')` and returns `{ ok: true }`. Nothing is regenerated yet ✅[^revalidate-tag].
-2. The next visitor of a page that uses the tag is served the stale catalog, and that request starts the revalidation ✅[^revalidate-tag].
-3. A visitor after the revalidation completed gets the new catalog. A customer who had a product page open keeps what is on screen: the Route Handler call did not refresh an open page's Client Cache ✅[^revalidate-tag].
+# output (probe-13, exit 0, 14.6 s):
+versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1
+build exit: 0, buildApiHits: 1
+before: g1=v1 g2=v1 apiHits=1
+updateTag: status=200 revalidatedHdr=1 bodyV=v2 nextGet=v2 apiHits=2
+swr: webhook={"ok":true} hitsDelta=0 firstGet=v2 apiHitsAfterWait=3 laterGet=v3
+expire0: webhook={"ok":true} hitsDelta=0 firstGet=v4 apiHits=4
+result: build exit=0 buildApiHits=1; initial=v1 cached=v1 apiHits=1; updateTag status=200 revalidatedHdr=1 actionBody=v2 nextGet=v2 apiHits=2; swr webhookOkTrue=true webhookHitsDelta=0 firstGet=v2 apiHitsAfterWait=3 laterGet=v3; expire0 webhookOkTrue=true webhookHitsDelta=0 firstGet=v4 apiHits=4
+```
 
-**C. The same webhook, when the old data must not be served at all.** The Route Handler calls `revalidateTag('products', { expire: 0 })`: `updateTag` is not available in a Route Handler ✅[^revalidate-tag] ✅[^migrating], and with `{ expire: 0 }` stale content is never served, so the next request is a blocking revalidate ✅[^revalidate-tag].
+In the `result:` line, `webhookOkTrue=true` means that the webhook's response body was exactly `{"ok":true}`.
+
+Observed in next 16.5.2 in that run ✅[^probe-13].
+- **Baseline:** `next build` called `/products` once (`buildApiHits: 1`), and two `GET /products` requests returned `catalog-v1` with `apiHits=1` (cached).
+- **A. `updateTag('products')` (own write):** `POST /products` returned HTTP `200` with `x-action-revalidated: 1`, its own response body already contained `catalog-v2` (single roundtrip ✅[^server-actions]), and `apiHits` rose to `2`. Called from a Server Action, `updateTag` also clears prefetched routes and the pages kept for back/forward navigation from the Client Cache ✅[^cachelife]; `probe-13` runs no browser, so this was not observed here.
+- **B. `revalidateTag('products', 'max')` (webhook SWR):** `POST /api/webhook/swr` returned `{"ok":true}` with `hitsDelta=0` (nothing regenerated on the webhook call ✅[^revalidate-tag]). The first `GET /products` returned stale `catalog-v2` and triggered background revalidation (`apiHitsAfterWait=3` after 500 ms); the next `GET /products` returned `catalog-v3`. Route Handler calls invalidate server-side cached data without immediately refreshing an open page's Client Cache ✅[^revalidate-tag]; `probe-13` runs no browser, so this was not observed here.
+- **C. `revalidateTag('products', { expire: 0 })` (webhook, no stale):** `updateTag` is not available in a Route Handler ✅[^revalidate-tag] ✅[^migrating]. `POST /api/webhook/expire` returned `{"ok":true}` with `hitsDelta=0`, and the immediately following `GET /products` returned fresh `catalog-v4` (`apiHits=4`) without serving stale `v3` ✅[^revalidate-tag].
 
 ## Edge cases
 | Case | What happens | Why |
@@ -92,7 +102,7 @@ A shop with the artifact above: `getProducts()` is cached with `cacheLife('hours
 | `updateTag` in a Server Function that is not a Server Action | ⚖️ open conflict between two Rank 1 pages | Server Actions only: the migration guide ✅[^migrating], the upgrade guide ✅[^upgrade-16] and the Server Actions guide ✅[^server-actions] (Rank 1). Only inside Server Functions: the `cacheTag` reference ✅[^cache-tag] (Rank 1). The two wordings differ only where a Server Function is not a Server Action (the naming conflict in `nextjs/data-and-caching/server-functions.md`), and no Rank 1 page settles it. A lab run on next 16.5.2, recorded in `nextjs/data-and-caching/caching-and-revalidation-reference.md` (Lookup notes), saw no throw from a form, an `onClick` handler or `startTransition`: an observation, not a settlement |
 | `revalidatePath('/blog')` when `/dashboard` reads the same tagged data | `/blog` shows fresh data, `/dashboard` still shows stale data ✅[^revalidate-path] | Only the specified path is invalidated; other pages keep serving cached data until their tags are revalidated too, which is why the reference pairs `revalidatePath` with `updateTag` in one utility ✅[^revalidate-path] |
 | `revalidatePath('/product/[slug]')` without the `type` argument | The call has no effect ✅[^revalidate-path] | `type` is required when `path` contains a dynamic segment ✅[^revalidate-path] |
-| `revalidatePath` on a route behind a rewrite or inside a route group | With rewrites, pass the destination path, not the source shown in the address bar; with `type`, include the route group, or that page or layout is not invalidated ✅[^revalidate-path] | The function operates on the route file structure, not on the URL visible to users ✅[^revalidate-path] |
+| `revalidatePath` on a route behind a rewrite or inside a route group | With rewrites, pass the destination path, not the source shown in the address bar; with `type`, include the route group, or that page or layout is not invalidated ✅[^revalidate-path] | The reference explains the rewrite rule this way: `revalidatePath` operates on the route file structure, not the URL visible to users, because cache entries are tagged by the route file that renders them. With `type`, `path` is a route file path; without `type`, it is a literal URL path ✅[^revalidate-path] |
 | `revalidatePath` in a Server Function, today | It also causes all previously visited pages to refresh when navigated to again ✅[^revalidate-path] | The reference calls this behaviour temporary, to be changed to apply only to the specific path ✅[^revalidate-path] |
 | `revalidatePath('/', 'layout')` | Purges the Client Cache and invalidates all cached data for revalidation on the next page visit ✅[^revalidate-path] | The root layout has every page beneath it ✅[^revalidate-path] |
 | `redirect()` before the revalidation call | The revalidation never runs ✅[^mutating] | `redirect` throws a control-flow exception that the framework handles, so code after it does not execute; call `revalidatePath` or `revalidateTag` beforehand ✅[^mutating] |
@@ -107,7 +117,7 @@ A shop with the artifact above: `getProducts()` is cached with `cacheLife('hours
 | Option | Gains | Costs |
 |---|---|---|
 | `updateTag(tag)` | The user immediately sees their change; the page re-renders in the same roundtrip ✅[^server-actions] | Server Actions only; the next read waits for fresh data ✅[^server-actions] |
-| `revalidateTag(tag, 'max')` | Nobody waits: subsequent reads get the stale value while a fresh fetch happens in the background ✅[^server-actions] | No immediate re-render; the change shows on a later read ✅[^server-actions] |
+| `revalidateTag(tag, 'max')` | Within the stale-serving window (one year with `'max'`, How it works step 3), subsequent reads get the stale value while a fresh fetch happens in the background ✅[^server-actions][^revalidate-tag] | No immediate re-render; the change shows on a later read ✅[^server-actions] |
 | `revalidateTag(tag, { expire: 0 })` | Data is gone immediately where `updateTag` cannot be used ✅[^revalidate-tag] | The next request is a blocking revalidate, a cache miss ✅[^revalidate-tag] |
 | `revalidatePath(path)` | No tagging needed when one route is affected ✅[^server-actions] | Other pages that use the same data stay stale ✅[^revalidate-path] |
 | `refresh()` | Refetches the current route's RSC Payload without invalidating cached data ✅[^server-actions] | Tagged data is not revalidated ✅[^mutating] |
@@ -122,7 +132,7 @@ A shop with the artifact above: `getProducts()` is cached with `cacheLife('hours
 - When `revalidatePath` fixes one page, check which other pages read the same data and invalidate their tag too.
 
 ## Verification status
-- Verified: 81 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 80 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/data-and-caching/data-and-caching-deep-dive.md` — the deep dive this doc was synthesized from.
@@ -138,6 +148,7 @@ A shop with the artifact above: `getProducts()` is cached with `cacheLife('hours
 - [Migrating to Cache Components (v16.5.2 docs source)](https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx) — Vercel / Next.js, 2026. Rank 1. Backs: `updateTag` call site, the webhook example. [^migrating]
 - [Next.js 16](https://nextjs.org/blog/next-16) — Next.js blog, 2025. Rank 1. Backs: what `refresh()` refreshes. [^next16]
 - [Caching audits: Five antipatterns that cost you performance and money](https://vercel.com/kb/fde/caching-antipatterns) — Vercel Knowledge Base, 2026. Rank 1. Backs: tag and purge-endpoint pitfalls, the "Next 16.3+" note. [^antipatterns]
+- [`research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-13/probes/probe-13.js`](../../../research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-13/probes/probe-13.js) — the `probe-13` block of `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-13/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network). Its `result:` line, which `expect=` checks whole, carries the build's exit code and calls to the mock API, the cached label and the API's call count after each stage, the Server Action's status, `x-action-revalidated` header and response label, and whether each webhook answered exactly `{"ok":true}`; the harness result is in `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-13/verdicts/round-1.harness.json`. An earlier run of the same stages, merged by hand into `research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/verdicts/round-2.harness.json`, printed the same values but checked only the labels and webhook deltas. Backs: Worked example. [^probe-13]
 
 ## Related
 - `nextjs/data-and-caching/caching-and-revalidation-reference.md` — signatures, call sites, profile values and limits.

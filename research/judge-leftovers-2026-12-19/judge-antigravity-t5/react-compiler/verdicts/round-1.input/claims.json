@@ -1,0 +1,107 @@
+{
+ "sampled": true,
+ "note": "Every claim in lines added or changed by commit aa5a49e0 (including moved How it works text and unmarked factual claims in Worked example / Takeaways / Edge cases where noted). doc_line is the line in the doc; line is the line in this doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/core/react-compiler.md",
+   "claims": 9,
+   "lines_kept": 77
+  }
+ },
+ "sample_size": 9,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 51,
+   "line": 28,
+   "heading": "## [D1] How it works",
+   "change": "aa5a49e0 (moved from Worked example to How it works step 2, reworded)",
+   "claim": "With Vite and version 6.0.0 or later of `@vitejs/plugin-react`, you can use its `reactCompilerPreset`, passed as a Babel preset through `@rolldown/plugin-babel`; `@vitejs/plugin-react` 6.0.0 removed the inline Babel option, which older versions can still use. For Next.js, the installation page refers to the Next.js docs ✅[^D1-compiler-install].",
+   "context": "2. **Where it runs.** It includes a Babel plugin that integrates with the build pipeline, and it must run first in the Babel plugin pipeline, because it needs the original source information and has to process the code before other transformations ✅[^D1-compiler-install]. With Vite and version 6.0.0 or later of `@vitejs/plugin-react`, you can use its `reactCompilerPreset`, passed as a Babel preset through `@rolldown/plugin-babel`; `@vitejs/plugin-react` 6.0.0 removed the inline Babel option, which older versions can still use. For Next.js, the installation page refers to the Next.js docs ✅[^D1-compiler-install]."
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 58,
+   "line": 31,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example intro, probe-01)",
+   "claim": "One recorded run of the installation page's Babel setup, in the harness probe `probe-01` on 2026-12-19: babel-plugin-react-compiler 1.0.0 run by @babel/core 8.1.8, eslint 10.17.0 with eslint-plugin-react-hooks 7.1.1, react 19.3.1, Node.js 24.22.1 on Linux, no network ✅[^probe-01]",
+   "context": "One recorded run of the installation page's Babel setup, in the harness probe `probe-01` on 2026-12-19: babel-plugin-react-compiler 1.0.0 run by @babel/core 8.1.8, eslint 10.17.0 with eslint-plugin-react-hooks 7.1.1, react 19.3.1, Node.js 24.22.1 on Linux, no network ✅[^probe-01]. The page installs both plugins with `npm install -D babel-plugin-react-compiler@latest` and `npm install -D eslint-plugin-react-hooks@latest` ✅[^D1-compiler-install]; the probe's image has the pinned versions above installed at image build time, because probes run without network."
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 58,
+   "line": 31,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example install commands)",
+   "claim": "The page installs both plugins with `npm install -D babel-plugin-react-compiler@latest` and `npm install -D eslint-plugin-react-hooks@latest` ✅[^D1-compiler-install]",
+   "context": "One recorded run of the installation page's Babel setup, in the harness probe `probe-01` on 2026-12-19: babel-plugin-react-compiler 1.0.0 run by @babel/core 8.1.8, eslint 10.17.0 with eslint-plugin-react-hooks 7.1.1, react 19.3.1, Node.js 24.22.1 on Linux, no network ✅[^probe-01]. The page installs both plugins with `npm install -D babel-plugin-react-compiler@latest` and `npm install -D eslint-plugin-react-hooks@latest` ✅[^D1-compiler-install]; the probe's image has the pinned versions above installed at image build time, because probes run without network."
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 70,
+   "line": 43,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example input, unmarked claim referencing plugin README)",
+   "note": "Check whether 'the plugin README's flat-config form' is supported by anything in INPUT (probe-01.js or cached pages).",
+   "claim": "`eslint.config.mjs`: the plugin README's flat-config form of the `recommended-latest` preset, `reactHooks.configs.flat['recommended-latest']`, plus JSX parsing for `src/**/*.jsx`.",
+   "context": "- `eslint.config.mjs`: the plugin README's flat-config form of the `recommended-latest` preset, `reactHooks.configs.flat['recommended-latest']`, plus JSX parsing for `src/**/*.jsx`."
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 71,
+   "line": 44,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example input, unmarked claim comparing to page example and lab run)",
+   "note": "Check 'the component of the page's build-output example' against [^D1-compiler-install], and whether 'as the rule-breaking parents of the lab run in Edge cases do' is checkable inside INPUT.",
+   "claim": "`src/App.jsx`: a `MyApp` that returns `<div>Hello World</div>`, the component of the page's build-output example, and a `Counter` that writes `renders.current = renders.current + 1` during render, as the rule-breaking parents of the lab run in Edge cases do.",
+   "context": "- `src/App.jsx`: a `MyApp` that returns `<div>Hello World</div>`, the component of the page's build-output example, and a `Counter` that writes `renders.current = renders.current + 1` during render, as the rule-breaking parents of the lab run in Edge cases do."
+  },
+  {
+   "id": "D1-J6",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 114,
+   "line": 87,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example observation 1)",
+   "claim": "The compiled file started with `import { c as _c } from \"react/compiler-runtime\";`, and `MyApp` came out line for line as the page's \"Check Build Output\" example ✅[^D1-compiler-install][^probe-01]",
+   "context": "- The compiled file started with `import { c as _c } from \"react/compiler-runtime\";`, and `MyApp` came out line for line as the page's \"Check Build Output\" example ✅[^D1-compiler-install][^probe-01]."
+  },
+  {
+   "id": "D1-J7",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 115,
+   "line": 88,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example observation 2)",
+   "claim": "`Counter` was left as written, with no `_c` cache, and the transform did not fail ✅[^probe-01]",
+   "context": "- `Counter` was left as written, with no `_c` cache, and the transform did not fail ✅[^probe-01]."
+  },
+  {
+   "id": "D1-J8",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 116,
+   "line": 89,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example observation 3)",
+   "claim": "The `recommended-latest` preset reported that same component: ESLint exited with code 1 and two `react-hooks/refs` errors, \"Cannot access refs during render\", both on line 10 ✅[^probe-01]",
+   "context": "- The `recommended-latest` preset reported that same component: ESLint exited with code 1 and two `react-hooks/refs` errors, \"Cannot access refs during render\", both on line 10 ✅[^probe-01]."
+  },
+  {
+   "id": "D1-J9",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 118,
+   "line": 91,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example not-run note)",
+   "note": "Also check trailing clause 'which needs a browser with the extension'.",
+   "claim": "Not run: the page's other check, the \"Memo ✨\" badge that optimized components show in React DevTools ✅[^D1-compiler-install]",
+   "context": "Not run: the page's other check, the \"Memo ✨\" badge that optimized components show in React DevTools ✅[^D1-compiler-install], which needs a browser with the extension."
+  }
+ ]
+}

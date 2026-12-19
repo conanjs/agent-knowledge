@@ -1,0 +1,167 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "fa08cae",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: …",
+      "role": "envelope",
+      "note": "excerpt wrapper"
+    },
+    {
+      "heading": "## [D1] Server Functions in Next.js 16",
+      "role": "envelope",
+      "note": "document-metadata heading; metadata line gives type: concept"
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-server-actions]",
+      "url": "https://nextjs.org/docs/app/guides/server-actions",
+      "cache": "cache/2afa4435ee71.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^probe-14]",
+      "url": "probes/probe-14.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/, result in harness.json (status pass, image kb-probe-next16:16.5.2)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 6,
+    "checked_roles_1_5": 6,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The JavaScript counterpart of the `completeItem` example in the Server Actions guide ✅[^D1-server-actions]",
+      "source": "[^D1-server-actions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"export async function completeItemUnsafe(item: Item) {\" … \"export async function completeItem(itemId: string) {\"",
+      "note": "The guide's example (lines 423-446) has both functions; the doc's TypeScript block is the guide's safe version verbatim. The probe's .js counterpart keeps the logic and returns { ok, reason } instead of undefined."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The table records what next 16.5.2 did in that run ✅[^probe-14]",
+      "source": "[^probe-14]",
+      "verdict": "observed",
+      "probe": "probe-14",
+      "severity": "none",
+      "page_says": "probe-14 stdout: \"versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\"",
+      "note": "Status pass. The code builds the two actions the intro describes, imports both from a Client Component, reads their ids from server-reference-manifest.json (it throws if one is missing), sends four POSTs with Cookie: session=u1, and reads the JSON 'database' after each. expect= is the whole result line (four statuses and four completed flags). The doc's output block matches the recorded stdout (trailing spaces aside)."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`Origin: http://evil.example`, `completeItemUnsafe([{ id: 'i7', ownerId: 'u2', completed: false }])` | `500` (error digest) | `i7.completed` stayed `false` (rejected by the built-in Origin/Host check)",
+      "source": "[^probe-14]",
+      "verdict": "observed",
+      "probe": "probe-14",
+      "severity": "none",
+      "page_says": "probe-14 stdout: \"evilOrigin status=500 i7=false\" and \"1:E{\"digest\":\"2305204540\"}\"",
+      "note": "Status and flag in expect. The attribution to the Origin check rests on the run's own contrast: the next request differs only in Origin and succeeds. The guide's CSRF check (line 383, not cited in this row) says the same: 'Mismatches are rejected.'"
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`Origin: http://127.0.0.1:3126`, `completeItemUnsafe([{ id: 'i7', ownerId: 'u2', completed: false }])` | `200` | `i7.completed` became `true`: with a matching Origin, anyone who can POST can mark any item complete ✅[^D1-server-actions]",
+      "source": "[^probe-14] [^D1-server-actions]",
+      "verdict": "observed",
+      "probe": "probe-14",
+      "severity": "none",
+      "page_says": "probe-14 stdout: \"unsafeSameHost status=200 i7=true\"; [^D1-server-actions]: \"so anyone who can POST here can mark any item complete\"",
+      "note": "'with a matching Origin' is the condition the guide's CSRF check sets (line 383)."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`Origin: http://127.0.0.1:3126`, `completeItem(['i8'])` | `200` (`{ ok: false, reason: 'forbidden' }`) | `i8.completed` stayed `false`: ownership check blocked the foreign item",
+      "source": "[^probe-14]",
+      "verdict": "observed",
+      "probe": "probe-14",
+      "severity": "none",
+      "page_says": "probe-14 stdout: \"safeForeign status=200 i8=false\" and \"1:{\"ok\":false,\"reason\":\"forbidden\"}\"",
+      "note": "Status and flag in expect; the 'forbidden' body is the recorded detail that names which branch refused."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`Origin: http://127.0.0.1:3126`, `completeItem(['i1'])` | `200` | `i1.completed` became `true`: owner's write succeeded",
+      "source": "[^probe-14]",
+      "verdict": "observed",
+      "probe": "probe-14",
+      "severity": "none",
+      "page_says": "probe-14 stdout: \"safeOwner status=200 i1=true\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "The table's first column writes the request bodies as calls (doc lines 105-108: `completeItemUnsafe([{ id: 'i7', … }])`, `completeItem(['i8'])`). The array is the action's argument list on the wire (the probe sends JSON.stringify([arg])); the functions receive an item object and a string id. Read as calls, they suggest an array argument."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Worked example",
+      "action": "Write the calls as the functions receive them, with the body apart: `completeItemUnsafe({ id: 'i7', ownerId: 'u2', completed: false })` (body `[{…}]`), `completeItem('i8')` (body `[\"i8\"]`), `completeItem('i1')`."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 6,
+    "claims": 6,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

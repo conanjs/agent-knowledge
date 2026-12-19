@@ -1,0 +1,206 @@
+{
+  "verdict": null,
+  "overall_score": null,
+  "judge": {
+    "model": "gpt-6.1-sol (Codex)",
+    "prompt_sha": "8fdb9db",
+    "scope": [
+      "## Edge cases",
+      "## Applicability",
+      "## Verification status",
+      "## References"
+    ]
+  },
+  "section_map": [
+    {
+      "heading": "## Applicability",
+      "role": null
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Verification status",
+      "role": null
+    },
+    {
+      "heading": "## References",
+      "role": null
+    }
+  ],
+  "sources": [],
+  "deterministic_checks": {},
+  "rubric_scores": null,
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 0,
+    "checked_roles_1_5": 0,
+    "claims_role_6": 9,
+    "checked_role_6": 9,
+    "no_cache": 0,
+    "not_checkable": 3
+  },
+  "claim_checks": [
+    {
+      "id": "R1",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "In Next.js 16.5.2, a rewrite whose destination has a protocol (an external rewrite) ends route resolution with that URL, and the router server hands it to `proxyRequest` ✅[^next-resolve][^next-router]",
+      "source": "[^next-resolve] [^next-router]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (parsedDestination.protocol) {",
+      "note": "cache/d19d39f4761e.txt:964-969 returns finished:true; cache/31d04bc74ded.txt:701-709 dispatches proxyRequest; read both protocol branches including WebSocket handling."
+    },
+    {
+      "id": "R2",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "`proxyRequest` proxies with `changeOrigin: true`, which changes the `Host` header to match the target URL, and adds `x-forwarded-host` with the original host ✅[^next-proxy][^httpxy]",
+      "source": "[^next-proxy] [^httpxy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Change the Host header to match the target URL",
+      "note": "cache/8030cfe62959.txt:38-49 sets target, changeOrigin:true and x-forwarded-host; cache/b6470134b964.txt:690-693 defines changeOrigin; other hits at 589 and 878 agree."
+    },
+    {
+      "id": "R3",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "the browser's `Origin` is still the web app's. The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^docs-authn]",
+      "source": "[^docs-authn]",
+      "verdict": "unsupported",
+      "severity": "SOFT_WARN",
+      "page_says": "not found (searched docs-authn cache/3cf4e083ca14.txt for Origin, trustedOrigins, proxy, Host, public origin, rewrite)",
+      "note": "The public-origin and trustedOrigins advice is supported at lines 943 and 5178. The preceding browser Origin preservation statement is not stated by that cited page. Probe-05 logs it but is cited by another claim; the prompt forbids substituting an uncited source. This pre-existing sentence remains in the requested whole-row scope."
+    },
+    {
+      "id": "R4",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "In a probe on `@nestjs/authentication` 1.0.0 (NestJS 12.6.3, `cookie.secure: false`) behind `next dev` 16.5.2 with that rewrite, the API saw `Host: localhost:4000` and `x-forwarded-host: localhost:3000`, and requests sent through the rewrite with an `Origin` header and no `Sec-Fetch-Site` got: with `http://localhost:3000` in `session.trustedOrigins`, sign-in 200 and a session-cookie `PATCH` 200 with `Origin: http://localhost:3000`, 401 with `Origin: http://evil.example`; without the entry, sign-in 403 and the `PATCH` 401 with `Origin: http://localhost:3000`, while the same cookie sent with no `Origin` got 200 ✅[^probe-04]",
+      "source": "[^probe-04]",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "with the entry: sign-in 200, PATCH with no Origin 200, from localhost:3000 200, from evil.example 401",
+      "note": "probe-04 code read in full: request headers, session cookie fallback, two configurations, headers endpoint and returned statuses are actual measurements, not unconditional expected output. Full stdout also supports the without-entry results and headers. Versions match.",
+      "probe": "probe-04"
+    },
+    {
+      "id": "R5",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "An app on `@nestjs/authentication` 1.0.0 also listed the origin: its writes sent with `Origin: http://localhost:3000` answered 200 and with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked ✅[^app]",
+      "source": "[^app]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found",
+      "note": "Local app report only: local/app.md:31-34 records the same report, but a non-probe local artifact is not independently checkable under step 4. No contradiction found."
+    },
+    {
+      "id": "E1",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The module judges a write's origin by `Sec-Fetch-Site`, `Origin` and `Host`, and ignores the session cookie on cross-origin writes ✅[^docs-authn]",
+      "source": "[^docs-authn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "judged by the Sec-Fetch-Site, Origin and Host headers, so those requests are anonymous.",
+      "note": "cache/3cf4e083ca14.txt:943; read with trustedOrigins qualification in the same paragraph and the adjacent row context."
+    },
+    {
+      "id": "E2",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The cookie is named `__Host-sid` by default (`session.cookieName`), or `sid` when the `session.cookie` attributes (`secure`, `sameSite`, `path`, `domain`) rule out the `__Host-` prefix, for example with `cookie.secure: false` ✅[^docs-authn]",
+      "source": "[^docs-authn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "session.cookieName | __Host-sid | The session cookie; sid when cookie rules out the __Host- prefix.",
+      "note": "cache/3cf4e083ca14.txt:5302,5310 names attributes; 941 confirms secure:false changes name to sid. Other __Host-sid hits are consistent."
+    },
+    {
+      "id": "E3",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "In a probe in which Chromium 161.0.8219.4 (Playwright 1.66.1) signed in through that rewrite to `@nestjs/authentication` 1.0.0 behind `next dev` 16.5.2 on `http://localhost:3000`, the browser stored `sid` with `cookie.secure: false` and `__Host-sid` (`Secure`) with the default cookie settings, and a Next.js Proxy check that only looks for whether the cookie exists opened the page when it accepted the name in use and otherwise redirected to sign-in: one that accepts `__Host-sid` or `sid` opened it both times, one that accepts only `__Host-sid` redirected with `sid`, and one that accepts only `sid` redirected with `__Host-sid` ✅[^probe-05]",
+      "source": "[^probe-05]",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "browser stored sid; Proxy accepting __Host-sid or sid: opened (200), only __Host-sid: redirected to /sign-in, only sid: opened (200)",
+      "note": "probe-05 code read in full before accepting pass. Real browser fetch through rewrite; fresh contexts per setting; actual context.cookies, response status, URL and page text. Default-setting stdout records __Host-sid (Secure) and the complementary three gate outcomes. Versions match; claim explicitly limited to this next dev localhost observation.",
+      "probe": "probe-05"
+    },
+    {
+      "id": "E4",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The app's Proxy accepts both names, and in Microsoft Edge it found `sid` in development ✅[^app]",
+      "source": "[^app]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found",
+      "note": "local/app.md:34 names Microsoft Edge and both cookie names, but it remains a local non-probe report under step 4. probe-05 does not test that original app or Edge."
+    },
+    {
+      "id": "A1",
+      "section": "## Applicability",
+      "role": null,
+      "claim": "applies-to: [\"NestJS 12.6.3\", \"@nestjs/authentication 0.1.8 (run)\", \"@nestjs/authentication 1.0.0 and Next.js 16.5.2 (an app, 2026-12-16, and two harness probes with next dev, 2026-12-19, one of them in Chromium 161.0.8219.4 with Playwright 1.66.1; the rewrite edge case)\", \"@nestjs/authorization (docs only)\", \"Node.js 24.22.1, TypeScript 6.0.3, CommonJS output\", \"docs.nestjs.com read 2026-12-04 (docs repo commit 6c3251a)\"]",
+      "source": "[^probe-04] [^probe-05] [^app]",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "@nestjs/authentication 1.0.0, @nestjs/core 12.6.3, next 16.5.2, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1",
+      "note": "Only the changed applicability fragment (two next dev harness probes, one using Chromium/Playwright) is judged. Both probes log matching versions, both codes were read, each runs once. Unchanged applicability items are context.",
+      "probe": "probe-04, probe-05"
+    },
+    {
+      "id": "V1",
+      "section": "## Verification status",
+      "role": null,
+      "claim": "- Verified: 32 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04",
+      "source": "local/full-doc.md",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found",
+      "note": "Local document bookkeeping, not an external behavior claim: local/full-doc.md has 32 body check marks outside the status line, 0 unverified body marks. Last-verified date is unchanged. Classified local-only under step 4, rather than treating arithmetic as external evidence."
+    },
+    {
+      "id": "P1",
+      "section": "## References",
+      "role": null,
+      "claim": "- [`research/judge-leftovers-2026-12-19/browser-probe-claude/probes/probe-05.js`](../../../research/judge-leftovers-2026-12-19/browser-probe-claude/probes/probe-05.js) — the `probe-05` block of `research/judge-leftovers-2026-12-19/browser-probe-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-browser1:1.66.1` (Playwright 1.66.1 with its Chromium 161.0.8219.4 headless shell, `@nestjs/authentication` 1.0.0, NestJS 12.6.3, next 16.5.2, Node.js 24.22.1, loopback only); prints the `Set-Cookie` the browser received, the cookies it stored and whether each Proxy check opened the private page, with `cookie.secure: false` and with the default settings; the harness result is in `research/judge-leftovers-2026-12-19/browser-probe-claude/verdicts/round-1.harness.json`. [^probe-05]",
+      "source": "[^probe-05]",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "default cookie settings: sign-in 200, browser stored __Host-sid (Secure)",
+      "note": "The reference accurately describes probe-05 code, runtime versions, one verify run and stdout. Execution date comes from the supplied record, not an independent clock. Date provenance is retained in the input setup.",
+      "probe": "probe-05"
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Edge cases",
+      "rule": "grounding",
+      "evidence": "R3, original doc line 71: the cited NestJS page supports trustedOrigins advice but does not establish preservation of the browser Origin through Next.js forwarding."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Edge cases",
+      "action": "At doc line 71 attach [^probe-05] directly to a versioned observation that its API received Origin: http://localhost:3000; retain [^docs-authn] on the following trustedOrigins recommendation. probe-05 stdout and code lines 25-26 and 84 establish the measured header."
+    }
+  ],
+  "final": {
+    "verdict": null,
+    "checkable": 9,
+    "claims": 12,
+    "share": 0.75,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Authentication and authorization with @nestjs/authentication and @nestjs/authorization",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-docs-authn]",
+      "url": "https://docs.nestjs.com/security/authentication",
+      "cache": "cache/3cf4e083ca14.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "NestJS and @nestjs/authentication",
+      "rank_basis": "tier B rule 2: the project's own official documentation (docs.nestjs.com, 'Authentication | NestJS - A progressive Node.js framework')"
+    },
+    {
+      "ref": "[^D1-next-proxy]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/lib/router-utils/proxy-request.ts",
+      "cache": "cache/8030cfe62959.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-next-resolve]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/lib/router-utils/resolve-routes.ts",
+      "cache": "cache/d19d39f4761e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-next-router]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/lib/router-server.ts",
+      "cache": "cache/31d04bc74ded.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-httpxy]",
+      "url": "https://github.com/unjs/httpxy",
+      "cache": "cache/b6470134b964.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "httpxy",
+      "rank_basis": "tier B rule 2: the project's own repository and README (github.com/unjs/httpxy)"
+    },
+    {
+      "ref": "[^D1-app]",
+      "url": "research/social-network-app-2026-12-16/README.md",
+      "cache": null,
+      "tier": "local",
+      "rank": "local",
+      "rank_basis": "local artifact (not a probe)"
+    },
+    {
+      "ref": "[^probe-04]",
+      "url": "research/judge-leftovers-2026-12-19/harness-probes/probes/probe-04.js",
+      "cache": "probes/probe-04.js",
+      "tier": "local",
+      "rank": "local",
+      "rank_basis": "local code probe"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 0,
+    "checked_roles_1_5": 0,
+    "claims_role_6": 5,
+    "checked_role_6": 5,
+    "no_cache": 0,
+    "not_checkable": 1
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "In Next.js 16.5.2, a rewrite whose destination has a protocol (an external rewrite) ends route resolution with that URL, and the router server hands it to `proxyRequest` ✅[^D1-next-resolve][^D1-next-router]",
+      "source": "[^D1-next-resolve][^D1-next-router]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (parsedDestination.protocol) { return { parsedUrl: parsedDestination, resHeaders: null, finished: true, } } / if (finished && parsedUrl.protocol) { return await proxyRequest(",
+      "note": "Both files are pinned at v16.5.2. In resolve-routes.ts, config rewrites (lines 964-969, after checking RSC headers for non-external rewrites at line 943) return finished: true with parsedDestination, and middleware rewrites (lines 794-799) likewise return finished: true when parsedUrl.protocol is set. In router-server.ts, both handleRequest (lines 701-709) and upgradeHandler (lines 1195-1197, when no statusCode is set) hand finished && parsedUrl.protocol to proxyRequest."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "`proxyRequest` proxies with `changeOrigin: true`, which changes the `Host` header to match the target URL, and adds `x-forwarded-host` with the original host ✅[^D1-next-proxy][^D1-httpxy]",
+      "source": "[^D1-next-proxy][^D1-httpxy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "changeOrigin: true, ... headers: { 'x-forwarded-host': req.headers.host || '', } / Change the Host header to match the target URL",
+      "note": "proxy-request.ts (v16.5.2, lines 35-49) instantiates ProxyServer from next/dist/compiled/httpxy with changeOrigin: true and headers: { 'x-forwarded-host': req.headers.host || '' } (before branching on HTTP vs WebSocket upgrade). The unjs/httpxy README options table (lines 690-693, 730-733) defines changeOrigin as changing the Host header to match the target URL and headers as extra headers to add to target requests."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "In a probe on `@nestjs/authentication` 1.0.0 (NestJS 12.6.3, `cookie.secure: false`) behind `next dev` 16.5.2 with that rewrite, the API saw `Host: localhost:4000` and `x-forwarded-host: localhost:3000`, and requests sent through the rewrite with an `Origin` header and no `Sec-Fetch-Site` got: with `http://localhost:3000` in `session.trustedOrigins`, sign-in 200 and a session-cookie `PATCH` 200 with `Origin: http://localhost:3000`, 401 with `Origin: http://evil.example`; without the entry, sign-in 403 and the `PATCH` 401 with `Origin: http://localhost:3000`, while the same cookie sent with no `Origin` got 200 ✅[^probe-04]",
+      "source": "[^probe-04]",
+      "verdict": "observed",
+      "probe": "probe-04",
+      "severity": "none",
+      "page_says": "{\"host\":\"localhost:4000\",\"x-forwarded-host\":\"localhost:3000\"} ... with the entry: sign-in 200, ... from localhost:3000 200, from evil.example 401; without the entry: sign-in 403, PATCH with no Origin 200, from localhost:3000 401",
+      "note": "Read probes/probe-04.js in full: no try/catch swallowing, prints live headers, cookie name and HTTP statuses from real fetch calls through next dev 16.5.2 rewriting /api/:path* to http://localhost:4000/api/:path* (cookie.secure: false). In the run without trustedOrigins, sign-in with Origin returned 403 so the script legitimately signed in without Origin to obtain the session cookie tested on the PATCH calls. harness.json reports status pass, exit_code 0, stderr empty, and stdout confirms @nestjs/authentication 1.0.0, @nestjs/core 12.6.3, next 16.5.2, node v24.22.1, and session cookie name sid. Claim sits in role 6 and is worded as an observation with its versions."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "An app on `@nestjs/authentication` 1.0.0 also listed the origin: its writes sent with `Origin: http://localhost:3000` answered 200 and with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked ✅[^D1-app]",
+      "source": "[^D1-app]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not checkable: local artifact without cached text (not a probe)",
+      "note": "Cites only [^D1-app] (research/social-network-app-2026-12-16/README.md), a local artifact other than a probe with no saved text in sources.json."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "The cookie is named `__Host-sid` by default (`session.cookieName`), or `sid` when the `session.cookie` attributes (`secure`, `sameSite`, `path`, `domain`) rule out the `__Host-` prefix, for example with `cookie.secure: false` ✅[^D1-docs-authn]",
+      "source": "[^D1-docs-authn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "session.cookieName | __Host-sid | The session cookie; sid when cookie rules out the __Host- prefix. ... Cookie attributes: secure, sameSite, path, domain.",
+      "note": "Supported across the full NestJS authentication docs page: Module options table lines 5302 and 5310 give the default __Host-sid, fallback sid when cookie rules out the __Host- prefix, and the four session.cookie attributes (secure, sameSite, path, domain); line 941 gives the cookie.secure: false example ('set cookie.secure to false in the session options there; the cookie is then named sid'). Checked all occurrences of __Host-sid, cookieName, and cookie.secure; no narrowing or contradiction found."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 4,
+    "claims": 5,
+    "share": 0.8,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

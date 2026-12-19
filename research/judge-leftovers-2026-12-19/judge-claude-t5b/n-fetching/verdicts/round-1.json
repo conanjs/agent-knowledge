@@ -1,0 +1,165 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "fa08cae",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: …",
+      "role": "envelope",
+      "note": "excerpt wrapper"
+    },
+    {
+      "heading": "## [D1] Fetching data in Server Components (Next.js 16)",
+      "role": "envelope",
+      "note": "document-metadata heading; metadata line gives type: concept"
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-fetching]",
+      "url": "https://nextjs.org/docs/app/getting-started/fetching-data",
+      "cache": "cache/848598f4d3d8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^probe-12]",
+      "url": "probes/probe-12.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/, result in harness.json (status pass, image kb-probe-next16:16.5.2)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 5,
+    "checked_roles_1_5": 5,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The JavaScript counterpart of the Fetching Data page's item example ✅[^D1-fetching]",
+      "source": "[^D1-fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Call preload() before another blocking request to start loading the item earlier\" … \"preload(id) const isAvailable = await checkIsAvailable(id)\"",
+      "note": "The page's item example (lines 609-657): preload next to Item, called before checkIsAvailable. The probe's page.js has the same shape; its checkIsAvailable is a fetch to the mock server, and Item takes an extra mode prop."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Observed in next 16.5.2 with react 19.3.1 in that run ✅[^probe-12]",
+      "source": "[^probe-12]",
+      "verdict": "observed",
+      "probe": "probe-12",
+      "severity": "none",
+      "page_says": "probe-12 stdout: \"versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\"",
+      "note": "Status pass. expect= is the result line: hits=1 on both routes, both bodies rendered the widget (the ok flag), the preload item request started before the check ended, the waterfall item request started at or after the check ended. A build failure exits 1. The doc's output block matches the recorded stdout."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "On `/item/42`, `preload('preload', '42')` started `GET /items/preload/42` `1 ms` **before** `/check/preload` reached the mock server (`itemMinusCheckStartMs=-1`), so both 400 ms calls overlapped ✅[^D1-fetching]",
+      "source": "[^probe-12] [^D1-fetching]",
+      "verdict": "observed",
+      "probe": "probe-12",
+      "severity": "none",
+      "page_says": "probe-12 stdout: \"preload: status=200 hits=1 itemMinusCheckStartMs=-1 checkDurMs=403\" and \"startedBeforeCheckDone=true\"; [^D1-fetching]: \"Preloading starts the request earlier so it can run in parallel with that work\"",
+      "note": "The overlap is checked by expect (startedBeforeCheckDone = item start < check end); the 1 ms figure is the recorded measurement of that run."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The mock server recorded `hits=1` for `/items/preload/42`, so `<Item>` reused the request that `preload()` started instead of issuing a second `fetch` ✅[^D1-fetching]",
+      "source": "[^probe-12] [^D1-fetching]",
+      "verdict": "observed",
+      "probe": "probe-12",
+      "severity": "none",
+      "page_says": "probe-12 stdout: \"result: preload hits=1 startedBeforeCheckDone=true\"; [^D1-fetching]: \"If the page renders <Item>, the identical fetch call reuses the request that preload() started.\"",
+      "note": "hits=1 with the rendered widget is gated by expect. The parenthesis after the mark (the 795 ms against 822 ms explanation) has no mark and is not checked here; see violations."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "On `/item-no-preload/42`, `GET /items/waterfall/42` reached the mock server `402 ms` after `/check/waterfall` started (after the 400 ms check finished): a request waterfall ✅[^D1-fetching]",
+      "source": "[^probe-12] [^D1-fetching]",
+      "verdict": "observed",
+      "probe": "probe-12",
+      "severity": "none",
+      "page_says": "probe-12 stdout: \"waterfall: status=200 hits=1 itemMinusCheckStartMs=402 checkDurMs=400\" and \"startedAfterCheckDone=true\"; [^D1-fetching]: \"its data request starts late even if the request inputs are already available\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "Item 2's parenthesis (doc line 74) states as fact, with no mark, a cause the probe did not test: '(End-to-end totalReqMs was 795 ms vs 822 ms because /item/42 was the first request handled after next start printed Ready and paid cold route-loading time.)'. The recorded end-to-end times show almost no gain from preloading in this run (27 ms, where the overlap of the two 400 ms calls would save about 400 ms); the probe has no warm-up request and no timing of route loading, and the waterfall route was also loaded for the first time in that run."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "The command block (doc line 62) names a placeholder, `run <probe-12-13-run-dir> 1`; that scratch folder was removed, and the harness file named, verdicts/round-2.harness.json, merges that run with round-1 rows by hand. A reader cannot rerun the command as written."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Worked example",
+      "action": "Item 2: drop the 'because … cold route-loading time' explanation, or mark it ⚠️ as untested, or add a warm-up GET of each route before the timed requests, rerun probe-12 once, and report what the warm run shows."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Command block: give the command that reruns the recorded probes from the repo (`node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/worked-nextjs-antigravity <n>`), and say in one clause that the recorded rows of probe-12 come from a separate run merged into round-2.harness.json."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 5,
+    "claims": 5,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

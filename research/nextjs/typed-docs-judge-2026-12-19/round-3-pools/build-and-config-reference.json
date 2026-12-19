@@ -1,0 +1,468 @@
+[
+ {
+  "line": 17,
+  "heading": "## Summary",
+  "claim": ", and the cache and deployment-ID options that matter with several instances ✅[^self-hosting][^deployment-id]",
+  "context": "**TL;DR:** The lookup tables for building and running Next.js 16: the bundler flags (Turbopack is the default, `--webpack` opts out ✅[^upgrade-16]), the `reactCompiler` option (stable, not enabled by default ✅[^upgrade-16]), the `output` modes and what a static export cannot do ✅[^static-exports], which environment variables are read at build time and which at run time ✅[^env-vars], and the cache and deployment-ID options that matter with several instances ✅[^self-hosting][^deployment-id].",
+  "labels": [
+   "self-hosting",
+   "deployment-id"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/self-hosting.mdx",
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/deploymentId.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- Server Function closure variables are encrypted with a key generated per build by default; with several instances all must use the same key, set with `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (base64, an AES key length of 16, 24 or 32 bytes), otherwise one instance cannot decrypt another's Server Function and requests fail with \"Failed to find Server Action\" errors ✅[^self-hosting]"
+ },
+ {
+  "line": 24,
+  "heading": "## Scope",
+  "claim": "Example: `process.env.NEXT_PUBLIC_ANALYTICS_ID` becomes the literal `'abcdefghijk'` in the bundle ✅[^env-vars]",
+  "context": "- **Inlining**: replacing a variable reference with its value in the built file, like printing a phone number on a flyer; after printing, changing the number in the office does not change the flyer. Example: `process.env.NEXT_PUBLIC_ANALYTICS_ID` becomes the literal `'abcdefghijk'` in the bundle ✅[^env-vars].",
+  "labels": [
+   "env-vars"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/environment-variables.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.14,
+  "cover_any": 0.43,
+  "cover_ctx": 0.29,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- **Do instead.** For run-time values in the browser, set up your own API that provides them to the client ✅[^env-vars]"
+ },
+ {
+  "line": 33,
+  "heading": "## Catalog",
+  "claim": "Use Turbopack by default from Next.js 16; the `--turbopack` (or `--turbo`) flag is no longer necessary ✅[^upgrade-16]",
+  "context": "| `next dev`, `next build` | Use Turbopack by default from Next.js 16; the `--turbopack` (or `--turbo`) flag is no longer necessary ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.3,
+  "cover_any": 0.4,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The `experimental.turbopack` configuration moves out of `experimental` to the top-level `turbopack` key ✅[^upgrade-16]"
+ },
+ {
+  "line": 34,
+  "heading": "## Catalog",
+  "claim": "The build fails, to prevent misconfiguration issues ✅[^upgrade-16]",
+  "context": "| `next build` in a project with a custom `webpack` configuration | The build fails, to prevent misconfiguration issues ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.33,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The `experimental.turbopack` configuration moves out of `experimental` to the top-level `turbopack` key ✅[^upgrade-16]"
+ },
+ {
+  "line": 36,
+  "heading": "## Catalog",
+  "claim": "Opts out of Turbopack and builds with Webpack; can be set for the build only, keeping Turbopack in development ✅[^upgrade-16]",
+  "context": "| `--webpack` (for example `next build --webpack`) | Opts out of Turbopack and builds with Webpack; can be set for the build only, keeping Turbopack in development ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.38,
+  "cover_any": 0.62,
+  "cover_ctx": 0.54,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The `experimental.turbopack` configuration moves out of `experimental` to the top-level `turbopack` key ✅[^upgrade-16]"
+ },
+ {
+  "line": 45,
+  "heading": "## Catalog",
+  "claim": "; `v16.0.0` moved it from `experimental.reactCompiler` to the top level ✅[^react-compiler]",
+  "context": "| Status | `reactCompiler` is promoted from `experimental` to stable in Next.js 16 and is not enabled by default ✅[^upgrade-16]; `v16.0.0` moved it from `experimental.reactCompiler` to the top level ✅[^react-compiler] |",
+  "labels": [
+   "react-compiler"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/reactCompiler.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.17,
+  "cover_any": 0.5,
+  "cover_ctx": 0.17,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Install `babel-plugin-react-compiler` as a dev dependency (`npm install -D babel-plugin-react-compiler`), then add the `reactCompiler` option to `next.config` ✅[^react-compiler]"
+ },
+ {
+  "line": 50,
+  "heading": "## Catalog",
+  "claim": "`reactCompiler: { environment: { enablePreserveExistingMemoizationGuarantees: false } }` configures whether guarantees from `useMemo`, `useCallback` and `React.memo` are preserved; when omitted, the default of the active compiler implementation applies, so the docs say to set it explicitly for consistent behaviour ✅[^react-compiler]",
+  "context": "| Existing memoization | `reactCompiler: { environment: { enablePreserveExistingMemoizationGuarantees: false } }` configures whether guarantees from `useMemo`, `useCallback` and `React.memo` are preserved; when omitted, the default of the active compiler implementation applies, so the docs say to set it explicitly for consistent behaviour ✅[^react-compiler] |",
+  "labels": [
+   "react-compiler"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/reactCompiler.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 27,
+  "cover_same_url": 0.22,
+  "cover_any": 0.26,
+  "cover_ctx": 0.26,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "; the `reactCompiler` reference says Next.js applies the compiler only to relevant files through a custom SWC optimization, so builds may be slightly slower than with the default Rust-based compiler but the impact is small and localized ✅[^react-compiler]"
+ },
+ {
+  "line": 58,
+  "heading": "## Catalog",
+  "claim": "`node .next/standalone/server.js` ✅[^output]",
+  "context": "| `'standalone'` | `.next/standalone`: only the files needed for production, including select files in `node_modules`, plus a minimal `server.js`; not `public` or `.next/static` ✅[^output] | `node .next/standalone/server.js` ✅[^output] | All: the Node.js server and the Docker container both support all features ✅[^deploying] |",
+  "labels": [
+   "output"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/output.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0,
+  "cover_any": 1,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 59,
+  "heading": "## Catalog",
+  "claim": "Any web server that can serve static assets ✅[^static-exports]",
+  "context": "| `'export'` | An `out` folder with the HTML/CSS/JS assets ✅[^static-exports] | Any web server that can serve static assets ✅[^static-exports] | Limited ✅[^deploying] |",
+  "labels": [
+   "static-exports"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/static-exports.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.29,
+  "cover_any": 0.43,
+  "cover_ctx": 0.29,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Makes `next build` create an `out` folder with the app's HTML/CSS/JS assets ✅[^static-exports]"
+ },
+ {
+  "line": 59,
+  "heading": "## Catalog",
+  "claim": "Limited ✅[^deploying]",
+  "context": "| `'export'` | An `out` folder with the HTML/CSS/JS assets ✅[^static-exports] | Any web server that can serve static assets ✅[^static-exports] | Limited ✅[^deploying] |",
+  "labels": [
+   "deploying"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/deploying"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 1,
+  "cover_same_url": 0,
+  "cover_any": 1,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 63,
+  "heading": "## Catalog",
+  "claim": "All rows ✅[^static-exports]",
+  "context": "All rows ✅[^static-exports]. Using one of them with `next dev` results in an error, similar to setting `dynamic = 'error'` in the root layout ✅[^static-exports].",
+  "labels": [
+   "static-exports"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/static-exports.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- With `export`, there is no Next.js server at request time, so all server-rendered content must be generated during the build ✅[^static-exports]"
+ },
+ {
+  "line": 83,
+  "heading": "## Catalog",
+  "claim": "Every `process.env.NEXT_PUBLIC_<NAME>` reference is replaced with the value from the environment where `next build` runs, and is inlined into any JavaScript sent to the browser ✅[^env-vars]",
+  "context": "| `NEXT_PUBLIC_<NAME>` | Build time | Every `process.env.NEXT_PUBLIC_<NAME>` reference is replaced with the value from the environment where `next build` runs, and is inlined into any JavaScript sent to the browser ✅[^env-vars] |",
+  "labels": [
+   "env-vars"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/environment-variables.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- Variables without the `NEXT_PUBLIC_` prefix are only available in the Node.js environment; with the prefix, Next.js inlines the value at build time, replacing every `process.env.NEXT_PUBLIC_…` reference with the value from the environment where `next build` runs ✅[^env-vars]"
+ },
+ {
+  "line": 84,
+  "heading": "## Catalog",
+  "claim": "Not inlined ✅[^env-vars]",
+  "context": "| `NEXT_PUBLIC_` read through a dynamic lookup (a variable as the key, or `process.env` assigned to a variable first) | — | Not inlined ✅[^env-vars] |",
+  "labels": [
+   "env-vars"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/environment-variables.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0,
+  "cover_any": 1,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 85,
+  "heading": "## Catalog",
+  "claim": "If unassigned, Next.js assigns `development` for `next dev` and `production` for all other commands; allowed values are `production`, `development` and `test` ✅[^env-vars]",
+  "context": "| `NODE_ENV` | — | If unassigned, Next.js assigns `development` for `next dev` and `production` for all other commands; allowed values are `production`, `development` and `test` ✅[^env-vars] |",
+  "labels": [
+   "env-vars"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/environment-variables.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 15,
+  "cover_same_url": 0.2,
+  "cover_any": 0.33,
+  "cover_ctx": 0.27,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- **Do instead.** For run-time values in the browser, set up your own API that provides them to the client ✅[^env-vars]"
+ },
+ {
+  "line": 96,
+  "heading": "## Catalog",
+  "claim": "`cacheHandler: require.resolve('./cache-handler.js')` names a file that exports a class implementing `get`, `set`, `revalidateTag` and `resetRequestCache`; it covers server cache paths such as ISR, route handlers, patched `fetch`/`unstable_cache` and image optimization ✅[^self-hosting][^platforms]",
+  "context": "| `cacheHandler` (singular) | The server cache: on the local filesystem of each instance, plus memory ✅[^self-hosting] | `cacheHandler: require.resolve('./cache-handler.js')` names a file that exports a class implementing `get`, `set`, `revalidateTag` and `resetRequestCache`; it covers server cache paths such as ISR, route handlers, patched `fetch`/`unstable_cache` and image optimization ✅[^self-hosting][^platforms] |",
+  "labels": [
+   "self-hosting",
+   "platforms"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/self-hosting.mdx",
+   "https://nextjs.org/docs/app/guides/deploying-to-platforms"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 25,
+  "cover_same_url": 0.56,
+  "cover_any": 0.56,
+  "cover_ctx": 0.56,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "`cacheHandler` (singular) covers server cache paths such as ISR, route handlers, patched `fetch`/`unstable_cache` and image optimization; `cacheHandlers` (plural) configures `'use cache'` directive backends ✅[^platforms]"
+ },
+ {
+  "line": 101,
+  "heading": "## Catalog",
+  "claim": "A convenience layer on cache tags: it calls the handler's `revalidateTag` with a special default tag for the page ✅[^self-hosting]",
+  "context": "| `revalidatePath()` | — | A convenience layer on cache tags: it calls the handler's `revalidateTag` with a special default tag for the page ✅[^self-hosting] |",
+  "labels": [
+   "self-hosting"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/self-hosting.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.38,
+  "cover_any": 0.46,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- By default `revalidateTag()` on one instance invalidates only that instance's cache; a custom cache handler can implement `refreshTags()`, which is called before each request and should sync tag state from shared storage ✅[^self-hosting]"
+ },
+ {
+  "line": 125,
+  "heading": "## Catalog",
+  "claim": "Get `?dpl=<deploymentId>` appended ✅[^deployment-id]",
+  "context": "| Static asset URLs (JavaScript, CSS, images) | Get `?dpl=<deploymentId>` appended ✅[^deployment-id] |",
+  "labels": [
+   "deployment-id"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/deploymentId.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "With a `deploymentId` configured, Next.js appends `?dpl=<deploymentId>` to static asset URLs, adds an `x-deployment-id` header to client-side navigation requests and an `x-nextjs-deployment-id` header to navigation responses, injects `data-dpl-id` on `<html>`, and uses the deployment ID in place of the build ID in the `'use cache'` key; when the client detects that its deployment ID differs from the server's, it triggers a hard navigation (full page reload) instead of a client-side navigation ✅[^deployment-id]"
+ },
+ {
+  "line": 135,
+  "heading": "## Lookup notes",
+  "claim": "- **`cacheHandler` and `cacheHandlers` are two options, not a spelling variant.** For ISR and server response caching, use `cacheHandler`; for `'use cache'` entries, use `cacheHandlers` ✅[^platforms]",
+  "context": "- **`cacheHandler` and `cacheHandlers` are two options, not a spelling variant.** For ISR and server response caching, use `cacheHandler`; for `'use cache'` entries, use `cacheHandlers` ✅[^platforms].",
+  "labels": [
+   "platforms"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/deploying-to-platforms"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 17,
+  "cover_same_url": 0.41,
+  "cover_any": 0.41,
+  "cover_ctx": 0.41,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "`cacheHandler` (singular) covers server cache paths such as ISR, route handlers, patched `fetch`/`unstable_cache` and image optimization; `cacheHandlers` (plural) configures `'use cache'` directive backends ✅[^platforms]"
+ },
+ {
+  "line": 136,
+  "heading": "## Lookup notes",
+  "claim": "- **`?dpl=` is for cache busting, not routing.** Next.js does not read the query parameter on incoming requests ✅[^deployment-id]",
+  "context": "- **`?dpl=` is for cache busting, not routing.** Next.js does not read the query parameter on incoming requests ✅[^deployment-id].",
+  "labels": [
+   "deployment-id"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/deploymentId.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.54,
+  "cover_any": 0.54,
+  "cover_ctx": 0.54,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- **The limit of the fix.** Next.js does not read `?dpl=` on incoming requests, so a per-deployment value avoids skew only if the host or CDN also routes requests by deployment; without that, clients that reach an instance of another deployment during a rollout reload rather than navigate ✅[^deployment-id]"
+ },
+ {
+  "line": 139,
+  "heading": "## Lookup notes",
+  "claim": "- **Recognizing a Turbopack build.** The Next.js 16 release post shows `next build` printing `▲ Next.js 16 (Turbopack)` followed by one timed line per step, such as `✓ Compiled successfully in 615ms` and `✓ Finished TypeScript in 1114ms` ✅[^blog-16]",
+  "context": "- **Recognizing a Turbopack build.** The Next.js 16 release post shows `next build` printing `▲ Next.js 16 (Turbopack)` followed by one timed line per step, such as `✓ Compiled successfully in 615ms` and `✓ Finished TypeScript in 1114ms` ✅[^blog-16].",
+  "labels": [
+   "blog-16"
+  ],
+  "urls": [
+   "https://nextjs.org/blog/next-16"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 23,
+  "cover_same_url": 0.43,
+  "cover_any": 0.43,
+  "cover_ctx": 0.43,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The Next.js 16 release post shows `next build` naming Turbopack and timing each build step ✅[^blog-16]"
+ },
+ {
+  "line": 140,
+  "heading": "## Lookup notes",
+  "claim": "- **Excluding files from tracing does not remove the copied env files.** The `.env` copy of the standalone output is separate from file tracing, so `outputFileTracingExcludes` has no effect on it ✅[^output]",
+  "context": "- **Excluding files from tracing does not remove the copied env files.** The `.env` copy of the standalone output is separate from file tracing, so `outputFileTracingExcludes` has no effect on it ✅[^output].",
+  "labels": [
+   "output"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/output.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 17,
+  "cover_same_url": 0.41,
+  "cover_any": 0.41,
+  "cover_ctx": 0.41,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- When `next build` loads `.env` or `.env.production`, the standalone output includes a copy that `server.js` reads as defaults, with variables set at server start taking precedence; `.env.local` and `.env.production.local` are not copied, though their values still apply to build-time work such as prerendered pages and inlined `NEXT_PUBLIC_` variables ✅[^output]"
+ },
+ {
+  "line": 141,
+  "heading": "## Lookup notes",
+  "claim": "- **Standalone output on Windows.** Creating directory symlinks can require elevated privileges or Developer Mode; if standalone generation falls back to a junction point, Windows stores an absolute target and that output is not relocatable ✅[^output]",
+  "context": "- **Standalone output on Windows.** Creating directory symlinks can require elevated privileges or Developer Mode; if standalone generation falls back to a junction point, Windows stores an absolute target and that output is not relocatable ✅[^output].",
+  "labels": [
+   "output"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/output.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 23,
+  "cover_same_url": 0.17,
+  "cover_any": 0.17,
+  "cover_ctx": 0.17,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "It does not copy the `public` or `.next/static` folders by default (these should ideally be handled by a CDN), but serves them automatically once they are copied to `standalone/public` and `standalone/.next/static` ✅[^output]"
+ }
+]

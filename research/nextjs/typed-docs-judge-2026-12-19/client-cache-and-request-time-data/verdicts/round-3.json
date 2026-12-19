@@ -1,0 +1,426 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 2
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    },
+    {
+      "heading": "## Related",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^st]",
+      "url": "https://nextjs.org/docs/app/api-reference/config/next-config-js/staleTimes",
+      "cache": "cache/2d9f1d7b6bb0.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^conn]",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/connection",
+      "cache": "cache/79648e66b356.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^cc]",
+      "url": "https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents",
+      "cache": "cache/ab626291d9b7.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^cl]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx",
+      "cache": "cache/ecbe425e41ee.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^mig]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx",
+      "cache": "cache/3ca9e5fc0045.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^br]",
+      "url": "https://nextjs.org/docs/messages/blocking-route",
+      "cache": "cache/9452f4a7e7da.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^bpd]",
+      "url": "https://nextjs.org/docs/messages/blocking-prerender-dynamic",
+      "cache": "cache/4eb4f952942d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^bpr]",
+      "url": "https://nextjs.org/docs/messages/blocking-prerender-runtime",
+      "cache": "cache/45b102605332.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^n15]",
+      "url": "https://nextjs.org/blog/next-15",
+      "cache": "cache/019e4decb6ce.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/blog/next-"
+    },
+    {
+      "ref": "[^lab]",
+      "url": "local",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "Local artifact or harness probe"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 12,
+    "checked_roles_1_5": 12,
+    "claims_role_6": 9,
+    "checked_role_6": 9,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Problem",
+      "role": 1,
+      "claim": "A team expects the browser to keep a dynamic page for 30 seconds, but that default ended with v15.0.0 ✅[^st]",
+      "source": "[^st]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/2d9f1d7b6bb0.txt:403: \"The dynamic staleTimes default changed from 30s to 0s.\"",
+      "note": ""
+    },
+    {
+      "id": "S2",
+      "section": "## Problem",
+      "role": 1,
+      "claim": "A team reads `cookies()` or awaits a database call at the top of a page and gets a message that the route blocks navigations, because nothing gave Next.js a fallback to show ✅[^bpd][^bpr]",
+      "source": "[^bpd] [^bpr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/45b102605332.txt:758: \"navigations to this route block instead of being instant.\"",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Mental model",
+      "role": 2,
+      "claim": "- **Uncached data:** a `fetch()` request, a database call, `await connection()` or other asynchronous IO (input/output) ✅[^bpd]",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/4eb4f952942d.txt:758: \"a fetch() request, database call, await connection(), or other asynchronous IO\"",
+      "note": ""
+    },
+    {
+      "id": "S4",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Queries from synchronous database drivers such as `better-sqlite3` complete during prerendering unless `connection()` is called before them ✅[^conn]",
+      "source": "[^conn]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "cache/79648e66b356.txt:306: \"Call connection() before your query to wait for an incoming request before running it:\"",
+      "note": "Describe connection as one way to defer the synchronous query; unless connection implies it is necessary, but the same input also describes io and request-dependent boundaries."
+    },
+    {
+      "id": "S5",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "It is for a component that uses no Request-time APIs such as `cookies` or `headers` but still needs different output per request, such as `Math.random()` or `new Date()` ✅[^conn]",
+      "source": "[^conn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/79648e66b356.txt:281: \"a component doesn't use Request-time APIs like cookies or headers\"",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "✅[^conn]",
+      "source": "[^conn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/79648e66b356.txt:347: \"The nearest boundary's fallback is prerendered into the static shell\"",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "✅[^cc]",
+      "source": "[^cc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/ab626291d9b7.txt:361: \"static HTML shell that is served immediately while dynamic content streams in when ready\"",
+      "note": ""
+    },
+    {
+      "id": "S8",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "✅[^conn]",
+      "source": "[^conn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/79648e66b356.txt:347: \"the code after connection() runs at request time.\"",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "✅[^bpd]",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/4eb4f952942d.txt:912: \"This fix does not apply to connection().\"",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "✅[^mig]",
+      "source": "[^mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:569: \"If a component must run at request time, call\"",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Restored from cache, so the browser can restore the scroll position ✅[^n15]",
+      "source": "[^n15]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/019e4decb6ce.txt:284: \"Back/forward navigation will still restore from cache to ensure the browser can restore scroll position.\"",
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "In both rows, `loading.js` stays cached for 5 minutes, or for the `staleTimes.static` value ✅[^n15]",
+      "source": "[^n15]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/019e4decb6ce.txt:286: \"loading.js will remain cached for 5 minutes\"",
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "A lower boundary keeps more prerendered content visible during the navigation ✅[^bpd]",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/4eb4f952942d.txt:894: \"a lower boundary keeps more prerendered content visible during the navigation.\"",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The document root cannot suspend ✅[^bpd]",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/4eb4f952942d.txt:906: \"You can't suspend the document root\"",
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "Per-function or per-route control ✅[^cl]",
+      "source": "[^cl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/ecbe425e41ee.txt:268: \"`cacheLife` allows per-function or per-route configuration.\"",
+      "note": ""
+    },
+    {
+      "id": "S16",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "The static shell ships instantly while the dynamic region streams in ✅[^bpd]",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/4eb4f952942d.txt:793: \"lets the static shell ship instantly while the dynamic region streams in\"",
+      "note": ""
+    },
+    {
+      "id": "S17",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "The user sees a loading state for that region on every request ✅[^bpr]",
+      "source": "[^bpr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/45b102605332.txt:904: \"the user sees a loading state for the streamed region on every request.\"",
+      "note": ""
+    },
+    {
+      "id": "S18",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "; not available for `connection()` ✅[^bpd]",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/4eb4f952942d.txt:912: \"This fix does not apply to connection().\"",
+      "note": ""
+    },
+    {
+      "id": "S19",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "Freshness becomes a property of the cache configuration, not the data source ✅[^bpd]",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/4eb4f952942d.txt:991: \"Freshness becomes a property of the cache configuration, not the data source.\"",
+      "note": ""
+    },
+    {
+      "id": "S20",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "The cached response is reused until `cacheLife` revalidates or expires it, or its `cacheTag` is invalidated ✅[^bpd]",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/4eb4f952942d.txt:991: \"The cached response is reused until cacheLife revalidates or expires\"",
+      "note": ""
+    },
+    {
+      "id": "S21",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "For a route that renders per request and has no useful static shell ✅[^bpd]",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/4eb4f952942d.txt:1003: \"Choose this fix when the route renders per-request and there's no useful static shell.\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## How it works",
+      "rule": "grounding",
+      "evidence": "S4: Describe connection as one way to defer the synchronous query; unless connection implies it is necessary, but the same input also describes io and request-dependent boundaries."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "evidence": "Both examples are explicitly source walkthroughs, not recorded runs; retain labels, record actual runs as follow-up."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## How it works",
+      "action": "S4: Describe connection as one way to defer the synchronous query; unless connection implies it is necessary, but the same input also describes io and request-dependent boundaries."
+    },
+    {
+      "section": "## Worked example",
+      "action": "Both examples are explicitly source walkthroughs, not recorded runs; retain labels, record actual runs as follow-up."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 21,
+    "claims": 21,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

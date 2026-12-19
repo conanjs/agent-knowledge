@@ -1,0 +1,282 @@
+{
+ "sampled": true,
+ "note": "Round 3: every added claim (per analyze.mjs) that rounds 1 and 2 did not judge (excluding Task B patch-round-2 sentence in primitives-in-server-components.md). doc_line is the line in that doc; line is the line in the joined doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_claims": 36,
+   "pool": 10,
+   "judged_now": 10
+  },
+  "D2": {
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_claims": 51,
+   "pool": 19,
+   "judged_now": 19
+  }
+ },
+ "sample_size": 29,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 25,
+   "line": 18,
+   "heading": "## [D1] Mental model",
+   "claim": "The waiter does not run to the kitchen at the first dish mentioned: they let the guest finish the whole order first, which is how updates in one event handler are batched ✅[^D1-queueing]",
+   "context": "**Analogy:** react.dev compares React to a restaurant: components are cooks in the kitchen, React is the waiter, and an update is an order that is delivered to the kitchen (trigger), prepared (render) and placed on the table (commit) ✅[^D1-render-commit]. The waiter does not run to the kitchen at the first dish mentioned: they let the guest finish the whole order first, which is how updates in one event handler are batched ✅[^D1-queueing]. State works like a photograph taken when the render starts: every line of that render, and every event handler created in it, looks at the same photograph, however many new photographs have been ordered since."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 54,
+   "line": 47,
+   "heading": "## [D1] How it works",
+   "claim": "**Purity is what makes step 2 safe.** Rendering must always be a pure calculation: given the same inputs a component should always return the same JSX, and it should not change any objects or variables that existed before rendering ✅[^D1-render-commit]",
+   "context": "3. **Purity is what makes step 2 safe.** Rendering must always be a pure calculation: given the same inputs a component should always return the same JSX, and it should not change any objects or variables that existed before rendering ✅[^D1-render-commit]. The Rules of React state it as: components must be idempotent (they are assumed to always return the same output for the same props, state and context), a component's props and state are immutable snapshots with respect to a single render, and side effects should not run in render, because React can render components multiple times ✅[^D1-rules]."
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 60,
+   "line": 53,
+   "heading": "## [D1] How it works",
+   "claim": "Strict Mode also runs one extra setup and cleanup cycle for every Effect in development ✅[^D1-strictmode]",
+   "context": "9. **Strict Mode doubles the pure parts in development.** Inside `<StrictMode>`, React calls some functions twice in development, only the ones that should be pure: the component function body (top-level logic, not the code inside event handlers) and the functions passed to `useState`, set functions, `useMemo` or `useReducer` ✅[^D1-strictmode]. For an updater function React discards the second result ✅[^D1-queueing]. In React 19 the second render reuses the `useMemo` and `useCallback` results of the first, and ref callback functions are double-invoked on initial mount, to simulate a mounted component being replaced by a Suspense fallback ✅[^D1-upgrade]. Strict Mode also runs one extra setup and cleanup cycle for every Effect in development ✅[^D1-strictmode]; `react/core/effects.md` explains what that tests. The checks run only in development ✅[^D1-strictmode]."
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 60,
+   "line": 53,
+   "heading": "## [D1] How it works",
+   "claim": "The checks run only in development ✅[^D1-strictmode]",
+   "context": "9. **Strict Mode doubles the pure parts in development.** Inside `<StrictMode>`, React calls some functions twice in development, only the ones that should be pure: the component function body (top-level logic, not the code inside event handlers) and the functions passed to `useState`, set functions, `useMemo` or `useReducer` ✅[^D1-strictmode]. For an updater function React discards the second result ✅[^D1-queueing]. In React 19 the second render reuses the `useMemo` and `useCallback` results of the first, and ref callback functions are double-invoked on initial mount, to simulate a mounted component being replaced by a Suspense fallback ✅[^D1-upgrade]. Strict Mode also runs one extra setup and cleanup cycle for every Effect in development ✅[^D1-strictmode]; `react/core/effects.md` explains what that tests. The checks run only in development ✅[^D1-strictmode]."
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 79,
+   "line": 72,
+   "heading": "## [D1] Edge cases",
+   "claim": "React throws away the returned JSX and immediately retries rendering; a condition such as `items !== prevItems` is necessary to avoid loops ✅[^D1-no-effect]",
+   "context": "| A component calls a set function during its own render | React throws away the returned JSX and immediately retries rendering; a condition such as `items !== prevItems` is necessary to avoid loops ✅[^D1-no-effect] | Allowed only for the same component's state: updating another component's state during a render is an error ✅[^D1-no-effect] |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 80,
+   "line": 73,
+   "heading": "## [D1] Edge cases",
+   "claim": "The same inputs no longer give the same output; Strict Mode's double call helps surface it ✅[^D1-render-commit]",
+   "context": "| A render changes an object or variable that existed before it | Confusing bugs and unpredictable behaviour as the codebase grows in complexity ✅[^D1-render-commit] | The same inputs no longer give the same output; Strict Mode's double call helps surface it ✅[^D1-render-commit] |"
+  },
+  {
+   "id": "D1-S7",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 81,
+   "line": 74,
+   "heading": "## [D1] Edge cases",
+   "claim": "Every component nested inside it renders too, which is not optimal for performance ✅[^D1-render-commit]",
+   "context": "| The updated component is very high in the tree | Every component nested inside it renders too, which is not optimal for performance ✅[^D1-render-commit] | Recursion is the default; react.dev points to opt-in fixes and says not to optimize prematurely ✅[^D1-render-commit] |"
+  },
+  {
+   "id": "D1-S8",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 82,
+   "line": 75,
+   "heading": "## [D1] Edge cases",
+   "claim": "React only enables behaviours that are possible in production: child Effects firing twice without the parent's cannot happen there ✅[^D1-strictmode]",
+   "context": "| `<StrictMode>` wraps only part of the app | Checks run only for the components inside it, and React does not re-run Effects an extra time on initial mount ✅[^D1-strictmode] | React only enables behaviours that are possible in production: child Effects firing twice without the parent's cannot happen there ✅[^D1-strictmode] |"
+  },
+  {
+   "id": "D1-S9",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 83,
+   "line": 76,
+   "heading": "## [D1] Edge cases",
+   "claim": "Build for production and test on a device like your users have ✅[^D1-no-effect]",
+   "context": "| Render time is measured in development | Each component renders twice when Strict Mode is on, so the timings are not the most accurate ✅[^D1-no-effect] | Build for production and test on a device like your users have ✅[^D1-no-effect] |"
+  },
+  {
+   "id": "D1-S10",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 90,
+   "line": 83,
+   "heading": "## [D1] Trade-offs",
+   "claim": "An uncommon need according to react.dev; the function must be pure ✅[^D1-queueing]",
+   "context": "| Pass an updater function | Each call builds on the queued state ✅[^D1-queueing] | An uncommon need according to react.dev; the function must be pure ✅[^D1-queueing] |"
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 56,
+   "line": 140,
+   "heading": "## [D2] How it works",
+   "claim": "The whole tree inside a boundary is treated as a single unit by default: if one component in it suspends, all of them together are replaced by the fallback ✅[^D2-suspense]",
+   "context": "1. **A boundary switches to its fallback.** When `children` suspends while rendering, the Suspense boundary switches to rendering `fallback`, and switches back to `children` when the data is ready; if the fallback itself suspends, the closest parent Suspense boundary is activated. The whole tree inside a boundary is treated as a single unit by default: if one component in it suspends, all of them together are replaced by the fallback ✅[^D2-suspense]."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 62,
+   "line": 146,
+   "heading": "## [D2] How it works",
+   "claim": "If the function passed to `startTransition` throws an error or returns a rejected Promise, the closest error boundary around the component that calls `useTransition` shows its fallback ✅[^D2-usetransition]",
+   "context": "7. **An Action.** The function passed to `startTransition` is called an \"Action\", and it can be synchronous or asynchronous ✅[^D2-usetransition]. React 19.0.0 is the release in which `startTransition` began to accept async functions, and its changelog also calls the functions passed to `startTransition` Actions ✅[^D2-changelog]. With `useTransition`, `isPending` switches to `true` at the first call to `startTransition` and stays `true` until all Actions complete and the final state is shown to the user. If the function passed to `startTransition` throws an error or returns a rejected Promise, the closest error boundary around the component that calls `useTransition` shows its fallback ✅[^D2-usetransition]."
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 66,
+   "line": 150,
+   "heading": "## [D2] How it works",
+   "claim": "Without a framework, a Promise can be read with `use` directly as long as it is cached so that the same instance is reused across renders ✅[^D2-suspense]",
+   "context": "11. **`use`.** Reading a Promise with `use` makes React suspend until the Promise resolves; `use` also reads a context. Like Hooks it can only be called in render, and unlike Hooks it can be called conditionally ✅[^D2-blog-19]. Without a framework, a Promise can be read with `use` directly as long as it is cached so that the same instance is reused across renders ✅[^D2-suspense]."
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 85,
+   "line": 169,
+   "heading": "## [D2] Edge cases",
+   "claim": "Wrap the navigation's set call in `startTransition` and React keeps showing the previous page ✅[^D2-suspense]",
+   "context": "| A navigation makes a component suspend and the closest boundary is near the root | The whole layout is replaced by the big fallback ✅[^D2-suspense] | The closest parent boundary shows its fallback. Wrap the navigation's set call in `startTransition` and React keeps showing the previous page ✅[^D2-suspense] |"
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 85,
+   "line": 169,
+   "heading": "## [D2] Edge cases",
+   "claim": "The whole layout is replaced by the big fallback ✅[^D2-suspense]",
+   "context": "| A navigation makes a component suspend and the closest boundary is near the root | The whole layout is replaced by the big fallback ✅[^D2-suspense] | The closest parent boundary shows its fallback. Wrap the navigation's set call in `startTransition` and React keeps showing the previous page ✅[^D2-suspense] |"
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 87,
+   "line": 171,
+   "heading": "## [D2] Edge cases",
+   "claim": "With a different key React treats it as different content and resets the boundary, so the fallback shows ✅[^D2-suspense]",
+   "context": "| Navigating to different content of the same kind (another user's profile) inside a Transition | The previous content stays visible while the next loads, unless the boundary has a `key` ✅[^D2-suspense] | With a different key React treats it as different content and resets the boundary, so the fallback shows ✅[^D2-suspense] |"
+  },
+  {
+   "id": "D2-S7",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 87,
+   "line": 171,
+   "heading": "## [D2] Edge cases",
+   "claim": "The previous content stays visible while the next loads, unless the boundary has a `key` ✅[^D2-suspense]",
+   "context": "| Navigating to different content of the same kind (another user's profile) inside a Transition | The previous content stays visible while the next loads, unless the boundary has a `key` ✅[^D2-suspense] | With a different key React treats it as different content and resets the boundary, so the fallback shows ✅[^D2-suspense] |"
+  },
+  {
+   "id": "D2-S8",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 88,
+   "line": 172,
+   "heading": "## [D2] Edge cases",
+   "claim": "The results for \"a\" are replaced by the loading fallback ✅[^D2-suspense]",
+   "context": "| A search box types \"a\", waits, then \"ab\" | The results for \"a\" are replaced by the loading fallback ✅[^D2-suspense] | The update is urgent. Passing the query through `useDeferredValue` keeps the previous results until the new ones are ready ✅[^D2-suspense] |"
+  },
+  {
+   "id": "D2-S9",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 88,
+   "line": 172,
+   "heading": "## [D2] Edge cases",
+   "claim": "Passing the query through `useDeferredValue` keeps the previous results until the new ones are ready ✅[^D2-suspense]",
+   "context": "| A search box types \"a\", waits, then \"ab\" | The results for \"a\" are replaced by the loading fallback ✅[^D2-suspense] | The update is urgent. Passing the query through `useDeferredValue` keeps the previous results until the new ones are ready ✅[^D2-suspense] |"
+  },
+  {
+   "id": "D2-S10",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 89,
+   "line": 173,
+   "heading": "## [D2] Edge cases",
+   "claim": "React loses the scope of the async context, a JavaScript limitation that react.dev expects to remove when AsyncContext is available ✅[^D2-usetransition]",
+   "context": "| A state update after an `await` inside an Action | It is not marked as a Transition unless it is wrapped in another `startTransition` ✅[^D2-usetransition] | React loses the scope of the async context, a JavaScript limitation that react.dev expects to remove when AsyncContext is available ✅[^D2-usetransition] |"
+  },
+  {
+   "id": "D2-S11",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 91,
+   "line": 175,
+   "heading": "## [D2] Edge cases",
+   "claim": "Keep one state for the input (updated synchronously) and a second one, or a deferred value, for the slow part ✅[^D2-usetransition]",
+   "context": "| A text input controlled by state that is updated in a Transition | Not supported: Transition updates cannot be used to control text inputs ✅[^D2-usetransition] | Keep one state for the input (updated synchronously) and a second one, or a deferred value, for the slow part ✅[^D2-usetransition] |"
+  },
+  {
+   "id": "D2-S12",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 92,
+   "line": 176,
+   "heading": "## [D2] Edge cases",
+   "claim": "Earlier requests can finish after later ones, and the state updates out of order ✅[^D2-usetransition]",
+   "context": "| The same Action is started several times quickly | Earlier requests can finish after later ones, and the state updates out of order ✅[^D2-usetransition] | Actions within a Transition do not guarantee execution order; `useActionState` and `<form>` actions handle ordering ✅[^D2-usetransition] |"
+  },
+  {
+   "id": "D2-S13",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 92,
+   "line": 176,
+   "heading": "## [D2] Edge cases",
+   "claim": "Actions within a Transition do not guarantee execution order; `useActionState` and `<form>` actions handle ordering ✅[^D2-usetransition]",
+   "context": "| The same Action is started several times quickly | Earlier requests can finish after later ones, and the state updates out of order ✅[^D2-usetransition] | Actions within a Transition do not guarantee execution order; `useActionState` and `<form>` actions handle ordering ✅[^D2-usetransition] |"
+  },
+  {
+   "id": "D2-S14",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 94,
+   "line": 178,
+   "heading": "## [D2] Edge cases",
+   "claim": "Each render creates a new Promise; pass one from a library or framework that caches Promises ✅[^D2-blog-19]",
+   "context": "| A Promise is created during render and passed to `use` | React warns that the component was suspended by an uncached promise ✅[^D2-blog-19] | Each render creates a new Promise; pass one from a library or framework that caches Promises ✅[^D2-blog-19] |"
+  },
+  {
+   "id": "D2-S15",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 94,
+   "line": 178,
+   "heading": "## [D2] Edge cases",
+   "claim": "React warns that the component was suspended by an uncached promise ✅[^D2-blog-19]",
+   "context": "| A Promise is created during render and passed to `use` | React warns that the component was suspended by an uncached promise ✅[^D2-blog-19] | Each render creates a new Promise; pass one from a library or framework that caches Promises ✅[^D2-blog-19] |"
+  },
+  {
+   "id": "D2-S16",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 95,
+   "line": 179,
+   "heading": "## [D2] Edge cases",
+   "claim": "React keeps no state for that render and retries rendering the suspended tree from scratch once it has loaded ✅[^D2-suspense]",
+   "context": "| A component suspends before it has mounted for the first time | React keeps no state for that render and retries rendering the suspended tree from scratch once it has loaded ✅[^D2-suspense] | Nothing was committed yet |"
+  },
+  {
+   "id": "D2-S17",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 105,
+   "line": 189,
+   "heading": "## [D2] Trade-offs",
+   "claim": "Keeps revealed content; marks the whole update as non-urgent, which is why frameworks and routers typically use it for navigation ✅[^D2-suspense]",
+   "context": "| `startTransition` / `useTransition` | Keeps revealed content; marks the whole update as non-urgent, which is why frameworks and routers typically use it for navigation ✅[^D2-suspense] | Needs access to the set function; cannot drive a text input ✅[^D2-usetransition] |"
+  },
+  {
+   "id": "D2-S18",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 106,
+   "line": 190,
+   "heading": "## [D2] Trade-offs",
+   "claim": "Lets one part of the UI lag behind the rest, mostly useful in application code ✅[^D2-suspense]",
+   "context": "| `useDeferredValue` | Lets one part of the UI lag behind the rest, mostly useful in application code ✅[^D2-suspense] | The lagging part shows stale content for a while ✅[^D2-suspense] |"
+  },
+  {
+   "id": "D2-S19",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 106,
+   "line": 190,
+   "heading": "## [D2] Trade-offs",
+   "claim": "The lagging part shows stale content for a while ✅[^D2-suspense]",
+   "context": "| `useDeferredValue` | Lets one part of the UI lag behind the rest, mostly useful in application code ✅[^D2-suspense] | The lagging part shows stale content for a while ✅[^D2-suspense] |"
+  }
+ ]
+}

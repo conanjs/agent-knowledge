@@ -1,0 +1,470 @@
+[
+ {
+  "line": 27,
+  "heading": "## Mental model",
+  "claim": "**Artifact:** one page of the Next.js docs with the three kinds of content, here reduced to its skeleton ✅[^caching]",
+  "context": "**Artifact:** one page of the Next.js docs with the three kinds of content, here reduced to its skeleton ✅[^caching]:",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.23,
+  "cover_any": 0.31,
+  "cover_ctx": 0.31,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Yet Next.js still produces a static shell for every route and requires the parts that cannot complete during prerendering to be cached, put behind `<Suspense>`, or the route opted out; an uncached read with no `<Suspense>` around it raises the blocking-route insight in the dev overlay ✅[^caching]"
+ },
+ {
+  "line": 47,
+  "heading": "## Mental model",
+  "claim": "- **Streaming:** the server sending parts of a page to the client as they become ready, rather than waiting for the entire page to render; it is enabled automatically with `loading.js` or manual `<Suspense>` boundaries ✅[^gloss]",
+  "context": "- **Streaming:** the server sending parts of a page to the client as they become ready, rather than waiting for the entire page to render; it is enabled automatically with `loading.js` or manual `<Suspense>` boundaries ✅[^gloss]. Like the flip panels turning one by one.",
+  "labels": [
+   "gloss"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/glossary"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 20,
+  "cover_same_url": 0.25,
+  "cover_any": 0.3,
+  "cover_ctx": 0.3,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The App Shell is a per-route prerender of the parts that do not depend on URL data, which a `<Link>` prefetches by default instead of the full page when Partial Prefetching (`partialPrefetching: true`) is enabled, and which serves as the fallback for ISR (Incremental Static Regeneration) with Cache Components ✅[^gloss]"
+ },
+ {
+  "line": 48,
+  "heading": "## Mental model",
+  "claim": "- **ISR** (Incremental Static Regeneration): in a route with dynamic param segments, `generateStaticParams` prerenders the URLs it lists at build time; any other URL is served the App Shell (the URL-independent shell, step 7 below) instantly, then upgraded in the background with its now-known params and cached for the next visitor ✅[^caching]",
+  "context": "- **ISR** (Incremental Static Regeneration): in a route with dynamic param segments, `generateStaticParams` prerenders the URLs it lists at build time; any other URL is served the App Shell (the URL-independent shell, step 7 below) instantly, then upgraded in the background with its now-known params and cached for the next visitor ✅[^caching]. Like a kiosk that prints a leaflet the first time someone asks for it and keeps copies for later visitors.",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 34,
+  "cover_same_url": 0.26,
+  "cover_any": 0.29,
+  "cover_ctx": 0.41,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "When code must wait for a real user request, the docs point to `connection()` ✅[^caching]"
+ },
+ {
+  "line": 56,
+  "heading": "## How it works",
+  "claim": "**Two times to render.** Layouts and pages are React Server Components by default, and there are two types of server rendering, based on when it happens: prerendering and dynamic rendering ✅[^linking]",
+  "context": "1. **Two times to render.** Layouts and pages are React Server Components by default, and there are two types of server rendering, based on when it happens: prerendering and dynamic rendering ✅[^linking]. Prerendering is the default for components that do not use Request-time APIs, and a component becomes dynamic when it uses them ✅[^gloss].",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 17,
+  "cover_same_url": 0.29,
+  "cover_any": 0.53,
+  "cover_ctx": 0.29,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- **Prerendering and dynamic rendering.** Prerendering happens at build time or during revalidation and its result is cached; dynamic rendering happens at request time in response to a client request ✅[^linking]"
+ },
+ {
+  "line": 57,
+  "heading": "## How it works",
+  "claim": "The two lists differ (`draftMode()` in one, `params` in the other), and both pages introduce theirs with \"These include\" ✅[^gloss]",
+  "context": "2. **Which reads need a request.** The glossary lists the Request-time APIs as `cookies()`, `headers()`, `searchParams` and `draftMode()` ✅[^gloss]. The Caching page lists the *runtime APIs* as `cookies`, `headers`, `searchParams` and `params`, and adds that `generateStaticParams` can prerender specific `params` values at build time ✅[^caching]. The two lists differ (`draftMode()` in one, `params` in the other), and both pages introduce theirs with \"These include\" ✅[^gloss] ✅[^caching]; `nextjs/data-and-caching/caching-layers.md` §Edge cases settles the difference from the v16.5.2 source.",
+  "labels": [
+   "gloss"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/glossary"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.33,
+  "cover_any": 0.33,
+  "cover_ctx": 0.42,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **Request-time APIs.** The glossary names `cookies()`, `headers()`, `searchParams` and `draftMode()` as the functions that read request data and opt a component into dynamic rendering ✅[^gloss]"
+ },
+ {
+  "line": 57,
+  "heading": "## How it works",
+  "claim": "✅[^caching]",
+  "context": "2. **Which reads need a request.** The glossary lists the Request-time APIs as `cookies()`, `headers()`, `searchParams` and `draftMode()` ✅[^gloss]. The Caching page lists the *runtime APIs* as `cookies`, `headers`, `searchParams` and `params`, and adds that `generateStaticParams` can prerender specific `params` values at build time ✅[^caching]. The two lists differ (`draftMode()` in one, `params` in the other), and both pages introduce theirs with \"These include\" ✅[^gloss] ✅[^caching]; `nextjs/data-and-caching/caching-layers.md` §Edge cases settles the difference from the v16.5.2 source.",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 0,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 59,
+  "heading": "## How it works",
+  "claim": "; Suspense boundaries define where the static shell ends and streaming begins ✅[^gloss]",
+  "context": "4. **With Cache Components: every route gets a static shell.** The model is enabled by setting `cacheComponents: true` in the Next config file ✅[^caching]. Prerendering then generates a static shell consisting of HTML for initial page loads and a serialized RSC Payload for client-side navigation ✅[^caching]. With Partial Prerendering, the static shell includes all statically renderable content plus the `<Suspense>` fallbacks for dynamic content that streams in later ✅[^gloss]; Suspense boundaries define where the static shell ends and streaming begins ✅[^gloss].",
+  "labels": [
+   "gloss"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/glossary"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.4,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The App Shell is a per-route prerender of the parts that do not depend on URL data, which a `<Link>` prefetches by default instead of the full page when Partial Prefetching (`partialPrefetching: true`) is enabled, and which serves as the fallback for ISR (Incremental Static Regeneration) with Cache Components ✅[^gloss]"
+ },
+ {
+  "line": 73,
+  "heading": "## How it works",
+  "claim": "The type and the read are those of the docs' example ✅[^layouts]",
+  "context": "The type and the read are those of the docs' example ✅[^layouts].",
+  "labels": [
+   "layouts"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/layouts-and-pages"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.57,
+  "cover_any": 0.71,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The docs' page example types `params` as `Promise<{ slug: string }>` and awaits it before use ✅[^layouts]"
+ },
+ {
+  "line": 74,
+  "heading": "## How it works",
+  "claim": "`npx next typegen` generates globally available type helpers that help with async `params` and `searchParams` ✅[^upgrade]",
+  "context": "10. **Migrating old code.** The `upgrade` codemod does not run every migration codemod: an app that still uses synchronous `params`, `searchParams`, `cookies()`, `headers()` or `draftMode()` access from the Next.js 15 compatibility period also runs `npx @next/codemod@canary next-async-request-api .` ✅[^upgrade]. `npx next typegen` generates globally available type helpers that help with async `params` and `searchParams` ✅[^upgrade].",
+  "labels": [
+   "upgrade"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.38,
+  "cover_any": 0.38,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The `upgrade` codemod updates `next.config.js` to the new `turbopack` configuration, migrates `next lint` to the ESLint CLI, migrates `middleware` to `proxy`, removes the `unstable_` prefix from stabilized APIs and removes the `experimental_ppr` segment config, but it does not run every migration: an app still using synchronous `params`, `searchParams`, `cookies()`, `headers()` or `draftMode()` must also run `npx @next/codemod@canary next-async-request-api .` ✅[^upgrade-16]"
+ },
+ {
+  "line": 88,
+  "heading": "## Worked example",
+  "claim": "When the layout instead passes the `params` promise into a `<Suspense>` boundary and the await happens inside it, `<Sidebar />`, `{children}` and the Suspense fallback are all part of the static shell, and only the heading streams in at request time ✅[^caching]",
+  "context": "A second run, for params: `app/shop/[slug]/layout.tsx` awaits `params` at the top and renders `<Sidebar />`, an `<h1>` with the slug, and `{children}`. If `slug` is not provided by `generateStaticParams`, the layout cannot be prerendered. When the layout instead passes the `params` promise into a `<Suspense>` boundary and the await happens inside it, `<Sidebar />`, `{children}` and the Suspense fallback are all part of the static shell, and only the heading streams in at request time ✅[^caching].",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 24,
+  "cover_same_url": 0.38,
+  "cover_any": 0.38,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**Into the shell.** At build time a `use cache` result is included in the static shell as long as its lifetime is not too short, and a `<Suspense>` fallback is included while its content streams at request time ✅[^caching]"
+ },
+ {
+  "line": 95,
+  "heading": "## Edge cases",
+  "claim": "The dev overlay surfaces the blocking-route insight, with a fix card: wrap the read in, or move it into, `<Suspense>` ✅[^caching]",
+  "context": "| Uncached read with no `<Suspense>` around it (Cache Components) | The dev overlay surfaces the blocking-route insight, with a fix card: wrap the read in, or move it into, `<Suspense>` ✅[^caching] | The component cannot complete during prerendering |",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.58,
+  "cover_any": 0.58,
+  "cover_ctx": 0.58,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "Yet Next.js still produces a static shell for every route and requires the parts that cannot complete during prerendering to be cached, put behind `<Suspense>`, or the route opted out; an uncached read with no `<Suspense>` around it raises the blocking-route insight in the dev overlay ✅[^caching]"
+ },
+ {
+  "line": 96,
+  "heading": "## Edge cases",
+  "claim": "It does not work: the boundary needs to be placed higher than the async component doing the data fetching (a vendor engineering blog, Rank 4) ✅[^mistakes]",
+  "context": "| `<Suspense>` placed inside the async component that fetches the data | It does not work: the boundary needs to be placed higher than the async component doing the data fetching (a vendor engineering blog, Rank 4) ✅[^mistakes] | A boundary catches what suspends below it |",
+  "labels": [
+   "mistakes"
+  ],
+  "urls": [
+   "https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0.44,
+  "cover_any": 0.44,
+  "cover_ctx": 0.44,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "**The losing side:** a 2024 Vercel blog post (Rank 4) suggests calling Server Actions from Client Components, instead of writing a Route Handler, to fetch or mutate data ✅[^mistakes]"
+ },
+ {
+  "line": 98,
+  "heading": "## Edge cases",
+  "claim": "A boundary's fallback replaces everything inside it; the guide says to take stable UI out of the loading state and move the boundary down to the smaller region that can suspend ✅[^shell]",
+  "context": "| Static UI inside a boundary that also contains slow or request-time work | The fallback temporarily replaces the static UI too ✅[^shell] | A boundary's fallback replaces everything inside it; the guide says to take stable UI out of the loading state and move the boundary down to the smaller region that can suspend ✅[^shell] |",
+  "labels": [
+   "shell"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/optimizing-the-static-shell.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 20,
+  "cover_same_url": 0.25,
+  "cover_any": 0.3,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- **Harm and instead:** awaiting request-time work near the top of a layout or page can block the whole page from rendering; move `params`, `searchParams` or other request reads into the Server Component for the region that needs them, behind `<Suspense>`, so its siblings render first ✅[^shell]"
+ },
+ {
+  "line": 99,
+  "heading": "## Edge cases",
+  "claim": "Use it only when the resolved component also has no visual footprint, such as an authorization gate that returns `null`; otherwise provide a fallback that reserves space ✅[^shell]",
+  "context": "| An empty `<Suspense>` fallback | Use it only when the resolved component also has no visual footprint, such as an authorization gate that returns `null`; otherwise provide a fallback that reserves space ✅[^shell] | The completed UI would otherwise shift the layout |",
+  "labels": [
+   "shell"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/optimizing-the-static-shell.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0.13,
+  "cover_any": 0.38,
+  "cover_ctx": 0.13,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- **Harm and instead:** awaiting request-time work near the top of a layout or page can block the whole page from rendering; move `params`, `searchParams` or other request reads into the Server Component for the region that needs them, behind `<Suspense>`, so its siblings render first ✅[^shell]"
+ },
+ {
+  "line": 100,
+  "heading": "## Edge cases",
+  "claim": "It can render its UI, but the response status remains `200`; if the HTTP `401` or `403` status matters, check access before streaming begins ✅[^shell]",
+  "context": "| `unauthorized()` or `forbidden()` runs after streaming starts | It can render its UI, but the response status remains `200`; if the HTTP `401` or `403` status matters, check access before streaming begins ✅[^shell] | The status line was already sent |",
+  "labels": [
+   "shell"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/optimizing-the-static-shell.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 17,
+  "cover_same_url": 0.24,
+  "cover_any": 0.29,
+  "cover_ctx": 0.24,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- **Harm and instead:** awaiting request-time work near the top of a layout or page can block the whole page from rendering; move `params`, `searchParams` or other request reads into the Server Component for the region that needs them, behind `<Suspense>`, so its siblings render first ✅[^shell]"
+ },
+ {
+  "line": 101,
+  "heading": "## Edge cases",
+  "claim": "Param values are unknown during prerendering, making params runtime data; param access must be wrapped in `<Suspense>` boundaries to provide fallback UI ✅[^dynroutes]",
+  "context": "| Dynamic route without `generateStaticParams` (Cache Components) | Param values are unknown during prerendering, making params runtime data; param access must be wrapped in `<Suspense>` boundaries to provide fallback UI ✅[^dynroutes] | Next.js generates a static shell at build time, and content loads on each request ✅[^dynroutes] |",
+  "labels": [
+   "dynroutes"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "words": 16,
+  "cover_same_url": 0,
+  "cover_any": 0.31,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 102,
+  "heading": "## Edge cases",
+  "claim": "The build will fail: during the build the route is executed with each sample param, and dynamic content or runtime data accessed incorrectly fails it ✅[^dynroutes]",
+  "context": "| Dynamic route with `generateStaticParams` (Cache Components) and a sample param that reaches a wrongly placed runtime read | The build will fail: during the build the route is executed with each sample param, and dynamic content or runtime data accessed incorrectly fails it ✅[^dynroutes] | Build-time validation only covers code paths that execute with the sample params; for runtime params not returned by `generateStaticParams`, validation occurs during the first request ✅[^dynroutes] |",
+  "labels": [
+   "dynroutes"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "words": 16,
+  "cover_same_url": 0,
+  "cover_any": 0.38,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 102,
+  "heading": "## Edge cases",
+  "claim": "Build-time validation only covers code paths that execute with the sample params; for runtime params not returned by `generateStaticParams`, validation occurs during the first request ✅[^dynroutes]",
+  "context": "| Dynamic route with `generateStaticParams` (Cache Components) and a sample param that reaches a wrongly placed runtime read | The build will fail: during the build the route is executed with each sample param, and dynamic content or runtime data accessed incorrectly fails it ✅[^dynroutes] | Build-time validation only covers code paths that execute with the sample params; for runtime params not returned by `generateStaticParams`, validation occurs during the first request ✅[^dynroutes] |",
+  "labels": [
+   "dynroutes"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "words": 18,
+  "cover_same_url": 0,
+  "cover_any": 0.33,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 104,
+  "heading": "## Edge cases",
+  "claim": "Some bots need the metadata in the `<head>` of the document, and with Partial Prerendering the metadata can stream in after the shell ✅[^caching]",
+  "context": "| A bot or crawler requests a page whose metadata is dynamic | Next.js detects it by its user agent, skips the static shell and renders the page dynamically at request time ✅[^caching] | Some bots need the metadata in the `<head>` of the document, and with Partial Prerendering the metadata can stream in after the shell ✅[^caching] |",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.42,
+  "cover_any": 0.5,
+  "cover_ctx": 0.42,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Prerendering produces a static shell of HTML plus a serialized RSC (React Server Components) Payload; the approach is called Partial Prerendering (PPR) and is the default with Cache Components ✅[^caching]"
+ },
+ {
+  "line": 112,
+  "heading": "## Trade-offs",
+  "claim": "The deeper the async work sits in the tree, the more of the page can be prerendered ✅[^caching]",
+  "context": "| Read request data in the component that needs it, behind `<Suspense>` | The deeper the async work sits in the tree, the more of the page can be prerendered ✅[^caching] | More components and boundaries; each fallback has to be designed |",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.33,
+  "cover_any": 0.44,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The Caching page calls them *runtime APIs* and lists `cookies`, `headers`, `searchParams` and `params`, noting that `generateStaticParams` can prerender specific `params` values at build time ✅[^caching]"
+ },
+ {
+  "line": 114,
+  "heading": "## Trade-offs",
+  "claim": "The shell can keep the route's layout, navigation and headings visible instead of replacing the page with one broad fallback ✅[^shell]",
+  "context": "| Focused `<Suspense>` boundaries | The shell can keep the route's layout, navigation and headings visible instead of replacing the page with one broad fallback ✅[^shell] | More boundaries to place; the `loading.tsx` file can remain as an outer fallback, or be removed when the route no longer needs it ✅[^shell] |",
+  "labels": [
+   "shell"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/optimizing-the-static-shell.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0.38,
+  "cover_any": 0.38,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- **Harm and instead:** awaiting request-time work near the top of a layout or page can block the whole page from rendering; move `params`, `searchParams` or other request reads into the Server Component for the region that needs them, behind `<Suspense>`, so its siblings render first ✅[^shell]"
+ },
+ {
+  "line": 114,
+  "heading": "## Trade-offs",
+  "claim": "More boundaries to place; the `loading.tsx` file can remain as an outer fallback, or be removed when the route no longer needs it ✅[^shell]",
+  "context": "| Focused `<Suspense>` boundaries | The shell can keep the route's layout, navigation and headings visible instead of replacing the page with one broad fallback ✅[^shell] | More boundaries to place; the `loading.tsx` file can remain as an outer fallback, or be removed when the route no longer needs it ✅[^shell] |",
+  "labels": [
+   "shell"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/optimizing-the-static-shell.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.23,
+  "cover_any": 0.38,
+  "cover_ctx": 0.23,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- **Harm and instead:** awaiting request-time work near the top of a layout or page can block the whole page from rendering; move `params`, `searchParams` or other request reads into the Server Component for the region that needs them, behind `<Suspense>`, so its siblings render first ✅[^shell]"
+ }
+]

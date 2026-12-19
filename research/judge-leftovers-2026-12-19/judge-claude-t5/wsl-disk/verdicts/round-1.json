@@ -1,0 +1,519 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "28c7de7",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 1,
+      "note": "knowledge-doc map: Summary is role 1; its ✅ claim summarizes Steps, so it is checked at role 3 (strictest-role rule)"
+    },
+    {
+      "heading": "## Goal & prerequisites",
+      "role": 1,
+      "note": "knowledge-doc map: how-to Goal & prerequisites is role 1"
+    },
+    {
+      "heading": "## Steps",
+      "role": 3,
+      "note": "knowledge-doc map: how-to Steps is role 3"
+    },
+    {
+      "heading": "## Verify",
+      "role": 3,
+      "note": "knowledge-doc map: how-to Verify is role 3"
+    },
+    {
+      "heading": "## Troubleshooting",
+      "role": 6,
+      "note": "knowledge-doc map: Troubleshooting is role 6"
+    },
+    {
+      "heading": "## Rollback",
+      "role": 3,
+      "note": "knowledge-doc map: how-to Rollback is role 3"
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1,
+      "note": "knowledge-doc map: Takeaways is role 1; no ✅ claim"
+    },
+    {
+      "heading": "## Verification status",
+      "role": "—",
+      "note": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "—",
+      "note": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "—",
+      "note": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^commands]",
+      "url": "https://learn.microsoft.com/en-us/windows/wsl/basic-commands",
+      "cache": "cache/19646fdf674d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: learn.microsoft.com/"
+    },
+    {
+      "ref": "[^space]",
+      "url": "https://learn.microsoft.com/en-us/windows/wsl/disk-space",
+      "cache": "cache/f40b9d2b0ba3.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: learn.microsoft.com/"
+    },
+    {
+      "ref": "[^backend]",
+      "url": "https://docs.docker.com/desktop/features/wsl/",
+      "cache": "cache/c1ac21c180d9.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: docs.docker.com/"
+    },
+    {
+      "ref": "[^df]",
+      "url": "https://docs.docker.com/reference/cli/docker/system/df/",
+      "cache": "cache/c6b4b1a7ec00.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: docs.docker.com/"
+    },
+    {
+      "ref": "[^prune]",
+      "url": "https://docs.docker.com/reference/cli/docker/system/prune/",
+      "cache": "cache/691b6ed7a108.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: docs.docker.com/"
+    },
+    {
+      "ref": "[^backup]",
+      "url": "https://docs.docker.com/desktop/settings-and-maintenance/backup-and-restore/",
+      "cache": "cache/711d5a8f518e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: docs.docker.com/"
+    },
+    {
+      "ref": "[^compact]",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/compact-vdisk",
+      "cache": "cache/4e0ba25a40eb.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: learn.microsoft.com/"
+    },
+    {
+      "ref": "[^optimize]",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/hyper-v/optimize-vhd",
+      "cache": "cache/8720076fb39e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: learn.microsoft.com/"
+    },
+    {
+      "ref": "[^diskpart]",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/diskpart",
+      "cache": "cache/3afc8ead2c19.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: learn.microsoft.com/"
+    },
+    {
+      "ref": "[^lab]",
+      "url": "research/windows/wsl-disk-reclaim-2026-12-19/README.md",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local run record, not a harness probe; no saved text in INPUT"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 23,
+    "checked_roles_1_5": 23,
+    "claims_role_6": 5,
+    "checked_role_6": 5,
+    "no_cache": 0,
+    "not_checkable": 3
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "A dynamically expanding virtual hard disk grows with writes but does not automatically shrink with file deletion",
+      "source": "[^compact]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"dynamically expanding VHDs increase in size as you add files, but they do not automatically reduce in size when you delete files.\" (line 61)",
+      "note": "Summary claim checked at role 3 (it summarizes Steps); Rank 1 is allowed."
+    },
+    {
+      "id": "C2",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "WSL 2 stores a distribution's filesystem in a virtual hard disk (VHD), normally an `ext4.vhdx` file",
+      "source": "[^space]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"creating a Virtual Hard Disk (VHD) to store files for each of the Linux distributions that you install. These VHDs use the ext4 file system type and are represented on your Windows hard drive as an ext4.vhdx file.\" (line 69)",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "Do not compact a disk in use: Microsoft's compaction tools require it detached or attached read-only",
+      "source": "[^compact][^optimize]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "compact vdisk: \"You can only use compact dynamically expanding VHDs that are detached or attached as read-only.\" (line 71); Optimize-VHD: \"To use Optimize-VHD, the virtual hard disk must not be attached or must be attached in read-only mode.\" (line 83)",
+      "note": "Wider scope: the two pages state the requirement for DiskPart's `compact vdisk` and `Optimize-VHD` only. 'Microsoft's compaction tools' also covers `wsl --manage --compact`, which the doc uses in step 4 and which no cited page covers (searched every saved page for 'compact': only these two pages and the DiskPart command list mention it)."
+    },
+    {
+      "id": "C4",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Use the exact distribution name reported by `wsl --list --verbose`; `wsl --version` reports the installed WSL components",
+      "source": "[^commands]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"See a list of the Linux distributions installed on your Windows machine\" (line 99); `wsl --version`: \"Check the version information about WSL and its components.\" (line 153)",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Microsoft documents the registry lookup and checking Linux filesystem capacity; Linux's displayed capacity is the virtual disk's capacity, which may exceed the host's available space",
+      "source": "[^space]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The amount of disk space allocated to your VHD by WSL will always show the default maximum amount (1TB in the most recent version of WSL), even if the amount of disk space on your actual Windows device is less than that.\" (line 99)",
+      "note": "Registry lookup at line 257 (Lxss, DistributionName, BasePath + ext4.vhdx); df check at lines 77-83; 'Size: Total size of the disk (the maximum amount of space allocated to the VHD)' at line 89."
+    },
+    {
+      "id": "C6",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Its default WSL engine data directory is under `%LOCALAPPDATA%\\Docker\\wsl`",
+      "source": "[^backend]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"By default, Docker Desktop stores the data for the WSL 2 engine at `C:\\Users\\[USERNAME]\\AppData\\Local\\Docker\\wsl`.\" (line 43)",
+      "note": "Same folder written with the environment variable; the backup page writes this data in the same form, `%LOCALAPPDATA%\\Docker\\wsl\\disk\\docker_data.vhdx`. Line 44 names Settings -> Resources -> Advanced for changing it."
+    },
+    {
+      "id": "C7",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "The documented WSL backup disk path is the following; use the configured path if yours differs (`%LOCALAPPDATA%\\Docker\\wsl\\disk\\docker_data.vhdx`)",
+      "source": "[^backup]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"For WSL 2, back up the following file:\" ... \"%LOCALAPPDATA%\\Docker\\wsl\\disk\\docker_data.vhdx\" (lines 82-85); \"back up the file at your configured location instead.\" (line 70)",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "`docker system df -v` gives detailed Docker daemon disk usage; it is a separate measurement from the Windows disk file length",
+      "source": "[^df]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"displays information regarding the amount of disk space used by the Docker daemon.\" (lines 22-23); `-v`: \"Show detailed information on space usage\" (line 31)",
+      "note": "The page defines what the command measures (the daemon's usage), which is a different quantity from the file's length."
+    },
+    {
+      "id": "C9",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Export a distribution snapshot, for example to an existing backup directory on `E:` (replace this drive and directory with yours); WSL exports tar by default",
+      "source": "[^commands]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Exports a snapshot of the specified distribution as a new distribution file. Defaults to tar format.\" (line 208)",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "For a whole-disk backup, fully quit Docker Desktop first, then copy the configured `docker_data.vhdx` to a safe location",
+      "source": "[^backup]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Docker Desktop must be fully stopped before backing up these files.\" (line 64); \"Copy your back-up to a safe location.\" (line 103)",
+      "note": "The unmarked sentence before it (volume data is not in a committed image) matches lines 23-24."
+    },
+    {
+      "id": "C11",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "`wsl --shutdown` stops all distributions and the WSL 2 utility virtual machine, so arrange downtime for other WSL work too",
+      "source": "[^commands]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Immediately terminates all running distributions and the WSL 2 lightweight utility virtual machine.\" (line 188)",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Default pruning keeps volumes; `-a` broadens image deletion and `--volumes` adds anonymous-volume pruning, so omit them unless you have reviewed those losses",
+      "source": "[^prune]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"By default, volumes aren't removed\" (line 71); `-a`: \"Remove all unused images not just dangling ones\" (line 36); `--volumes`: \"Prune anonymous volumes\" (line 39)",
+      "note": "The unmarked sentence before it (prompt listing stopped containers, unused networks, dangling images, unused build cache; reclaimed-space report) matches the example at lines 46-68. The page's Description (line 22) says 'images (both dangling and unused)', but its option table and example both show plain prune removing dangling images only, which the doc follows."
+    },
+    {
+      "id": "C13",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "In the supplied Windows 11 Pro lab with WSL 3.0.5.0, the following sequence succeeded from a normal, non-elevated PowerShell session: termination printed nothing, and the disk shrank from 27.53 GB to 4.18 GB after compaction; Linux had shown 3.6 GB used",
+      "source": "[^lab]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found: cites only a local run record with no saved text in INPUT",
+      "note": "Local artifact other than a probe."
+    },
+    {
+      "id": "C14",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "The official commands page directs readers to local help for the full command list",
+      "source": "[^commands]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"For a full list of commands, run wsl --help.\" (line 59)",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Open **PowerShell as Administrator** for the following branch; DiskPart requires administrator membership and elevation",
+      "source": "[^diskpart]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "\"You must be in your local Administrators group, or a group with similar permissions, to run diskpart.\" (line 83). 'elevation' not found (searched 'elevat', 'run as', 'administrator', 'privilege', 'UAC' on the one cited page)",
+      "note": "The page requires group membership only ('or a group with similar permissions', a qualifier the claim also drops); it never mentions elevation. Another saved page, not cited here, has 'Open Windows Command Prompt with admin privileges and then open the diskpart command interpreter' ([^space] line 132). The cited page's 'Applies to' list also omits Windows 11."
+    },
+    {
+      "id": "C16",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Microsoft's `Optimize-VHD` requires an unattached or read-only disk. This documented command requests Full compaction; for a detached VHDX it falls back to Prezeroed mode, which may reclaim less space. A successful operation can leave the file size unchanged",
+      "source": "[^optimize]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"(If the VHDX-format file is not attached as read-only prior to the operation, it will default to Prezeroed mode.)\" (line 94); \"The compact operation can succeed without reducing the file size, if no optimization is possible.\" (line 85)",
+      "note": "Line 83 has the unattached-or-read-only rule; line 282: Prezeroed's 'unused space detection will be less effective'."
+    },
+    {
+      "id": "C17",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Microsoft requires a selected dynamically expanding disk that is detached or read-only",
+      "source": "[^compact]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"A dynamically expanding VHD must be selected for this operation to succeed.\" (line 69); \"You can only use compact dynamically expanding VHDs that are detached or attached as read-only.\" (line 71)",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## Verify",
+      "role": 3,
+      "claim": "A smaller length is the expected sign of file shrinkage; Microsoft's tool can succeed without shrinking a disk",
+      "source": "[^optimize]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"which reduces the size of a virtual hard disk file.\" (line 81); \"The compact operation can succeed without reducing the file size, if no optimization is possible.\" (line 85)",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## Verify",
+      "role": 3,
+      "claim": "Expect a mounted root filesystem with the files you kept; the Linux capacity figure is not a Windows disk-space measurement",
+      "source": "[^space]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"will always show the default maximum amount (1TB in the most recent version of WSL), even if the amount of disk space on your actual Windows device is less than that.\" (line 99)",
+      "note": "The first clause is the step's success criterion; the cited fact is the second."
+    },
+    {
+      "id": "C20",
+      "section": "## Verify",
+      "role": 3,
+      "claim": "Expect the daemon's usage table; check that images and volumes you intended to retain are still listed",
+      "source": "[^df]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "`docker system df -v` example lists \"Images space usage:\" and \"Local Volumes space usage:\" (lines 53, 68)",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "`--compact` is unavailable | Only WSL 3.0.5.0 was tested here",
+      "source": "[^lab]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found: cites only the local run record",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Docker file is still large | In the lab it was 15.3 GB and not sparse; Docker reported about 11 GB of objects, and no compaction ran",
+      "source": "[^lab]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found: cites only the local run record",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Disk is busy | Compaction requires detached or read-only state",
+      "source": "[^compact][^optimize]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "compact vdisk: \"You can only use compact dynamically expanding VHDs that are detached or attached as read-only.\" (line 71); Optimize-VHD: \"To use Optimize-VHD, the virtual hard disk must not be attached or must be attached in read-only mode.\" (line 83)",
+      "note": "Same wider scope as C3: the pages state it for compact vdisk and Optimize-VHD, not for compaction in general (`wsl --manage --compact` is not covered)."
+    },
+    {
+      "id": "C24",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "`Optimize-VHD` is unavailable | It belongs to the Hyper-V module",
+      "source": "[^optimize]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Module:\" \"Hyper-V Module\" (lines 55-57)",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Tool succeeds but size stays the same | Microsoft explicitly permits success with no size reduction",
+      "source": "[^optimize]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The compact operation can succeed without reducing the file size, if no optimization is possible.\" (line 85)",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## Rollback",
+      "role": 3,
+      "claim": "Never compact a writable, in-use disk",
+      "source": "[^compact][^optimize]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "compact vdisk: \"You can only use compact dynamically expanding VHDs that are detached or attached as read-only.\" (line 71); Optimize-VHD: \"must not be attached or must be attached in read-only mode.\" (line 83)",
+      "note": "An instruction; both cited tools make it a requirement (can only / must)."
+    },
+    {
+      "id": "C27",
+      "section": "## Rollback",
+      "role": 3,
+      "claim": "If Ubuntu needs recovery, preserve the current disk and import the saved tar under a **new** distribution name and empty install directory, for example `wsl --import Ubuntu-Recovery E:\\WSL\\Ubuntu-Recovery E:\\Backups\\Ubuntu-24.04-2026-12-19.tar --version 2`; Microsoft documents importing a tar as a new distribution",
+      "source": "[^commands]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"wsl --import <Distribution Name> <InstallLocation> <FileName>\" (line 214); \"Imports the specified tar file as a new distribution.\" (line 216); \"--version <1/2>\" (line 220)",
+      "note": "The example follows the documented syntax; preserving the disk and using an empty folder are the doc's own precautions, and the ✅ clause attributes only the import to Microsoft."
+    },
+    {
+      "id": "C28",
+      "section": "## Rollback",
+      "role": 3,
+      "claim": "For Docker recovery, follow its backup guide: after reinstalling Desktop, restore the backed-up VHDX to the same backend location; the whole-disk backup requires Desktop fully stopped",
+      "source": "[^backup]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"After reinstalling Docker Desktop, restore the `.vhdx` file to the same location for your backend\" (line 105); \"Docker Desktop must be fully stopped before backing up these files.\" (line 64)",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## Steps",
+      "rule": "grounding",
+      "evidence": "C15, doc line 84 (step 5): 'DiskPart requires administrator membership and elevation' — the cited diskpart page requires membership in the local Administrators group 'or a group with similar permissions' and never mentions elevation."
+    },
+    {
+      "severity": "WARN",
+      "section": "## Goal & prerequisites",
+      "rule": "grounding",
+      "evidence": "C3, doc line 22: 'Microsoft's compaction tools require it detached or attached read-only' — the cited pages state this for compact vdisk and Optimize-VHD only; the doc's third Microsoft tool, `wsl --manage --compact`, has no cited page."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Troubleshooting",
+      "rule": "grounding",
+      "evidence": "C23, doc line 114: 'Compaction requires detached or read-only state' — same wider scope as C3."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Steps",
+      "action": "Step 5 (line 84): write 'DiskPart must be run by a member of the local Administrators group or a group with similar permissions ✅[^diskpart]', and for running it from an elevated prompt cite [^space] ('Open Windows Command Prompt with admin privileges and then open the diskpart command interpreter', disk-space page line 132), or drop 'and elevation'."
+    },
+    {
+      "section": "## Goal & prerequisites",
+      "action": "Line 22: name the tools: 'DiskPart's `compact vdisk` and `Optimize-VHD` require the disk detached or attached read-only ✅[^compact][^optimize]'; for `wsl --manage --compact`, keep the stopped-distribution instruction as the lab's procedure (step 4), not as a cited requirement."
+    },
+    {
+      "section": "## Troubleshooting",
+      "action": "Line 114 'Disk is busy' row: 'compact vdisk and Optimize-VHD require a detached or read-only disk ✅[^compact][^optimize]'."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 25,
+    "claims": 28,
+    "share": 0.89,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

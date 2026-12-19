@@ -113,3 +113,79 @@ Round 1: 38 docs PASS, 9 FAIL. Round 2: of the 27 docs it checked, 24 PASS (`rea
 - **Not judged:** the 948 added claims outside the sample, and the 1,662 not counted as added (76 of them cite only a lab README; the rest the heuristic found in a deep dive).
 - **Who may call `updateTag`**: the docs now keep both Rank 1 wordings in their pitfalls sections as an open conflict; settling it is tracker item T-0az0t0.
 
+## Update 2026-12-19 (Antigravity): React unsampled claims (round 3+), T-y3dtyh, and app findings
+
+Judge: fresh isolated `knowledge-judge` subagent per group (prompt `8fdb9db`, `judge.model`: `gemini (Antigravity)`, `SCOPE: all`), reading only inside each round's `INPUT` folder and using the existing `cache/` pages (no re-fetching for React). Every non-`entails` quote was checked with `evaluate-research.mjs quotes` (**0 missing quotes** across all 23 judge runs), and every verdict got `evaluate-research.mjs verdict --write`.
+
+### Method
+- **Task A (unsampled React added claims, round 3):** Started from `scripts/analyze.mjs`'s added-claim pools (same 0.6 word-overlap rule as round 1) across all 25 React typed docs (including the pilot `effects.md`). Excluded claims already matched in round 1 (`<slug>/verdicts/round-1.input/claims.json`) or round 2 (`r2-patched/verdicts/round-2.input/claims.json`, including substring same-line matches where `excerpt.mjs` split differently), plus the patch-round-2 sentence in `primitives-in-server-components.md:22` (judged in Task B). That left **363 claims** across 25 docs. Built per-doc round-3 inputs with `scripts/build.mjs --pool-from` (0 missing pages) and joined them into 17 smaller batches (`g-*-r3*/`, 5 to 36 claims per judge). All 17 round-3 verdicts were written before any doc was edited.
+- **Task B (`r3-t-y3dtyh`, React share of T-y3dtyh):** Built an excerpt input with `scripts/excerpt.mjs` covering the two patch-round-2 edits from commit `d40100f7`: `client-cache-with-nextjs-app-router.md:17` (`D1-P1`) and `primitives-in-server-components.md:22` (`D2-P1`).
+- **Task C (`research/nodejs/app-findings-judge-2026-12-19/`):** Fetched the 6 cited external pages with `fetch-source.mjs` (all HTTP 200) and judged the TypeORM 1.1.4 `UPDATE/DELETE … RETURNING` row in `nestjs/data/typeorm-module.md`, all 22 claims of `nodejs/pnpm-dependency-build-approval.md`, and the trusted-origins row in `nestjs/security-and-observability/authentication-and-authorization.md`. Details and results live in `research/nodejs/app-findings-judge-2026-12-19/README.md`.
+- **Patches (rounds 4 and 5):** Fixed all 4 `CRITICAL_FAIL` and 27 `WARN` findings from round 3, both Summary `WARN`s and the optional Problem `SOFT_WARN` from Task B, and the 4 `SOFT_WARN`s in `ui-library-families.md` (14 React docs edited). Re-judged changed passages with `scripts/excerpt.mjs` in `r4-patched` (40 claims) and, for the 4 docs with findings in round 4, patch round 2 in `r5-patched` (5 claims). Updated `Verification status` counts (3 React docs grew by 1 `✅`) and `last-updated: 2026-12-19` on docs that carried an earlier date.
+
+### Judge runs (rounds 3–5, Task B)
+
+| Round | Group | Docs | Claims | Verdict | Scores (C/R/G/D) |
+|---|---|---|---|---|---|
+| 3 | `g-effects-r3` | 1 | 16 | PASS | 4.75 (5/5/4/5) |
+| 3 | `g-core-r3-1` | 2 | 29 | PASS | 4.75 (5/5/4/5) |
+| 3 | `g-core-r3-2` | 2 | 28 | FAIL | 4.5 (5/5/3/5) |
+| 3 | `g-core-r3-3` | 1 | 27 | PASS | 4.75 (5/5/4/5) |
+| 3 | `g-refs-hooks-and-hydration-r3-1` | 2 | 17 | PASS | 4.75 (5/5/4/5) |
+| 3 | `g-refs-hooks-and-hydration-r3-2` | 2 | 24 | PASS | 4.75 (5/5/4/5) |
+| 3 | `g-data-fetching-r3-1` | 2 | 21 | PASS | 4.75 (5/5/4/5) |
+| 3 | `g-data-fetching-r3-2` | 1 | 36 | FAIL | 4.5 (5/5/3/5) |
+| 3 | `g-data-fetching-r3-3` | 1 | 14 | PASS | 4.75 (5/5/4/5) |
+| 3 | `g-rtk-query-with-app-router-r3` | 1 | 5 | PASS | 5.0 (5/5/5/5) |
+| 3 | `g-state-management-r3` | 3 | 26 | FAIL | 4.5 (5/5/3/5) |
+| 3 | `g-primitives-in-server-components-r3` | 1 | 15 | PASS | 4.75 (5/5/4/5) |
+| 3 | `g-ui-libraries-r3-1` | 2 | 21 | FAIL | 4.25 (5/5/3/4) |
+| 3 | `g-ui-libraries-r3-2` | 1 | 32 | FAIL | 4.5 (5/5/3/5) |
+| 3 | `g-ui-libraries-r3-3` | 1 | 16 | FAIL | 4.5 (5/5/3/5) |
+| 3 | `g-best-practices-r3` | 1 | 28 | FAIL | 4.25 (5/5/3/4) |
+| 3 | `g-learning-path-r3` | 1 | 8 | PASS | 5.0 (5/5/5/5) |
+| 3 | `r3-t-y3dtyh` (Task B) | 2 | 2 | PASS | 4.75 (4/5/5/5) |
+| 4 | `r4-patched` | 14 | 40 | FAIL | 4.5 (5/5/3/5) |
+| 5 | `r5-patched` | 4 | 5 | PASS | 4.75 (5/5/4/5) |
+
+### Per doc (rounds 3–5)
+
+| Doc | Round-3 group | R3 passed/judged | R3 findings | R4 passed/judged | R4 findings | R5 passed/judged | R5 findings |
+|---|---|---|---|---|---|---|---|
+| `react/best-practices.md` | `g-best-practices-r3` | 22/28 | D1-S2 WARN; D1-S9 WARN; D1-S13 WARN; D1-S26 CRITICAL_FAIL; D1-S27 SOFT_WARN; D1-S28 SOFT_WARN; structure SOFT_WARN | 4/4 | none | — | — |
+| `react/core/custom-hooks.md` | `g-refs-hooks-and-hydration-r3-1` | 11/14 | D1-S3 WARN; D1-S8 SOFT_WARN; D1-S13 SOFT_WARN | 1/1 | none | — | — |
+| `react/core/effects.md` | `g-effects-r3` | 13/16 | D1-S3 WARN; D1-S6 SOFT_WARN; D1-S14 SOFT_WARN | 1/1 | none | — | — |
+| `react/core/hydration-and-streaming-ssr.md` | `g-refs-hooks-and-hydration-r3-1` | 3/3 | none | — | — | — | — |
+| `react/core/react-19-apis-and-rules.md` | `g-core-r3-2` | 11/12 | D2-S10 SOFT_WARN | — | — | — | — |
+| `react/core/react-compiler.md` | `g-core-r3-2` | 12/16 | D1-S7 SOFT_WARN; D1-S12 SOFT_WARN; D1-S14 SOFT_WARN; D1-S16 SOFT_WARN | — | — | — | — |
+| `react/core/refs-and-dom-access.md` | `g-refs-hooks-and-hydration-r3-2` | 10/12 | D1-S8 SOFT_WARN; D1-S12 SOFT_WARN | — | — | — | — |
+| `react/core/render-commit-and-state.md` | `g-core-r3-1` | 9/10 | D1-S6 SOFT_WARN | — | — | — | — |
+| `react/core/server-rendering-apis-reference.md` | `g-refs-hooks-and-hydration-r3-2` | 11/12 | D2-S3 WARN | 1/1 | none | — | — |
+| `react/core/suspense-transitions-and-actions.md` | `g-core-r3-1` | 17/19 | D2-S7 SOFT_WARN; D2-S14 SOFT_WARN | — | — | — | — |
+| `react/core/upgrade-react-18-to-19.md` | `g-core-r3-3` | 26/27 | D1-S3 WARN | 1/1 | none | — | — |
+| `react/data-fetching/client-cache-model.md` | `g-data-fetching-r3-1` | 9/11 | D1-S1 WARN; D1-S11 SOFT_WARN | 0/1 | D3-P1 WARN | 1/1 | none |
+| `react/data-fetching/client-cache-with-nextjs-app-router.md` | `g-data-fetching-r3-1` | 10/10 | none | 1/2 | D4-P2 WARN | 1/1 | none |
+| `react/data-fetching/libraries-compared.md` | `g-data-fetching-r3-2` | 31/36 | D1-S4 WARN; D1-S6 WARN; D1-S19 WARN; D1-S28 WARN; D1-S34 SOFT_WARN | 4/4 | none | — | — |
+| `react/data-fetching/prefetch-and-hydrate-tanstack-query.md` | `g-data-fetching-r3-3` | 12/14 | D1-S13 SOFT_WARN; D1-S14 SOFT_WARN | — | — | — | — |
+| `react/data-fetching/rtk-query-with-nextjs-app-router.md` | `g-rtk-query-with-app-router-r3` | 5/5 | none | — | — | — | — |
+| `react/learning-path.md` | `g-learning-path-r3` | 8/8 | none | — | — | — | — |
+| `react/state-management/stores-compared.md` | `g-state-management-r3` | 15/18 | D1-S2 WARN; D1-S5 CRITICAL_FAIL; D1-S12 WARN | 4/4 | none | — | — |
+| `react/state-management/stores-with-server-components.md` | `g-state-management-r3` | 6/6 | none | — | — | — | — |
+| `react/state-management/where-state-belongs.md` | `g-state-management-r3` | 2/2 | none | — | — | — | — |
+| `react/ui-libraries/primitives-in-server-components.md` | `g-primitives-in-server-components-r3` | 12/15 | D1-S9 WARN; D1-S13 WARN; D1-S15 SOFT_WARN | 2/3 | D10-P1 CRITICAL_FAIL | 0/1 | D3-P1 WARN |
+| `react/ui-libraries/set-up-mantine-in-the-app-router.md` | `g-ui-libraries-r3-1` | 5/7 | D1-S1 WARN; D1-S5 SOFT_WARN | 1/1 | none | — | — |
+| `react/ui-libraries/styling-and-server-components.md` | `g-ui-libraries-r3-1` | 9/14 | D2-S1 WARN; D2-S2 CRITICAL_FAIL; D2-S4 WARN; D2-S12 SOFT_WARN; D2-S14 SOFT_WARN; structure SOFT_WARN | 3/3 | none | — | — |
+| `react/ui-libraries/ui-libraries-compared.md` | `g-ui-libraries-r3-2` | 25/32 | D1-S2 WARN; D1-S12 CRITICAL_FAIL; D1-S13 WARN; D1-S18 WARN; D1-S22 WARN; D1-S27 WARN; D1-S29 WARN | 7/7 | none | — | — |
+| `react/ui-libraries/ui-library-families.md` | `g-ui-libraries-r3-3` | 10/16 | D1-S3 WARN; D1-S10 WARN; D1-S11 SOFT_WARN; D1-S13 SOFT_WARN; D1-S15 SOFT_WARN; D1-S16 SOFT_WARN | 5/7 | D14-P4 SOFT_WARN; D14-P6 SOFT_WARN | 2/2 | none |
+
+Totals: round 3 **304/363** passed across 25 docs (4 `CRITICAL_FAIL`, 27 `WARN`, 28 `SOFT_WARN`); Task B `r3-t-y3dtyh` **2/2** passed (2 `WARN` on unmarked Summary sentences, 1 `SOFT_WARN` on unmarked Problem clause); round 4 **35/40** passed across 14 docs (1 `CRITICAL_FAIL`, 2 `WARN`, 2 `SOFT_WARN`); round 5 **4/5** passed across 4 docs (0 `CRITICAL_FAIL`, 1 `WARN`).
+
+### Task B (`r3-t-y3dtyh`) and Task C summary
+- **Task B:** Both patch-round-2 claims (`client-cache-with-nextjs-app-router.md:17` `D1-P1` and `primitives-in-server-components.md:22` `D2-P1`) passed (`entails`) in `r3-t-y3dtyh` (PASS 4.75). The judge flagged two unmarked sentences in `client-cache-with-nextjs-app-router.md` Summary (fixed and passed in round 5 `D2-P1`) and one unmarked closing clause in `primitives-in-server-components.md` Problem (edited in patch rounds 1 and 2; see Left as reported below).
+- **Task C (`research/nodejs/app-findings-judge-2026-12-19/`):** Round 1 FAIL 4.5 (17 entails, 8 overstates, 1 unsupported, 5 `not_checkable`; 0 `CRITICAL_FAIL`, 5 `WARN` all in `pnpm-dependency-build-approval.md`, 4 role-6 `SOFT_WARN` in the two NestJS docs). Patch round 1 fixed all 5 `WARN`s (`r2-patched` PASS 4.75, 1 remaining `WARN` `D2-P1`); patch round 2 fixed `D2-P1` (`r3-patched` PASS 5.0, 1/1 `entails`).
+
+### Left as reported (2026-12-19)
+- **`react/ui-libraries/primitives-in-server-components.md` (1 `WARN` after patch round 2):** `r5-patched` `D3-P1` (`## Problem`, line 22) omits `"from a Server Component"` before the unexported non-Server-Function prop restriction and compresses `"Third-party components that use … forwardRef … must run on the client"`. Stopped at the 2-patch-round cap; left for a tiny wording tweak.
+- **Role-6 `SOFT_WARN`s not edited:** the 24 unedited role-6 grounding `SOFT_WARN`s from React round 3 (notably `react/core/react-compiler.md` with 4, which put `g-core-r3-2`'s `factual_grounding` at 3 despite 0 `CRITICAL_FAIL` and 0 `WARN`), plus 2 `structure` `SOFT_WARN`s (`best-practices.md` inline lab observations in Catalog; `styling-and-server-components.md` Worked example procedure), and the 4 role-6 `SOFT_WARN`s in Task C's two NestJS docs (`EntityManager.query()` not in the two saved TypeORM files, `proxyRequest` caller not saved for `proxy-request.ts`, `session.cookie` narrowed to `cookie.secure`).
+- **Not checked in this run:** the 1,662 React/Next.js claims outside `analyze.mjs`'s added-claim pool (76 cite only lab READMEs; the rest matched a deep dive by the 0.6 word-overlap heuristic), and the Next.js typed docs (handled by Codex in a separate worktree).
+

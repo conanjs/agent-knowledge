@@ -1,0 +1,104 @@
+{
+ "doc_claims": 37,
+ "pool": 11,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 11,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   1
+  ],
+  "## How it works": [
+   5,
+   5
+  ],
+  "## Edge cases": [
+   3,
+   3
+  ],
+  "## Trade-offs": [
+   2,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "`staleTime` sets how long data counts as fresh, `gcTime` sets how long an unused entry stays in memory, and a mutation either invalidates a key or writes the expected result into the cache before the server answers ✅[^tq-defaults][^tq-optimistic]",
+   "context": "**TL;DR:** A client server-state cache stores each server answer under a key, hands the stored copy to every component that asks for that key, and decides when to fetch it again. In TanStack Query 5 a cached answer is stale at once by default, and a stale query is refetched in the background when a new instance mounts, the window is refocused or the network reconnects ✅[^tq-defaults]. `staleTime` sets how long data counts as fresh, `gcTime` sets how long an unused entry stays in memory, and a mutation either invalidates a key or writes the expected result into the cache before the server answers ✅[^tq-defaults][^tq-optimistic]."
+  },
+  {
+   "id": "S2",
+   "line": 44,
+   "heading": "## How it works",
+   "claim": "**One entry per key.** A second `useQuery` with the same key gets the cached data at once, and because both instances share the key, the status of both (including `isFetching` and `isPending`) is updated together, whether or not their query functions are identical ✅[^tq-caching]",
+   "context": "2. **One entry per key.** A second `useQuery` with the same key gets the cached data at once, and because both instances share the key, the status of both (including `isFetching` and `isPending`) is updated together, whether or not their query functions are identical ✅[^tq-caching]."
+  },
+  {
+   "id": "S3",
+   "line": 49,
+   "heading": "## How it works",
+   "claim": "**Failures.** A failed query is silently retried with exponential backoff before the error is shown in the user interface (UI); the count is in the defaults table of `react/data-fetching/libraries-compared.md` ✅[^tq-defaults]",
+   "context": "7. **Failures.** A failed query is silently retried with exponential backoff before the error is shown in the user interface (UI); the count is in the defaults table of `react/data-fetching/libraries-compared.md` ✅[^tq-defaults]."
+  },
+  {
+   "id": "S4",
+   "line": 50,
+   "heading": "## How it works",
+   "claim": "This works only with JSON-compatible values; any other value type always counts as changed ✅[^tq-defaults]",
+   "context": "8. **Unchanged data keeps its reference.** Query results are structurally shared by default: if the data has not actually changed, the data reference stays the same, which helps `useMemo` and `useCallback`. This works only with JSON-compatible values; any other value type always counts as changed ✅[^tq-defaults]."
+  },
+  {
+   "id": "S5",
+   "line": 51,
+   "heading": "## How it works",
+   "claim": "**After a mutation: invalidate.** `queryClient.invalidateQueries({ queryKey: ['todos'] })` called in a mutation's `onSettled` refetches after error or success; returning its Promise keeps the mutation in the `pending` state until the refetch is finished ✅[^tq-optimistic]",
+   "context": "9. **After a mutation: invalidate.** `queryClient.invalidateQueries({ queryKey: ['todos'] })` called in a mutation's `onSettled` refetches after error or success; returning its Promise keeps the mutation in the `pending` state until the refetch is finished ✅[^tq-optimistic]."
+  },
+  {
+   "id": "S6",
+   "line": 52,
+   "heading": "## How it works",
+   "claim": "**After a mutation: optimistic update.** React Query offers two ways to update the UI before a mutation has completed: update the cache directly in `onMutate`, or render the mutation's returned `variables` ✅[^tq-optimistic]",
+   "context": "10. **After a mutation: optimistic update.** React Query offers two ways to update the UI before a mutation has completed: update the cache directly in `onMutate`, or render the mutation's returned `variables` ✅[^tq-optimistic]. The cache recipe for adding a todo ✅[^tq-optimistic]:"
+  },
+  {
+   "id": "S7",
+   "line": 83,
+   "heading": "## Edge cases",
+   "claim": "No refetch when the variable changes: a refetch is triggered when the query key changes, so the maintainer puts every such variable into the key ✅[^tkdodo-practical]",
+   "context": "| A variable used by the `queryFn` is left out of the key | No refetch when the variable changes: a refetch is triggered when the query key changes, so the maintainer puts every such variable into the key ✅[^tkdodo-practical] | The maintainer compares the key to a `useEffect` dependency array ✅[^tkdodo-practical] |"
+  },
+  {
+   "id": "S8",
+   "line": 84,
+   "heading": "## Edge cases",
+   "claim": "No refetch: `'static'` also blocks `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` set to `\"always\"` ✅[^tq-defaults]",
+   "context": "| `staleTime: 'static'` together with `refetchOnMount: \"always\"` | No refetch: `'static'` also blocks `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` set to `\"always\"` ✅[^tq-defaults] | `'static'` is meant for data that cannot change while the app is running ✅[^tq-defaults] |"
+  },
+  {
+   "id": "S9",
+   "line": 84,
+   "heading": "## Edge cases",
+   "claim": "`'static'` is meant for data that cannot change while the app is running ✅[^tq-defaults]",
+   "context": "| `staleTime: 'static'` together with `refetchOnMount: \"always\"` | No refetch: `'static'` also blocks `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` set to `\"always\"` ✅[^tq-defaults] | `'static'` is meant for data that cannot change while the app is running ✅[^tq-defaults] |"
+  },
+  {
+   "id": "S10",
+   "line": 93,
+   "heading": "## Trade-offs",
+   "claim": "Fewer refetches ✅[^tq-defaults]",
+   "context": "| Longer `staleTime` | Fewer refetches ✅[^tq-defaults] | Data on screen can be older by up to that time |"
+  },
+  {
+   "id": "S11",
+   "line": 94,
+   "heading": "## Trade-offs",
+   "claim": "No refetch until manual invalidation ✅[^tq-defaults]",
+   "context": "| `staleTime: Infinity` | No refetch until manual invalidation ✅[^tq-defaults] | Every change has to be invalidated by your own code |"
+  }
+ ]
+}

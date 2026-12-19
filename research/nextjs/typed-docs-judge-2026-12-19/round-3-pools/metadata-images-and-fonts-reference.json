@@ -1,0 +1,1018 @@
+[
+ {
+  "line": 17,
+  "heading": "## Summary",
+  "claim": "**TL;DR:** Lookup tables for the App Router's metadata exports and metadata files (file types, locations, size limits, config exports), the `ImageResponse` options, the sitemap entry fields, the `next/image` props, the `images` keys of `next.config.js` with their defaults at 16.5.2, and the `next/font` options ✅[^gm][^img][^font]",
+  "context": "**TL;DR:** Lookup tables for the App Router's metadata exports and metadata files (file types, locations, size limits, config exports), the `ImageResponse` options, the sitemap entry fields, the `next/image` props, the `images` keys of `next.config.js` with their defaults at 16.5.2, and the `next/font` options ✅[^gm][^img][^font].",
+  "labels": [
+   "gm",
+   "img",
+   "font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/generate-metadata",
+   "https://nextjs.org/docs/app/api-reference/components/image",
+   "https://nextjs.org/docs/app/api-reference/components/font"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 29,
+  "cover_same_url": 0.17,
+  "cover_any": 0.21,
+  "cover_ctx": 0.17,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- Next.js resolves the metadata a layout or page exports and creates the relevant `<head>` tags for the page ✅[^gm]"
+ },
+ {
+  "line": 24,
+  "heading": "## Scope",
+  "claim": "- **Static file versus generated file**: a metadata file can be a plain asset (`icon.png`) or a `.js`, `.ts` or `.tsx` route whose default export produces it (`icon.tsx`) ✅[^meta-files][^og][^icons]",
+  "context": "- **Static file versus generated file**: a metadata file can be a plain asset (`icon.png`) or a `.js`, `.ts` or `.tsx` route whose default export produces it (`icon.tsx`) ✅[^meta-files][^og][^icons], like a printed sign versus a sign printed on demand.",
+  "labels": [
+   "meta-files",
+   "og",
+   "icons"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/file-conventions/metadata",
+   "https://raw.githubusercontent.com/vercel/next.js/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.mdx",
+   "https://raw.githubusercontent.com/vercel/next.js/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/01-metadata/app-icons.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 18,
+  "cover_same_url": 0.44,
+  "cover_any": 0.44,
+  "cover_ctx": 0.44,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- **OG and Twitter images.** Static files are `.jpg`, `.jpeg`, `.png` or `.gif`, with alt text in `opengraph-image.alt.txt` / `twitter-image.alt.txt`; generated ones are `.js`, `.ts` or `.tsx` routes whose default export should return a `Response`, and they may export `alt`, `size` and `contentType` ✅[^og]"
+ },
+ {
+  "line": 34,
+  "heading": "## Catalog",
+  "claim": "Returns a `Metadata` object; `props.params` holds the dynamic params from the root down to the segment, `props.searchParams` is only available in `page.js`, and `parent` is a promise of the parents' resolved metadata ✅[^gm]",
+  "context": "| `generateMetadata(props, parent)` | Returns a `Metadata` object; `props.params` holds the dynamic params from the root down to the segment, `props.searchParams` is only available in `page.js`, and `parent` is a promise of the parents' resolved metadata ✅[^gm] |",
+  "labels": [
+   "gm"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/generate-metadata"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 19,
+  "cover_same_url": 0.26,
+  "cover_any": 0.26,
+  "cover_ctx": 0.37,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "The `other` field is the exception: its custom tag names are merged across segments, the later value replacing the earlier one for the same name ✅[^gm]"
+ },
+ {
+  "line": 37,
+  "heading": "## Catalog",
+  "claim": "Fallback title for child segments that set none; required when a template is added ✅[^gm]",
+  "context": "| `title.default` | Fallback title for child segments that set none; required when a template is added ✅[^gm] |",
+  "labels": [
+   "gm"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/functions/generate-metadata"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.4,
+  "cover_any": 0.4,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- `title.template` applies to child segments, not the segment that defines it; `title.default` is required when you add a template, and a template in `page.js` has no effect ✅[^gm]"
+ },
+ {
+  "line": 49,
+  "heading": "## Catalog",
+  "claim": "Yes ✅[^icons]",
+  "context": "| `icon` | `.ico`, `.jpg`, `.jpeg`, `.png`, `.svg` ✅[^icons] | Yes ✅[^icons] | `app/**/*` ✅[^icons] | Numbered files (`icon1.png`, `icon2.png`) sort lexically ✅[^icons] |",
+  "labels": [
+   "icons"
+  ],
+  "urls": [
+   "https://raw.githubusercontent.com/vercel/next.js/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/01-metadata/app-icons.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 1,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 49,
+  "heading": "## Catalog",
+  "claim": "Numbered files (`icon1.png`, `icon2.png`) sort lexically ✅[^icons]",
+  "context": "| `icon` | `.ico`, `.jpg`, `.jpeg`, `.png`, `.svg` ✅[^icons] | Yes ✅[^icons] | `app/**/*` ✅[^icons] | Numbered files (`icon1.png`, `icon2.png`) sort lexically ✅[^icons] |",
+  "labels": [
+   "icons"
+  ],
+  "urls": [
+   "https://raw.githubusercontent.com/vercel/next.js/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/01-metadata/app-icons.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0,
+  "cover_any": 0.17,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 50,
+  "heading": "## Catalog",
+  "claim": "Yes ✅[^icons]",
+  "context": "| `apple-icon` | `.jpg`, `.jpeg`, `.png` ✅[^icons] | Yes ✅[^icons] | `app/**/*` ✅[^icons] | — |",
+  "labels": [
+   "icons"
+  ],
+  "urls": [
+   "https://raw.githubusercontent.com/vercel/next.js/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/01-metadata/app-icons.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 1,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 51,
+  "heading": "## Catalog",
+  "claim": "Not in `[...slug]` or `[[...slug]]` ✅[^og]",
+  "context": "| `opengraph-image` | `.jpg`, `.jpeg`, `.png`, `.gif` ✅[^og] | Yes ✅[^og] | Not in `[...slug]` or `[[...slug]]` ✅[^og] | At most 8MB, or the build fails; alt text in `opengraph-image.alt.txt` ✅[^og] |",
+  "labels": [
+   "og"
+  ],
+  "urls": [
+   "https://raw.githubusercontent.com/vercel/next.js/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- The `twitter-image` file must not exceed 5MB and the `opengraph-image` file 8MB; if a file exceeds these limits, the build fails ✅[^og]"
+ },
+ {
+  "line": 51,
+  "heading": "## Catalog",
+  "claim": "At most 8MB, or the build fails; alt text in `opengraph-image.alt.txt` ✅[^og]",
+  "context": "| `opengraph-image` | `.jpg`, `.jpeg`, `.png`, `.gif` ✅[^og] | Yes ✅[^og] | Not in `[...slug]` or `[[...slug]]` ✅[^og] | At most 8MB, or the build fails; alt text in `opengraph-image.alt.txt` ✅[^og] |",
+  "labels": [
+   "og"
+  ],
+  "urls": [
+   "https://raw.githubusercontent.com/vercel/next.js/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.57,
+  "cover_any": 0.57,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- The `twitter-image` file must not exceed 5MB and the `opengraph-image` file 8MB; if a file exceeds these limits, the build fails ✅[^og]"
+ },
+ {
+  "line": 52,
+  "heading": "## Catalog",
+  "claim": "Not in `[...slug]` or `[[...slug]]` ✅[^og]",
+  "context": "| `twitter-image` | `.jpg`, `.jpeg`, `.png`, `.gif` ✅[^og] | Yes ✅[^og] | Not in `[...slug]` or `[[...slug]]` ✅[^og] | At most 5MB, or the build fails; alt text in `twitter-image.alt.txt` ✅[^og] |",
+  "labels": [
+   "og"
+  ],
+  "urls": [
+   "https://raw.githubusercontent.com/vercel/next.js/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- The `twitter-image` file must not exceed 5MB and the `opengraph-image` file 8MB; if a file exceeds these limits, the build fails ✅[^og]"
+ },
+ {
+  "line": 52,
+  "heading": "## Catalog",
+  "claim": "At most 5MB, or the build fails; alt text in `twitter-image.alt.txt` ✅[^og]",
+  "context": "| `twitter-image` | `.jpg`, `.jpeg`, `.png`, `.gif` ✅[^og] | Yes ✅[^og] | Not in `[...slug]` or `[[...slug]]` ✅[^og] | At most 5MB, or the build fails; alt text in `twitter-image.alt.txt` ✅[^og] |",
+  "labels": [
+   "og"
+  ],
+  "urls": [
+   "https://raw.githubusercontent.com/vercel/next.js/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.57,
+  "cover_any": 0.57,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- The `twitter-image` file must not exceed 5MB and the `opengraph-image` file 8MB; if a file exceeds these limits, the build fails ✅[^og]"
+ },
+ {
+  "line": 53,
+  "heading": "## Catalog",
+  "claim": "`sitemap.js`, `sitemap.ts` ✅[^sitemap]",
+  "context": "| `sitemap` | `sitemap.xml` ✅[^meta-files] | `sitemap.js`, `sitemap.ts` ✅[^sitemap] | Nested in several segments for several sitemaps, for example `app/sitemap.xml` and `app/products/sitemap.xml` ✅[^sitemap] | — |",
+  "labels": [
+   "sitemap"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0,
+  "cover_any": 0.5,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 53,
+  "heading": "## Catalog",
+  "claim": "Nested in several segments for several sitemaps, for example `app/sitemap.xml` and `app/products/sitemap.xml` ✅[^sitemap]",
+  "context": "| `sitemap` | `sitemap.xml` ✅[^meta-files] | `sitemap.js`, `sitemap.ts` ✅[^sitemap] | Nested in several segments for several sitemaps, for example `app/sitemap.xml` and `app/products/sitemap.xml` ✅[^sitemap] | — |",
+  "labels": [
+   "sitemap"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.11,
+  "cover_any": 0.33,
+  "cover_ctx": 0.11,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- **Sitemap.** The default export should return an array of entries with a required `url` and optional `lastModified`, `changeFrequency` (`always` to `never`), `priority`, `alternates.languages`, `images` and `videos` ✅[^sitemap]"
+ },
+ {
+  "line": 59,
+  "heading": "## Catalog",
+  "claim": "`size` (`{ width, height }`), `contentType` (an image MIME type) ✅[^icons]",
+  "context": "| `icon`, `apple-icon` | `Blob`, `ArrayBuffer`, `TypedArray`, `DataView`, `ReadableStream` or `Response` ✅[^icons] | `size` (`{ width, height }`), `contentType` (an image MIME type) ✅[^icons] | By default at build time and cached, unless it uses request-time APIs or uncached data ✅[^icons] |",
+  "labels": [
+   "icons"
+  ],
+  "urls": [
+   "https://raw.githubusercontent.com/vercel/next.js/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/01-metadata/app-icons.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.29,
+  "cover_any": 0.57,
+  "cover_ctx": 0.29,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- A generated `icon` or `apple-icon` (`.js`, `.ts`, `.tsx`) default-exports a function that should return a `Blob`, `ArrayBuffer`, `TypedArray`, `DataView`, `ReadableStream` or `Response` (`ImageResponse` satisfies this), and may export `size` and `contentType` ✅[^icons]"
+ },
+ {
+  "line": 67,
+  "heading": "## Catalog",
+  "claim": "A string ✅[^sitemap]",
+  "context": "| `url` | Yes | A string ✅[^sitemap] |",
+  "labels": [
+   "sitemap"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 1,
+  "cover_same_url": 0,
+  "cover_any": 1,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 69,
+  "heading": "## Catalog",
+  "claim": "`'always'`, `'hourly'`, `'daily'`, `'weekly'`, `'monthly'`, `'yearly'`, `'never'` ✅[^sitemap]",
+  "context": "| `changeFrequency` | No | `'always'`, `'hourly'`, `'daily'`, `'weekly'`, `'monthly'`, `'yearly'`, `'never'` ✅[^sitemap] |",
+  "labels": [
+   "sitemap"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.29,
+  "cover_any": 0.29,
+  "cover_ctx": 0.29,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- **Sitemap.** The default export should return an array of entries with a required `url` and optional `lastModified`, `changeFrequency` (`always` to `never`), `priority`, `alternates.languages`, `images` and `videos` ✅[^sitemap]"
+ },
+ {
+  "line": 71,
+  "heading": "## Catalog",
+  "claim": "Language-specific URLs ✅[^sitemap]",
+  "context": "| `alternates.languages` | No | Language-specific URLs ✅[^sitemap] |",
+  "labels": [
+   "sitemap"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0,
+  "cover_any": 0.5,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 72,
+  "heading": "## Catalog",
+  "claim": "A list of image URLs; a list of video objects ✅[^sitemap]",
+  "context": "| `images`, `videos` | No | A list of image URLs; a list of video objects ✅[^sitemap] |",
+  "labels": [
+   "sitemap"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0,
+  "cover_any": 0.4,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 92,
+  "heading": "## Catalog",
+  "claim": "An internal path, an absolute external URL (must match `remotePatterns`) or a static import ✅[^img]",
+  "context": "| `src` | Required ✅[^img] | An internal path, an absolute external URL (must match `remotePatterns`) or a static import ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.44,
+  "cover_any": 0.44,
+  "cover_ctx": 0.44,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "**Wrong.** An absolute external `src` must be configured with `remotePatterns`, and the optimizer answers 400 Bad Request for any protocol, hostname, port or path that matches no pattern (§5.5); the opposite mistake, a pattern that leaves out `protocol`, `port`, `pathname` or `search`, implies `**` for them and may allow malicious actors to optimize URLs you did not intend ✅[^img]"
+ },
+ {
+  "line": 97,
+  "heading": "## Catalog",
+  "claim": "`75` ✅[^img]",
+  "context": "| `quality` | `75` ✅[^img] | Integer 1 to 100; coerced to the closest entry of `qualities` ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 0,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 100,
+  "heading": "## Catalog",
+  "claim": "`'eager'` loads immediately, regardless of position ✅[^img]",
+  "context": "| `loading` | `'lazy'` ✅[^img] | `'eager'` loads immediately, regardless of position ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.2,
+  "cover_any": 0.2,
+  "cover_ctx": 0.2,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- You must set both `width` and `height` unless the image is statically imported or has `fill`; they give the intrinsic size used for the aspect ratio, CSS controls the rendered size, and with `fill` the parent element must have `position` `relative`, `fixed` or `absolute` ✅[^img]"
+ },
+ {
+  "line": 101,
+  "heading": "## Catalog",
+  "claim": "`'empty'` ✅[^img]",
+  "context": "| `placeholder` | `'empty'` ✅[^img] | `'blur'` must be used with `blurDataURL`, or a `data:image/...` URL ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 1,
+  "cover_same_url": 0,
+  "cover_any": 1,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 101,
+  "heading": "## Catalog",
+  "claim": "`'blur'` must be used with `blurDataURL`, or a `data:image/...` URL ✅[^img]",
+  "context": "| `placeholder` | `'empty'` ✅[^img] | `'blur'` must be used with `blurDataURL`, or a `data:image/...` URL ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.4,
+  "cover_any": 0.4,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- `placeholder=\"blur\"` must be used with `blurDataURL`, which is added automatically for a static import of a jpg, png, webp or avif file that is not animated ✅[^img]"
+ },
+ {
+  "line": 103,
+  "heading": "## Catalog",
+  "claim": "`true` serves the source as-is; also settable for all images with `images.unoptimized` ✅[^img]",
+  "context": "| `unoptimized` | `false` ✅[^img] | `true` serves the source as-is; also settable for all images with `images.unoptimized` ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.3,
+  "cover_any": 0.4,
+  "cover_ctx": 0.3,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "**Fetching the source.** The default loader does not forward headers when fetching the `src` image; for a `src` that needs authentication, the reference suggests `unoptimized` ✅[^img]"
+ },
+ {
+  "line": 104,
+  "heading": "## Catalog",
+  "claim": "A function `({ src, width, quality }) => url`; `images.loaderFile` sets one for every image ✅[^img]",
+  "context": "| `loader` | — | A function `({ src, width, quality }) => url`; `images.loaderFile` sets one for every image ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.4,
+  "cover_any": 0.4,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "Without `sizes`, an image with a `width` gets a limited `srcset` (for example 1x, 2x) and a `fill` image gets one from `deviceSizes` only; with `sizes`, Next.js generates a full `srcset` (for example 640w, 750w) ✅[^img]"
+ },
+ {
+  "line": 110,
+  "heading": "## Catalog",
+  "claim": "Allowed external URLs; anything else gets 400 Bad Request ✅[^img]",
+  "context": "| `remotePatterns` | Allowed external URLs; anything else gets 400 Bad Request ✅[^img] | — |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.56,
+  "cover_any": 0.56,
+  "cover_ctx": 0.56,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "**Quality.** A `quality` prop outside the configured `qualities` is coerced to the closest allowed entry (with `[50, 75, 100]`, 80 is served as 75), and a direct request to the optimization endpoint with a quality not in the list gets 400 Bad Request ✅[^img]"
+ },
+ {
+  "line": 112,
+  "heading": "## Catalog",
+  "claim": "`[75]` ✅[^img]",
+  "context": "| `qualities` | Allowed `quality` values; a direct request with another value gets 400 ✅[^img] | `[75]` ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 0,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 113,
+  "heading": "## Catalog",
+  "claim": "Output formats; the first one matching the `Accept` header is used ✅[^img]",
+  "context": "| `formats` | Output formats; the first one matching the `Accept` header is used ✅[^img] | `['image/webp']` ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.38,
+  "cover_any": 0.38,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- If you self-host with a proxy or CDN (content delivery network) in front of Next.js, it must forward the `Accept` header ✅[^img]"
+ },
+ {
+  "line": 114,
+  "heading": "## Catalog",
+  "claim": "`[640, 750, 828, 1080, 1200, 1920, 2048, 3840]` ✅[^img]",
+  "context": "| `deviceSizes` | Widths used with `sizes`, or with `fill` without `sizes` ✅[^img] | `[640, 750, 828, 1080, 1200, 1920, 2048, 3840]` ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.25,
+  "cover_any": 0.25,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "With no `sizes`, the output `<img>` gets `srcset=\"/_next/image?url=%2Fprofile.jpg&w=640&q=75 1x, /_next/image?url=%2Fprofile.jpg&w=828&q=75 2x\"` and `src=\"/_next/image?url=%2Fprofile.jpg&w=828&q=75\"` ✅[^img]"
+ },
+ {
+  "line": 115,
+  "heading": "## Catalog",
+  "claim": "Widths added to `deviceSizes` for images with `sizes`; should all be smaller than the smallest device size ✅[^img]",
+  "context": "| `imageSizes` | Widths added to `deviceSizes` for images with `sizes`; should all be smaller than the smallest device size ✅[^img] | `[32, 48, 64, 96, 128, 256, 384]` ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.25,
+  "cover_any": 0.33,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "Without `sizes`, an image with a `width` gets a limited `srcset` (for example 1x, 2x) and a `fill` image gets one from `deviceSizes` only; with `sizes`, Next.js generates a full `srcset` (for example 640w, 750w) ✅[^img]"
+ },
+ {
+  "line": 115,
+  "heading": "## Catalog",
+  "claim": "`[32, 48, 64, 96, 128, 256, 384]` ✅[^img]",
+  "context": "| `imageSizes` | Widths added to `deviceSizes` for images with `sizes`; should all be smaller than the smallest device size ✅[^img] | `[32, 48, 64, 96, 128, 256, 384]` ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 3,
+  "cover_same_url": 0,
+  "cover_any": 0.33,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 116,
+  "heading": "## Catalog",
+  "claim": "`14400` (4 hours) ✅[^img]",
+  "context": "| `minimumCacheTTL` | Lower bound, in seconds, of the optimized image's max age ✅[^img] | `14400` (4 hours) ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 117,
+  "heading": "## Catalog",
+  "claim": "Redirects followed when fetching a source; `0` disables them ✅[^img]",
+  "context": "| `maximumRedirects` | Redirects followed when fetching a source; `0` disables them ✅[^img] | `3` ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.4,
+  "cover_any": 0.4,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "**Fetching the source.** The default loader does not forward headers when fetching the `src` image; for a `src` that needs authentication, the reference suggests `unoptimized` ✅[^img]"
+ },
+ {
+  "line": 117,
+  "heading": "## Catalog",
+  "claim": "`3` ✅[^img]",
+  "context": "| `maximumRedirects` | Redirects followed when fetching a source; `0` disables them ✅[^img] | `3` ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 0,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 118,
+  "heading": "## Catalog",
+  "claim": "Largest source image fetched ✅[^img]",
+  "context": "| `maximumResponseBody` | Largest source image fetched ✅[^img] | 50 MB ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.5,
+  "cover_any": 0.75,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "**Fetching the source.** The default loader does not forward headers when fetching the `src` image; for a `src` that needs authentication, the reference suggests `unoptimized` ✅[^img]"
+ },
+ {
+  "line": 119,
+  "heading": "## Catalog",
+  "claim": "Allows optimizing images from local IP addresses, for private networks only ✅[^img]",
+  "context": "| `dangerouslyAllowLocalIP` | Allows optimizing images from local IP addresses, for private networks only ✅[^img] | `false` ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.38,
+  "cover_any": 0.5,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- `localPatterns` and `remotePatterns` allow only matching local paths or external images; any other path, or any other protocol, hostname, port or path for a remote image, gets 400 Bad Request ✅[^img]"
+ },
+ {
+  "line": 120,
+  "heading": "## Catalog",
+  "claim": "URL prefix that `next/image` writes into `src`; does not move the endpoint ✅[^img]",
+  "context": "| `path` | URL prefix that `next/image` writes into `src`; does not move the endpoint ✅[^img] | `/_next/image` ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.33,
+  "cover_any": 0.33,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "**Quality.** A `quality` prop outside the configured `qualities` is coerced to the closest allowed entry (with `[50, 75, 100]`, 80 is served as 75), and a direct request to the optimization endpoint with a quality not in the list gets 400 Bad Request ✅[^img]"
+ },
+ {
+  "line": 130,
+  "heading": "## Catalog",
+  "claim": "Must match the query string exactly when set ✅[^img]",
+  "context": "| `search` | Must match the query string exactly when set ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.33,
+  "cover_any": 0.33,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- You must set both `width` and `height` unless the image is statically imported or has `fill`; they give the intrinsic size used for the aspect ratio, CSS controls the rendered size, and with `fill` the parent element must have `position` `relative`, `fixed` or `absolute` ✅[^img]"
+ },
+ {
+  "line": 137,
+  "heading": "## Catalog",
+  "claim": "Required ✅[^font]",
+  "context": "| `src` | — | Required ✅[^font] | A path, or an array of `{ path, weight?, style? }`, relative to the directory where the loader is called ✅[^font] |",
+  "labels": [
+   "font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/font"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 1,
+  "cover_same_url": 0,
+  "cover_any": 1,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 137,
+  "heading": "## Catalog",
+  "claim": "A path, or an array of `{ path, weight?, style? }`, relative to the directory where the loader is called ✅[^font]",
+  "context": "| `src` | — | Required ✅[^font] | A path, or an array of `{ path, weight?, style? }`, relative to the directory where the loader is called ✅[^font] |",
+  "labels": [
+   "font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/font"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.11,
+  "cover_any": 0.33,
+  "cover_ctx": 0.11,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "For Google Fonts, the CSS and font files are downloaded at build time and self-hosted with the rest of the static assets, and the browser sends no requests to Google ✅[^font]"
+ },
+ {
+  "line": 139,
+  "heading": "## Catalog",
+  "claim": "`'normal'` by default ✅[^font]",
+  "context": "| `style` | Yes | Yes | `'normal'` by default ✅[^font] |",
+  "labels": [
+   "font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/font"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0,
+  "cover_any": 0.5,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 141,
+  "heading": "## Catalog",
+  "claim": "Extra variable axes; only the weight axis by default ✅[^font]",
+  "context": "| `axes` | Yes | — | Extra variable axes; only the weight axis by default ✅[^font] |",
+  "labels": [
+   "font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/font"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.14,
+  "cover_any": 0.29,
+  "cover_ctx": 0.29,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "Result: Inter is applied globally, and any `<h1>` tags are styled with Roboto Mono ✅[^font]"
+ },
+ {
+  "line": 143,
+  "heading": "## Catalog",
+  "claim": "Default `true` ✅[^font]",
+  "context": "| `preload` | Yes | Yes | Default `true` ✅[^font] |",
+  "labels": [
+   "font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/font"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0.5,
+  "cover_any": 1,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- Google Fonts are subset automatically, and failing to specify any subsets while `preload` is `true` results in a warning ✅[^font]"
+ },
+ {
+  "line": 144,
+  "heading": "## Catalog",
+  "claim": "Fallback fonts, no default ✅[^font]",
+  "context": "| `fallback` | Yes | Yes | Fallback fonts, no default ✅[^font] |",
+  "labels": [
+   "font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/font"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 3,
+  "cover_same_url": 0.33,
+  "cover_any": 0.67,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- `next/font` optimizes fonts and removes external network requests, with built-in self-hosting for any font file ✅[^font]"
+ },
+ {
+  "line": 145,
+  "heading": "## Catalog",
+  "claim": "`'Arial'`, `'Times New Roman'` or `false`, default `'Arial'` ✅[^font]",
+  "context": "| `adjustFontFallback` | Boolean, default `true` ✅[^font] | `'Arial'`, `'Times New Roman'` or `false`, default `'Arial'` ✅[^font] | An automatic fallback font to reduce Cumulative Layout Shift ✅[^font] |",
+  "labels": [
+   "font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/font"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0,
+  "cover_any": 0.33,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 145,
+  "heading": "## Catalog",
+  "claim": "An automatic fallback font to reduce Cumulative Layout Shift ✅[^font]",
+  "context": "| `adjustFontFallback` | Boolean, default `true` ✅[^font] | `'Arial'`, `'Times New Roman'` or `false`, default `'Arial'` ✅[^font] | An automatic fallback font to reduce Cumulative Layout Shift ✅[^font] |",
+  "labels": [
+   "font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/font"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.29,
+  "cover_any": 0.29,
+  "cover_ctx": 0.29,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "A font is preloaded only on the routes tied to the file that calls it: a page's own route, every route wrapped by a layout, or every route for the root layout ✅[^font]"
+ },
+ {
+  "line": 153,
+  "heading": "## Lookup notes",
+  "claim": "- **`path` does not move the endpoint.** The server always serves the Image Optimization API at `/_next/image`, prefixed with `basePath` if one is set; with a custom `path`, something in front of Next.js must route that path there, or the requests return 404 ✅[^img]",
+  "context": "- **`path` does not move the endpoint.** The server always serves the Image Optimization API at `/_next/image`, prefixed with `basePath` if one is set; with a custom `path`, something in front of Next.js must route that path there, or the requests return 404 ✅[^img].",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 24,
+  "cover_same_url": 0.21,
+  "cover_any": 0.29,
+  "cover_ctx": 0.21,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- In `hostname` and `pathname`, `*` matches one path segment or subdomain and `**` any number of trailing segments or leading subdomains (not in the middle); omitting `protocol`, `port`, `pathname` or `search` implies `**`, which is not recommended; and an allowed remote image that redirects is followed without checking `remotePatterns` again ✅[^img]"
+ },
+ {
+  "line": 155,
+  "heading": "## Lookup notes",
+  "claim": "Two more: a local `src` with a query string needs a `localPatterns` entry with `search`, and `16` was removed from the default `imageSizes` ✅[^upgrade]",
+  "context": "- **Changed in 16.** The new defaults of `qualities`, `minimumCacheTTL` and `maximumRedirects`, and the local IP block, are in `nextjs/versions-and-upgrade.md`. Two more: a local `src` with a query string needs a `localPatterns` entry with `search`, and `16` was removed from the default `imageSizes` ✅[^upgrade].",
+  "labels": [
+   "upgrade"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/upgrading/version-16"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 15,
+  "cover_same_url": 0.47,
+  "cover_any": 0.47,
+  "cover_ctx": 0.47,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- A local `src` with a query string (`/assets/photo?v=1`) now needs a matching `images.localPatterns` entry with `search`, to prevent enumeration attacks ✅[^upgrade]"
+ }
+]

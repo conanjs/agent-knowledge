@@ -1,0 +1,52 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "reactlibs1": {
+   "image": "kb-probe-reactlibs1:1.0.0",
+   "id": "sha256:6b30eeca896c7fbc978ce985c1cf05eaba8669cdbd95480c20fc4a86ca510ef6",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   },
+   "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+  },
+  "reactbrowser1": {
+   "image": "kb-probe-reactbrowser1:1.0.0",
+   "id": "sha256:9d72b509b7a1db8ec043638e3f796a1893aebf9c19b69e8b799db36c89db85ea",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   },
+   "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-01",
+   "mode": "verify",
+   "runtime": "reactlibs1",
+   "expect": "stdout:result: versions @babel/core 8.1.8, babel-plugin-react-compiler 1.0.0, @babel/plugin-syntax-jsx 8.1.5, eslint 10.17.0, eslint-plugin-react-hooks 7.1.1, react 19.3.1, node v24.22.1; first line exact yes; MyApp exact yes; Counter unchanged yes, no _c yes; eslint exit 1, 2 problems (2 errors, 0 warnings), 2 react-hooks/refs errors 'Cannot access refs during render' on line 10 (10:3, 10:21)",
+   "uses": null,
+   "repeat": 1,
+   "line": 11,
+   "file": "probe-01.js",
+   "block_sha": "a6afcedd0e4b",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: @babel/core 8.1.8, babel-plugin-react-compiler 1.0.0, @babel/plugin-syntax-jsx 8.1.5, eslint 10.17.0, eslint-plugin-react-hooks 7.1.1, react 19.3.1, node v24.22.1\n--- babel output of src/App.jsx\nimport { c as _c } from \"react/compiler-runtime\";\nimport { useRef, useState } from 'react';\nexport default function MyApp() {\n  const $ = _c(1);\n  let t0;\n  if ($[0] === Symbol.for(\"react.memo_cache_sentinel\")) {\n    t0 = <div>Hello World</div>;\n    $[0] = t0;\n  } else {\n    t0 = $[0];\n  }\n  return t0;\n}\nexport function Counter() {\n  const [n, setN] = useState(0);\n  const renders = useRef(0);\n  renders.current = renders.current + 1;\n  return <button onClick={() => setN(n + 1)}>{n}</button>;\n}\n--- end\n--- eslint src/App.jsx: exit 1\n/tmp/proj/src/App.jsx\n  10:3   error  Error: Cannot access refs during render\n\nReact refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).\n\n   8 |   const [n, setN] = useState(0);\n   9 |   const renders = useRef(0);\n> 10 |   renders.current = renders.current + 1;\n     |   ^^^^^^^^^^^^^^^ Cannot update ref during render\n  11 |   return <button onClick={() => setN(n + 1)}>{n}</button>;\n  12 | }\n  13 |                          react-hooks/refs\n  10:21  error  Error: Cannot access refs during render\n\nReact refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).\n\n   8 |   const [n, setN] = useState(0);\n   9 |   const renders = useRef(0);\n> 10 |   renders.current = renders.current + 1;\n     |                     ^^^^^^^^^^^^^^^ Cannot access ref value during render\n  11 |   return <button onClick={() => setN(n + 1)}>{n}</button>;\n  12 | }\n  13 |  react-hooks/refs\n\n✖ 2 problems (2 errors, 0 warnings)\nresult: versions @babel/core 8.1.8, babel-plugin-react-compiler 1.0.0, @babel/plugin-syntax-jsx 8.1.5, eslint 10.17.0, eslint-plugin-react-hooks 7.1.1, react 19.3.1, node v24.22.1; first line exact yes; MyApp exact yes; Counter unchanged yes, no _c yes; eslint exit 1, 2 problems (2 errors, 0 warnings), 2 react-hooks/refs errors 'Cannot access refs during render' on line 10 (10:3, 10:21)\n",
+   "stderr": "",
+   "duration_ms": 8515,
+   "runs": 1
+  }
+ ],
+ "provenance": "research/judge-leftovers-2026-12-19/fix-t5-react-antigravity/verdicts/round-1.harness.json, rows of the cited probes only"
+}

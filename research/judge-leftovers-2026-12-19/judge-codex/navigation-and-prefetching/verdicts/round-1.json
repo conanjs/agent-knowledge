@@ -1,0 +1,196 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "Envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^caching]",
+      "url": "https://nextjs.org/docs/app/getting-started/caching",
+      "cache": "cache/f13b7501daa8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^layouts]",
+      "url": "https://nextjs.org/docs/app/getting-started/layouts-and-pages",
+      "cache": "cache/82ae4782619d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^linking]",
+      "url": "https://nextjs.org/docs/app/getting-started/linking-and-navigating",
+      "cache": "cache/8ac29bef0f41.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^parallel]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/parallel-routes.mdx",
+      "cache": "cache/4037181ad126.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^link]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/02-components/link.mdx",
+      "cache": "cache/6564fbd2c5af.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 3,
+    "checked_roles_1_5": 3,
+    "claims_role_6": 3,
+    "checked_role_6": 3,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "When a `<Link>` navigates to a new Page, the scroll position stays the same as long as that Page is visible in the viewport; otherwise Next.js scrolls to the top of the first Page element, unless `scroll={false}` disables that behavior ✅[^link].",
+      "source": "[^link]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Next.js will scroll to the top of the first Page element.",
+      "note": "linking:288-292 supports keeping layouts/UI and swapping the page/loading state. link:236-240,862-864 supports visible-Page scroll preservation, the top of the first Page element, and scroll=false. Later DOM-node details refine element selection without contradicting this wording.",
+      "doc_line": 75
+    },
+    {
+      "id": "C2",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "**Source walkthrough, not a recorded run.** Each outcome below is derived from the cited pages for an app with the layout above, a static `/blog` page, and a dynamic `/dashboard` route that has `app/dashboard/loading.tsx`. Partial Prefetching is off, the build runs in production, and the nav also holds `<Link href=\"/dashboard\">`.",
+      "source": "[^link] [^linking] [^layouts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "**Prefetching is only enabled in production**.",
+      "note": "The route names, layout and production build are hypothetical premises explicitly disclosed as a source walkthrough. link:302-313 and linking:238,252-278 support default prefetching with Partial Prefetching disabled; linking:288-294 and layouts describe keeping shared layout state. This is not an assertion that a production build was actually run.",
+      "doc_line": 81
+    },
+    {
+      "id": "C3",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "A second source walkthrough, for slots, from the Parallel Routes reference. `app/layout.js` renders two slots, `@team` and `@analytics`; `@team` has a `/settings` page and `@analytics` does not. A soft navigation to `/settings` changes the subpage in `@team` and keeps the active subpage of `@analytics`. A refresh on `/settings` makes Next.js render `default.js` for `@analytics` ✅[^parallel].",
+      "source": "[^parallel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "On refresh, Next.js will render a `default.js` for `@analytics`.",
+      "note": "parallel:30-68 supplies the two slots and layout; :82-96 gives exactly the settings example and refresh fallback; :124-125 repeats the soft/hard navigation rules. The example uses the reference’s required default.js setup, not a claim that missing fallback files work.",
+      "doc_line": 92
+    },
+    {
+      "id": "C4",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "| Content behind a sticky or fixed header after navigation | You can fix it with the CSS property `scroll-padding-top` ✅[^linking] | For the scroll-position rules and `scroll={false}`, see [How it works, step 7](#how-it-works) |",
+      "source": "[^linking]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can fix this with CSS scroll-padding-top.",
+      "note": "linking:296 explicitly offers this fix for content behind sticky/fixed headers. The edit changes the imperative to the source’s can wording.",
+      "doc_line": 104
+    },
+    {
+      "id": "C5",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "When `prefetch` uses its default value and Partial Prefetching is disabled, dynamic routes without a loading state are not prefetched ✅[^linking][^link]",
+      "source": "[^linking] [^link]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Dynamic Route: prefetching is skipped, or the route is partially prefetched if loading.tsx is present.",
+      "note": "linking:236-240 explicitly states that dynamic-route prefetch is skipped unless loading.tsx supplies partial prefetching; link:306-313 distinguishes the default behavior from Partial Prefetching’s changed default. The added Link citation supports precisely the retained Partial Prefetching-disabled qualifier. Unchanged gains in the neighboring cell are context only.",
+      "doc_line": 111
+    },
+    {
+      "id": "C6",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "on slow or unstable networks, prefetching may not finish before the user clicks the link ✅[^linking]",
+      "source": "[^linking]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "On slow or unstable networks, prefetching may not finish before the user clicks a link.",
+      "note": "caching:689-699,736 supports URL-dependent content, ready after prefetch, and one server invocation per prefetchable link. linking:355 explicitly supplies the new slow/unstable-network qualification. Both cited pages were searched, and the claim uses can/may rather than a completion guarantee.",
+      "doc_line": 112
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "claim_id": "C2",
+      "doc_line": 81,
+      "evidence": "The rewritten section explicitly says it is a source walkthrough, not a recorded run. This is honest attribution, but step 7 requires role 4 to hold real runs with inputs and outputs; the disclosure alone does not meet that requirement."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Worked example",
+      "claim_id": "C2",
+      "action": "Keep the source-walkthrough disclosure at knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md:81. To satisfy role 4's real-run requirement, add a separately recorded run of the production navigation and parallel-slot examples with runtime version, actual inputs and actual outputs; cite the run and retain the existing official-page citations for the rules. Do not relabel the current deductions as observed results."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 6,
+    "claims": 6,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

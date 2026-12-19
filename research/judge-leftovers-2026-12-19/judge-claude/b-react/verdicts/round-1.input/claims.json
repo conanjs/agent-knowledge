@@ -1,0 +1,161 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "claims": 5,
+   "lines_kept": 10
+  },
+  "D2": {
+   "doc": "knowledge/react/core/effects.md",
+   "claims": 1,
+   "lines_kept": 2
+  },
+  "D3": {
+   "doc": "knowledge/react/best-practices.md",
+   "claims": 1,
+   "lines_kept": 3
+  },
+  "D4": {
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "claims": 1,
+   "lines_kept": 4
+  },
+  "D5": {
+   "doc": "knowledge/react/ui-libraries/ui-libraries-compared.md",
+   "claims": 1,
+   "lines_kept": 7
+  },
+  "D6": {
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "claims": 3,
+   "lines_kept": 3
+  }
+ },
+ "sample_size": 12,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "doc_line": 48,
+   "line": 12,
+   "heading": "## [D1] How it works",
+   "change": "f0c3b2bd (review item 2)",
+   "claim": "New projects use Base UI by default; Radix is still fully supported ✅[^D1-shadcn-baseui]",
+   "context": "| Behaviour and accessibility wiring | The library: Radix handles many of the difficult accessibility details, including aria and role attributes, focus management and keyboard navigation ✅[^D1-radix-intro] | New projects use Base UI by default; Radix is still fully supported ✅[^D1-shadcn-baseui] | The library: Material UI v9's upgrade guide describes updates to keyboard navigation, focus management and DOM structure in its core components ✅[^D1-mui-v9] | Not its layer: Tailwind styles things by combining utility classes in the markup ✅[^D1-tw-utility] |"
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "doc_line": 97,
+   "line": 18,
+   "heading": "## [D1] Edge cases",
+   "change": "f0c3b2bd (review item 7)",
+   "claim": "Owning the code means owning its updates. Comments in the discussion mention overwrite flags (one giving `npx shadcn-ui@latest add -a -y -o` to add and overwrite all components, a later one reporting `-o` was ignored with a message to use `--overwrite`), an experimental `diff` CLI command (reported as not working for that commenter), and one user's workaround: tag every local tweak with a comment that keeps the original code, so an update works like an upstream merge ✅[^D1-shadcn-790]",
+   "context": "| \"Copied-in components need no maintenance\" | Users report in a shadcn/ui discussion that upgrading means listing their components by hand and re-adding each one, and that the installed component versions are stored nowhere, so a diff compares against the latest files ✅[^D1-shadcn-790]. One user reports that after changing a component the only option re-adding gave was to override it, and another that the CLI diff highlights a team's own brand tweaks along with upstream changes ✅[^D1-shadcn-790] | Owning the code means owning its updates. Comments in the discussion mention overwrite flags (one giving `npx shadcn-ui@latest add -a -y -o` to add and overwrite all components, a later one reporting `-o` was ignored with a message to use `--overwrite`), an experimental `diff` CLI command (reported as not working for that commenter), and one user's workaround: tag every local tweak with a comment that keeps the original code, so an update works like an upstream merge ✅[^D1-shadcn-790] |"
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "doc_line": 105,
+   "line": 24,
+   "heading": "## [D1] Trade-offs",
+   "change": "f0c3b2bd (review item 7)",
+   "claim": "Users report in a discussion that updates are manual work on files you may have changed (see Edge cases) ✅[^D1-shadcn-790]",
+   "context": "| Open code (shadcn/ui) | You see how each component is built and can modify any part of it ✅[^D1-shadcn-intro] | Users report in a discussion that updates are manual work on files you may have changed (see Edge cases) ✅[^D1-shadcn-790] |"
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "doc_line": 107,
+   "line": 26,
+   "heading": "## [D1] Trade-offs",
+   "change": "f0c3b2bd (review item 7)",
+   "claim": "No class names to invent; Tailwind says adding or removing a utility class only affects that element ✅[^D1-tw-utility]",
+   "context": "| Utility CSS | No class names to invent; Tailwind says adding or removing a utility class only affects that element ✅[^D1-tw-utility] | By Tailwind's own account the approach contradicts a lot of traditional best practices; the same page also shows `group-hover` (styling an element when a specific parent is hovered) and arbitrary variants (writing any selector directly in a class name, such as `[&>[data-active]+span]:text-blue-600`); for repeated class lists it lists strategies including loops, multi-cursor editing, components, template partials and custom CSS ✅[^D1-tw-utility] |"
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "doc_line": 107,
+   "line": 26,
+   "heading": "## [D1] Trade-offs",
+   "change": "f0c3b2bd (review item 7)",
+   "claim": "By Tailwind's own account the approach contradicts a lot of traditional best practices; the same page also shows `group-hover` (styling an element when a specific parent is hovered) and arbitrary variants (writing any selector directly in a class name, such as `[&>[data-active]+span]:text-blue-600`); for repeated class lists it lists strategies including loops, multi-cursor editing, components, template partials and custom CSS ✅[^D1-tw-utility]",
+   "context": "| Utility CSS | No class names to invent; Tailwind says adding or removing a utility class only affects that element ✅[^D1-tw-utility] | By Tailwind's own account the approach contradicts a lot of traditional best practices; the same page also shows `group-hover` (styling an element when a specific parent is hovered) and arbitrary variants (writing any selector directly in a class name, such as `[&>[data-active]+span]:text-blue-600`); for repeated class lists it lists strategies including loops, multi-cursor editing, components, template partials and custom CSS ✅[^D1-tw-utility] |"
+  },
+  {
+   "id": "D2-J1",
+   "doc": "knowledge/react/core/effects.md",
+   "doc_line": 108,
+   "line": 37,
+   "heading": "## [D2] Takeaways",
+   "change": "f0c3b2bd (review item 3)",
+   "note": "A Takeaway with no mark of its own; it restates How it works step 5 (shown above), which cites [^D2-useeffect]. Ground it against that page.",
+   "claim": "Create objects and functions inside the Effect rather than listing them as dependencies, so that the Effect depends only on the values it reads inside (in react.dev's example, the `roomId` string).",
+   "context": "- Create objects and functions inside the Effect rather than listing them as dependencies, so that the Effect depends only on the values it reads inside (in react.dev's example, the `roomId` string)."
+  },
+  {
+   "id": "D3-J1",
+   "doc": "knowledge/react/best-practices.md",
+   "doc_line": 57,
+   "line": 47,
+   "heading": "## [D3] Catalog",
+   "change": "f0c3b2bd (review item 3)",
+   "claim": "Create the object, or declare the function, inside the Effect, so that the Effect depends only on the values it reads inside (in react.dev's example, the `roomId` string) | always | Such an object is different on every render, so the Effect re-runs after every commit; `useMemo` and `useCallback` are the last resort ✅[^D3-useeffect]",
+   "context": "| RB-12 | An Effect depends on an object or a function created during rendering | Create the object, or declare the function, inside the Effect, so that the Effect depends only on the values it reads inside (in react.dev's example, the `roomId` string) | always | Such an object is different on every render, so the Effect re-runs after every commit; `useMemo` and `useCallback` are the last resort ✅[^D3-useeffect]; `core/effects.md` §How it works 5, §Edge cases |"
+  },
+  {
+   "id": "D4-J1",
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_line": 118,
+   "line": 57,
+   "heading": "## [D4] Troubleshooting",
+   "change": "f0c3b2bd (review item 4)",
+   "claim": "None needed: this is how the library works; you do not need to add `'use client'` to your own pages, layouts or components for Mantine's sake (dotted compound components such as `Popover.Target` are the exception; see the first row above) ✅[^D4-mantine-next]",
+   "context": "| You expected Mantine components to render on the server only | All Mantine components require context to support default props and the Styles API, so they render on both the server and the client ✅[^D4-mantine-next] | None needed: this is how the library works; you do not need to add `'use client'` to your own pages, layouts or components for Mantine's sake (dotted compound components such as `Popover.Target` are the exception; see the first row above) ✅[^D4-mantine-next] |"
+  },
+  {
+   "id": "D5-J1",
+   "doc": "knowledge/react/ui-libraries/ui-libraries-compared.md",
+   "doc_line": 61,
+   "line": 68,
+   "heading": "## [D5] Catalog",
+   "change": "f0c3b2bd (review item 5)",
+   "claim": "An upgrade guide (v7 to v9) with codemods for some removed APIs (others require manual replacements) ✅[^D5-mui-v9]",
+   "context": "| Material UI | v9 updates keyboard navigation, focus management and DOM structure of core components ✅[^D5-mui-v9] | An upgrade guide (v7 to v9) with codemods for some removed APIs (others require manual replacements) ✅[^D5-mui-v9] |"
+  },
+  {
+   "id": "D6-J1",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 16,
+   "line": 79,
+   "heading": "## [D6] Summary",
+   "change": "f0c3b2bd (review item 7)",
+   "claim": "For npm dependencies not covered by a `build` entry in `permissions` or by `dangerouslyAllowAllBuilds`, a package not listed in `allowBuilds` is treated as unreviewed, and because `strictDepBuilds` defaults to `true`, `pnpm install` prints an error and exits non-zero (since v12.29.0, unapproved `crate:` dev dependencies fail with `ERR_PNPM_CRATE_BUILD_NOT_APPROVED` whatever `strictDepBuilds` says, and their keys are not added to `allowBuilds` for you) ✅[^D6-pnpm-build]",
+   "context": "**TL;DR:** pnpm 12 runs a dependency's build script (`preinstall`, `install`, `postinstall`) only when the package is approved: normally by `true` in `allowBuilds` in `pnpm-workspace.yaml`; also by `build: true` in a `permissions` entry (since v12.11.0) or by `dangerouslyAllowAllBuilds` ✅[^D6-pnpm-build]. For npm dependencies not covered by a `build` entry in `permissions` or by `dangerouslyAllowAllBuilds`, a package not listed in `allowBuilds` is treated as unreviewed, and because `strictDepBuilds` defaults to `true`, `pnpm install` prints an error and exits non-zero (since v12.29.0, unapproved `crate:` dev dependencies fail with `ERR_PNPM_CRATE_BUILD_NOT_APPROVED` whatever `strictDepBuilds` says, and their keys are not added to `allowBuilds` for you) ✅[^D6-pnpm-build]; in the app run, `ERR_PNPM_IGNORED_BUILDS` occurred even though every package was linked ✅[^D6-app]. The fix is a decision per package: `true` to run its build, `false` to skip it."
+  },
+  {
+   "id": "D6-J2",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 30,
+   "line": 83,
+   "heading": "## [D6] Steps",
+   "change": "f0c3b2bd (review item 7)",
+   "claim": "During install, pnpm automatically adds dependencies with ignored builds that are not yet listed in `allowBuilds`, with a placeholder value for you to set to `true` or `false` (see the `crate:` exception in Summary) ✅[^D6-pnpm-build]",
+   "context": "2. Open `pnpm-workspace.yaml`. During install, pnpm automatically adds dependencies with ignored builds that are not yet listed in `allowBuilds`, with a placeholder value for you to set to `true` or `false` (see the `crate:` exception in Summary) ✅[^D6-pnpm-build]. Exception: if the file already has a `permissions` setting, pnpm writes build decisions there (`<package>: { build: true }`), and a package's `permissions` entry outranks its `allowBuilds` entry ✅[^D6-pnpm-build]."
+  },
+  {
+   "id": "D6-J3",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 41,
+   "line": 86,
+   "heading": "## [D6] Verify",
+   "change": "f0c3b2bd (review item 7)",
+   "note": "The mark sits inside the sentence; the words after it ('so listing every such package ... yields `0` unless another error occurs') are the doc's conclusion from the cited rule and the Summary. Ground the whole sentence against [^D6-pnpm-build].",
+   "claim": "Under `strictDepBuilds: true` (default), `pnpm install` exits non-zero if any dependencies have unreviewed build scripts ✅[^D6-pnpm-build], so listing every such package in `allowBuilds` clears that failure and yields `0` unless another error occurs (for example, the `crate:` exception in Summary).",
+   "context": "- Run `pnpm install`, then `echo $LASTEXITCODE` in PowerShell (`echo $?` in a POSIX shell). Expected: `0`, and no `ERR_PNPM_IGNORED_BUILDS` line. Under `strictDepBuilds: true` (default), `pnpm install` exits non-zero if any dependencies have unreviewed build scripts ✅[^D6-pnpm-build], so listing every such package in `allowBuilds` clears that failure and yields `0` unless another error occurs (for example, the `crate:` exception in Summary)."
+  }
+ ]
+}

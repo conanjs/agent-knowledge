@@ -5,7 +5,7 @@ topic: ai-agents
 status: verified
 applies-to: ["Claude Code 2.1.318 with Claude Opus 5.5", "GitHub Copilot CLI 1.0.105 with Claude Sonnet 5.5", "Codex CLI 0.166.0-alpha.6 with gpt-6.1-sol and gpt-6-luna", "runs of 2026-11-07 and 2026-11-09", "knowledge-judge prompt runs of 2026-11-22 (Claude Code subagents, Claude Opus 5.5)", "doc-writer and reviewer subagent runs of 2026-11-24 and 2026-11-25 (Claude Code, Claude Opus 5.5)", "perf-reviewer agent runs of 2026-11-25 (Claude Code 2.1.332, Sonnet)"]
 last-verified: 2026-11-10
-last-updated: 2026-11-25
+last-updated: 2026-12-19
 tags: [instructions, wording, compliance, triggers, agents-md, claude-md, copilot-instructions, measurement]
 ---
 
@@ -57,6 +57,7 @@ IW-16 and IW-17 are a different kind of wording: an agent prompt in agent-knowle
 | IW-21 | IW-19's and IW-20's final wordings put in a new brief from the start, for 5 new writers: "the **full** script sits in a `<details>` block after the output it printed; quoted output is byte-for-byte what the script printed (no typed labels or notes inside output blocks — make the script print a label if you need one)", plus "the lead re-runs every embedded script" | Followed as written. No doc cited a scratch path and no output block held a typed note. The one slip was in the prose: a caption called a hand-drawn graph "printed by the full script" | 5 writers, 17 docs, 2026-11-25: scratch path cited 0 of 17; typed notes in output blocks 0 of 17; every quoted output line printed by the re-run script in 16 of 17 docs, the 17th being the hand-drawn graph's caption (fixed in review) | — | — | ✅[^10] |
 | IW-22 | A review agent's output line, changed from "Reply with JSON only: no code fence, no text before or after." to "Reply with JSON only. A program parses your whole reply, so its first character is `{` and its last is `}`: no code fence, no notes before or after." | With the first wording, the one `clean` verdict of a 2-run smoke test came as prose (its own size arithmetic) followed by the JSON. With the second, 53 of 54 replies were pure JSON; the exception was again a `clean` verdict on the same sample, preceded by its arithmetic. Prose before JSON appeared only on clean verdicts | Claude Code 2.1.332 with Sonnet, `--agent` sessions, 2026-11-25: first wording 1/2 pure JSON; second wording 53/54 (35/36 and 18/18 in two agent variants) | — | — | ✅[^11] |
 | IW-23 | IW-22's second wording, plus a field for the reasoning in the JSON contract: `"checked": "<one or two sentences: what you examined and, for a clean verdict, why its cost is fine, with the sizes>"` | The only replies that were not pure JSON were clean verdicts on one sample, where the model wrote its size arithmetic before the JSON. With the field, that sample still came back once with prose first. The field did give every clean verdict a stated reason | Claude Code 2.1.332 with Sonnet, `--agent` sessions, 2026-11-25: without the field 70/72 pure JSON (that sample 2/4); with it 14/15 (that sample 2/3): no difference shown. With the field on 39 other samples, 78/78 in two agent variants | — | — | ✅[^11] |
+| IW-24 | Knowledge-judge role-map wording, 2026-12-19: "For `schema: knowledge-doc/v1`, use the schema's section map below, not a role inferred from the content", with the embedded typed-doc map (reference Catalog role 5, Lookup notes role 6), also applied to typed-doc excerpts | Two re-runs removed the role-dependent findings; all other claim verdicts and non-role findings stayed. Calibration `run-l6q2` PASS matched the key. The Claude agent followed `body.md` by hand and knew the expected outcome: this was NOT a blind run or a test of the installed agent | Claude Opus 5.5, 2026-12-19: 2 re-runs (`r-nextjs-2`, `r-react-2`) and 1 calibration (`run-l6q2`); role-dependent findings gone in 2/2, calibration PASS 1/1; informed application only | — | — | ✅[^12] |
 
 ## Lookup notes
 - **The pattern behind the findings.**
@@ -89,7 +90,7 @@ IW-16 and IW-17 are a different kind of wording: an agent prompt in agent-knowle
 - _Not cited by any rule yet._
 
 ## Verification status
-- Verified: 25 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-10
+- Verified: 26 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-10
 
 ## References
 - Local measurement, 2026-11-09:
@@ -115,6 +116,8 @@ IW-16 and IW-17 are a different kind of wording: an agent prompt in agent-knowle
 - Local measurement, 2026-11-25: the next build of `knowledge/machine-learning/` (17 docs in 7 topics) by 5 writer and 5 reviewer subagents (Claude Code, Claude Opus 5.5), with the same output check; counts from the check script and each reviewer's report. [^10]
 
 - Local measurement, 2026-11-25: the `perf-reviewer` agent of the archkit-build plugin, run headless on 18 calibration samples; a 2-run smoke test with the first wording, then 54 runs with the second (two runs of the agent with its skill, one of a control without the reference files), 18 more after its index grew, 15 with the `checked` field, and 78 on 39 new samples; replies parsed by `score.mjs`; details in `performance/code-review/perf-reviewer-calibration.md` §5, §6, §6.2 and §6.3. [^11]
+
+- Local measurement, 2026-12-19: knowledge-judge role-map wording (`body.md`, git-object id `28c7de7`, SHA-256 prefix `a87244e`), applied by hand by a Claude Opus 5.5 agent who knew the expected outcome; two re-runs and calibration `run-l6q2`, not a blind run. Sources: `research/judge-leftovers-2026-12-19/judge-claude-t5/README.md` (Comparisons and Caveats) and `research/_calibration/RUNS.md` (run-l6q2). [^12]
 
 ## Related
 - `ai-agents/agent-token-accounting.md` — why each file read adds a full model request.

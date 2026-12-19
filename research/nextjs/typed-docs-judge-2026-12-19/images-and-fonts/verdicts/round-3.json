@@ -1,0 +1,507 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 2
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    },
+    {
+      "heading": "## Related",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^img]",
+      "url": "https://nextjs.org/docs/app/api-reference/components/image",
+      "cache": "cache/d35b575e0f78.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^guide-img]",
+      "url": "https://nextjs.org/docs/app/getting-started/images",
+      "cache": "cache/07d92a3de665.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^font]",
+      "url": "https://nextjs.org/docs/app/api-reference/components/font",
+      "cache": "cache/1504be510b54.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^guide-font]",
+      "url": "https://nextjs.org/docs/app/getting-started/fonts",
+      "cache": "cache/baf24cb32d0a.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^selfhost]",
+      "url": "https://nextjs.org/docs/app/guides/self-hosting",
+      "cache": "cache/353c30dff99f.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^upgrade]",
+      "url": "https://nextjs.org/docs/app/guides/upgrading/version-16",
+      "cache": "cache/c047b46d8588.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^academy-img]",
+      "url": "https://vercel.com/academy/nextjs-foundations/images-next-image",
+      "cache": "cache/16ef04ad2b3e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: vercel.com/academy/"
+    },
+    {
+      "ref": "[^academy-font]",
+      "url": "https://vercel.com/academy/nextjs-foundations/fonts-with-next-font",
+      "cache": "cache/c22cfebbafab.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: vercel.com/academy/"
+    },
+    {
+      "ref": "[^debugbear]",
+      "url": "https://www.debugbear.com/blog/nextjs-image-optimization",
+      "cache": "cache/a8abbfb063a3.txt",
+      "tier": "A",
+      "rank": 4,
+      "rank_basis": "tier A: debugbear.com/blog/"
+    },
+    {
+      "ref": "[^disc-68907]",
+      "url": "https://github.com/vercel/next.js/discussions/68907",
+      "cache": "cache/f1037b906ea0.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^devto]",
+      "url": "https://dev.to/casanovalabs/serving-ai-generated-images-at-scale-on-nextjs-formats-cache-and-the-app-router-traps-19c6",
+      "cache": "cache/b090f61f99f0.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: dev.to/"
+    },
+    {
+      "ref": "[^lab]",
+      "url": "local",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "Local artifact or harness probe"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 15,
+    "checked_roles_1_5": 15,
+    "claims_role_6": 11,
+    "checked_role_6": 11,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": ": it points the browser at resized and re-encoded copies served from `/_next/image`, only for sources that `next.config.js` allows, and the `sizes` prop decides which widths the browser can pick from ✅[^img]",
+      "source": "[^img]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "cache/d35b575e0f78.txt:369: \"do not apply to images served by a custom loader.\"",
+      "note": "Scope summary to the built-in default loader, optimized images, and account for basePath. Custom loaders and unoptimized bypass these checks."
+    },
+    {
+      "id": "S2",
+      "section": "## Mental model",
+      "role": 2,
+      "claim": "**Artifact:** what an image without `sizes` renders, from the Image Component reference ✅[^img]",
+      "source": "[^img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d35b575e0f78.txt:599: \"/_next/image?url=%2Fprofile.jpg&w=640&q=75 1x,\"",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Mental model",
+      "role": 2,
+      "claim": "`srcset` lists the available image files with their widths or pixel densities; `sizes` defines the size of the image at different breakpoints, which the browser uses to choose the most appropriate entry of the generated `srcset` ✅[^img]",
+      "source": "[^img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d35b575e0f78.txt:373: \"Used by the browser to choose the most appropriate size from the generated srcset.\"",
+      "note": ""
+    },
+    {
+      "id": "S4",
+      "section": "## Mental model",
+      "role": 2,
+      "claim": "- **Image Optimization API:** the server endpoint that changes an image's quality, size or format, unless the image is `unoptimized`; the server always serves it at `/_next/image` ✅[^img]",
+      "source": "[^img]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "cache/d35b575e0f78.txt:816: \"prefixed with basePath if you set one.\"",
+      "note": "Add prefixed with basePath when configured to the endpoint definition."
+    },
+    {
+      "id": "S5",
+      "section": "## Mental model",
+      "role": 2,
+      "claim": "- **Loader:** a function that builds the image URL from `src`, `width` and `quality` ✅[^img]",
+      "source": "[^img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d35b575e0f78.txt:792: \"export default function myImageLoader({ src, width, quality }) {\"",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "**The component needs a size.** `src` and `alt` are required ✅[^img]",
+      "source": "[^img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d35b575e0f78.txt:269: \"The source of the image.\"",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "**The browser picks a candidate.** It uses `sizes` to choose the most appropriate size from the `srcset`; when `sizes` is missing it assumes `100vw` ✅[^img]",
+      "source": "[^img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d35b575e0f78.txt:395: \"the browser assumes the image will be as wide as the viewport (100vw).\"",
+      "note": ""
+    },
+    {
+      "id": "S8",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "**It chooses a format.** Next.js reads the request's `Accept` header; when it matches several configured formats, the first in the array wins, and with no match (or an animated source) the original format is kept ✅[^img]",
+      "source": "[^img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d35b575e0f78.txt:897: \"If there is no match (or the source image is animated), it will use the original image's format.\"",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "With several formats configured, each format is cached separately ✅[^img]",
+      "source": "[^img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d35b575e0f78.txt:925: \"Next.js will cache each format separately.\"",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "; they are served from the same domain as the deployment ✅[^guide-font]",
+      "source": "[^guide-font]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/baf24cb32d0a.txt:204: \"served from the same domain as your deployment\"",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "; `weight` is required if the font is not variable ✅[^font]",
+      "source": "[^font]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/1504be510b54.txt:288: \"Required if the font being used is not variable\"",
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "**Variable fonts first.** The Getting Started guide recommends variable fonts for the best performance and flexibility, and a `weight` when a variable font is not possible ✅[^guide-font]",
+      "source": "[^guide-font]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/baf24cb32d0a.txt:233: \"We recommend using variable fonts for the best performance and flexibility.\"",
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "For a variable Google font only the weight axis is included by default, to keep the file size down; `axes` adds others ✅[^font]",
+      "source": "[^font]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/1504be510b54.txt:334: \"By default, only the font weight is included to keep the file size down.\"",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "A loaded font is applied through its `className`, its `style` object, or a CSS variable named with the `variable` option ✅[^font]",
+      "source": "[^font]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/1504be510b54.txt:798: \"Returns a read-only CSS style object for the loaded font\"",
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "A second run, for fonts, with the Font Module reference's CSS variable method ✅[^font]",
+      "source": "[^font]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/1504be510b54.txt:700: \"Use the variable option to define a CSS variable name\"",
+      "note": ""
+    },
+    {
+      "id": "S16",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Local IP optimization is blocked by default; `dangerouslyAllowLocalIP: true` only on private networks, once you understand the SSRF (server-side request forgery) risk ✅[^img]",
+      "source": "[^img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d35b575e0f78.txt:1075: \"Only enable once you understand the SSRF risk.\"",
+      "note": ""
+    },
+    {
+      "id": "S17",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "An untrusted SVG served from your origin can introduce vulnerabilities without the proper `Content-Disposition` and Content Security Policy headers ✅[^img]",
+      "source": "[^img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d35b575e0f78.txt:1081: \"When an untrusted SVG is served with your application's origin, it can introduce vulnerabilities\"",
+      "note": ""
+    },
+    {
+      "id": "S18",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The reference recommends `unoptimized` over `dangerouslyAllowSVG`; it happens automatically when `src` ends with `.svg` ✅[^img]",
+      "source": "[^img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d35b575e0f78.txt:1083: \"This happens automatically when src ends with \".svg\".\"",
+      "note": ""
+    },
+    {
+      "id": "S19",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The cached optimized copy is not invalidated: there is no mechanism for it at this time ✅[^img]",
+      "source": "[^img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d35b575e0f78.txt:957: \"There is no mechanism to invalidate the cache at this time\"",
+      "note": ""
+    },
+    {
+      "id": "S20",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The download happens in `next build` ✅[^font]",
+      "source": "[^font]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/1504be510b54.txt:203: \"CSS and font files are downloaded at build time\"",
+      "note": ""
+    },
+    {
+      "id": "S21",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Two instances of the font ✅[^font]",
+      "source": "[^font]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/1504be510b54.txt:849: \"Every time you call the localFont or Google font function, that font will be hosted as one instance in your application.\"",
+      "note": ""
+    },
+    {
+      "id": "S22",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The reference (Rank 1) also says the field is required starting with Next.js 16, but documents `[75]` as the default used when no configuration is provided ✅[^img]",
+      "source": "[^img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d35b575e0f78.txt:866: \"This field is required starting with Next.js 16\"",
+      "note": ""
+    },
+    {
+      "id": "S23",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "Not for several possible LCP images or together with `loading`, and sets no fetch priority on its own ✅[^img]",
+      "source": "[^img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d35b575e0f78.txt:460: \"preload does not set a fetch priority.\"",
+      "note": ""
+    },
+    {
+      "id": "S24",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "No `<link>` in `<head>` from Next.js; React may still preload eagerly loaded images during server rendering ✅[^img]",
+      "source": "[^img]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/d35b575e0f78.txt:464: \"React may also automatically preload eagerly loaded images during server rendering.\"",
+      "note": ""
+    },
+    {
+      "id": "S25",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "Any Google Font, self-hosted automatically and served from the deployment's own domain ✅[^guide-font]",
+      "source": "[^guide-font]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/baf24cb32d0a.txt:204: \"You can automatically self-host any Google Font.\"",
+      "note": ""
+    },
+    {
+      "id": "S26",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "Images served by another service ✅[^selfhost]",
+      "source": "[^selfhost]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/353c30dff99f.txt:325: \"you can configure an image loader.\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "S1: Scope summary to the built-in default loader, optimized images, and account for basePath. Custom loaders and unoptimized bypass these checks."
+    },
+    {
+      "severity": "WARN",
+      "section": "## Mental model",
+      "rule": "grounding",
+      "evidence": "S4: Add prefixed with basePath when configured to the endpoint definition."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "evidence": "Gallery and font examples derive source-code outcomes; label both as walkthroughs rather than a second run."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Summary",
+      "action": "S1: Scope summary to the built-in default loader, optimized images, and account for basePath. Custom loaders and unoptimized bypass these checks."
+    },
+    {
+      "section": "## Mental model",
+      "action": "S4: Add prefixed with basePath when configured to the endpoint definition."
+    },
+    {
+      "section": "## Worked example",
+      "action": "Gallery and font examples derive source-code outcomes; label both as walkthroughs rather than a second run."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 26,
+    "claims": 26,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

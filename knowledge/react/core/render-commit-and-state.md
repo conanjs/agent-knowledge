@@ -5,7 +5,7 @@ topic: react/core
 status: verified
 applies-to: ["react 19.0 to 19.3", "react-dom 19.0 to 19.3"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, react-19, rendering, commit, state-snapshot, batching, update-queue, keys, strict-mode, purity]
 derived-from: [react/core/react-core-deep-dive.md]
 ranked-sources: true
@@ -77,7 +77,7 @@ In every variant React calls `Counter` once more after the handler finishes, com
 | A parent re-renders every second and its child holds an `<input>` the user typed into | The typed text stays ✅[^render-commit] | React sees the `<input>` in the same place in the JSX as last time and does not touch it or its value ✅[^render-commit] |
 | The same component is rendered in the same spot for different data (a profile page for another user) | Its state is kept: in react.dev's example the comment draft is not reset, and it is easy to post a comment on the wrong user's profile ✅[^no-effect] | State belongs to the position in the tree; pass the user ID as a `key` to make React treat it as a different component ✅[^no-effect] |
 | A component calls a set function during its own render | React throws away the returned JSX and immediately retries rendering; a condition such as `items !== prevItems` is necessary to avoid loops ✅[^no-effect] | Allowed only for the same component's state: updating another component's state during a render is an error ✅[^no-effect] |
-| A render changes an object or variable that existed before it | Confusing bugs and unpredictable behaviour as the codebase grows in complexity ✅[^render-commit] | The same inputs no longer give the same output; Strict Mode's double call helps surface it ✅[^render-commit] |
+| A render changes an object or variable that existed before it | Confusing bugs and unpredictable behaviour as the codebase grows in complexity ✅[^render-commit] | Rendering should not change objects or variables that existed before it; in development, Strict Mode's double call can help surface mistakes caused by impure functions ✅[^render-commit] |
 | The updated component is very high in the tree | Every component nested inside it renders too, which is not optimal for performance ✅[^render-commit] | Recursion is the default; react.dev points to opt-in fixes and says not to optimize prematurely ✅[^render-commit] |
 | `<StrictMode>` wraps only part of the app | Checks run only for the components inside it, and React does not re-run Effects an extra time on initial mount ✅[^strictmode] | React only enables behaviours that are possible in production: child Effects firing twice without the parent's cannot happen there ✅[^strictmode] |
 | Render time is measured in development | Each component renders twice when Strict Mode is on, so the timings are not the most accurate ✅[^no-effect] | Build for production and test on a device like your users have ✅[^no-effect] |

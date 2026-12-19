@@ -1,0 +1,207 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] The NestJS TypeORM module",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-typeorm-pg-qr]",
+      "url": "https://github.com/typeorm/typeorm/blob/1.1.4/packages/typeorm/src/driver/postgres/PostgresQueryRunner.ts",
+      "cache": "cache/83c6f3df8882.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TypeORM",
+      "rank_basis": "rule 2 (project's own home): TypeORM official repository source code at tag 1.1.4; class 1 (source code at a tag)"
+    },
+    {
+      "ref": "[^D1-typeorm-ds]",
+      "url": "https://github.com/typeorm/typeorm/blob/1.1.4/packages/typeorm/src/data-source/DataSource.ts",
+      "cache": "cache/1b416fbc470b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TypeORM",
+      "rank_basis": "rule 2 (project's own home): TypeORM official repository source code at tag 1.1.4; class 1 (source code at a tag)"
+    },
+    {
+      "ref": "[^D1-typeorm-em]",
+      "url": "https://github.com/typeorm/typeorm/blob/1.1.4/packages/typeorm/src/entity-manager/EntityManager.ts",
+      "cache": "cache/e7ef02c5b08a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TypeORM",
+      "rank_basis": "rule 2 (project's own home): TypeORM official repository source code at tag 1.1.4; class 1 (source code at a tag)"
+    },
+    {
+      "ref": "[^D1-pg-result]",
+      "url": "https://node-postgres.com/apis/result",
+      "cache": "cache/a8d435b54782.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "node-postgres (pg)",
+      "rank_basis": "rule 2 (project's own home): node-postgres official API docs for pg.Result; class 1 (official docs)"
+    },
+    {
+      "ref": "[^D1-pg-update]",
+      "url": "https://www.postgresql.org/docs/18/sql-update.html",
+      "cache": "cache/21c0b5c2011e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: postgresql.org/docs/"
+    },
+    {
+      "ref": "[^D1-pg-delete]",
+      "url": "https://www.postgresql.org/docs/18/sql-delete.html",
+      "cache": "cache/67658a17e044.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: postgresql.org/docs/"
+    },
+    {
+      "ref": "[^D1-app]",
+      "url": "../../../research/social-network-app-2026-12-16/README.md",
+      "cache": null,
+      "tier": "local",
+      "rank": "local",
+      "rank_basis": "local artifact (research app findings path; not cached in INPUT)"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "../../../research/judge-leftovers-2026-12-19/harness-probes/probes/probe-01.js",
+      "cache": "probes/probe-01.js",
+      "tier": "local",
+      "rank": "local",
+      "rank_basis": "local code probe extracted and run by harness (status: pass in harness.json)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 0,
+    "checked_roles_1_5": 0,
+    "claims_role_6": 7,
+    "checked_role_6": 7,
+    "no_cache": 0,
+    "not_checkable": 1
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "In TypeORM 1.1.4 with pg, resolves to `[rows, rowCount]`, not to the rows; other commands, such as `SELECT` and `INSERT`, resolve to the rows array ✅[^D1-typeorm-pg-qr][^D1-typeorm-ds][^D1-typeorm-em][^D1-pg-result][^D1-pg-update][^D1-pg-delete]",
+      "source": "[^D1-typeorm-pg-qr][^D1-typeorm-ds][^D1-typeorm-em][^D1-pg-result][^D1-pg-update][^D1-pg-delete]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "result.raw = [raw.rows, raw.rowCount] break default: result.raw = raw.rows",
+      "note": "Checked all six cited pages together: PostgresQueryRunner.ts (lines 264, 308-329) sets result.raw to [raw.rows, raw.rowCount] for raw.command \"DELETE\" or \"UPDATE\" and raw.rows otherwise, returning result.raw when useStructuredResult is false (default); DataSource.ts (line 549) returns usedQueryRunner.query(query, parameters) without the flag; EntityManager.ts (line 190) returns this.dataSource.query(query, parameters, this.queryRunner); pg.Result says \"The pg.Result shape is returned for every successful query\", \"Every result will have a rows array\", and result.command is \"The command type last executed: INSERT UPDATE CREATE SELECT etc.\"; sql-update.html (lines 213-219) and sql-delete.html (lines 199-205) state UPDATE/DELETE return command tag UPDATE count / DELETE count and RETURNING yields rows similar to SELECT."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "In a probe on TypeORM 1.1.4 with pg 8.23.1 and PostgreSQL 18.7, `dataSource.query()` of an `UPDATE … RETURNING` that matched no row resolved to `[[],0]`, so a `rows.length === 0` check on the result was `false` ✅[^probe-01]",
+      "source": "[^probe-01]",
+      "probe": "probe-01",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "typeorm 1.1.4, pg 8.23.1, PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) / result: UPDATE … RETURNING with no row matched resolved to [[],0], so rows.length === 0 was false",
+      "note": "Valid probe in role 6: probe-01.js creates table t with only id=1, executes ds.query('UPDATE t SET n = n + 1 WHERE id = $1 RETURNING *', [2]) with no error swallowing and logs JSON.stringify(none) and none.length === 0 dynamically. harness.json reports status pass, exit_code 0, stderr empty, image kb-probe-typeorm1:1.1.4-pg18.7. Versions match the claim, which is properly worded as an observation."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "An app on TypeORM 1.1.4 found it when such a check never held, and reads such results through a small helper ✅[^D1-app]",
+      "source": "[^D1-app]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not cached (local artifact)",
+      "note": "Cites only local artifact ../../../research/social-network-app-2026-12-16/README.md (not a probe and not cached in INPUT). Per step 4, claims citing only non-probe local artifacts receive not_checkable."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "When the driver returns a result, the PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` if the command is `UPDATE` or `DELETE` and to `raw.rows` for any other command, and returns that raw result unless a structured result is asked for (`useStructuredResult`, `false` by default) ✅[^D1-typeorm-pg-qr]",
+      "source": "[^D1-typeorm-pg-qr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "switch (raw.command) { case \"DELETE\": case \"UPDATE\": ... result.raw = [raw.rows, raw.rowCount] break default: result.raw = raw.rows } if (!useStructuredResult) { return result.raw }",
+      "note": "PostgresQueryRunner.ts (tag 1.1.4) lines 261-265 declare useStructuredResult: boolean = false; line 279 awaits databaseConnection.query(query, parameters); lines 308-332 enter if (raw), switch on raw.command (setting result.raw to [raw.rows, raw.rowCount] for DELETE/UPDATE and raw.rows in default), return result.raw when !useStructuredResult, and otherwise return result (a QueryResult)."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "`DataSource.query()` returns what the query runner's `query()` returns, called without that flag, and `EntityManager.query()` returns what `DataSource.query()` returns ✅[^D1-typeorm-ds][^D1-typeorm-em]",
+      "source": "[^D1-typeorm-ds][^D1-typeorm-em]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"return await usedQueryRunner.query(query, parameters)\" / \"return this.dataSource.query(query, parameters, this.queryRunner)\"",
+      "note": "DataSource.ts (tag 1.1.4) lines 535-553 call usedQueryRunner.query(query, parameters) with only two arguments (omitting useStructuredResult) and return the awaited result. EntityManager.ts (tag 1.1.4) lines 186-191 directly return this.dataSource.query(query, parameters, this.queryRunner)."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "node-postgres gives the command type in `result.command` ✅[^D1-pg-result]",
+      "source": "[^D1-pg-result]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "result.command: string The command type last executed: INSERT UPDATE CREATE SELECT etc.",
+      "note": "cache/a8d435b54782.txt lines 106-108 state this directly; nothing later on the page narrows or contradicts result.command."
+    },
+    {
+      "id": "D1-J7",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "PostgreSQL ends a successful `UPDATE` or `DELETE` with the command tag `UPDATE count` or `DELETE count`, and with a `RETURNING` clause also returns rows, like a `SELECT` ✅[^D1-pg-update][^D1-pg-delete]",
+      "source": "[^D1-pg-update][^D1-pg-delete]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"On successful completion, an UPDATE command returns a command tag of the form UPDATE count\" / \"returns a command tag of the form DELETE count\"",
+      "note": "Both PostgreSQL 18 docs also cover RETURNING under Outputs: sql-update.html line 219 says \"If the UPDATE command contains a RETURNING clause, the result will be similar to that of a SELECT statement containing the columns and values defined in the RETURNING list, computed over the row(s) updated by the command.\" and sql-delete.html line 205 states the same for DELETE and deleted rows. Both align with doc.md applies-to PostgreSQL 18.7."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 6,
+    "claims": 7,
+    "share": 0.86,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

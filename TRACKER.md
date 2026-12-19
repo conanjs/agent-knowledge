@@ -111,18 +111,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Pick from the map in knowledge/vue/learning-path.md (Template Syntax, Event Handling, Forms, Custom Directives, Plugins, Testing, Security, Web Components...) and run a research run per group
 - from: 2026-12-16
 
-### T-y3dtyh Re-judge the six React and Next.js docs patched after round 2 of the typed-docs judge
-- status: open
-- priority: low
-- next: research/react/typed-docs-judge-2026-12-19/README.md (Fixed after round 2) names the passages; copy each run's cache/ into this clone, write a spec for scripts/excerpt.mjs with those lines, and run one knowledge-judge (about 150,000 tokens)
-- from: 2026-12-19 · T-bda7xm, commit d40100f7
-
-### T-rvf4k6 Record real runs for the React and Next.js worked examples that only trace a docs page
-- status: open
-- priority: low
-- next: research/react/typed-docs-judge-2026-12-19/README.md (Left as reported) lists 11 docs whose worked example the judge rated a trace, not a run; pick the ones worth a lab run (next 16.5.2, react 19.3) and replace or extend the trace with recorded input and output
-- from: 2026-12-19 · T-bda7xm, commit d40100f7
-
 ### T-aytwn9 Vue TypeScript deep dive: patch the round-4 judge warnings
 - status: open
 - next: research/vue/typescript-2026-12-16/report.md Round 4 lists them: §1 'the same runtime options' holds only outside production (KB-17); the peer-dep message also needs an fs option (R6); with a loader registered and TypeScript missing a relative import fails too, so 'takes the fast path instead' misleads (R7); a commenter's hedge was dropped (R25); §4.6 shows no run. Patch them, then run one knowledge-judge round, since a change no judge saw makes the PASS stale
@@ -145,10 +133,21 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-4h8yd2 KB doc: driving the Antigravity agent from another agent (agentapi CLI, permission grants)
 - status: open
-- next: Write a knowledge-doc/v1 how-to under knowledge/ai-agents/ from the 2026-12-19 runs: agentapi lives in %LOCALAPPDATA%/Programs/Antigravity/resources/bin/language_server.exe (agentapi subcommand; needs ANTIGRAVITY_LS_ADDRESS=127.0.0.1:<httpPort> and ANTIGRAVITY_CSRF_TOKEN from ~/.gemini/antigravity/daemon/hub_*.json of the live pid); new-conversation sets no workspace (metadata workspaces: []), so every file and command asked for approval although the global preset was TURBO; adding allow grants command(*), read_url(*), read_file(<dir>), write_file(<dir>) to ~/.gemini/config/config.json userSettings.globalPermissionGrants took effect without restarting (probe conversation 147ca1ff finished unattended); transcript via POST /exa.language_server_pb.LanguageServerService/ConvertTrajectoryToMarkdown with header x-codeium-csrf-token. Check Antigravity's official docs before writing; Antigravity language server 2.32.1.
+- next: Write a knowledge-doc/v1 how-to under knowledge/ai-agents/ from the 2026-12-19 runs: agentapi lives in %LOCALAPPDATA%/Programs/Antigravity/resources/bin/language_server.exe (agentapi subcommand; needs ANTIGRAVITY_LS_ADDRESS=127.0.0.1:<httpPort> and ANTIGRAVITY_CSRF_TOKEN from ~/.gemini/antigravity/daemon/hub_*.json of the live pid); new-conversation sets no workspace (metadata workspaces: []), so every file and command asked for approval although the global preset was TURBO; adding allow grants command(*), read_url(*), read_file(<dir>), write_file(<dir>) to ~/.gemini/config/config.json userSettings.globalPermissionGrants took effect without restarting (probe conversation 147ca1ff finished unattended); transcript via POST /exa.language_server_pb.LanguageServerService/ConvertTrajectoryToMarkdown with header x-codeium-csrf-token. Check Antigravity's official docs before writing; Antigravity language server 2.32.1. Also from the 2026-12-19 afternoon runs: the hub's GetAvailableModels endpoint (same POST + CSRF header) lists model ids, quota fraction and reset time (Claude Opus 5.5 High/Medium/Low, Claude Sonnet 5.5, Gemini models); new-conversation --model=claude-opus-5-5-high ran on that model (get-conversation-metadata planModel MODEL_PLACEHOLDER_M402); send-message --as-user is refused outside a sidecar ('--as-user can only be used by a sidecar'), and a plain send-message to a conversation id returned OK but did not show in the transcript; after an app restart the hub file and port change (hub_62324.json, Antigravity 2.39.0).
 - from: 2026-12-19
+- updated: 2026-12-19
 
 ### T-6pambr Settle where updateTag may be called (two Rank 1 Next.js pages disagree)
 - status: open
 - next: Read the next.js v16.5.2 source for updateTag's caller check (packages/next/src), and run one lab on next 16.5.2 calling it from a Route Handler and from a Server Function that is not a Server Action; then settle the ⚖️ entries in nextjs/data-and-caching/caching-and-revalidation-reference.md (Pitfalls) and revalidation.md (Edge cases). Split from T-0az0t0, which the 2026-12-19 source read closed for its two other conflicts
+- from: 2026-12-19
+
+### T-14dhcm Blind-test the knowledge-judge wording changed on 2026-12-19 and reinstall the agents
+- status: open
+- next: The role-map rule (IW-24) and the new rule that every probe value a doc reports must be in expect= were applied by hand by Claude agents that knew the expected outcome. Build the agents from main (agent-config-next agents/build/build-agents.mjs; research/judge-leftovers-2026-12-19/codex-items/build-local-agents.mjs shows an isolated build), run a fresh knowledge-judge on calibration run-l6q2 and on one probe case with a value printed outside expect=, record the result in instruction-wording-findings.md, then reinstall ~/.claude/agents with V's OK
+- from: 2026-12-19
+
+### T-kfcv8b Harness: make stdout expect= checks end-anchored, and record absent headers as absent
+- status: open
+- next: run-code-harness's stdout: check is a substring test, so the last value of an expect= line is open-ended (probe-13's apiHits=4 also matches 40-49); end each result line with a fixed token or match whole lines, with a scenario. probe-04 prints 'none' for a missing Sec-Fetch-Site, which is also a real header value: print 'absent' and rerun once (research/judge-leftovers-2026-12-19/rejudge-claude-nextjs/README.md, SOFT_WARN on authentication-and-authorization.md:71)
 - from: 2026-12-19

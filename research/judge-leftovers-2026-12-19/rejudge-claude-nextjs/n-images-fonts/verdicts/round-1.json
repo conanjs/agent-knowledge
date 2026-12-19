@@ -1,0 +1,160 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "c69dca7",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: …",
+      "role": "envelope",
+      "note": "excerpt wrapper"
+    },
+    {
+      "heading": "## [D1] Images and fonts in Next.js: `next/image` and `next/font`",
+      "role": "envelope",
+      "note": "document-metadata heading; metadata line gives type: concept"
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4,
+      "note": "the doc's own heading line, kept in the excerpt; knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-academy-img]",
+      "url": "https://vercel.com/academy/nextjs-foundations/images-next-image",
+      "cache": "cache/16ef04ad2b3e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: vercel.com/academy/"
+    },
+    {
+      "ref": "[^probe-15]",
+      "url": "probes/probe-15.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/ (block_sha 91ec5b89b1fe matches), result in harness.json (status pass, 1 run, image kb-probe-next16:16.5.2)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 6,
+    "checked_roles_1_5": 6,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "The probe takes the Vercel Academy images lesson's gallery setup: in `next.config`, `qualities: [75, 80, 85]`, `formats: ['image/avif', 'image/webp']` and a `remotePatterns` entry for `https` and the host `picsum.photos`, where the lesson's images come from; a hero image with `fill`, `preload`, `quality={85}` and `sizes=\"(max-width: 896px) 100vw, 896px\"`; and gallery images with `fill`, `quality={80}` and `sizes=\"(max-width: 768px) 50vw, 400px\"` ✅[^D1-academy-img]",
+      "verdict": "entails",
+      "source": "[^D1-academy-img]",
+      "page_says": "academy-img: qualities: [75, 80, 85], … hostname: 'picsum.photos', … formats: ['image/avif', 'image/webp'] … fill preload quality={85} … fill quality={80}",
+      "note": "Earlier SOFT_WARN fixed: the lesson values now carry [^D1-academy-img]. Saved page lines 202-260: next.config with qualities, remotePatterns (https, picsum.photos) and formats; the hero with fill, preload, quality={85}, sizes (max-width: 896px) 100vw, 896px; the gallery images with fill, quality={80}, sizes (max-width: 768px) 50vw, 400px; the images come from picsum.photos (lines 69, 224-238). The probe's own changes after the mark (two local PNGs, images.example.com) match probes/probe-15.js.",
+      "severity": "none"
+    },
+    {
+      "id": "D1-J2",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Observed in next 16.5.2 with sharp 0.35.6 in that run ✅[^probe-15]",
+      "verdict": "observed",
+      "source": "[^probe-15]",
+      "page_says": "probe-15 stdout: \"versions: next 16.5.2, react 19.3.1, sharp 0.35.6, node v24.22.1\"",
+      "note": "Status pass, exit 0, one run in kb-probe-next16:16.5.2; block_sha 91ec5b89b1fe matches probes/probe-15.js. A failed build exits 1. expect= is the whole result line.",
+      "severity": "none",
+      "probe": "probe-15"
+    },
+    {
+      "id": "D1-J3",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "`GET /` emitted a `<link rel=\"preload\" as=\"image\">` containing `hero.png` and `q=85`, a hero `<img>` with `sizes=\"(max-width: 896px) 100vw, 896px\"` and a `srcset` entry `hero.png&amp;w=828&amp;q=85`, a card `<img>` with `sizes=\"(max-width: 768px) 50vw, 400px\"` and a `srcset` entry `card.png&amp;w=640&amp;q=80`, and a `<link rel=\"preload\" as=\"font\">`.",
+      "verdict": "observed",
+      "source": "[^probe-15]",
+      "page_says": "probe-15 stdout: \"preloadLink=true preloadFont=true heroImgSizes=true heroImgSrcset=true cardImgSizes=true cardImgSrcset=true\"",
+      "note": "Earlier CRITICAL_FAIL fixed. preloadFont is now in the result line, read from <link> tags whose rel is preload and as is font. The sizes and srcset checks read the <img> tag whose alt is Hero or Card, so a preload link's imagesizes/imagesrcset can no longer match; preloadLink needs rel=preload, as=image, hero.png and q=85 in one <link>.",
+      "severity": "none",
+      "probe": "probe-15"
+    },
+    {
+      "id": "D1-J4",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "`GET /_next/image?url=%2Fhero.png&w=640&q=85` answered `200` with `content-type: image/avif` for `Accept: image/avif,image/webp,*/*`, and `200` with `content-type: image/webp` for `Accept: image/webp,*/*`.",
+      "verdict": "observed",
+      "source": "[^probe-15]",
+      "page_says": "probe-15 stdout: \"avif=200:image/avif webp=200:image/webp\"",
+      "note": "Both Accept headers are the probe's own; status and content-type are in expect. The byte counts were dropped from the item (they stay in the output block).",
+      "severity": "none",
+      "probe": "probe-15"
+    },
+    {
+      "id": "D1-J5",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "`GET /_next/image` answered `400` both for an unlisted quality (`q=90`) and for an unlisted remote host (`https://evil.example/a.jpg`).",
+      "verdict": "observed",
+      "source": "[^probe-15]",
+      "page_says": "probe-15 stdout: \"badQ=400 badHost=400\"",
+      "note": "The q=90 and https://evil.example/a.jpg requests are in the code; both statuses in expect.",
+      "severity": "none",
+      "probe": "probe-15"
+    },
+    {
+      "id": "D1-J6",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Built CSS chunks contained `@font-face`, `.woff2`, `--font-geist`, and `--font-geist-mono`.",
+      "verdict": "observed",
+      "source": "[^probe-15]",
+      "page_says": "probe-15 stdout: \"badHost=400 fontVars=true\"",
+      "note": "fontVars is true only when the built .css chunks contain all four strings.",
+      "severity": "none",
+      "probe": "probe-15"
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 6,
+    "claims": 6,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}
