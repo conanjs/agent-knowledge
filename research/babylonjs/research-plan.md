@@ -80,7 +80,7 @@ The typed docs per run are the plan; synthesis may merge or split them by what t
 
 ## 4. How each run works
 
-The `research-orchestrator` agent (`frameworks/knowledge/agents/research-orchestrator/body.md`), with `RUN = research/babylonjs/<slug>-2026-12-16`, `REPO` = this worktree's root, `MODE: full-verified`, `CAP` 4. Each orchestrator writes `RUN/plan.md`; this session checks it against section 5 and restarts it with `APPROVED: yes`. Profiles, as in every run:
+The `research-orchestrator` agent (`frameworks/knowledge/agents/research-orchestrator.md`), with `RUN = research/babylonjs/<slug>-2026-12-16`, `REPO` = this worktree's root, `MODE: full-verified`, `CAP` 4. Each orchestrator writes `RUN/plan.md`; this session checks it against section 5 and restarts it with `APPROVED: yes`. Profiles, as in every run:
 
 | Profile | Must find |
 |---|---|

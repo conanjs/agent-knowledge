@@ -47,7 +47,7 @@ knowledge/pytorch/
 
 ## 4. Runs
 
-Each run uses the `research-orchestrator` agent (`frameworks/knowledge/agents/research-orchestrator/body.md`) with `RUN = research/pytorch/<slug>-2026-12-16`, `REPO` = the worktree root, `MODE: full-verified`. The first call writes `RUN/plan.md`; after it is checked against this plan, the second call passes `APPROVED: yes`. Runs are independent and go in parallel, in two waves (4, then 3) so that 21 workers do not fetch from docs.pytorch.org at once while eight sibling sessions also fetch.
+Each run uses the `research-orchestrator` agent (`frameworks/knowledge/agents/research-orchestrator.md`) with `RUN = research/pytorch/<slug>-2026-12-16`, `REPO` = the worktree root, `MODE: full-verified`. The first call writes `RUN/plan.md`; after it is checked against this plan, the second call passes `APPROVED: yes`. Runs are independent and go in parallel, in two waves (4, then 3) so that 21 workers do not fetch from docs.pytorch.org at once while eight sibling sessions also fetch.
 
 | # | Run slug | Question | Planned typed docs | CAP |
 |---|---|---|---|---|

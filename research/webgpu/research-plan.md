@@ -52,7 +52,7 @@ Each subtopic holds `index.md`, one `<name>-deep-dive.md` (`deep-dive/v1`, `rank
 
 ## 4. Runs
 
-Each run uses the `research-orchestrator` agent (`frameworks/knowledge/agents/research-orchestrator/body.md`) with `REPO` = this worktree, `MODE: full-verified`, `CAP` 4. The five runs are independent and run in parallel.
+Each run uses the `research-orchestrator` agent (`frameworks/knowledge/agents/research-orchestrator.md`) with `REPO` = this worktree, `MODE: full-verified`, `CAP` 4. The five runs are independent and run in parallel.
 
 | Run folder (`research/webgpu/…`) | `topic:` | Question | Typed docs planned |
 |---|---|---|---|
