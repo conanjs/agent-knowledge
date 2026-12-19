@@ -1,0 +1,137 @@
+{
+ "sampled": true,
+ "note": "Every claim in lines added or changed by commit aa5a49e0 (including moved How it works text and unmarked factual claims in Worked example / Takeaways / Edge cases where noted). doc_line is the line in the doc; line is the line in this doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "claims": 12,
+   "lines_kept": 30
+  }
+ },
+ "sample_size": 12,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 67,
+   "line": 23,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example intro, staleTime)",
+   "claim": "One recorded run of a `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^D1-tq-ssr]",
+   "context": "One recorded run of a `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^D1-tq-ssr], in the harness probe `probe-02` on 2026-12-19: next 16.5.2 (Turbopack, `next build` then `next start`), react 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Node.js 24.22.1 on Linux, no network ✅[^probe-02]."
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 67,
+   "line": 23,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example intro, probe-02 versions)",
+   "claim": "in the harness probe `probe-02` on 2026-12-19: next 16.5.2 (Turbopack, `next build` then `next start`), react 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Node.js 24.22.1 on Linux, no network ✅[^probe-02]",
+   "context": "One recorded run of a `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^D1-tq-ssr], in the harness probe `probe-02` on 2026-12-19: next 16.5.2 (Turbopack, `next build` then `next start`), react 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Node.js 24.22.1 on Linux, no network ✅[^probe-02]."
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 75,
+   "line": 31,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example simulation disclosure, probe-02)",
+   "note": "Check both the source line claim and the plainness of the Node.js simulation disclosure (also read the trailing sentence about Date.now and focusManager).",
+   "claim": "No browser runs in the harness. After the server steps, the probe's own Node.js process stands in for the browser: `@tanstack/query-core` in client mode (`environmentManager.setIsServer(() => false)`), `client.mount()`, then `hydrate()` with the dehydrated state read from the RSC payload inlined in the page's HTML, and a subscribed `QueryObserver`, the class `useQuery` passes to `useBaseQuery` in 5.108.9, as the source line the probe prints shows ✅[^probe-02]",
+   "context": "No browser runs in the harness. After the server steps, the probe's own Node.js process stands in for the browser: `@tanstack/query-core` in client mode (`environmentManager.setIsServer(() => false)`), `client.mount()`, then `hydrate()` with the dehydrated state read from the RSC payload inlined in the page's HTML, and a subscribed `QueryObserver`, the class `useQuery` passes to `useBaseQuery` in 5.108.9, as the source line the probe prints shows ✅[^probe-02]. The clock (`Date.now`) is moved 90 s ahead, and `focusManager.setFocused(true)` stands for the window refocus."
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 79,
+   "line": 35,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 1, probe-02)",
+   "claim": "`Nr of posts: 10` and 10 `<li>`, and the API had served 1 request, the prerender's: the count and the list came from the same fetch ✅[^probe-02]",
+   "context": "| 1 | `next build` prerenders `/posts` (`○ (Static)`); `GET /posts` | `Nr of posts: 10` and 10 `<li>`, and the API had served 1 request, the prerender's: the count and the list came from the same fetch ✅[^probe-02] |"
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 80,
+   "line": 36,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 2, probe-02 — simulated in Node)",
+   "claim": "10 posts, `isStale false`, no API request: fresh for 60 s (How it works step 4) ✅[^probe-02]",
+   "context": "| 2 | The client cache is hydrated (`[\"posts\"]`, 10 posts, status `success`) and the observer subscribes | 10 posts, `isStale false`, no API request: fresh for 60 s (How it works step 4) ✅[^probe-02] |"
+  },
+  {
+   "id": "D1-J6",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 81,
+   "line": 37,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 3, tq-defaults)",
+   "claim": "a window refocus refetches a stale query by default ✅[^D1-tq-defaults]",
+   "context": "| 3 | A post is added to the API, the clock moves 90 s ahead, and `focusManager` reports a refocus; a window refocus refetches a stale query by default ✅[^D1-tq-defaults] | The client cache refetched (1 request) and held 11 posts, while `GET /posts` still showed `Nr of posts: 10`: out of sync (How it works step 7) ✅[^probe-02] |"
+  },
+  {
+   "id": "D1-J7",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 81,
+   "line": 37,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 3, probe-02 — simulated in Node)",
+   "claim": "The client cache refetched (1 request) and held 11 posts, while `GET /posts` still showed `Nr of posts: 10`: out of sync (How it works step 7) ✅[^probe-02]",
+   "context": "| 3 | A post is added to the API, the clock moves 90 s ahead, and `focusManager` reports a refocus; a window refocus refetches a stale query by default ✅[^D1-tq-defaults] | The client cache refetched (1 request) and held 11 posts, while `GET /posts` still showed `Nr of posts: 10`: out of sync (How it works step 7) ✅[^probe-02] |"
+  },
+  {
+   "id": "D1-J8",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 82,
+   "line": 38,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 4, probe-02 — simulated in Node)",
+   "note": "Check Event cell too: 'A mutation adds a post, and its onSuccess only calls invalidateQueries' — check wording against MutationObserver simulation.",
+   "claim": "Client cache 12 posts, `GET /posts` still `Nr of posts: 10` ✅[^probe-02]",
+   "context": "| 4 | A mutation adds a post, and its `onSuccess` only calls `invalidateQueries({ queryKey: ['posts'] })` | Client cache 12 posts, `GET /posts` still `Nr of posts: 10` ✅[^probe-02] |"
+  },
+  {
+   "id": "D1-J9",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 83,
+   "line": 39,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 5, next-mutating)",
+   "claim": "the function calls `revalidatePath('/posts')`, as in the Next.js docs' example ✅[^D1-next-mutating]",
+   "context": "| 5 | The form posts to the Server Function, as a form without JavaScript does; the function calls `revalidatePath('/posts')`, as in the Next.js docs' example ✅[^D1-next-mutating] | `POST` 200; the next `GET /posts` showed `Nr of posts: 13` and 13 `<li>` ✅[^probe-02] |"
+  },
+  {
+   "id": "D1-J10",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 83,
+   "line": 39,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example step 5, probe-02)",
+   "claim": "`POST` 200; the next `GET /posts` showed `Nr of posts: 13` and 13 `<li>` ✅[^probe-02]",
+   "context": "| 5 | The form posts to the Server Function, as a form without JavaScript does; the function calls `revalidatePath('/posts')`, as in the Next.js docs' example ✅[^D1-next-mutating] | `POST` 200; the next `GET /posts` showed `Nr of posts: 13` and 13 `<li>` ✅[^probe-02] |"
+  },
+  {
+   "id": "D1-J11",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 85,
+   "line": 41,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example conclusion 1)",
+   "claim": "On these versions the run matched the guide's statement that the server-rendered count ends up out of sync once the client refetches ✅[^D1-tq-ssr][^probe-02]",
+   "context": "On these versions the run matched the guide's statement that the server-rendered count ends up out of sync once the client refetches ✅[^D1-tq-ssr][^probe-02], and only the Server Function with `revalidatePath` changed what the server rendered ✅[^probe-02]. Not run: a browser, so no DOM, no React re-render of the list, no real `visibilitychange` event and no `useMutation`; steps 2 to 4 ran the cache logic of `@tanstack/query-core` in Node.js. The simpler repair is the guide's rule of thumb: do not render the query result in the Server Component at all, and show the count from the Client Component."
+  },
+  {
+   "id": "D1-J12",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 85,
+   "line": 41,
+   "heading": "## [D1] Worked example",
+   "change": "aa5a49e0 (Worked example conclusion 2)",
+   "note": "Check whether 'only' is scoped to what was run and whether the Not run sentence plainly discloses QueryObserver/MutationObserver vs useQuery/useMutation.",
+   "claim": "and only the Server Function with `revalidatePath` changed what the server rendered ✅[^probe-02]",
+   "context": "On these versions the run matched the guide's statement that the server-rendered count ends up out of sync once the client refetches ✅[^D1-tq-ssr][^probe-02], and only the Server Function with `revalidatePath` changed what the server rendered ✅[^probe-02]. Not run: a browser, so no DOM, no React re-render of the list, no real `visibilitychange` event and no `useMutation`; steps 2 to 4 ran the cache logic of `@tanstack/query-core` in Node.js. The simpler repair is the guide's rule of thumb: do not render the query result in the Server Component at all, and show the count from the Client Component."
+  }
+ ]
+}
