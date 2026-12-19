@@ -55,17 +55,30 @@ Three actors take part:
 8. **What happened when it did.** CVE-2025-29927 (GitHub Security Advisory GHSA-f82v-jwr5-mffw, severity Critical, score 9.1 on the Common Vulnerability Scoring System) affected `next` from 11.1.4 to before 12.3.5, 13.0.0 to before 13.5.9, 14.0 to before 14.2.25 and 15.0 to before 15.2.3; it is fixed in 12.3.5, 13.5.9, 14.2.25 and 15.2.3, and for 11.x the advisory gives only a workaround: prevent external requests that carry the `x-middleware-subrequest` header from reaching the application ✅[^ghsa]. The post-mortem explains the mechanism: Next.js used that internal header to detect and prevent recursion, and it bypassed the execution of Middleware; self-hosted apps using `next start` and `output: 'standalone'` were impacted, static exports were ruled out because Middleware is not available without a server runtime, and the publisher's own platform was not vulnerable because its routing logic runs in a separate system ✅[^postmortem].
 
 ## Worked example
-**Source walkthrough, not a recorded run.** The artifact above (`matcher: '/about/:path*'`, redirect to `/home`) under five requests. The outcomes are derived from the matcher rules and the execution order of the convention page, not observed ✅[^proxy-ref]:
+**Recorded run** (`probe-11`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). The probe writes the JavaScript equivalent of the artifact above (`proxy.js` with `matcher: '/about/:path*'`, redirecting to `/home` and logging `PROXY_HIT`), adds a `headers()` rule in `next.config.js` setting `x-cfg-header: from-config` on `/about/:path*`, defines two Server Actions (`aboutAction` used in a `<form>` on `/about/a`, `dashAction` used in a `<form>` on `/dashboard`), builds with `next build`, starts `next start -H 127.0.0.1 -p 3123`, and sends five requests (`POST` requests carry the real action IDs from `.next/server/server-reference-manifest.json` and same-host `Origin`):
 
-| Request | Does Proxy run? | Outcome | Rule |
+```text
+# command:
+node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/worked-nextjs-antigravity 1
+
+# output (probe-11, exit 0, 9.4 s, trimmed):
+versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1
+build exit: 0
+static chunk: /_next/static/chunks/0cz1d0mv5g_q7.js
+result: /about/a/b/c 307->/home cfg=from-config proxy=true; /blog/about 200 proxy=false; /_next/static 200 proxy=false; POST /about/a 307->/home proxy=true action=false; POST /dashboard 200 proxy=false action=true
+```
+
+The table records what next 16.5.2 did in that run ✅[^probe-11].
+
+| Request | Did Proxy run? | Observed outcome | Rule explained by the docs |
 |---|---|---|---|
-| `GET /about/a/b/c` | Yes | Redirect to `/home`, after `headers` and `redirects` from `next.config.js` were applied | `*` means zero or more segments |
-| `GET /blog/about` | No | Continues to `beforeFiles` rewrites and the filesystem routes | Patterns are anchored to the start of the path |
-| `GET /_next/static/app.js` | No | Served as a filesystem route | A `matcher` is set and this path is outside it; with no `matcher`, Proxy would run here too |
-| `POST` of a Server Function used on the page `/about/a` | Yes | The Proxy function runs before the Server Function | A Server Function is a POST to the route where it is used |
-| `POST` of a Server Function used on the page `/dashboard` | No | The Server Function runs with no Proxy check at all | A matcher that excludes a path skips its Server Function calls |
+| `GET /about/a/b/c` | Yes | `307` redirect to `/home`, with `x-cfg-header: from-config` present | `*` means zero or more segments; `headers` from `next.config.js` runs before Proxy ✅[^proxy-ref] |
+| `GET /blog/about` | No | `200`, no `PROXY_HIT` logged | Patterns are anchored to the start of the path ✅[^proxy-ref] |
+| `GET /_next/static/chunks/0cz1d0mv5g_q7.js` | No | `200`, no `PROXY_HIT` logged | A `matcher` is set and this path is outside it; with no `matcher`, Proxy would run here too ✅[^proxy-ref] |
+| `POST /about/a` (`Next-Action` for `aboutAction`) | Yes | `307` redirect to `/home`; `aboutAction` did not log | A Server Function is a POST to the route where it is used ✅[^proxy-ref] |
+| `POST /dashboard` (`Next-Action` for `dashAction`) | No | `200`; `dashAction` ran and logged | A matcher that excludes a path skips its Server Function calls ✅[^proxy-ref] |
 
-The last row is the reason for step 7: the only check that always runs for that function is the one inside it.
+The last row is the reason for step 7: the only check that always runs for that function is the one inside it. The probe did not test a `next.config.js` `redirects` rule or a project with no `matcher`.
 
 ## Edge cases
 | Case | What happens | Why |
@@ -94,7 +107,7 @@ The last row is the reason for step 7: the only check that always runs for that 
 - Keep `next` at or above the fixed versions of CVE-2025-29927 (12.3.5, 13.5.9, 14.2.25, 15.2.3). [rule-candidate]
 
 ## Verification status
-- Verified: 48 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 53 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/build-and-deployment/build-and-deployment-deep-dive.md` — the deep dive this doc was synthesized from.
@@ -106,6 +119,7 @@ The last row is the reason for step 7: the only check that always runs for that 
 - [Authorization Bypass in Next.js Middleware (GHSA-f82v-jwr5-mffw)](https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw) — Vercel / Next.js, 2025. Rank 1. Backs: CVE-2025-29927 impact, versions, severity, workaround. [^ghsa]
 - [How to optimize your Next.js application for production](https://nextjs.org/docs/app/guides/production-checklist) — Next.js docs, 2026. Rank 1. Backs: authorization inside each Server Action. [^checklist]
 - [Postmortem on Next.js Middleware bypass](https://nextjs.org/blog/cve-2025-29927) — Vercel, 2025. Rank 4. Backs: CVE mechanism and who was affected. [^postmortem]
+- [`research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-11.js`](../../../research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-11.js) — `probe-11`, verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network), 2026-12-19; result in `verdicts/round-1.harness.json`. Backs: Worked example. [^probe-11]
 
 ## Related
 - `nextjs/build-and-deployment/build-outputs-and-self-hosting.md` — the server that runs Proxy, and the output modes where it does not exist.

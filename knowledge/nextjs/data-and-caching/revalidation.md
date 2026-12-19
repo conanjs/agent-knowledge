@@ -70,19 +70,27 @@ Four actors take part:
 9. **Choosing.** The upgrade guide gives `revalidateTag` to content where a slight delay in updates is acceptable, such as blog posts, product catalogs or documentation ✅[^upgrade-16]. The `cacheTag` reference gives `updateTag` to read-your-own-writes scenarios, such as forms and other user-triggered mutations, and `revalidateTag` to cases where serving stale data during a background revalidation is acceptable, or where the call comes from a Route Handler or another context ✅[^cache-tag].
 
 ## Worked example
-**Source walkthrough, not a recorded run.** A shop with the artifact above: `getProducts()` is cached with `cacheLife('hours')` and tagged `products`. The outcomes are derived from the cited pages, not observed.
+**Recorded run** (`probe-13`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). With `cacheComponents: true` and `partialPrefetching: true`, `getProducts()` uses `'use cache'`, `cacheLife('hours')` and `cacheTag('products')` to fetch from an in-process mock HTTP server returning `catalog-v<n>` (starting at `v1`). The probe builds `/products`, invokes the Server Action `updateProduct` (which bumps the backend to `v2` and calls `updateTag('products')`) via direct `POST` with `Next-Action` and `Accept: text/x-component`, bumps to `v3` and calls `POST /api/webhook/swr` (`revalidateTag('products', 'max')`), then bumps to `v4` and calls `POST /api/webhook/expire` (`revalidateTag('products', { expire: 0 })`):
 
-**A. A shop employee edits a price in the admin form (own write).**
-1. The form submits the Server Action `updateProduct`, which writes to the database and calls `updateTag('products')`.
-2. In the same HTTP request, Next.js re-renders the current route; that render reads `getProducts()` and waits for fresh data ✅[^server-actions].
-3. The response carries the new RSC Payload, so the employee's page shows the new price in the same roundtrip, with no follow-up fetch ✅[^server-actions]. Prefetched routes in the employee's Client Cache are cleared ✅[^cachelife].
+```text
+# command (run for probe-12 and probe-13 only in an isolated run dir after changing spawnSync to async spawn so the mock HTTP server answered next build, then merged with the 7 unchanged round-1 results into verdicts/round-2.harness.json):
+node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run <probe-12-13-run-dir> 1
 
-**B. The supplier's system changes the catalog and calls the webhook (content update).**
-1. The Route Handler calls `revalidateTag('products', 'max')` and returns `{ ok: true }`. Nothing is regenerated yet ✅[^revalidate-tag].
-2. The next visitor of a page that uses the tag is served the stale catalog, and that request starts the revalidation ✅[^revalidate-tag].
-3. A visitor after the revalidation completed gets the new catalog. A customer who had a product page open keeps what is on screen: the Route Handler call did not refresh an open page's Client Cache ✅[^revalidate-tag].
+# output (probe-13, exit 0, 12.5 s):
+versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1
+build exit: 0, buildApiHits: 1
+before: g1=v1 g2=v1 apiHits=1
+updateTag: status=200 revalidatedHdr=1 bodyV=v2 nextGet=v2 apiHits=2
+swr: webhook={"ok":true} hitsDelta=0 firstGet=v2 apiHitsAfterWait=3 laterGet=v3
+expire0: webhook={"ok":true} hitsDelta=0 firstGet=v4 apiHits=4
+result: initial=v1 cached=v1; updateTag actionBody=v2 nextGet=v2; swr webhookHitsDelta=0 firstGet=v2 laterGet=v3; expire0 webhookHitsDelta=0 firstGet=v4
+```
 
-**C. The same webhook, when the old data must not be served at all.** The Route Handler calls `revalidateTag('products', { expire: 0 })`: `updateTag` is not available in a Route Handler ✅[^revalidate-tag] ✅[^migrating], and with `{ expire: 0 }` stale content is never served, so the next request is a blocking revalidate ✅[^revalidate-tag].
+Observed in next 16.5.2 in that run ✅[^probe-13].
+- **Baseline:** `next build` called `/products` once (`buildApiHits: 1`), and two `GET /products` requests returned `catalog-v1` with `apiHits=1` (cached).
+- **A. `updateTag('products')` (own write):** `POST /products` returned HTTP `200` with `x-action-revalidated: 1`, its own response body already contained `catalog-v2` (single roundtrip ✅[^server-actions]), and `apiHits` rose to `2`. Browser-side clearing of prefetched routes in the Client Cache was not observed (no browser in the harness) ✅[^cachelife].
+- **B. `revalidateTag('products', 'max')` (webhook SWR):** `POST /api/webhook/swr` returned `{"ok":true}` with `hitsDelta=0` (nothing regenerated on the webhook call ✅[^revalidate-tag]). The first `GET /products` returned stale `catalog-v2` and triggered background revalidation (`apiHitsAfterWait=3` after 500 ms); the next `GET /products` returned `catalog-v3`. That a Route Handler call does not refresh an open page's Client Cache was not observed in a browser ✅[^revalidate-tag].
+- **C. `revalidateTag('products', { expire: 0 })` (webhook, no stale):** `updateTag` is not available in a Route Handler ✅[^revalidate-tag] ✅[^migrating]. `POST /api/webhook/expire` returned `{"ok":true}` with `hitsDelta=0`, and the immediately following `GET /products` returned fresh `catalog-v4` (`apiHits=4`) without serving stale `v3` ✅[^revalidate-tag].
 
 ## Edge cases
 | Case | What happens | Why |
@@ -122,7 +130,7 @@ Four actors take part:
 - When `revalidatePath` fixes one page, check which other pages read the same data and invalidate their tag too.
 
 ## Verification status
-- Verified: 81 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 80 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/data-and-caching/data-and-caching-deep-dive.md` — the deep dive this doc was synthesized from.
@@ -138,6 +146,7 @@ Four actors take part:
 - [Migrating to Cache Components (v16.5.2 docs source)](https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx) — Vercel / Next.js, 2026. Rank 1. Backs: `updateTag` call site, the webhook example. [^migrating]
 - [Next.js 16](https://nextjs.org/blog/next-16) — Next.js blog, 2025. Rank 1. Backs: what `refresh()` refreshes. [^next16]
 - [Caching audits: Five antipatterns that cost you performance and money](https://vercel.com/kb/fde/caching-antipatterns) — Vercel Knowledge Base, 2026. Rank 1. Backs: tag and purge-endpoint pitfalls, the "Next 16.3+" note. [^antipatterns]
+- [`research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-13.js`](../../../research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-13.js) — `probe-13`, verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network), 2026-12-19; result in `verdicts/round-2.harness.json`. Backs: Worked example. [^probe-13]
 
 ## Related
 - `nextjs/data-and-caching/caching-and-revalidation-reference.md` — signatures, call sites, profile values and limits.
