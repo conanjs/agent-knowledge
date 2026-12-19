@@ -1,0 +1,260 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "fa08cae",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: T-rvf4k6 judge: knowledge/react/core/react-compiler.md (commit aa5a49e0)",
+      "role": "envelope"
+    },
+    {
+      "heading": "## [D1] React Compiler: automatic memoization at build time",
+      "role": "envelope"
+    },
+    {
+      "heading": "## [D1] Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] How it works",
+      "role": 3
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "### D1: `react/core/react-compiler.md`",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^probe-01]",
+      "url": "research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-01.js",
+      "cache": "probes/probe-01.js",
+      "tier": "local",
+      "rank": "local",
+      "rank_basis": "local harness probe (code in probes/probe-01.js, run recorded in harness.json)"
+    },
+    {
+      "ref": "[^D1-compiler-install]",
+      "url": "https://react.dev/learn/react-compiler/installation",
+      "cache": "cache/f88049ce4071.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 9,
+    "checked_roles_1_5": 9,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 1
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "With Vite and version 6.0.0 or later of `@vitejs/plugin-react`, you can use its `reactCompilerPreset`, passed as a Babel preset through `@rolldown/plugin-babel`; `@vitejs/plugin-react` 6.0.0 removed the inline Babel option, which older versions can still use. For Next.js, the installation page refers to the Next.js docs ✅[^D1-compiler-install].",
+      "source": "[^D1-compiler-install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you use Vite with version 6.0.0 or later of @vitejs/plugin-react, you can use the reactCompilerPreset: ... In @vitejs/plugin-react@6.0.0, the inline Babel option was removed.",
+      "note": "Checked all Vite and Next.js hits in cache/f88049ce4071.txt (lines 203-293, 535-537). Lines 217-231 import reactCompilerPreset from @vitejs/plugin-react and pass presets: [reactCompilerPreset()] to babel() from @rolldown/plugin-babel. Line 239 adds 'If you’re using an older version, you can use:' with the inline babel option (lines 251-259). Line 293 says 'Please refer to the Next.js docs for more information.' Modals ('can use') and version 6.0.0 match."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "One recorded run of the installation page's Babel setup, in the harness probe `probe-01` on 2026-12-19: babel-plugin-react-compiler 1.0.0 run by @babel/core 8.1.8, eslint 10.17.0 with eslint-plugin-react-hooks 7.1.1, react 19.3.1, Node.js 24.22.1 on Linux, no network ✅[^probe-01]",
+      "source": "[^probe-01]",
+      "verdict": "overstates",
+      "probe": "probe-01",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "versions: @babel/core 8.1.8, babel-plugin-react-compiler 1.0.0, @babel/plugin-syntax-jsx 8.1.5, eslint 10.17.0, eslint-plugin-react-hooks 7.1.1, react 19.3.1, node v24.22.1",
+      "note": "probe-01.js passes the probe audit (runs @babel/core and eslint without swallowing errors; status 'pass', exit_code 0, runs: 1). All six stated versions and probe_id 'probe-01' match harness.json (which also prints @babel/plugin-syntax-jsx 8.1.5). However, the date '2026-12-19' is absent from harness.json, probe-01.js, sources.json, and cache/f88049ce4071.txt (only doc.md itself asserts it), making it a date gap (CRITICAL_FAIL). Also, 'no network' is not recorded in harness.json (it comes only from the harness sandbox description, not harness.json fields), 'Linux' is inferred from kernel '6.18.58.1-microsoft-standard-WSL2', and 'the installation page's Babel setup' lacks a [^D1-compiler-install] citation (probe-01.js only asserts it in a line 1-2 comment, though cache/f88049ce4071.txt lines 189-201 match)."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The page installs both plugins with `npm install -D babel-plugin-react-compiler@latest` and `npm install -D eslint-plugin-react-hooks@latest` ✅[^D1-compiler-install]",
+      "source": "[^D1-compiler-install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "npm install -D babel-plugin-react-compiler@latest ... npm install -D eslint-plugin-react-hooks@latest",
+      "note": "Both exact commands appear in cache/f88049ce4071.txt: line 157 under Installation (line 149) and line 373 under ESLint Integration (line 363). Checked all npm install hits; Yarn and pnpm alternatives are also shown for the Babel plugin, which does not contradict the claim."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`eslint.config.mjs`: the plugin README's flat-config form of the `recommended-latest` preset, `reactHooks.configs.flat['recommended-latest']`, plus JSX parsing for `src/**/*.jsx`.",
+      "source": "none",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "not found: flat, flat-config, reactHooks.configs.flat in cache/f88049ce4071.txt; readme in probe-01.js, harness.json",
+      "note": "Unmarked factual claim with no citation. probe-01.js lines 18-25 do write eslint.config.mjs using reactHooks.configs.flat['recommended-latest'] plus JSX parsing for src/**/*.jsx, so that configuration matches the probe code (though uncited). However, nothing inside INPUT supports that this is 'the plugin README's flat-config form': the eslint-plugin-react-hooks README is not cited or cached, cache/f88049ce4071.txt line 375 only says 'If you haven’t already configured eslint-plugin-react-hooks, follow the installation instructions in the readme. The compiler rules are available in the recommended-latest preset.', and probe-01.js/harness.json never mention a README."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`src/App.jsx`: a `MyApp` that returns `<div>Hello World</div>`, the component of the page's build-output example, and a `Counter` that writes `renders.current = renders.current + 1` during render, as the rule-breaking parents of the lab run in Edge cases do.",
+      "source": "none",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found: lab run, rule-breaking parents (and no Edge cases section) in doc.md, cache/f88049ce4071.txt, probe-01.js, harness.json",
+      "note": "Unmarked factual claim with three parts. (1) MyApp returning <div>Hello World</div> and Counter writing renders.current = renders.current + 1 during render match probe-01.js lines 28-37 (uncited). (2) cache/f88049ce4071.txt lines 413-435 show only the compiled output of MyApp (with t0 = <div>Hello World</div>;), not the uncompiled source, and [^D1-compiler-install] is not cited here. (3) 'as the rule-breaking parents of the lab run in Edge cases do' references a local lab run in the doc's Edge cases section, which is omitted from this excerpt (doc.md is partial, and References line 97 lists Edge cases), so that comparison cannot be checked inside INPUT."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The compiled file started with `import { c as _c } from \"react/compiler-runtime\";`, and `MyApp` came out line for line as the page's \"Check Build Output\" example ✅[^D1-compiler-install][^probe-01]",
+      "source": "[^D1-compiler-install], [^probe-01]",
+      "verdict": "observed",
+      "probe": "probe-01",
+      "severity": "none",
+      "page_says": "import { c as _c } from \"react/compiler-runtime\"; ... export default function MyApp() { const $ = _c(1); let t0;",
+      "note": "Worded as an observation under 'What the run shows, on these versions:'. probe-01.js runs @babel/core transformFileAsync for real without swallowing errors. Line 1 of the compiled file in harness.json stdout matches cache/f88049ce4071.txt line 413 verbatim (line 2 is import { useRef, useState } from 'react';). All 11 lines of MyApp match cache/f88049ce4071.txt lines 415-435 under 'Check Build Output' (line 409) ignoring blank lines and stripped indentation from HTML text extraction. Minor probe note: probe-01.js line 52's result string checks only /_c\\(\\d+\\)/.test(myApp), but line 44 prints the full out.code into harness.json stdout, which confirms line-for-line equality."
+    },
+    {
+      "id": "D1-J7",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`Counter` was left as written, with no `_c` cache, and the transform did not fail ✅[^probe-01]",
+      "source": "[^probe-01]",
+      "verdict": "observed",
+      "probe": "probe-01",
+      "severity": "none",
+      "page_says": "result: first line imports react/compiler-runtime; MyApp cached; Counter left as written; eslint exit 1, react-hooks/refs error on line 10",
+      "note": "Worded as an observation under 'What the run shows, on these versions:'. Comparing probe-01.js lines 32-37 against harness.json stdout's Counter function confirms it is character-for-character unchanged with no _c cache, and transformFileAsync succeeded (harness.json exit_code 0, stderr '', status 'pass'). Minor probe note: probe-01.js line 52 tests only /_c\\(/.test(counter), while the full out.code printed by line 44 confirms Counter is literally unchanged."
+    },
+    {
+      "id": "D1-J8",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The `recommended-latest` preset reported that same component: ESLint exited with code 1 and two `react-hooks/refs` errors, \"Cannot access refs during render\", both on line 10 ✅[^probe-01]",
+      "source": "[^probe-01]",
+      "verdict": "observed",
+      "probe": "probe-01",
+      "severity": "none",
+      "page_says": "--- eslint src/App.jsx: exit 1 ... 10:3   error  Error: Cannot access refs during render ... 10:21  error ... react-hooks/refs ... ✖ 2 problems (2 errors, 0 warnings)",
+      "note": "Worded as an observation under 'What the run shows, on these versions:'. probe-01.js line 23 loads reactHooks.configs.flat['recommended-latest'] and line 48 invokes eslint on src/App.jsx. harness.json stdout confirms exit 1 and two react-hooks/refs errors on line 10 of Counter (renders.current = renders.current + 1;): 10:3 ('Cannot update ref during render') and 10:21 ('Cannot access ref value during render'), both titled 'Error: Cannot access refs during render', totaling '✖ 2 problems (2 errors, 0 warnings)'. Minor probe note: line 50-52's result summary extracts only the first error's line and rule, while the full stdout printed by line 49 verifies both errors."
+    },
+    {
+      "id": "D1-J9",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Not run: the page's other check, the \"Memo ✨\" badge that optimized components show in React DevTools ✅[^D1-compiler-install]",
+      "source": "[^D1-compiler-install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Components optimized by React Compiler will show a “Memo ✨” badge in React DevTools:",
+      "note": "Checked all Verify Your Setup lines in cache/f88049ce4071.txt (lines 385-411). There are two checks: 'Check React DevTools' (line 389) and 'Check Build Output' (line 409). Line 391 and line 403 match the 'Memo ✨' badge statement verbatim. The uncited trailing clause after ✅ (', which needs a browser with the extension.') is consistent with line 393 ('Install the React Developer Tools browser extension'). probe-01.js does not run a browser or DevTools."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## [D1] Worked example",
+      "rule": "grounding",
+      "evidence": "D1-J2 (line 31) asserts run date '2026-12-19' under ✅[^probe-01], but neither harness.json nor probe-01.js (nor any other evidence file in INPUT) records a date. It also states 'no network' (absent from harness.json; known only from the harness sandbox description), 'on Linux' (inferred from kernel '6.18.58.1-microsoft-standard-WSL2'), and 'the installation page's Babel setup' without citing [^D1-compiler-install]."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## [D1] Worked example",
+      "rule": "grounding",
+      "evidence": "D1-J4 (line 43) is an unmarked factual claim asserting that reactHooks.configs.flat['recommended-latest'] is 'the plugin README's flat-config form of the recommended-latest preset'. The eslint-plugin-react-hooks README is neither cited nor cached; cache/f88049ce4071.txt line 375 only mentions the recommended-latest preset and points to the readme, and probe-01.js/harness.json contain no mention of any README or flat-config provenance. The config itself matches probe-01.js lines 18-25 but is uncited."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "D1-J5 (line 44) leaves MyApp/Counter uncited to [^probe-01] and [^D1-compiler-install] (and cache/f88049ce4071.txt lines 413-435 shows the compiled MyApp, not the uncompiled source return <div>Hello World</div>;), and cross-references 'the rule-breaking parents of the lab run in Edge cases', which is omitted from this excerpt and not checkable inside INPUT."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "Line 46 paraphrases probe-01.js commands: it writes transformFileAsync('src/App.jsx') instead of babel.transformFileAsync(path.join(proj, 'src/App.jsx'), { cwd: proj, root: proj }) (line 43), and 'node node_modules/eslint/bin/eslint.js src/App.jsx' instead of spawnSync(process.execPath, ['/opt/kb/node_modules/eslint/bin/eslint.js', 'src/App.jsx'], { cwd: proj, encoding: 'utf8' }) (line 48, via the line 10 symlink)."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "Line 84 states '…' marks lines cut ('ESLint's explanation paragraph and the rest of each code frame'), but the output block (lines 48-82) also silently omits the 'versions: ...' header line, '--- end', and the trailing 'result: ...' line from harness.json stdout without '…'. (All retained Babel and ESLint lines match harness.json stdout verbatim.) Also, line 91 places ✅[^D1-compiler-install] before the trailing clause ', which needs a browser with the extension.', though line 393 of cache/f88049ce4071.txt supports it."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "### D1: `react/core/react-compiler.md`",
+      "rule": "citation",
+      "evidence": "References entry [^probe-01] (line 96): all 7 versions (including @babel/plugin-syntax-jsx 8.1.5), mode 'verify', runs 1, image 'kb-probe-reactlibs1:1.0.0', and 'Backs: Worked example.' match harness.json, and writing babel.config.js/eslint.config.mjs/src/App.jsx matches probe-01.js. However: (a) '2026-12-19', 'run-code-harness.mjs', 'no network', and the 'research/judge-leftovers-2026-12-19/worked-react-claude/...' paths are not present in harness.json or probe-01.js (harness.json records only 'doc': 'doc.md' and 'engine': '29.9.2', with no date or network field); (b) the summary omits that probe-01.js line 40 prints a 'versions: ...' line before the Babel output; (c) the link points to a transient research/ verdict folder rather than a stable archive path."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "probe-01.js line 52's automated 'result:' assertion checks only /_c\\(\\d+\\)/.test(myApp), !/_c\\(/.test(counter), and the first ESLint error's line/rule — not line-for-line equality for MyApp/Counter or the error count of 2. Full stdout printed by lines 44 and 49 verifies D1-J6..D1-J8 in harness.json, so the probe is valid, but the summary line alone would under-check regressions on re-run."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 31 (D1-J2): Either record the run timestamp ('2026-12-19') and network isolation in harness.json, or move 'on 2026-12-19' and 'no network' out of the ✅[^probe-01] assertion (or label them as harness-runner metadata rather than probe output). Cite [^D1-compiler-install] for 'the installation page's Babel setup', write 'WSL2 Linux kernel 6.18.58.1-microsoft-standard-WSL2' (or cite harness.json's kernel field), and optionally include @babel/plugin-syntax-jsx 8.1.5 to match harness.json stdout and References line 96."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 43 (D1-J4): Fetch, cache, and cite the eslint-plugin-react-hooks README (with its own References entry) to support 'the plugin README's flat-config form', or remove that attribution and cite [^probe-01] for the exact eslint.config.mjs contents written by probe-01.js lines 18-25."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 44 (D1-J5): Cite [^probe-01] for src/App.jsx, cite [^D1-compiler-install] for MyApp noting that react.dev shows only the compiled output of MyApp (lines 413-435 of cache/f88049ce4071.txt), and include or explicitly mark the Edge cases lab-run cross-reference when verifying standalone."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Lines 46 and 84: Describe the exact probe invocations (babel.transformFileAsync with cwd/root set to /tmp/proj and /opt/kb/node_modules/eslint/bin/eslint.js via symlink) and note in line 84 that the leading 'versions:' line, '--- end', and trailing 'result:' line are also omitted from the excerpted stdout. Move ✅[^D1-compiler-install] on line 91 to the end of the sentence (supported by cache/f88049ce4071.txt line 393)."
+    },
+    {
+      "section": "### D1: `react/core/react-compiler.md`",
+      "action": "Line 96 ([^probe-01]): Update the output summary to include the leading 'versions:' line printed by probe-01.js line 40; align provenance metadata ('2026-12-19', 'run-code-harness.mjs', 'no network', source doc name) with fields actually recorded in harness.json; and point the probe and harness-result links to a stable archived path rather than a transient research/judge-leftovers folder."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 8,
+    "claims": 9,
+    "share": 0.89,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}
