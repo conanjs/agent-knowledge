@@ -111,12 +111,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Pick from the map in knowledge/vue/learning-path.md (Template Syntax, Event Handling, Forms, Custom Directives, Plugins, Testing, Security, Web Components...) and run a research run per group
 - from: 2026-12-16
 
-### T-rvf4k6 Record real runs for the React and Next.js worked examples that only trace a docs page
-- status: open
-- priority: low
-- next: research/react/typed-docs-judge-2026-12-19/README.md (Left as reported) lists 11 docs whose worked example the judge rated a trace, not a run; pick the ones worth a lab run (next 16.5.2, react 19.3) and replace or extend the trace with recorded input and output
-- from: 2026-12-19 · T-bda7xm, commit d40100f7
-
 ### T-aytwn9 Vue TypeScript deep dive: patch the round-4 judge warnings
 - status: open
 - next: research/vue/typescript-2026-12-16/report.md Round 4 lists them: §1 'the same runtime options' holds only outside production (KB-17); the peer-dep message also needs an fs option (R6); with a loader registered and TypeScript missing a relative import fails too, so 'takes the fast path instead' misleads (R7); a commenter's hedge was dropped (R25); §4.6 shows no run. Patch them, then run one knowledge-judge round, since a change no judge saw makes the PASS stale
@@ -148,22 +142,12 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Read the next.js v16.5.2 source for updateTag's caller check (packages/next/src), and run one lab on next 16.5.2 calling it from a Route Handler and from a Server Function that is not a Server Action; then settle the ⚖️ entries in nextjs/data-and-caching/caching-and-revalidation-reference.md (Pitfalls) and revalidation.md (Edge cases). Split from T-0az0t0, which the 2026-12-19 source read closed for its two other conflicts
 - from: 2026-12-19
 
-### T-gxdnq6 KB doc: reclaiming WSL 2 and Docker Desktop disk space on Windows
+### T-14dhcm Blind-test the knowledge-judge wording changed on 2026-12-19 and reinstall the agents
 - status: open
-- next: Write a knowledge-doc/v1 how-to (check the WSL and Docker Desktop docs first) from the 2026-12-19 run: WSL 3.0.5.0 'wsl --manage Ubuntu-24.04 --compact' ran without admin rights after 'wsl --terminate' and shrank ext4.vhdx from 27.53 GB to 4.18 GB (df showed 3.6 GB used); Docker Desktop's %LOCALAPPDATA%/Docker/wsl/disk/docker_data.vhdx (15.3 GB, ~11 GB of images, volumes and build cache per 'docker system df') is not sparse (fsutil sparse queryflag) and is not a WSL distribution, so it needs Optimize-VHD or diskpart 'compact vdisk' from an elevated shell with Docker Desktop stopped; that step was not run
+- next: The role-map rule (IW-24) and the new rule that every probe value a doc reports must be in expect= were applied by hand by Claude agents that knew the expected outcome. Build the agents from main (agent-config-next agents/build/build-agents.mjs; research/judge-leftovers-2026-12-19/codex-items/build-local-agents.mjs shows an isolated build), run a fresh knowledge-judge on calibration run-l6q2 and on one probe case with a value printed outside expect=, record the result in instruction-wording-findings.md, then reinstall ~/.claude/agents with V's OK
 - from: 2026-12-19
 
-### T-0g5ds0 research-orchestrator: allow the new harness runtimes (next16, typeorm1, pnpm12, nestauth1)
+### T-kfcv8b Harness: make stdout expect= checks end-anchored, and record absent headers as absent
 - status: open
-- next: frameworks/knowledge/agents/research-orchestrator/body.md still lists only node24, python3, c and tsc as probe runtimes; the harness gained next16, typeorm1, pnpm12 and nestauth1 on branch claude/harness-app-runtimes-2026-12-19 (commit db35827f). Read knowledge/ai-agents/instruction-wording-findings.md first, then add them with when to use each and the image build step (docker build -t <image> - < <runtime>.Dockerfile)
-- from: 2026-12-19
-
-### T-s8sf27 Code harness: browser probes for cookie and Proxy claims (D3-C6)
-- status: open
-- next: D3-C6 in knowledge/nestjs/security-and-observability/authentication-and-authorization.md (the web-side Proxy check must accept the cookie name in use) still rests on the app report: it needs a browser, which run-code-harness design section 3.6 leaves out of v1. Decide whether a headless-browser runtime is worth adding; if so, add it with a scenario, probe D3-C6 and re-judge
-- from: 2026-12-19
-
-### T-1zg5az knowledge-judge: map 'Lookup notes' (and other knowledge-doc headings) to roles from the schema's section map
-- status: open
-- next: Judges mapped '## Lookup notes' to role 5 (reference) although frameworks/knowledge/schemas/_system.md section map puts it in role 6 (Pitfalls, ranks 1-6): Antigravity's phase-2 D1-P1 and Claude's phase-3 re-judge (r-nextjs-2, r-react-2 on 2026-12-19, research/judge-leftovers-2026-12-19/rejudge-claude/) raised CRITICAL_FAIL/WARN on Rank 6 and KB-17 findings that are allowed in role 6. body.md's role table lists only the research headings and says 'map each heading by what its content does'. Read knowledge/ai-agents/instruction-wording-findings.md, then make body.md take the knowledge-doc heading map from the schema (or put it into the judge input), add a calibration case, and re-run r-nextjs-2 and r-react-2
+- next: run-code-harness's stdout: check is a substring test, so the last value of an expect= line is open-ended (probe-13's apiHits=4 also matches 40-49); end each result line with a fixed token or match whole lines, with a scenario. probe-04 prints 'none' for a missing Sec-Fetch-Site, which is also a real header value: print 'absent' and rerun once (research/judge-leftovers-2026-12-19/rejudge-claude-nextjs/README.md, SOFT_WARN on authentication-and-authorization.md:71)
 - from: 2026-12-19
