@@ -108,7 +108,7 @@ A second source walkthrough, for slots, from the Parallel Routes reference. `app
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| Default prefetch, with Partial Prefetching disabled | Static routes arrive in full; dynamic routes with a loading state navigate immediately ✅[^linking] | When `prefetch` uses its default value and Partial Prefetching is disabled, dynamic routes without a loading state are not prefetched ✅[^linking][^link] |
+| Default prefetch, with Partial Prefetching disabled | Once the prefetch has finished, static routes arrive in full and dynamic routes with a loading state navigate immediately; on slow or unstable networks, prefetching may not finish before the click and the `loading.js` fallback may not appear immediately ✅[^linking] | When `prefetch` uses its default value and Partial Prefetching is disabled, dynamic routes without a loading state are not prefetched ✅[^linking][^link] |
 | `prefetch={true}` with Partial Prefetching | URL-dependent cached content can be ready before the click once its prefetch completes ✅[^caching] | A server invocation per prefetchable link ✅[^caching]; on slow or unstable networks, prefetching may not finish before the user clicks the link ✅[^linking] |
 | `prefetch={false}` | Avoids unnecessary usage of resources when rendering large lists of links ✅[^linking] | Routes are fetched, or rendered on the server, only after the click ✅[^linking] |
 | `layout.js` | State and interactivity survive navigation ✅[^layouts] | A `<Suspense>` boundary inside it only shows its fallback on first load ✅[^template] |
