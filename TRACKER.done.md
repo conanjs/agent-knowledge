@@ -26,6 +26,41 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: Run a knowledge-judge round on knowledge/vue/typescript/typescript-deep-dive.md with the lab results in out/vue-tsc-*.txt and out/sfc-types.txt; mark it verified if it passes
 - from: 2026-12-16
 - closed: 2026-12-19
+### T-39pssv TensorFlow KB: patch the judge's remaining warnings in the six promoted deep dives
+- status: done
+- next: Apply the warnings listed in research/tensorflow/*/verdicts/ to knowledge/tensorflow/*/*-deep-dive.md; the typed docs already carry the corrected wording
+- from: 2026-12-16
+- closed: 2026-12-19 · Applied judge warnings from research/tensorflow/*/verdicts/ (latest rounds) to all six knowledge/tensorflow/*/*-deep-dive.md files using saved verdict quotes and matching typed-doc wording (no new sources; cache/ is not present in the worktree), keeping footnotes and References consistent (2026-12-19).
+
+### T-a5s0na Vite lab: find why the dev-mode SSR script printed nothing
+- status: done
+- next: research/vite/lab-2026-12-16/ssr/dev.mjs (createServer middleware mode, ssrLoadModule and createServerModuleRunner) printed nothing in 90 s on vite 8.4.4; rerun with DEBUG=vite:* and a timeout, then add a dev-mode SSR claim to knowledge/vite/environments-and-ssr/server-side-rendering.md
+- from: 2026-12-16
+- closed: 2026-12-19 · Reran research/vite/lab-2026-12-16/ssr/dev.mjs with DEBUG=vite:* on 2026-12-19 (vite 8.4.4, Node 24.22.1): did not reproduce the 90 s silence, finished in ~4.6 s printing both renders (640 lodash-es files transformed with noExternal: true; 2026-12-16 cause remains unknown). Added dated section to README.md and one lab-checked row to knowledge/vite/environments-and-ssr/server-side-rendering.md.
+
+### T-s9kcbs Point nestjs/learning-path.md SSE row at the new SSE docs
+- status: done
+- next: In knowledge/nestjs/learning-path.md, link the Server-Sent Events row to web-apis/server-sent-events/sse-server-frameworks.md (outside the SSE session's folder, so left for a NestJS-owned change)
+- from: 2026-12-16
+- closed: 2026-12-19 · Linked Server-Sent Events in the HTTP row of knowledge/nestjs/learning-path.md to ../web-apis/server-sent-events/sse-server-frameworks.md (2026-12-19).
+
+### T-mf6csp Research tooling: lock sources.json in fetch-source.mjs and per-profile ledger caps
+- status: done
+- next: fetch-source.mjs rewrites sources.json without a lock, so parallel research workers erased each other's entries (Three.js R8, 2026-12-16); the ledger check takes one --cap for all profiles, so ground-truth runs with cap 6 fail at the default 4: add a file lock and read each profile's cap from plan.md
+- from: 2026-12-16
+- closed: 2026-12-19 · lock and --cap <profile>=<n> on main through PR #119; reading caps from plan.md moved to T-j1dc7e
+
+### T-578mta research tools: fetch-source overwrites sources.json when workers run in parallel
+- status: done
+- next: Seen in the Vite runs of 2026-12-16 (parallel research workers in one run folder); make fetch-source merge into sources.json under a lock or per-worker files, and add a scenario under frameworks/knowledge/tools/*/tests/
+- from: 2026-12-16
+- closed: 2026-12-19 · same fix as T-8qe4kr: fetch-source.mjs lock, on main through PR #119
+
+### T-8qe4kr fetch-source: parallel workers overwrite sources.json
+- status: done
+- next: frameworks/knowledge/tools fetch-source.mjs rewrites RUN/sources.json without a lock, so parallel workers lose entries (seen in the 2026-12-16 Babylon.js runs; one cache file cc165147ea06.txt has no entry). Add a lock or append-merge, plus a test scenario
+- from: 2026-12-16
+- closed: 2026-12-19 · fetch-source.mjs merges sources.json under a lock file since c17a796, on main through PR #119
 
 ### T-sphxee Decide source-ranks rules proposed by the SSE research runs
 - status: done

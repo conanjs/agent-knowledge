@@ -4,7 +4,7 @@ topic: tensorflow/keras
 status: verified
 last-verified: 2026-12-16
 applies-to: ["tensorflow 2.22.0", "keras >= 3.12.0 (the pin of TensorFlow 2.22), up to keras 3.16.0", "TensorFlow backend of Keras 3"]
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 synthesized-into:
   - { path: tensorflow/keras/layers-and-models.md, on: 2026-12-16 }
   - { path: tensorflow/keras/training-with-fit-and-custom-loops.md, on: 2026-12-16 }
@@ -74,7 +74,7 @@ The backend is the framework that runs Keras's computations. It is set with the 
 
 1. **Layer.** `build(self, input_shape)` can be used to create the weights that depend on the input shapes (weights can also be created in `__init__()`), and `__call__()` runs `build()` automatically if the layer has not been built yet ✅[^tflayer]. So a layer can be created before its input size is known and gets its weights on its first call.
 2. **Functional model.** The input specification (shape and dtype) is created in advance with `Input`, and every layer call checks the specification it receives and raises an error if it does not match, so this debugging happens during model construction, not at execution time ✅[^kfunc].
-3. **Subclassed model.** A subclassed model does not have a state until it is called at least once ✅[^kfunc]. Example: the functional guide calls `mlp(ops.zeros((1, 32)))` once to create the weights.
+3. **Subclassed model.** A subclassed model whose layers are created in `__init__()` and built on first call, like the functional guide's MLP, has no state until it is called at least once ✅[^kfunc]. Example: the functional guide calls `mlp(ops.zeros((1, 32)))` once to create the weights. Weights created directly in `__init__()` with `add_weight()` exist before the first call ✅[^tflayer].
 
 ### 3.2 What `fit()` does
 

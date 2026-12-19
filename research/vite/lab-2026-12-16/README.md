@@ -20,3 +20,15 @@ Small projects that each ran once to back behaviour claims in `knowledge/vite/` 
 | `hmr/` (security) | `node sec-probe.mjs` (default `server` options, a `.env` file in the root, requests sent with `node:http` so the `Host` header can be set) | `out-dev-security.txt` | `GET /.env` and `GET /@fs/<root>/.env` both answered `403 Restricted`; `GET /@fs/C:/Windows/win.ini` (outside the project) did not serve the file: the answer was `200` with the app's `index.html` (the HTML fallback); `GET /` with `Host: evil.example` answered `403 Blocked request. This host ("evil.example") is not allowed. To allow this host, add "evil.example" to `server.allowedHosts`…`, and with `Host: localhost:5194` it answered `200` |
 | `env/` | `npx vite build --mode production`, `--mode staging`, then `VITE_PUB=from-shell npx vite build` (files: `.env` with `VITE_PUB`, `DB_PASSWORD`, `VITE_TITLE`; `.env.production`; `.env.production.local`; `.env.staging`) | `out-build-env.txt` | Production mode took `VITE_PUB` from `.env.production.local` over `.env.production` over `.env`; `--mode staging` took `.env.staging` and still built with `PROD=true`, `DEV=false`, `MODE=staging`; `DB_PASSWORD` (no `VITE_` prefix) was `undefined` and the string `hunter2` appeared 0 times in the bundle; `%VITE_TITLE%` in `index.html` became `Lab`; a `VITE_PUB` set in the shell beat every `.env` file |
 | (root) | `npx vite --version`, `npx vitest --version`, `node --version` | `out-version.txt` | `vite/8.4.4 win32-x64 node-v24.22.1`, `vitest/5.1.2 win32-x64 node-v24.22.1`, `v24.22.1` |
+
+## 2026-12-19 rerun: `ssr/dev.mjs`
+
+- **Command:** `DEBUG=vite:* node dev.mjs` from `research/vite/lab-2026-12-16/ssr/` (with a 120 s timeout; dependencies installed from `package-lock.json` via `npm ci --prefer-offline`).
+- **Versions:** `vite/8.4.4 win32-x64 node-v24.22.1`, Node.js `v24.22.1`.
+- **Output:** completed in ~4.6 s (`07:01:54.920Z` to `07:01:59.492Z` in the debug timestamps, no gap over 200 ms, no error or warning logged; `Start-Process -PassThru` with `WaitForExit(120000)` did not populate `ExitCode`, so the numeric exit code was not recorded). Stdout:
+  ```text
+  ssrLoadModule: <p>[[1,2],[3]] function 1 SSR=true</p>
+  runner.import: <p>[[1,2],[3]] function 1 SSR=true</p>
+  ```
+  Stderr produced 4,464 `DEBUG=vite:*` lines: `vite:deps` (client) finished in ~60 ms with no dependencies found (`noDiscovery: true` on `ssr.optimizeDeps`, no `index.html` under `appType: 'custom'`); then `ssrLoadModule` loaded, transformed and import-analyzed `/src/entry-server.js` plus 640 unique `lodash-es` files (07:01:55.056Z–07:01:58.697Z), and `runner.import` served them from memory cache (07:01:58.697Z–07:01:59.492Z).
+- **Cause:** the 2026-12-16 90 s silence did **not** reproduce, so its cause remains unknown. Note (hypothesis, not a confirmed cause): `ssr: { noExternal: true }` sends all 640 `lodash-es` files through Vite's SSR transform pipeline on the first import while `logLevel: 'silent'` suppresses progress output, so a slower disk or scanner could stall silently. `node_modules/` (including `node_modules/.vite/`) was deleted after the run.
