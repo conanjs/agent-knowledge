@@ -1,0 +1,58 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "claims": 4,
+   "lines_kept": 24
+  }
+ },
+ "sample_size": 4,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 75,
+   "line": 27,
+   "heading": "## Worked example",
+   "change": "unchanged",
+   "note": "Lead-in: it cites the probe for the observed facts of the rows or items below it; ground those facts in the rows' own claims, and here whether the probe recorded a next 16.5.2 run as the doc says.",
+   "claim": "Observed in next 16.5.2 with react 19.3.1 in that run ✅[^probe-12]",
+   "context": "Observed in next 16.5.2 with react 19.3.1 in that run ✅[^probe-12]."
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 76,
+   "line": 28,
+   "heading": "## Worked example",
+   "change": "fcb9d8e5 (times replaced by the checked relation)",
+   "note": "Observed part on the lead-in's [^probe-12]; the page [^D1-fetching] is cited for the preloading pattern.",
+   "claim": "On `/item/42`, `preload('preload', '42')` started `GET /items/preload/42` **before** the 400 ms `/check/preload` call had finished (`startedBeforeCheckDone=true`), so the two calls overlapped ✅[^D1-fetching]",
+   "context": "1. On `/item/42`, `preload('preload', '42')` started `GET /items/preload/42` **before** the 400 ms `/check/preload` call had finished (`startedBeforeCheckDone=true`), so the two calls overlapped ✅[^D1-fetching]."
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 77,
+   "line": 29,
+   "heading": "## Worked example",
+   "change": "fe92d939 (earlier WARN: the untested cause after the mark, now removed)",
+   "note": "Observed part on the lead-in's [^probe-12]; the page [^D1-fetching] for request reuse.",
+   "claim": "The mock server recorded `hits=1` for `/items/preload/42`, so `<Item>` reused the request that `preload()` started instead of issuing a second `fetch` ✅[^D1-fetching]",
+   "context": "2. The mock server recorded `hits=1` for `/items/preload/42`, so `<Item>` reused the request that `preload()` started instead of issuing a second `fetch` ✅[^D1-fetching]."
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 78,
+   "line": 30,
+   "heading": "## Worked example",
+   "change": "fcb9d8e5 (time replaced by the checked relation)",
+   "note": "Observed part on the lead-in's [^probe-12]; the page [^D1-fetching] for the waterfall.",
+   "claim": "On `/item-no-preload/42`, `GET /items/waterfall/42` reached the mock server only **after** the 400 ms `/check/waterfall` call had finished (`startedAfterCheckDone=true`): a request waterfall ✅[^D1-fetching]",
+   "context": "3. On `/item-no-preload/42`, `GET /items/waterfall/42` reached the mock server only **after** the 400 ms `/check/waterfall` call had finished (`startedAfterCheckDone=true`): a request waterfall ✅[^D1-fetching]."
+  }
+ ]
+}

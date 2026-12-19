@@ -1,0 +1,173 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "c69dca7",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: …",
+      "role": "envelope",
+      "note": "excerpt wrapper"
+    },
+    {
+      "heading": "## [D1] Client Cache stale times and request-time data in Next.js 16",
+      "role": "envelope",
+      "note": "document-metadata heading; metadata line gives type: concept"
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4,
+      "note": "the doc's own heading line, kept in the excerpt; knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-conn]",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/connection",
+      "cache": "cache/79648e66b356.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-cc]",
+      "url": "https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents",
+      "cache": "cache/ab626291d9b7.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-mig]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx",
+      "cache": "cache/3ca9e5fc0045.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-bpd]",
+      "url": "https://nextjs.org/docs/messages/blocking-prerender-dynamic",
+      "cache": "cache/4eb4f952942d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^probe-17]",
+      "url": "probes/probe-17.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/ (block_sha 6936f15c9611 matches), result in harness.json (status pass, 1 run, image kb-probe-next16:16.5.2)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 5,
+    "checked_roles_1_5": 5,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "The table records what next 16.5.2 did in that run ✅[^probe-17]",
+      "verdict": "observed",
+      "source": "[^probe-17]",
+      "page_says": "probe-17 stdout: \"versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\"",
+      "note": "Status pass, exit 0, one run (runs 1) in kb-probe-next16:16.5.2; block_sha 6936f15c9611 matches probes/probe-17.js. The code runs the three builds the intro describes; expect= is the whole result line, so each build's exit code and each flag below is checked.",
+      "severity": "none",
+      "probe": "probe-17"
+    },
+    {
+      "id": "D1-J2",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Build A (`connection()` in `<Suspense>`) | `next build` exited `0`, route `/` was `◐`; `.next/server/app/index.html` held `<h1>Today</h1>` and `Drawing…` and no `Your number:` | Rendering stops at `await connection()`, and the nearest fallback ships in the static shell ✅[^D1-conn]",
+      "verdict": "observed",
+      "source": "[^probe-17] [^D1-conn]",
+      "page_says": "probe-17 stdout: \"buildA exit=0 routePartial=true shellHasFallback=true shellHasNumber=false\"; conn: \"The nearest boundary's fallback is prerendered into the static shell\"",
+      "note": "routePartial reads the build's route table for a \"◐ /\" line; shellHasFallback needs both <h1>Today</h1> and Drawing… in index.html; shellHasNumber=false checks the absence of \"Your number:\". The rule cell: conn lines 298 and 347.",
+      "severity": "none",
+      "probe": "probe-17"
+    },
+    {
+      "id": "D1-J3",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Two `GET /` requests (`next start`) | Returned two different random numbers after `Your number:` | Code after `connection()` runs at request time ✅[^D1-conn]",
+      "verdict": "observed",
+      "source": "[^probe-17] [^D1-conn]",
+      "page_says": "probe-17 stdout: \"shellHasNumber=false reqsDiffer=true\"; conn: \"the code after connection() runs at request time\"",
+      "note": "reqsDiffer is true only when both responses carry a number after \"Your number:\" and the two numbers differ. The numbers themselves are no longer in the row (they stay in the output block).",
+      "severity": "none",
+      "probe": "probe-17"
+    },
+    {
+      "id": "D1-J4",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Build B (`<Suspense>` removed) | `next build` exited `1` with `blocking-prerender-dynamic`, stating the `[cache]` fix does not apply to `connection()` | Without a boundary, navigations block and Cache does not apply to `connection()` ✅[^D1-bpd]",
+      "verdict": "observed",
+      "source": "[^probe-17] [^D1-bpd]",
+      "page_says": "probe-17 stdout: \"buildB exit=1 blockingDynamic=true cacheFixNotForConnection=true\"; bpd: \"navigations to this route block instead of being instant\" … \"This fix does not apply to connection()\"",
+      "note": "blockingDynamic needs the blocking-prerender-dynamic link in the build output; cacheFixNotForConnection needs a [cache] line with \"(does not apply to `connection()`)\". bpd lines 758 and 912 (the \"Cache the component or data\" fix).",
+      "severity": "none",
+      "probe": "probe-17"
+    },
+    {
+      "id": "D1-J5",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Build C (`unstable_noStore()` in `<Suspense>`) | `next build` exited `1` with `blocking-prerender-random` pointing at `Math.random()` | `unstable_noStore()` did not defer `Math.random()` under Cache Components; the guide's replacement is `connection()` plus `<Suspense>` ✅[^D1-mig]",
+      "verdict": "observed",
+      "source": "[^probe-17] [^D1-mig]",
+      "page_says": "probe-17 stdout: \"buildC exit=1 blockingRandom=true mathRandom=true\"; mig: \"If a component must run at request time, call\"",
+      "note": "Earlier CRITICAL_FAIL fixed: expect= now ends \"buildC exit=1 blockingRandom=true mathRandom=true\", so the run fails on any other exit code or message. mathRandom needs the text \"encountered the unstable value `Math.random()` while prerendering\". The replacement: mig line 569 (connection() before the work, wrapped in <Suspense>).",
+      "severity": "none",
+      "probe": "probe-17"
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 5,
+    "claims": 5,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

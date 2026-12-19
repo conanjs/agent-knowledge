@@ -1,0 +1,80 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "claims": 6,
+   "lines_kept": 23
+  }
+ },
+ "sample_size": 6,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 76,
+   "line": 10,
+   "heading": "## Worked example",
+   "change": "fe92d939 (earlier SOFT_WARN: uncited lesson values)",
+   "note": "The sentences after the mark say what the probe changed (unmarked).",
+   "claim": "The probe takes the Vercel Academy images lesson's gallery setup: in `next.config`, `qualities: [75, 80, 85]`, `formats: ['image/avif', 'image/webp']` and a `remotePatterns` entry for `https` and the host `picsum.photos`, where the lesson's images come from; a hero image with `fill`, `preload`, `quality={85}` and `sizes=\"(max-width: 896px) 100vw, 896px\"`; and gallery images with `fill`, `quality={80}` and `sizes=\"(max-width: 768px) 50vw, 400px\"` ✅[^D1-academy-img]",
+   "context": "**Recorded run** (`probe-15`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, sharp 0.35.6, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). The probe takes the Vercel Academy images lesson's gallery setup: in `next.config`, `qualities: [75, 80, 85]`, `formats: ['image/avif', 'image/webp']` and a `remotePatterns` entry for `https` and the host `picsum.photos`, where the lesson's images come from; a hero image with `fill`, `preload`, `quality={85}` and `sizes=\"(max-width: 896px) 100vw, 896px\"`; and gallery images with `fill`, `quality={80}` and `sizes=\"(max-width: 768px) 50vw, 400px\"` ✅[^D1-academy-img]. Because the sandbox has no network, the probe changes two of these: its images are two generated local PNGs, a hero (`public/hero.png`, 1200×600) and one card (`public/card.png`, 800×600), and its `remotePatterns` entry names the host `images.example.com` instead (`{ protocol: 'https', hostname: 'images.example.com' }`). For `next/font`, because `next/font/google` cannot fetch offline, it loads the image's own `geist-latin.woff2` and `geist-mono-latin.woff2` through `next/font/local` with `variable: '--font-geist'` and `'--font-geist"
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 91,
+   "line": 25,
+   "heading": "## Worked example",
+   "change": "unchanged; its probe was rerun (fe92d939)",
+   "note": "Lead-in: it cites the probe for the observed facts of the rows or items below it; ground those facts in the rows' own claims, and here whether the probe recorded a next 16.5.2 run as the doc says.",
+   "claim": "Observed in next 16.5.2 with sharp 0.35.6 in that run ✅[^probe-15]",
+   "context": "Observed in next 16.5.2 with sharp 0.35.6 in that run ✅[^probe-15]."
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 92,
+   "line": 26,
+   "heading": "## Worked example",
+   "change": "fe92d939 (earlier CRITICAL_FAIL: preloadFont and the img sizes/srcset outside expect)",
+   "note": "Item with no mark of its own: rests on the lead-in's [^probe-15].",
+   "claim": "`GET /` emitted a `<link rel=\"preload\" as=\"image\">` containing `hero.png` and `q=85`, a hero `<img>` with `sizes=\"(max-width: 896px) 100vw, 896px\"` and a `srcset` entry `hero.png&amp;w=828&amp;q=85`, a card `<img>` with `sizes=\"(max-width: 768px) 50vw, 400px\"` and a `srcset` entry `card.png&amp;w=640&amp;q=80`, and a `<link rel=\"preload\" as=\"font\">`.",
+   "context": "- `GET /` emitted a `<link rel=\"preload\" as=\"image\">` containing `hero.png` and `q=85`, a hero `<img>` with `sizes=\"(max-width: 896px) 100vw, 896px\"` and a `srcset` entry `hero.png&amp;w=828&amp;q=85`, a card `<img>` with `sizes=\"(max-width: 768px) 50vw, 400px\"` and a `srcset` entry `card.png&amp;w=640&amp;q=80`, and a `<link rel=\"preload\" as=\"font\">`."
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 93,
+   "line": 27,
+   "heading": "## Worked example",
+   "change": "fe92d939 (byte counts dropped)",
+   "note": "Item with no mark of its own: rests on the lead-in's [^probe-15].",
+   "claim": "`GET /_next/image?url=%2Fhero.png&w=640&q=85` answered `200` with `content-type: image/avif` for `Accept: image/avif,image/webp,*/*`, and `200` with `content-type: image/webp` for `Accept: image/webp,*/*`.",
+   "context": "- `GET /_next/image?url=%2Fhero.png&w=640&q=85` answered `200` with `content-type: image/avif` for `Accept: image/avif,image/webp,*/*`, and `200` with `content-type: image/webp` for `Accept: image/webp,*/*`."
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 94,
+   "line": 28,
+   "heading": "## Worked example",
+   "change": "unchanged; its probe was rerun",
+   "note": "Item with no mark of its own: rests on the lead-in's [^probe-15].",
+   "claim": "`GET /_next/image` answered `400` both for an unlisted quality (`q=90`) and for an unlisted remote host (`https://evil.example/a.jpg`).",
+   "context": "- `GET /_next/image` answered `400` both for an unlisted quality (`q=90`) and for an unlisted remote host (`https://evil.example/a.jpg`)."
+  },
+  {
+   "id": "D1-J6",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 95,
+   "line": 29,
+   "heading": "## Worked example",
+   "change": "unchanged; its probe was rerun",
+   "note": "Item with no mark of its own: rests on the lead-in's [^probe-15].",
+   "claim": "Built CSS chunks contained `@font-face`, `.woff2`, `--font-geist`, and `--font-geist-mono`.",
+   "context": "- Built CSS chunks contained `@font-face`, `.woff2`, `--font-geist`, and `--font-geist-mono`."
+  }
+ ]
+}

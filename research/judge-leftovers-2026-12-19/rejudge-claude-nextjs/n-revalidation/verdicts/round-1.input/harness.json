@@ -1,0 +1,40 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "next16": {
+   "image": "kb-probe-next16:16.5.2",
+   "id": "sha256:e75f3a36b01d6b6f8b0fac7ac3afcccb40cdb4fff3c82f6fa948ebb055ed1a51",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   },
+   "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-13",
+   "mode": "verify",
+   "runtime": "next16",
+   "expect": "stdout:result: build exit=0 buildApiHits=1; initial=v1 cached=v1 apiHits=1; updateTag status=200 revalidatedHdr=1 actionBody=v2 nextGet=v2 apiHits=2; swr webhookOkTrue=true webhookHitsDelta=0 firstGet=v2 apiHitsAfterWait=3 laterGet=v3; expire0 webhookOkTrue=true webhookHitsDelta=0 firstGet=v4 apiHits=4",
+   "uses": null,
+   "repeat": 1,
+   "line": 5,
+   "file": "probe-13.js",
+   "block_sha": "ef57949097c9",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\nbuild exit: 0, buildApiHits: 1\nbefore: g1=v1 g2=v1 apiHits=1\nupdateTag: status=200 revalidatedHdr=1 bodyV=v2 nextGet=v2 apiHits=2\nswr: webhook={\"ok\":true} hitsDelta=0 firstGet=v2 apiHitsAfterWait=3 laterGet=v3\nexpire0: webhook={\"ok\":true} hitsDelta=0 firstGet=v4 apiHits=4\nresult: build exit=0 buildApiHits=1; initial=v1 cached=v1 apiHits=1; updateTag status=200 revalidatedHdr=1 actionBody=v2 nextGet=v2 apiHits=2; swr webhookOkTrue=true webhookHitsDelta=0 firstGet=v2 apiHitsAfterWait=3 laterGet=v3; expire0 webhookOkTrue=true webhookHitsDelta=0 firstGet=v4 apiHits=4\n",
+   "stderr": "",
+   "duration_ms": 14593,
+   "runs": 1
+  }
+ ],
+ "provenance": "research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-13/verdicts/round-1.harness.json, rows of the cited probes only"
+}
