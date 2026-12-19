@@ -28,11 +28,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
 
-### T-216 Decide source-ranks rules proposed by the SSE research runs
-- status: open
-- next: Review the proposed rules (redis.io/docs/ 1, fastapi.tiangolo.com/ 1, starlette.dev/ 1, github.com/nestjs/nest/ 1, github.com/sysid/sse-starlette/ 1, mercure.rocks/docs/ 1, developers.cloudflare.com/ 1, bun.com/ 1, evilmartians.com/chronicles/ 4) in research/web-apis/sse-*-2026-12-16/report.md and add the approved ones to source-ranks.json
-- from: 2026-12-16
-
 ### T-217 Close SSE knowledge gaps left open on 2026-12-16
 - status: open
 - next: Research or lab: the HTTP/2 case of the 6-connection cap (needs a TLS lab), Cloudflare buffering and 125 s between bytes, Google Cloud LB idle timeout, ASP.NET Core keep-alive default, NATS JetStream replay, and the example server's 64 KiB slow-client branch (research/web-apis/sse-lab-2026-12-16/resumable-server.mjs)
