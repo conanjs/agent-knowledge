@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: concept
 topic: nextjs/rendering-and-routing
 status: verified
-applies-to: ["Next.js 16.x App Router (docs at v16.5.2)", "React 19.3", "lab run 2026-12-19: next 16.5.2 (Turbopack), react 19.3.1, Node.js 24.22.1 on Windows 11"]
+applies-to: ["Next.js 16.x App Router (docs at v16.5.2)", "React 19.3", "lab run 2026-12-19: next 16.5.2 (Turbopack), react 19.3.1, Node.js 24.22.1 on Windows 11", "harness probe 2026-12-19: the same versions on Linux (image kb-probe-next16:16.5.2)"]
 last-verified: 2026-12-16
 last-updated: 2026-12-19
 tags: [nextjs, react, app-router, server-components, client-components, use-client, rsc-payload, hydration, serialization, server-only]
@@ -74,7 +74,7 @@ Four actors take part:
 10. **Context.** React context is not supported in Server Components; to use it, create a Client Component that accepts `children` and renders the provider ✅[^sc]. Providers should be rendered as deep as possible in the tree, wrapping `{children}` instead of the entire `<html>` document, which makes it easier for Next.js to optimize the static parts of the Server Components ✅[^sc].
 
 ## Worked example
-A source walkthrough, not a recorded run: a cart inside a modal, the composition example of the Next.js docs ✅[^sc]. The table follows that example through the steps the docs describe; nothing was built or run for it, so it shows no output. The run on next 16.5.2 that this doc records is the lab in Edge cases.
+A source walkthrough, not a recorded run: a cart inside a modal, the composition example of the Next.js docs ✅[^sc]. The table follows that example through the steps the docs describe; nothing was built or run for it, so it shows no output. The runs on next 16.5.2 that this doc records are the lab and the harness probe in Edge cases.
 
 ```tsx
 // app/ui/modal.tsx
@@ -118,7 +118,7 @@ Had `modal.tsx` imported `cart.tsx` itself, step 1 would put `Cart` and its data
 | A module that reads `process.env.API_KEY` is imported by client code | It can be imported and executed on the client, but will not work as expected: only variables prefixed with `NEXT_PUBLIC_` are included in the client bundle, and others are replaced with an empty string ✅[^sc] | JavaScript modules can be shared between Server and Client Component modules ✅[^sc] |
 | The same module with `import 'server-only'` at the top | Importing it into a Client Component is a build-time error ✅[^sc] | The `server-only` package exists to prevent that accidental usage; a matching `client-only` package marks modules with client-only logic such as code that accesses `window` ✅[^sc] |
 | A third-party component that uses `useState` but whose module has no `"use client"` | It works inside a Client Component; used directly in a Server Component it causes an error ✅[^sc] | Next.js does not know it uses client-only features; the fix is to re-export it from your own file that starts with `'use client'` ✅[^sc]. Library-specific placement is in `react/ui-libraries/styling-and-server-components.md` |
-| A Server Component calls a plain function exported from a `'use client'` module, for example a parser kept next to the Client Component that uses it | The call throws "Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component." ✅[^flight-refs][^lab-client-fn]. In a lab on next 16.5.2, a prerendered page with the call failed `next build`; a page that awaits `searchParams` built cleanly and answered a request with status 500 ✅[^lab-client-fn]. An app on 16.5.2 hit it on such a per-request page, which `next build` had passed, and fixed it by moving the function to a module without the directive ✅[^app] | A server module that imports from a `'use client'` module may use what it imports only as a component or as serializable prop values: "Any other use case will throw an exception" ✅[^useclient]. In `react-server-dom-webpack` 19.3.1, a named export read from a client module on the server is a client reference whose function throws that error when it is called ✅[^flight-refs]. In the lab, the error came from the render that made the call, so `next build` reported it only for the page it prerendered ✅[^lab-client-fn] |
+| A Server Component calls a plain function exported from a `'use client'` module, for example a parser kept next to the Client Component that uses it | The call throws "Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component." ✅[^flight-refs][^lab-client-fn]. In next 16.5.2 with react 19.3.1, in a lab on Windows 11 and in a harness probe on Linux, a prerendered page with the call failed `next build`; a page that awaits `searchParams` built cleanly and answered a request with status 500 ✅[^lab-client-fn][^probe-03]. In the probe, the same per-request page importing the function from a module without the directive answered 200 with the function's result ✅[^probe-03]. An app on 16.5.2 hit it on such a per-request page, which `next build` had passed, and fixed it by moving the function to a module without the directive ✅[^app] | A server module that imports from a `'use client'` module may use what it imports only as a component or as serializable prop values: "Any other use case will throw an exception" ✅[^useclient]. In `react-server-dom-webpack` 19.3.1, a named export read from a client module on the server is a client reference whose function throws that error when it is called ✅[^flight-refs]. In next 16.5.2, in the lab and in the probe, the error pointed to the call in the page's render (`app/static/page.js:3:27`), and `next build` reported it only for the page it prerendered: the per-request page that makes the same call built cleanly ✅[^lab-client-fn][^probe-03] |
 | `"use client"` added to every file below a boundary | Not needed ✅[^mistakes] | Siblings of a component that is already inside the client boundary become Client Components (a vendor engineering blog, Rank 4) ✅[^mistakes] |
 
 ## Trade-offs
@@ -139,7 +139,7 @@ The Next.js docs list when each type fits: Client Components for state and event
 - Render context providers as deep in the tree as possible, in a Client Component that takes `children`.
 
 ## Verification status
-- Verified: 63 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 64 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/rendering-and-routing/rendering-and-routing-deep-dive.md` — the deep dive this doc was synthesized from.
@@ -153,6 +153,7 @@ The Next.js docs list when each type fits: Client Components for state and event
 - [Hydration Error (discussion 72537)](https://github.com/vercel/next.js/discussions/72537) — GitHub discussion, 2024. Rank 6. Backs: Edge cases, the hydration error text. [^hydration]
 - [`research/nextjs/lab-client-function-2026-12-19/`](../../../research/nextjs/lab-client-function-2026-12-19/README.md) — the lab of 2026-12-19: next 16.5.2 (Turbopack), react 19.3.1, Node.js 24.22.1 on Windows 11; raw outputs `out/build-1-static-and-dynamic.txt`, `out/build-2-dynamic-only.txt`, `out/start.txt`, `out/curl-dynamic.txt`. [^lab-client-fn]
 - [`research/social-network-app-2026-12-16/`](../../../research/social-network-app-2026-12-16/README.md) — findings from building an app on next 16.5.2 (entry E1). [^app]
+- [`research/judge-leftovers-2026-12-19/harness-probes/probes/probe-03.js`](../../../research/judge-leftovers-2026-12-19/harness-probes/probes/probe-03.js) — the `probe-03` block of `research/judge-leftovers-2026-12-19/harness-probes/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-next16:16.5.2` (next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network). It rebuilds the lab's four files, adds a per-request page that imports the function from a module without the directive, and sets `turbopack.root` to `/` because the app's `node_modules` links to the image's packages; it prints each `next build`'s exit code and error lines and each request's status. The harness result is in `research/judge-leftovers-2026-12-19/harness-probes/verdicts/round-1.harness.json`. [^probe-03]
 
 ## Related
 - `nextjs/rendering-and-routing/rendering-modes-and-streaming.md` — when the server render happens: ahead of time or per request.
