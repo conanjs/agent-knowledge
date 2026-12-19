@@ -89,6 +89,7 @@ Read cache files by searching them (for example `grep -n -i '<distinctive words>
    - `invalid_probe`: a cited probe does not test the claim. It swallows errors so it cannot fail, prints the expected result whatever happens, runs another version than the claim names, or tests something else. Read the probe's code to decide.
 
    Probe rules:
+   - A probe tests only what its `expect=` checks. For `observed`, every value the doc reports from the probe must be checked by `expect=`; a value printed outside it is not evidence, so the claim is `invalid_probe`.
    - **Check every cited probe first, by reading its code.** If it cannot fail (it swallows errors, or prints its expected output whatever happens), runs another version than the claim names, or does not test what the claim says, the claim's verdict is `invalid_probe`, whatever its role and whatever else it cites.
    - If any part of the claim is supported only by a probe that passes this check, the verdict is `observed`, not `entails`.
    - A probe whose status is not `pass` backs nothing: judge the claim as if it did not cite it.

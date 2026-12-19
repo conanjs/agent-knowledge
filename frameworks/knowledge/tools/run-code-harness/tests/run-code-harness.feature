@@ -71,11 +71,15 @@ Feature: Code-probe harness
       """
 
     Examples:
-      | runtime  | mode        | tmpfs | memory | pids | image                    | command                        |
-      | browser1 | verify      | 1g    | 2g     | 1024 | kb-probe-browser1:1.66.1  | node /probes/probe-05.js        |
-      | node24   | verify      | 64m   | 512m   | 128  | node:24.22.1-alpine       | node /probes/probe-05.js        |
-      | browser1 | syntax-only | 1g    | 2g     | 1024 | kb-probe-browser1:1.66.1  | node --check /probes/probe-05.js |
-      | node24   | syntax-only | 64m   | 512m   | 128  | node:24.22.1-alpine       | node --check /probes/probe-05.js |
+      | runtime       | mode        | tmpfs | memory | pids | image                         | command                        |
+      | browser1      | verify      | 1g    | 2g     | 1024 | kb-probe-browser1:1.66.1       | node /probes/probe-05.js        |
+      | node24        | verify      | 64m   | 512m   | 128  | node:24.22.1-alpine            | node /probes/probe-05.js        |
+      | browser1      | syntax-only | 1g    | 2g     | 1024 | kb-probe-browser1:1.66.1       | node --check /probes/probe-05.js |
+      | node24        | syntax-only | 64m   | 512m   | 128  | node:24.22.1-alpine            | node --check /probes/probe-05.js |
+      | reactbrowser1 | verify      | 1g    | 2g     | 1024 | kb-probe-reactbrowser1:1.0.0   | node /probes/probe-05.js        |
+      | reactbrowser1 | syntax-only | 1g    | 2g     | 1024 | kb-probe-reactbrowser1:1.0.0   | node --check /probes/probe-05.js |
+      | reactlibs1    | verify      | 1g    | 2g     | 1024 | kb-probe-reactlibs1:1.0.0      | node /probes/probe-05.js        |
+      | reactlibs1    | syntax-only | 1g    | 2g     | 1024 | kb-probe-reactlibs1:1.0.0      | node --check /probes/probe-05.js |
 
   Scenario: Without Docker every probe is not_run and the harness exits with 3
     Given the base fixture tree of "run-code-harness-no-docker"
