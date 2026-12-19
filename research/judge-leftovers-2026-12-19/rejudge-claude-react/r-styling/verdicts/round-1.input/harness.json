@@ -1,0 +1,83 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "reactlibs1": {
+   "image": "kb-probe-reactlibs1:1.0.0",
+   "id": "sha256:6b30eeca896c7fbc978ce985c1cf05eaba8669cdbd95480c20fc4a86ca510ef6",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   },
+   "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+  },
+  "reactbrowser1": {
+   "image": "kb-probe-reactbrowser1:1.0.0",
+   "id": "sha256:9d72b509b7a1db8ec043638e3f796a1893aebf9c19b69e8b799db36c89db85ea",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   },
+   "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+  },
+  "browser1": {
+   "image": "kb-probe-browser1:1.66.1",
+   "id": "sha256:e281d312ea41b17eeed225a7ba948afe0ffe827264c3595a51f076deaae41307",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   },
+   "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-05",
+   "mode": "verify",
+   "runtime": "reactlibs1",
+   "expect": "stdout:result: versions next 16.5.2, react 19.3.1, @mui/material 9.6.0, @mui/material-nextjs 9.6.0, @emotion/react 11.14.0, @emotion/cache 11.14.0, @mantine/core 9.9.1, node v24.22.1; build 1 exit 1 (prerendering /mui-direct, exact use-server error yes, obj exact yes); build 2 exit 1 (prerendering /mantine-direct, exact use-server error yes, obj exact yes); build 3 exit 0 (5 routes static-mark); GET /mui-wrapped 200 (anchor no-trailing-space yes, href=/mui-target), Emotion styles in <head> 1, in <body> 0; GET /mantine-wrapped 200 (anchor no-trailing-space yes, href=/mantine-target)",
+   "uses": null,
+   "repeat": 1,
+   "line": 471,
+   "file": "probe-05.js",
+   "block_sha": "670709bf0558",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: next 16.5.2, react 19.3.1, @mui/material 9.6.0, @mui/material-nextjs 9.6.0, @emotion/react 11.14.0, @emotion/cache 11.14.0, @mantine/core 9.9.1, node v24.22.1\n--- app/(mui)/mui-direct/page.js\n// Server Component file (no 'use client')\nimport Link from 'next/link';\nimport Button from '@mui/material/Button';\n\nexport default function Page() {\n  return (\n    <Button id=\"nav\" component={Link} href=\"/mui-target\" variant=\"contained\">\n      Go to target\n    </Button>\n  );\n}\n--- components/client-link.js\n'use client';\nimport Link from 'next/link';\n\nexport default Link;\n\n--- build 1 (mui-direct): exit 1\n✓ Compiled successfully in 6.0s\nError occurred prerendering page \"/mui-direct\". Read more: https://nextjs.org/docs/messages/prerender-error\nError: Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\". Or maybe you meant to call this function rather than return it.\n{id: \"nav\", component: function i, href: ..., variant: ..., children: ...}\n--- build 2 (mantine-direct): exit 1\n✓ Compiled successfully in 5.3s\nError occurred prerendering page \"/mantine-direct\". Read more: https://nextjs.org/docs/messages/prerender-error\nError: Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\". Or maybe you meant to call this function rather than return it.\n{id: \"nav\", component: function i, href: ..., children: ...}\n--- build 3 (mui-wrapped, mantine-wrapped): exit 0\n✓ Compiled successfully in 6.1s\n┌ ○ /_not-found\n├ ○ /mantine-target\n├ ○ /mantine-wrapped\n├ ○ /mui-target\n└ ○ /mui-wrapped\n--- GET /mui-wrapped: 200\n    <a class=\"MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-sizeMedium MuiButton-colorPrimary mui-1sbna68\" tabindex=\"0\" id=\"nav\" href=\"/mui-target\">\n    <style data-emotion> tags: 1 in <head>, 0 in <body>\n--- GET /mantine-wrapped: 200\n    <a style=\"--button-color:var(--mantine-color-white)\" class=\"mantine-focus-auto mantine-active m_77c9d27d mantine-Button-root m_87cf2631 mantine-UnstyledButton-root\" id=\"nav\" href=\"/mantine-target\">\nresult: versions next 16.5.2, react 19.3.1, @mui/material 9.6.0, @mui/material-nextjs 9.6.0, @emotion/react 11.14.0, @emotion/cache 11.14.0, @mantine/core 9.9.1, node v24.22.1; build 1 exit 1 (prerendering /mui-direct, exact use-server error yes, obj exact yes); build 2 exit 1 (prerendering /mantine-direct, exact use-server error yes, obj exact yes); build 3 exit 0 (5 routes static-mark); GET /mui-wrapped 200 (anchor no-trailing-space yes, href=/mui-target), Emotion styles in <head> 1, in <body> 0; GET /mantine-wrapped 200 (anchor no-trailing-space yes, href=/mantine-target)\n",
+   "stderr": "",
+   "duration_ms": 26363,
+   "runs": 1,
+   "from": "research/judge-leftovers-2026-12-19/fix-t5-react-antigravity"
+  },
+  {
+   "probe_id": "probe-25",
+   "mode": "verify",
+   "runtime": "reactbrowser1",
+   "expect": "stdout:result: build exit 0; /mui-wrapped click: /mui-target 'MUI target', marker kept, 0 requests; /mantine-wrapped click: /mantine-target 'Mantine target', marker kept, 0 requests",
+   "uses": null,
+   "repeat": 1,
+   "line": 613,
+   "file": "probe-25.js",
+   "block_sha": "439716e9445d",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "--- next build: exit 0\n✓ Compiled successfully in 6.1s\n┌ ○ /_not-found\n├ ○ /mantine-target\n├ ○ /mantine-wrapped\n├ ○ /mui-target\n└ ○ /mui-wrapped\nversions: next 16.5.2, react 19.3.1, @mui/material 9.6.0, @mui/material-nextjs 9.6.0, @emotion/react 11.14.0, @emotion/cache 11.14.0, @mantine/core 9.9.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1\n--- /mui-wrapped (HTTP 200), clicked: <a class=\"MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-sizeMedium MuiButton-colorPrimary mui-1sbna68\" tabindex=\"0\" id=\"nav\" href=\"/mui-target\">Go to target</a>\n    after the click: URL /mui-target, #target 'MUI target', window marker set before click, requests: none\n--- /mantine-wrapped (HTTP 200), clicked: <a style=\"--button-color:var(--mantine-color-white)\" class=\"mantine-focus-auto mantine-active m_77c9d27d mantine-Button-root m_87cf2631 mantine-UnstyledButton-root\" id=\"nav\" href=\"/mantine-target\"><sp\n    after the click: URL /mantine-target, #target 'Mantine target', window marker set before click, requests: none\nresult: build exit 0; /mui-wrapped click: /mui-target 'MUI target', marker kept, 0 requests; /mantine-wrapped click: /mantine-target 'Mantine target', marker kept, 0 requests\n",
+   "stderr": "",
+   "duration_ms": 12426,
+   "runs": 1,
+   "from": "research/judge-leftovers-2026-12-19/browser-round-claude"
+  }
+ ],
+ "provenance": "research/judge-leftovers-2026-12-19/fix-t5-react-antigravity/verdicts/round-1.harness.json + research/judge-leftovers-2026-12-19/browser-round-claude/verdicts/round-2.harness.json, rows of the cited probes only"
+}
