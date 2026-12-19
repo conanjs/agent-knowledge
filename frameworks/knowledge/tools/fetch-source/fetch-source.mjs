@@ -9,6 +9,7 @@
 //   fetch  saves each page as <run>/cache/<first 12 hex of sha256(url without #fragment)>.txt (a header, then the text)
 //          and records it in <run>/sources.json: url, the URL fetched, cache file, fetch time, HTTP status, content
 //          type, length and the SHA-256 of the saved text (§1.5, so a later check can tell a page that changed).
+//          sources.json is merged under a lock file, so runs that fetch into one run folder at once keep each other's entries.
 //          A page already saved is skipped unless --refresh. HTML becomes text with one line per block; text, Markdown
 //          and JSON are kept as they are; a PDF is refused (v1 saves no PDFs: cite the HTML version). A 429 or 503 answer
 //          is tried again up to 2 times, after its Retry-After seconds (at most 10; 2 s, then 5 s, when it gives none).
@@ -75,7 +76,7 @@ export function markComments(html) {
   return m ? `${html.slice(0, m.index)}<p>${COMMENTS_LINE}</p>${html.slice(m.index)}` : html;
 }
 
-async function fetchOne(run, url, refresh, index) {
+async function fetchOne(run, url, refresh, saved) {
   const p = plan(url);
   for (const w of p.warnings) console.log(`warn | ${w} | ${p.normalized}`);
   const file = path.join(run, p.cache);
@@ -106,8 +107,7 @@ async function fetchOne(run, url, refresh, index) {
   fs.writeFileSync(tmp, `SOURCE: ${p.normalized}\nFETCHED: ${fetched} (${p.fetchUrl === p.normalized ? 'fetch-source.mjs' : `fetch-source.mjs, from ${p.fetchUrl}`})\nSHA256: ${digest}\n\n${text}`);
   fs.renameSync(tmp, file);
   const entry = { url, normalized: p.normalized, fetched_from: p.fetchUrl, cache: p.cache, fetched, status: res.status, content_type: type, chars: text.length, sha256: digest, comments_from_line: commentsFrom };
-  const i = index.findIndex((e) => e.normalized === p.normalized);
-  if (i >= 0) index[i] = entry; else index.push(entry);
+  saved.push(entry);
   console.log(`saved | ${res.status} | ${text.length} chars | ${p.cache} | ${p.normalized}${commentsFrom ? ` | comments from line ${commentsFrom}` : ''}`);
   return true;
 }
@@ -123,11 +123,41 @@ if (cmd === 'plan' && rest.length) {
 } else if (cmd === 'fetch' && rest.length >= 2) {
   const refresh = rest.includes('--refresh');
   const [run, ...urls] = rest.filter((a) => a !== '--refresh');
-  const indexFile = path.join(run, 'sources.json');
-  const index = fs.existsSync(indexFile) ? JSON.parse(fs.readFileSync(indexFile, 'utf8')) : [];
+  const saved = []; // this run's new entries; merged into sources.json at the end
   let ok = true;
-  for (const u of urls) ok = (await fetchOne(run, u, refresh, index)) && ok;
+  for (const u of urls) ok = (await fetchOne(run, u, refresh, saved)) && ok;
   fs.mkdirSync(run, { recursive: true });
-  fs.writeFileSync(indexFile, JSON.stringify(index, null, 1) + '\n');
+  await mergeIndex(path.join(run, 'sources.json'), saved);
   process.exit(ok ? 0 : 1);
 } else { console.log(USAGE); process.exit(2); }
+
+// Several research workers of one run fetch at the same time (T-220: 3 of 7 runs on 2026-12-16 lost entries when each
+// wrote back the index it had read at its start). So the index is read again under a lock file, this run's entries are
+// merged into it by normalized URL, and it is replaced by a rename. A lock older than 30 s is a crashed run's: taken over.
+async function mergeIndex(indexFile, entries) {
+  const lock = `${indexFile}.lock`;
+  for (let waited = 0; ; waited += 50) {
+    try { fs.writeFileSync(lock, String(process.pid), { flag: 'wx' }); break; } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      let age = 0; try { age = Date.now() - fs.statSync(lock).mtimeMs; } catch { continue; }
+      if (age > 30000) { fs.rmSync(lock, { force: true }); console.log(`warn | took over a lock left ${Math.round(age / 1000)} s ago | ${lock}`); continue; }
+      if (waited >= 20000) { console.log(`error | sources.json is locked by another run for 20 s | ${lock}`); process.exit(1); }
+      await new Promise((r) => setTimeout(r, 50));
+    }
+  }
+  try {
+    const index = fs.existsSync(indexFile) ? JSON.parse(fs.readFileSync(indexFile, 'utf8')) : [];
+    for (const entry of entries) {
+      const i = index.findIndex((e) => e.normalized === entry.normalized);
+      if (i >= 0) index[i] = entry; else index.push(entry);
+    }
+    const tmp = `${indexFile}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(index, null, 1) + '\n');
+    for (let attempt = 0; ; attempt++) { // Windows refuses a rename over a file another process has open, for a moment
+      try { fs.renameSync(tmp, indexFile); break; } catch (e) {
+        if (!['EPERM', 'EBUSY', 'EACCES'].includes(e.code) || attempt === 20) throw e;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    }
+  } finally { fs.rmSync(lock, { force: true }); }
+}

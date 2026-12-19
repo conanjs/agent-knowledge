@@ -1,0 +1,896 @@
+{
+  "profile": "practitioner",
+  "question": "How React state stores are set up in real apps, above all with the Next.js App Router: a store per request created in a client provider (the Redux and Zustand Next.js guides), why Server Components cannot read a store, hydration of initial state; scaling up with reducer plus context (react.dev); when each store fits (Redux Toolkit, Zustand, Jotai, MobX, XState), as the maintainers say it.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://redux.js.org/usage/nextjs",
+      "cache": "cache/d66cc5715c71.txt",
+      "fetched": "2026-12-16T08:34:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Redux docs, for facts about Redux Toolkit)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://zustand.docs.pmnd.rs/learn/guides/nextjs",
+      "cache": "cache/e51805b32bd6.txt",
+      "fetched": "2026-12-16T08:30:01Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Zustand docs; the seed URL /guides/nextjs answers 404, the guide now lives at /learn/guides/nextjs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://react.dev/learn/scaling-up-with-reducer-and-context",
+      "cache": "cache/0e8f1bba62b9.txt",
+      "fetched": "2026-12-16T08:34:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (React docs, for facts about React)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://zustand.docs.pmnd.rs/learn/getting-started/comparison",
+      "cache": "cache/a3e84fcfc70d.txt",
+      "fetched": "2026-12-16T08:25:32Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Zustand docs, for facts about Zustand; its statements about other libraries are the Zustand maintainers' view)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://jotai.org/docs/basics/comparison",
+      "cache": "cache/db013b08860d.txt",
+      "fetched": "2026-12-16T08:31:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Jotai docs, for facts about Jotai)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://mobx.js.org/README.html",
+      "cache": "cache/b6f618cce42b.txt",
+      "fetched": "2026-12-16T08:29:35Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (MobX docs, for facts about MobX)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://stately.ai/docs/xstate/v6/choose-xstate",
+      "cache": "cache/8d41421dc864.txt",
+      "fetched": "2026-12-16T08:31:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Stately's XState docs, for facts about XState)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Because a Next.js server handles several requests at once, the Redux guide says the store should be created per request and not shared across requests.",
+      "quote": "Per-request safe Redux store creation: A Next.js server can handle multiple requests simultaneously. This means that the Redux store should be created per request and that the store should not be shared across requests.",
+      "loc": {
+        "heading": "Introduction​",
+        "lines": [
+          94,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Next.js renders on the server and again on the client, so the store must be initialized on the server and re-initialized on the client with the same data to avoid hydration errors.",
+      "quote": "Failure to render the same page contents on both the client and the server will result in a \"hydration error\". So the Redux store will have to be initialized on the server and then re-initialized on the client with the same data in order to avoid hydration issues.",
+      "loc": {
+        "heading": "Introduction​",
+        "lines": [
+          96,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "With the App Router, a global variable such as the Redux store is shared across requests, so the store could be contaminated with another request's data.",
+      "quote": "if you define global variables (like the Redux store) they will be shared across requests. This is a problem because the Redux store could be contaminated with data from other requests.",
+      "loc": {
+        "heading": "The App Router Architecture and Redux​",
+        "lines": [
+          120,
+          120
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The guide's App Router recommendations: no global store (create it per request), and React Server Components must not read or write the store because they cannot use hooks or context.",
+      "quote": "No global stores - Because the Redux store is shared across requests, it should not be defined as a global variable. Instead, the store should be created per request. RSCs should not read or write the Redux store - RSCs cannot use hooks or context. They aren't meant to be stateful.",
+      "loc": {
+        "heading": "The App Router Architecture and Redux​",
+        "lines": [
+          124,
+          126
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The guide recommends keeping only global, mutable data in Redux, and notes these rules apply to the App Router only: SPAs may define the store as a global variable.",
+      "quote": "The store should only contain mutable data - We recommend that you use your Redux sparingly for data intended to be global and mutable. These recommendations are specific to applications written with the Next.js App Router. Single Page Applications (SPAs) don't execute on the server and therefore can define stores as global variables.",
+      "loc": {
+        "heading": "The App Router Architecture and Redux​",
+        "lines": [
+          128,
+          130
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Setup step 1: replace the module-level store with a makeStore function (configureStore inside it) that returns a new store for each request; RootState and AppDispatch types are inferred from its return type.",
+      "quote": "The first change is to move from defining store as a global or module-singleton variable, to defining a makeStore function that returns a new store for each request:",
+      "loc": {
+        "heading": "Creating a Redux Store per Request​",
+        "lines": [
+          168,
+          168
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Setup step 2: a 'use client' StoreProvider creates the store with a lazy useState initializer, so it is created once (once per request on the server) even if the provider re-renders on the client.",
+      "quote": "The lazy initializer passed to useState runs only on the first render, so the store is created exactly once. This component will only be rendered once per request on the server, but might be re-rendered multiple times on the client",
+      "loc": {
+        "heading": "Providing the Store​",
+        "lines": [
+          297,
+          297
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Every component that creates, provides, reads or writes the Redux store must be a client component, because the store is reached through React context, which only client components have.",
+      "quote": "Any component that interacts with the Redux store (creating it, providing it, reading from it, or writing to it) needs to be a client component. This is because accessing the store requires React context, and context is only available in client components.",
+      "loc": {
+        "heading": "Providing the Store​",
+        "lines": [
+          301,
+          301
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "The StoreProvider goes in the layout when all routes under it need the store, or in a single route when only that route uses it.",
+      "quote": "You can locate the store in the layout component if all the routes using that layout need the store. Or if the store is only used in a specific route you can create and provide the store in that route handler.",
+      "loc": {
+        "heading": "Providing the Store​",
+        "lines": [
+          303,
+          303
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Initial data from a parent is passed as a prop to the client StoreProvider, which dispatches a slice action (initializeCount in the example) inside the useState initializer.",
+      "quote": "If you need to initialize the store with data from the parent component, then define that data as a prop on the client StoreProvider component and use a Redux action on the slice to set the data in the store as shown below.",
+      "loc": {
+        "heading": "Loading Initial Data​",
+        "lines": [
+          307,
+          307
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "A store provided in the layout survives client-side navigation, so route-specific data in it must be reset when the route changes; the example /products/1 to /products/2 shows stale data otherwise.",
+      "quote": "if you have a Redux store created and provided in the layout component it will be preserved across route changes. This is not a problem if you are only using the store for global, mutable data. However, if you are using the store for per-route data then you will need to reset the route-specific data in the store when the route changes.",
+      "loc": {
+        "heading": "Per-route state​",
+        "lines": [
+          384,
+          386
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "Route data is set by dispatching during render guarded by an initialized ref; the guide says useEffect would not work because it runs only on the client, causing hydration errors or flicker.",
+      "quote": "The initialized ref is used to ensure that the store is only initialized once per route change. It is worth noting that initializing the store with a useEffect would not work because useEffect only runs on the client. This would result in hydration errors or flicker",
+      "loc": {
+        "heading": "Per-route state​",
+        "lines": [
+          499,
+          501
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "Overall recommendation for App Router apps: use Redux only for globally shared mutable data, and Next.js state (search params, route params, form state), React context and hooks for the rest.",
+      "quote": "only use Redux for globally shared, mutable data use a combination of Next.js state (search params, route parameters, form state, etc.), React context and React hooks for all other state management.",
+      "loc": {
+        "heading": "Overall Recommendations​",
+        "lines": [
+          540,
+          542
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "A Zustand store made with create at module level lives as long as the server process, so a write on the server is seen by the next request, possibly another user's.",
+      "quote": "A module-level store is shared across requests. A store created with create at the top of a module lives as long as the server process. If anything writes to it on the server, the next request, possibly from another user, sees that state.",
+      "loc": {
+        "heading": "Setup with Next.js#",
+        "lines": [
+          87,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Server Components cannot use a Zustand store (no hooks, no context); they read data and pass it to Client Components as props.",
+      "quote": "Server Components can't use the store. They can't call hooks or read context, and they aren't meant to hold state. Read data in Server Components and pass it to Client Components as props instead.",
+      "loc": {
+        "heading": "Setup with Next.js#",
+        "lines": [
+          91,
+          93
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "The guide offers two setups: a store per request provided with context (recommended, for server-derived initial state or route-scoped stores) and a global store (same initial state, updated only in the browser).",
+      "quote": "A store per request, provided with context (recommended) | The initial state comes from the server (cookies, the user, route params, fetched data), or a store should belong to one route | A global store | The initial state is always the same and the store is only updated in the browser |",
+      "loc": {
+        "heading": "Setup with Next.js#",
+        "lines": [
+          99,
+          101
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The store is created inside a React component so each server request gets its own; context carries the store itself, not its state, so components still re-render only on selected values.",
+      "quote": "Create the store inside a React component instead of at the top of a module. The server renders a new tree for every request, so every request gets its own store. Context passes the store down; it holds the store itself, not its state, so components still re-render only when the values they select change.",
+      "loc": {
+        "heading": "#A store per request",
+        "lines": [
+          105,
+          108
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "The store factory uses createStore from zustand/vanilla (not the create hook), taking an initial state, because the store travels through context.",
+      "quote": "Export a function that creates the store from an initial state. Use createStore from zustand/vanilla, because the store is passed through context instead of being used as a global hook.",
+      "loc": {
+        "heading": "#Create a store factory",
+        "lines": [
+          112,
+          114
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "The 'use client' provider creates the store in a useState initializer (once per request on the server, once in the browser); the guide warns not to use useMemo, since React may discard it.",
+      "quote": "The useState initializer runs only on the first render, so the store is created once per mount: once per request on the server, and once in the browser. Re-renders of the provider, for example when a parent's state changes, keep the same store. Don't create the store with useMemo: React may discard memoized values and create a new store.",
+      "loc": {
+        "heading": "#Provide the store",
+        "lines": [
+          183,
+          186
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "To share one store app-wide, render the provider in the root layout; the layout is a Server Component that may render the provider but not read the store.",
+      "quote": "To share one store across the whole app, render the provider in the root layout. The layout is a Server Component; it can render the provider, a Client Component, but not read the store itself.",
+      "loc": {
+        "heading": "#App Router",
+        "lines": [
+          222,
+          223
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "Server-derived initial state is loaded in a Server Component and passed to the provider as initState; a provider rendered in a page scopes the store to that route (created on mount, discarded on navigation).",
+      "quote": "When the initial state comes from the server, load it in a Server Component and pass it to the provider. Rendering the provider in a page also scopes the store to that route: it's created when the page mounts and discarded when you navigate away.",
+      "loc": {
+        "heading": "#App Router",
+        "lines": [
+          249,
+          251
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "Props from a Server Component to a Client Component must be serializable, so only data is passed, never the store or its actions.",
+      "quote": "Props passed from a Server Component to a Client Component must be serializable, so pass only data, never the store or its actions.",
+      "loc": {
+        "heading": "#App Router",
+        "lines": [
+          273,
+          274
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "A module-level store is safe in Next.js only while nothing writes to it on the server: the initial state must not depend on the request and updates must come only from browser event handlers and effects.",
+      "quote": "A store created with create at module level is safe in Next.js as long as nothing writes to it on the server. … The initial state doesn't depend on the request. It is the same for every user. The store is only updated from event handlers and effects, which run only in the browser. Never call setState or an action while rendering, in a Server Component, or in a route handler.",
+      "loc": {
+        "heading": "#A global store",
+        "lines": [
+          327,
+          334
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "Marking the store module 'use client' does not keep it off the server, since Client Components are also server-rendered and import the module there.",
+      "quote": "Marking this module with 'use client' doesn't make it browser-only: Client Components are also rendered on the server, and they import the same module there.",
+      "loc": {
+        "heading": "#A global store",
+        "lines": [
+          350,
+          351
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "The experimental unstable_ssrSafe middleware makes set and setState throw \"Cannot set state of Zustand store in SSR\" on the server, so a server-side write fails instead of leaking state.",
+      "quote": "On the server, it replaces set and setState with functions that throw Cannot set state of Zustand store in SSR, so a write during server rendering fails loudly instead of leaking state.",
+      "loc": {
+        "heading": "#Prevent writes on the server",
+        "lines": [
+          358,
+          361
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "unstable_ssrSafe is experimental and may change in a minor release; its isSSR argument defaults to typeof window === 'undefined'.",
+      "quote": "unstable_ssrSafe is experimental, and its name and behavior may change in a minor release. Its second argument, isSSR, defaults to typeof window === 'undefined'.",
+      "loc": {
+        "heading": "#Prevent writes on the server",
+        "lines": [
+          382,
+          383
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "To avoid hydration errors, the browser store is created from the same initState the server used, and browser-only values such as localStorage or window are not read during render.",
+      "quote": "The first render in the browser must match the HTML from the server. With a store per request, create the browser store from the same initState the server used: that's what passing server data through props does. With either setup, don't read browser-only values such as localStorage or window during render.",
+      "loc": {
+        "heading": "#Avoid hydration errors",
+        "lines": [
+          387,
+          390
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "react.dev presents combining a reducer (state update logic) with context (passing data deep) as the way to manage the state of a complex screen.",
+      "quote": "Reducers let you consolidate a component’s state update logic. Context lets you pass information deep down to other components. You can combine reducers and context together to manage state of a complex screen.",
+      "loc": {
+        "heading": "Scaling Up with Reducer and Context",
+        "lines": [
+          135,
+          135
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "The motivation: with many components in between, passing state and dispatch through props is frustrating, so both go into context to avoid prop drilling.",
+      "quote": "if you have tens or hundreds of components in the middle, passing down all state and functions can be quite frustrating! This is why, as an alternative to passing them through props, you might want to put both the tasks state and the dispatch function into context.",
+      "loc": {
+        "heading": "Combining a reducer with context",
+        "lines": [
+          264,
+          266
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "The recipe has three steps: create the context, put state and dispatch into it, use it anywhere in the tree.",
+      "quote": "Here is how you can combine a reducer with context: Create the context. Put state and dispatch into context. Use context anywhere in the tree.",
+      "loc": {
+        "heading": "Combining a reducer with context",
+        "lines": [
+          268,
+          274
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "Two separate contexts are created: one (TasksContext) for the current state and one (TasksDispatchContext) for the dispatch function.",
+      "quote": "To pass them down the tree, you will create two separate contexts: TasksContext provides the current list of tasks. TasksDispatchContext provides the function that lets components dispatch actions.",
+      "loc": {
+        "heading": "Step 1: Create the context",
+        "lines": [
+          282,
+          286
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "The state still lives in the top-level component that calls useReducer; context only makes it and dispatch available to every component below.",
+      "quote": "The state still “lives” in the top-level TaskApp component, managed with useReducer. But its tasks and dispatch are now available to every component below in the tree by importing and using these contexts.",
+      "loc": {
+        "heading": "Step 3: Use context anywhere in the tree",
+        "lines": [
+          572,
+          572
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "Optionally the reducer and contexts move into one file with a TasksProvider component that manages state with the reducer and provides both contexts to its children.",
+      "quote": "You’ll move the reducer into that same file. Then you’ll declare a new TasksProvider component in the same file. This component will tie all the pieces together: It will manage the state with a reducer. It will provide both contexts to components below. It will take children as a prop so you can pass JSX to it.",
+      "loc": {
+        "heading": "Moving all wiring into a single file",
+        "lines": [
+          584,
+          590
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "Exporting custom Hooks (useTasks, useTasksDispatch) does not change behaviour but allows splitting the contexts further or adding logic later.",
+      "quote": "This doesn’t change the behavior in any way, but it lets you later split these contexts further or add some logic to these functions.",
+      "loc": {
+        "heading": "Moving all wiring into a single file",
+        "lines": [
+          654,
+          654
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "An app may have many context-reducer pairs; react.dev calls this a way to scale and lift state up when deep components need the data.",
+      "quote": "As your app grows, you may have many context-reducer pairs like this. This is a powerful way to scale your app and lift state up without too much work whenever you want to access the data deep in the tree.",
+      "loc": {
+        "heading": "Moving all wiring into a single file",
+        "lines": [
+          747,
+          747
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Zustand's comparison table: Zustand and Redux Toolkit are one immutable store with selectors; Valtio a mutable proxy with tracked property access; Jotai composable atoms with atom dependencies; Recoil archived. Only Redux and Recoil need a provider.",
+      "quote": "Zustand | One immutable store | Selectors | No | Redux (Toolkit) | One immutable store | Selectors | Yes | Valtio | Mutable proxy | Tracked property access | No | Jotai | Composable atoms | Atom dependencies | No |",
+      "loc": {
+        "heading": "Comparison#",
+        "lines": [
+          89,
+          95
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "The Zustand docs say Zustand and Redux share an immutable state model, but Redux requires wrapping the app in a context provider and Zustand does not.",
+      "quote": "Conceptually, Zustand and Redux are quite similar: both are based on an immutable state model. However, Redux requires your app to be wrapped in a context provider; Zustand does not.",
+      "loc": {
+        "heading": "#State model (vs Redux)",
+        "lines": [
+          103,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "The Zustand docs call Redux Toolkit the recommended way to write Redux.",
+      "quote": "Redux Toolkit is the recommended way to write Redux.",
+      "loc": {
+        "heading": "#State model (vs Redux)",
+        "lines": [
+          161,
+          161
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "On render optimization the Zustand docs see no major difference from Redux: in both, components select values and re-render only when those change.",
+      "quote": "there are no major differences in approach between Zustand and Redux. In both libraries, components select the values they need, and re-render only when those values change.",
+      "loc": {
+        "heading": "#Render optimization (vs Redux)",
+        "lines": [
+          212,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "Zustand uses an immutable state model, Valtio a mutable one; Valtio re-renders a component only when the snapshot properties it read change.",
+      "quote": "Zustand is based on the immutable state model, while Valtio is based on the mutable state model.",
+      "loc": {
+        "heading": "#State model (vs Valtio)",
+        "lines": [
+          286,
+          287
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "Zustand is a single store, Jotai is primitive atoms composed together; Jotai optimizes renders by atom dependency, Zustand by selectors.",
+      "quote": "Jotai achieves render optimizations through atom dependency: a component re-renders when an atom it uses changes. With Zustand, you choose what a component depends on with selectors.",
+      "loc": {
+        "heading": "#Render optimization (vs Jotai)",
+        "lines": [
+          377,
+          378
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "The Zustand docs state the Recoil repository was archived in January 2025 and Recoil is no longer maintained.",
+      "quote": "The Recoil repository was archived in January 2025 and the library is no longer maintained.",
+      "loc": {
+        "heading": "#Recoil",
+        "lines": [
+          418,
+          418
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "Jotai says it was created to solve extra re-renders in React, which the context approach (useContext + useState) handles poorly (provider hell, dynamic addition of contexts).",
+      "quote": "Jotai was born to solve extra re-render issues in React.",
+      "loc": {
+        "heading": "Comparison",
+        "lines": [
+          26,
+          26
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "Jotai takes a bottom-up atomic model inspired by Recoil: state is built by combining atoms and renders are optimized by atom dependency, without memoization.",
+      "quote": "Jotai takes a bottom-up approach with the atomic model, inspired by Recoil. One can build state combining atoms, and optimize renders based on atom dependency. This avoids the need for memoization.",
+      "loc": {
+        "heading": "Comparison",
+        "lines": [
+          42,
+          44
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "Jotai's Provider is optional: without one, Jotai uses a default store (Provider-less mode).",
+      "quote": "you can just omit it and Jotai will use a default one (called Provider-less mode).",
+      "loc": {
+        "heading": "Usage difference",
+        "lines": [
+          140,
+          140
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "Both Jotai and Zustand can hold stores at module or context level; Jotai is designed context first, Zustand module first.",
+      "quote": "Both have stores that can exist either at module level or at context level. Jotai is designed to be context first, and module second. Zustand is designed to be module first, and context second.",
+      "loc": {
+        "heading": "Where state resides",
+        "lines": [
+          174,
+          177
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "Jotai's own guidance: Jotai for replacing useState+useContext, code splitting or Suspense; Zustand for simple module state or Redux devtools.",
+      "quote": "If you need a replacement for useState+useContext, Jotai fits well. If you want a simple module state, Zustand fits well. If code splitting is important, Jotai should perform well. If you prefer Redux devtools, Zustand is good to go. If you want to make use of Suspense, Jotai is the one.",
+      "loc": {
+        "heading": "When to use which",
+        "lines": [
+          190,
+          198
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "Comparing with Recoil (with a disclaimer that the author knows Recoil little), Jotai's page says either should work and that Jotai offers a store API for reading and writing atoms outside React.",
+      "quote": "If you want to learn something new, either should work. … If you need to read and write atoms outside React, Jotai provides store API.",
+      "loc": {
+        "heading": "When to use which",
+        "lines": [
+          224,
+          230
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "MobX describes itself as a signal-based library applying transparent functional reactive programming; state is updated with plain JavaScript assignment and the reactivity system propagates changes.",
+      "quote": "MobX is a signal based, battle-tested library that makes state management simple and scalable by transparently applying functional reactive programming.",
+      "loc": {
+        "heading": "MobX",
+        "lines": [
+          103,
+          103
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "In MobX a record field is updated with a normal assignment, including in async processes, and the change is detected automatically.",
+      "quote": "Trying to update a record field? Simply use a normal JavaScript assignment — the reactivity system will detect all your changes and propagate them out to where they are being used. No special tools are required when updating data in an asynchronous process.",
+      "loc": {
+        "heading": "Straightforward",
+        "lines": [
+          111,
+          113
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "MobX tracks data use at runtime so components re-run only when needed, and says manual memoization and selectors are unnecessary.",
+      "quote": "This guarantees that computations that depend on your state, like React components, run only when strictly needed. There is no need to manually optimize components with error-prone and sub-optimal techniques like memoization and selectors.",
+      "loc": {
+        "heading": "Effortless optimal rendering",
+        "lines": [
+          120,
+          121
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "MobX is unopinionated and lets state be managed outside any UI framework.",
+      "quote": "MobX is unopinionated and allows you to manage your application state outside of any UI framework. This makes your code decoupled, portable, and above all, easily testable.",
+      "loc": {
+        "heading": "Architectural freedom",
+        "lines": [
+          127,
+          128
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "In the README example, the observer wrapper makes a React component re-render when the observable field it read changes; events invoke actions that update observable state.",
+      "quote": "The observer wrapper around the TimerView React component will automatically detect that rendering depends on the timer.secondsPassed observable, even though this relationship is not explicitly defined.",
+      "loc": {
+        "heading": "A quick example",
+        "lines": [
+          162,
+          163
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "The MobX flow: an event invokes an action that updates observable state, and the change propagates to the computations and side effects depending on it.",
+      "quote": "Every event (onClick / setInterval) invokes an action (myTimer.increase / myTimer.reset) that updates observable state (myTimer.secondsPassed). Changes in the observable state are propagated precisely to all computations and side effects (TimerView) that depend on the changes being made.",
+      "loc": {
+        "heading": "A quick example",
+        "lines": [
+          165,
+          166
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "The page is XState v6 documentation, which is in beta; APIs and behaviour may change before the stable release.",
+      "quote": "XState v6 is in beta APIs and behavior may change before the stable release.",
+      "loc": {
+        "heading": "Choose XState",
+        "lines": [
+          22,
+          24
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S7",
+      "summary": "Stately says to use XState when behaviour depends on both the current state and an event: ordered steps, async work with loading/failure/retry, allowed-event rules, parallel or nested behaviour, long-running workflows, communicating actors.",
+      "quote": "Use XState when behavior depends on both the current state and an event. Use a machine for: steps that must happen in a specific order async work with loading, success, failure, cancellation or retry states rules about which events are allowed parallel or nested behavior long-running or persisted workflows actors that communicate with each other",
+      "loc": {
+        "heading": "Use XStateCopy Anchor Link",
+        "lines": [
+          30,
+          42
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S7",
+      "summary": "@xstate/store fits when events update shared data without depending on a statechart, for example a shopping cart, editable table or shared filters.",
+      "quote": "Use @xstate/store when events update shared data and those updates do not depend on a statechart.",
+      "loc": {
+        "heading": "Use XState StoreCopy Anchor Link",
+        "lines": [
+          56,
+          56
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S7",
+      "summary": "Examples that suit a store rather than a machine are a shopping cart, an editable table or shared filters.",
+      "quote": "A shopping cart, editable table or shared set of filters often fits a store. The important part is how events update data, not which events are allowed in each state.",
+      "loc": {
+        "heading": "Use XState StoreCopy Anchor Link",
+        "lines": [
+          69,
+          69
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S7",
+      "summary": "For small behaviour with few transitions (an open/closed menu, a plain text field), ordinary variables, functions or framework state are enough; when unsure, start with events and list states later.",
+      "quote": "Use local variables, functions or framework state when the behavior is small and has few meaningful transitions. A menu that is only open or closed and a text field that only stores its value do not usually need a state machine.",
+      "loc": {
+        "heading": "Use ordinary codeCopy Anchor Link",
+        "lines": [
+          73,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "When unsure, the page advises starting with events and, if the logic gets hard to change, listing its states and transitions to judge whether a machine helps.",
+      "quote": "Start with events when you are unsure. If the logic becomes difficult to change, list its possible states and transitions. That list will show whether a state machine would make the behavior clearer.",
+      "loc": {
+        "heading": "Use ordinary codeCopy Anchor Link",
+        "lines": [
+          75,
+          75
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "does a Zustand (or Jotai) store need a provider?",
+      "facts": [
+        "F36",
+        "F37",
+        "F45",
+        "F16",
+        "F17"
+      ],
+      "note": "the comparison pages say no provider is needed; the Zustand Next.js guide recommends a per-request store passed through context, a condition the comparison drops"
+    },
+    {
+      "id": "X2",
+      "topic": "is Recoil still a live choice?",
+      "facts": [
+        "F48",
+        "F42"
+      ],
+      "note": "Jotai's comparison treats Recoil as a current option; the Zustand docs say its repository was archived in January 2025 and it is unmaintained"
+    }
+  ]
+}

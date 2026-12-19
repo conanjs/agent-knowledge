@@ -1,0 +1,5 @@
+$ curl -s -o page.html -w "HTTP %{http_code}, total %{time_total}s" http://127.0.0.1:34131/cookies-page
+HTTP 200, total 1.695776s
+$ grep -o "<p id=\"cookie-count\">[^<]*\(<!-- -->\)\?[^<]*</p>" page.html
+<p id="cookie-count">cookies: <!-- -->0</p>
+$ grep -o -i "blocking-prerender[^\"]*\|uncached or runtime data[^\"]\{0,80\}" page.html | head -3

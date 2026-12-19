@@ -1,0 +1,28 @@
+$ curl -s -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0' -w 'HTTP %{http_code}, total %{time_total}s' -o page.html http://127.0.0.1:34130/e-static
+HTTP 200, total 0.049103s
+$ node scripts/title-position.mjs < page.html
+bytes=5093 </head> at 615, <body at 622
+title #1 at 517: <title>Lab static</title> -> inside <head>
+  context: ></script><script src="/_next/static/chunks/12zzghlqdi8c5.js" async=""></script><title>Lab static</title><script src="/_next/static/chunks/0cz1d0
+
+$ curl -s -A 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' -w 'HTTP %{http_code}, total %{time_total}s' -o page.html http://127.0.0.1:34130/e-static
+HTTP 200, total 0.004493s
+$ node scripts/title-position.mjs < page.html
+bytes=5093 </head> at 615, <body at 622
+title #1 at 517: <title>Lab static</title> -> inside <head>
+  context: ></script><script src="/_next/static/chunks/12zzghlqdi8c5.js" async=""></script><title>Lab static</title><script src="/_next/static/chunks/0cz1d0
+
+$ curl -s -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0' -w 'HTTP %{http_code}, total %{time_total}s' -o page.html http://127.0.0.1:34130/e-slow
+HTTP 200, total 0.550906s
+$ node scripts/title-position.mjs < page.html
+bytes=6069 </head> at 590, <body at 597
+title #1 at 5083: <title>Lab slow</title> -> inside <body>
+  context: ,"b:null\n11:[[\"$\",\"title\",\"0\",{\"children\":\"Lab slow\"}]]\n"])</script><title>Lab slow</title><div hidden id="S:1"></div><script>$RB=[
+
+$ curl -s -A 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' -w 'HTTP %{http_code}, total %{time_total}s' -o page.html http://127.0.0.1:34130/e-slow
+HTTP 200, total 0.518159s
+$ node scripts/title-position.mjs < page.html
+bytes=6069 </head> at 590, <body at 597
+title #1 at 5083: <title>Lab slow</title> -> inside <body>
+  context: ,"b:null\n11:[[\"$\",\"title\",\"0\",{\"children\":\"Lab slow\"}]]\n"])</script><title>Lab slow</title><div hidden id="S:1"></div><script>$RB=[
+

@@ -4,6 +4,42 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-217 Settle or re-check the five open conflicts in the React and Next.js docs
+- status: done
+- next: grep '⚖️' knowledge/react knowledge/nextjs; re-read the official pages (Transitions batching in 19.3, compiler vs manual memoization, Server Function vs Server Action naming, request-time API lists, where updateTag may be called, next/link as a component prop)
+- from: 2026-12-16
+- closed: 2026-12-17
+
+### T-222 Re-run the primitives-in-Server-Components deep dive to a judge PASS
+- status: done
+- next: research/react/primitives-in-server-components-2026-12-16 ended FAIL with three ⚠️ claims (Radix package.json link, Slot error without Slottable, Headless UI report reading); fix them from the saved files and run a fresh knowledge-judge round, then set the promoted deep dive to verified
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-220 Fix the sources.json write race in fetch-source.mjs
+- status: done
+- next: Parallel research-workers of one run overwrite each other's entries (3 of 7 runs on 2026-12-16); lock or merge on write, and make evaluate-research take the cap per ledger
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-221 Decide the source-rank rules proposed by the T-218 follow-up runs
+- status: done
+- next: Read research/nextjs/research-plan.md §9.1 'Proposed rank rules' (nextjs.org/blog/, raw.githubusercontent.com/vercel/next.js/, headlessui.com/, unpkg.com npm scopes) and add the approved ones to source-ranks.json
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-218 Fill the gaps listed in react/learning-path.md and nextjs/learning-path.md
+- status: done
+- next: Pick from the 'not yet' rows: refs and custom Hooks, hydration and streaming SSR, Metadata, image and font optimization, i18n, staleTimes defaults, connection(), RTK Query with the App Router, UI primitives in Server Components
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-216 Decide the source-rank rules proposed by the Next.js and React research runs
+- status: done
+- next: Read the 'Proposed rules' line of each research/react/*/report.md and research/nextjs/*/report.md (Rank 1 for nextjs.org/docs/, react.dev/, github.com/react/react/ and the library docs hosts; Rank 6 for tkdodo.eu/blog/), then add the approved ones to source-ranks.json
+- from: 2026-12-16
+- closed: 2026-12-16
+
 ### T-215 Validator: stripFences misses indented code fences
 - status: done
 - next: frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs line 91: the stripFences pattern only matches a fence that starts at column 0, so a fence indented inside a list item is read as prose by every rule that uses it (URL extraction, KD-9 counts, headings, KB-7). Seen as 5 KB-3 warnings for http://127.0.0.1:3000 curl lines in knowledge/rust/async/building-an-async-http-service.md. Allow leading spaces per the CommonMark fenced-code-block rule, add scenarios to tests/validate-knowledge.feature, and diff the validator output over knowledge/ before and after.

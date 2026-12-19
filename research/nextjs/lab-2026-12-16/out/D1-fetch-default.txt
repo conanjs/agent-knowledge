@@ -1,0 +1,34 @@
+config: next.config.ts = { output: 'standalone', turbopack.root, outputFileTracingRoot }  (no cacheComponents)
+page:   app/fetch-default/page.tsx = await connection(); await fetch('http://127.0.0.1:34111/') with no options
+server: npx next start -p 34110; upstream: node scripts/upstream.mjs (already had 2 hits from a warm-up, see note at the end)
+
+$ curl -s -i http://127.0.0.1:34110/fetch-default   (request 1; one curl per request)
+HTTP/1.1 200 OK
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+<p id="upstream">upstream-hit=3<
+
+$ curl -s -i http://127.0.0.1:34110/fetch-default   (request 2; one curl per request)
+HTTP/1.1 200 OK
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+<p id="upstream">upstream-hit=4<
+
+$ curl -s -i http://127.0.0.1:34110/fetch-default   (request 3; one curl per request)
+HTTP/1.1 200 OK
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+<p id="upstream">upstream-hit=5<
+
+--- upstream log lines written during these three requests ---
+[upstream] hit #3 GET /
+[upstream] hit #4 GET /
+[upstream] hit #5 GET /
+
+note: in the warm-up just before this run the upstream process had been restarted while next start kept running; the first page request after that restart returned HTTP 500 and did not reach the upstream (server log below), the next two returned 200 (hits #1 and #2). The server log shows ECONNREFUSED: the upstream was not listening yet.
+⨯ [TypeError: fetch failed] {
+  digest: '3227098399',
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:34111
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16) {
+    errno: -4078,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 34111

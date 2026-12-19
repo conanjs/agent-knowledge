@@ -4,7 +4,7 @@
 // Usage: node evaluate-research.mjs ranks <doc.md>
 //        node evaluate-research.mjs quotes <verdict.json> <input-dir>
 //        node evaluate-research.mjs verdict <verdict.json> [--write]
-//        node evaluate-research.mjs stage1 <run> <n> [--out <dir>] [--cap <n>] [--sample <k> --seed <s> [--include <regex>...]]
+//        node evaluate-research.mjs stage1 <run> <n> [--out <dir>] [--cap <n> | --cap <profile>=<n>]... [--sample <k> --seed <s> [--include <regex>...]]
 //   ranks   one line per URL in the doc's References: its footnotes, the rank the rules give (tier A) or "no rank" (tier B,
 //           which the judge re-rates), and the rank the doc wrote, if any; "differs" marks a written rank the rules contradict
 //   quotes  checks every quote behind a verdict other than entails (its page_says) against the saved text of the pages that
@@ -31,7 +31,8 @@
 //   ledger  checks a research worker's ledger/<profile>.json files (all of them, or the profiles named) against
 //           ledger.schema.md: each source is in sources.json with the same cache file and fetch time, its saved page still
 //           has the SHA-256 it was saved with, and its tier, rank and rule agree with the rules; at most --cap sources
-//           (default 4) besides seed sources; each fact's quote is in its source's page at loc.lines (give or take 2
+//           (default 4; --cap <profile>=<n> sets one profile's cap, and --cap may be given more than once) besides seed
+//           sources; each fact's quote is in its source's page at loc.lines (give or take 2
 //           lines), after the same normalizing as quotes; conflicts name facts of the ledger; a key the schema does not
 //           define (a drafted section, say) is an error, since a worker writes no doc text; a quote below a page's
 //           comments_from_line (sources.json) must cite a source with "part": "comments" at Rank 6, and only such a quote
@@ -47,7 +48,7 @@ import { classify, loadRules, referenceEntries } from '../classify-source/classi
 
 const out = (s) => console.log(s);
 const die = (msg) => { out(msg); process.exit(2); };
-const USAGE = 'usage: node evaluate-research.mjs ranks <doc.md> | quotes <verdict.json> <input-dir> | verdict <verdict.json> [--write] | stage1 <run> <n> [--out <dir>] [--cap <n>] [--sample <k> --seed <s> [--include <regex>...]] | ledger <run> [<profile>...] [--cap <n>]';
+const USAGE = 'usage: node evaluate-research.mjs ranks <doc.md> | quotes <verdict.json> <input-dir> | verdict <verdict.json> [--write] | stage1 <run> <n> [--out <dir>] [--cap <n> | --cap <profile>=<n>]... [--sample <k> --seed <s> [--include <regex>...]] | ledger <run> [<profile>...] [--cap <n> | --cap <profile>=<n>]...';
 
 function referencesOf(text) {
   const clean = text.replace(/\r\n/g, '\n').replace(/^(`{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm, '');
@@ -311,13 +312,12 @@ function stage1(args) {
   }
   const tierB = sources.filter((s) => s.tier === 'B').map((s) => s.url);
   const validator = validateRunDoc(run, text);
-  const cap = Number(opt('--cap') ?? 4);
-  if (!Number.isInteger(cap) || cap < 1) die(USAGE);
+  const caps = parseCaps(args);
   let ledgerCheck;
   if (fs.existsSync(path.join(run, 'ledger'))) {
     const lines = []; let failed = false; const files = ledgerFiles(run, []);
-    for (const f of files) failed = checkLedger(run, f, { cap, index, rules, emit: (s) => lines.push(s) }) || failed;
-    ledgerCheck = { result: failed ? 'FAIL' : 'PASS', files: files.length, cap, lines };
+    for (const f of files) failed = checkLedger(run, f, { cap: caps.capFor(f), index, rules, emit: (s) => lines.push(s) }) || failed;
+    ledgerCheck = { result: failed ? 'FAIL' : 'PASS', files: files.length, cap: caps.default, ...(Object.keys(caps.byProfile).length ? { cap_by_profile: caps.byProfile } : {}), lines };
   }
   fs.writeFileSync(path.join(dst, 'stage1.json'), JSON.stringify({
     stage: 1, doc: 'doc.md', rules: 'frameworks/knowledge/tools/classify-source/source-ranks.json',
@@ -482,11 +482,24 @@ function checkLedger(run, file, { cap, index, rules, emit = out }) {
 const ledgerFiles = (run, profiles) => (profiles.length ? profiles.map((p) => `${p}.json`)
   : fs.readdirSync(path.join(run, 'ledger')).filter((f) => f.endsWith('.json')).sort());
 
+// --cap <n> sets the cap of every profile, --cap <profile>=<n> one profile's (a plan.md that gives ground-truth 6 sources
+// and the others 4, say: T-220); --cap may be given more than once. Returns the caps and the arguments without them.
+function parseCaps(args) {
+  const caps = { default: 4, byProfile: {}, rest: [] };
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] !== '--cap') { caps.rest.push(args[i]); continue; }
+    const m = /^(?:([a-z][a-z-]*)=)?(\d+)$/.exec(args[++i] ?? '');
+    if (!m || Number(m[2]) < 1) die(USAGE);
+    if (m[1]) caps.byProfile[m[1]] = Number(m[2]); else caps.default = Number(m[2]);
+  }
+  caps.capFor = (file) => caps.byProfile[file.replace(/\.json$/, '')] ?? caps.default;
+  return caps;
+}
+
 function ledger(args) {
-  const capAt = args.indexOf('--cap');
-  const cap = capAt >= 0 ? Number(args[capAt + 1]) : 4;
-  const [run, ...profiles] = args.filter((_, i) => capAt < 0 || (i !== capAt && i !== capAt + 1));
-  if (!run || !Number.isInteger(cap) || cap < 1) die(USAGE);
+  const caps = parseCaps(args);
+  const [run, ...profiles] = caps.rest;
+  if (!run) die(USAGE);
   const dir = path.join(run, 'ledger');
   if (!fs.existsSync(dir)) die(`no ledger folder at ${dir}`);
   const files = ledgerFiles(run, profiles);
@@ -494,7 +507,7 @@ function ledger(args) {
   try { index = JSON.parse(fs.readFileSync(path.join(run, 'sources.json'), 'utf8')); } catch { /* none: every source fails */ }
   const rules = loadRules();
   let failed = false;
-  for (const f of files) failed = checkLedger(run, f, { cap, index, rules }) || failed;
+  for (const f of files) failed = checkLedger(run, f, { cap: caps.capFor(f), index, rules }) || failed;
   process.exit(failed ? 1 : 0);
 }
 

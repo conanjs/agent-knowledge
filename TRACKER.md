@@ -27,3 +27,18 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
+
+### T-219 Have a judge check the claims the React and Next.js typed docs added beyond their deep dives
+- status: open
+- next: Typed docs cite saved pages for claims no judge saw (sampled at about 470 claims in the pre-commit review); run knowledge-judge on the typed docs with each run's cache
+- from: 2026-12-16
+
+### T-223 Settle the two definitional Next.js conflicts: what makes a Server Action, and which APIs are request-time APIs
+- status: open
+- next: No run can settle them: read the next.js source at v16.5.2 (packages/next/src) for how it classifies a Server Action and which APIs it treats as request data, or ask on the Next.js repo; update the ⚖️ entries in nextjs/data-and-caching/server-functions.md, caching-layers.md and data-and-caching-deep-dive.md
+- from: 2026-12-17
+
+### T-224 Re-check the partly settled React lab conflicts on a production build
+- status: open
+- next: research/nextjs/lab-conflicts-2026-12-16/README.md runs 1 and 2 used React's development build: rerun run 1 (several Transitions) with the production build and inside Next.js, and run 2 (compiler) with panicThreshold and the lint rule; update the ⚖️ rows in react/core/suspense-transitions-and-actions.md and react-compiler.md
+- from: 2026-12-17

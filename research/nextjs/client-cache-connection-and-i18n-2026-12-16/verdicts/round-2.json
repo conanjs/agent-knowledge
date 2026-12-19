@@ -1,0 +1,1100 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 1
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^st]",
+      "url": "https://nextjs.org/docs/app/api-reference/config/next-config-js/staleTimes",
+      "cache": "cache/2d9f1d7b6bb0.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^conn]",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/connection",
+      "cache": "cache/79648e66b356.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^i18n]",
+      "url": "https://nextjs.org/docs/app/guides/internationalization",
+      "cache": "cache/9fbcd807163b.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^cc]",
+      "url": "https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents",
+      "cache": "cache/ab626291d9b7.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^cl]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx",
+      "cache": "cache/ecbe425e41ee.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^mig]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx",
+      "cache": "cache/3ca9e5fc0045.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^br]",
+      "url": "https://nextjs.org/docs/messages/blocking-route",
+      "cache": "cache/9452f4a7e7da.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^bpd]",
+      "url": "https://nextjs.org/docs/messages/blocking-prerender-dynamic",
+      "cache": "cache/4eb4f952942d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^bpr]",
+      "url": "https://nextjs.org/docs/messages/blocking-prerender-runtime",
+      "cache": "cache/45b102605332.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^n15]",
+      "url": "https://nextjs.org/blog/next-15",
+      "cache": "cache/019e4decb6ce.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Next.js (its 15.0 release changes)",
+      "rank_basis": "Step 2 rule 2: the page sits on nextjs.org, the project's own site, and is the official Next.js 15 release announcement (release notes: 'Next.js 15 is officially stable and ready for production'); every claim citing it is about Next.js. Even rated by class as a project blog (Rank 4), it is cited only in roles 4 and 6, both of which allow it."
+    },
+    {
+      "ref": "[^arm]",
+      "url": "https://nextjs.org/docs/app/guides/migrating/app-router-migration",
+      "cache": "cache/be6b9433b2ac.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^proxy]",
+      "url": "https://nextjs.org/docs/app/api-reference/file-conventions/proxy",
+      "cache": "cache/cd5749a71a79.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^iss]",
+      "url": "https://github.com/vercel/next.js/issues/55331",
+      "cache": "cache/05aad042a7c2.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "probes/probe-01.js",
+      "cache": "probes/probe-01.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe; harness.json status pass on node:24.22.1-alpine"
+    },
+    {
+      "ref": "[^probe-02]",
+      "url": "probes/probe-02.js",
+      "cache": "probes/probe-02.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe; harness.json status pass on node:24.22.1-alpine"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 51,
+    "checked_roles_1_5": 51,
+    "claims_role_6": 27,
+    "checked_role_6": 27,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "staleTimes is an experimental next.config option that caches page segments in the Client Cache, dynamic default 0 s, static default 5 min; its page names Cache Components with use cache and cacheLife as the stable alternative",
+      "source": "[^st]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "staleTimes is an experimental feature that enables caching of page segments in the Client Cache. For a stable alternative ... use Cache Components with use cache and cacheLife.",
+      "note": "Defaults 'Default: 0 seconds (not cached)' and 'Default: 5 minutes' on the same page."
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "connection() makes rendering wait for a real user request and replaces unstable_noStore",
+      "source": "[^conn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The connection() function allows you to indicate rendering should wait for an incoming user request before continuing. ... connection replaces unstable_noStore",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "With Cache Components, a component that awaits per-request data needs a parent <Suspense> boundary",
+      "source": "[^br]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When the cacheComponents feature is enabled, Next.js expects a parent Suspense boundary around any component that awaits data that should be accessed on every user request.",
+      "note": "Read past first hit: the generateStaticParams exception concerns params with build-time samples, not per-request data."
+    },
+    {
+      "id": "C4",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "without one, navigations to the route block instead of being instant",
+      "source": "[^bpd][^bpr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "With Cache Components enabled, Next.js can't prerender the part of the tree that depends on this data, so navigations to this route block instead of being instant.",
+      "note": "bpr has the same sentence for per-request values."
+    },
+    {
+      "id": "C5",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "The App Router guide builds i18n itself: a redirect by locale in Proxy (proxy.js), every special file under app/[lang], dictionaries loaded on the server",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can now redirect the user based on the locale inside Proxy. ... ensure all special files inside app/ are nested under app/[lang].",
+      "note": "Dictionaries: 'This code will only run on the server'."
+    },
+    {
+      "id": "C6",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "With Cache Components, data fetching is dynamic by default: Next.js prerenders a static HTML shell, serves it immediately, and streams the dynamic content into it",
+      "source": "[^cc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Data fetching is dynamic by default ... Next.js prerenders a static HTML shell that is served immediately while dynamic content streams in when ready",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Client Cache: the cache in which staleTimes caches page segments; staleTimes sets its times globally for all routes, cacheLife's stale per function or per route",
+      "source": "[^st][^cl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "While staleTimes is a global setting affecting all routes, cacheLife allows per-function or per-route configuration.",
+      "note": "cl also: 'The stale property controls the Client Cache'."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "cacheComponents: a top-level flag since 16.0.0 that controls the former ppr, useCache and dynamicIO flags as one configuration, and makes PPR the default behavior of the App Router",
+      "source": "[^cc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "16.0.0 | cacheComponents stabilized and moved from experimental.cacheComponents to the top-level cacheComponents option. This flag controls the ppr, useCache, and dynamicIO flags as a single, unified configuration.",
+      "note": "PPR default: 'implements Partial Prerendering (PPR) as the default behavior in the App Router'."
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "connection(): a function from next/server that indicates rendering should wait for an incoming user request",
+      "source": "[^conn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "import { connection } from 'next/server' ... allows you to indicate rendering should wait for an incoming user request before continuing.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The 16.3 message pages call cookies(), headers(), params, searchParams runtime data, and fetch(), database calls and await connection() uncached data, each with its own fixes",
+      "source": "[^bpr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cookies(), headers(), params, or searchParams was read outside of <Suspense>. ... Uncached data accesses (fetch(), database calls, await connection()) have different fixes.",
+      "note": "Page: 'introduced in Next.js 16.3'."
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "With Cache Components, Next.js validates in development whether navigating into each route renders instantly, and surfaces the code that would block it",
+      "source": "[^mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "With Cache Components enabled, Next.js validates in development whether navigating into each route renders instantly, and surfaces the code that would block it as an error or insight.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "i18n pieces: a locale (identifier for a set of language and formatting preferences, e.g. en-US), Accept-Language header, Proxy, app/[lang] segment, per-locale dictionaries",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Locale: An identifier for a set of language and formatting preferences.",
+      "note": "Accept-Language, Proxy, app/[lang], en/nl dictionaries all on the page."
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "staleTimes has static and dynamic, seconds by type of link prefetching; dynamic when neither statically generated nor fully prefetched; static for statically generated pages, <Link prefetch true>, router.prefetch",
+      "source": "[^st]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The dynamic property is used when the page is neither statically generated nor fully prefetched ... The static property is used for statically generated pages, or when the prefetch prop on Link is set to true, or when calling router.prefetch.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Loading boundaries are reusable for the static period; shared layouts are still not refetched on every navigation, and back/forward caching is unchanged",
+      "source": "[^st]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Loading boundaries are considered reusable for the static period ... shared layouts won't automatically be refetched on every navigation ... This doesn't change back/forward caching behavior",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "cacheLife's stale is how long the client can use cached data without checking the server; sent in x-nextjs-stale-time; client router enforces a 30-second minimum, time-based expiration only, so prefetched links stay usable",
+      "source": "[^cl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The server sends the stale time via the x-nextjs-stale-time response header ... Minimum of 30 seconds is enforced to ensure prefetched links remain usable ... It only applies to time-based expiration.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "An omitted stale takes the default profile's 5 minutes, and updating staleTimes.static also updates the default profile's stale",
+      "source": "[^cl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If omitted, defaults to the default profile's stale value (5 minutes ... Updating staleTimes.static also updates the stale value of the default cache profile.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "revalidate 0 or expire under 5 min excluded from prerenders; stale under 30 s excluded; stale 30 s to under 5 min prerendered but kept out of the App Shell",
+      "source": "[^cl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "stale under 30 seconds: excluded from prerenders ... stale of at least 30 seconds but under 5 minutes: included in prerenders, but excluded from the route's App Shell.",
+      "note": "revalidate/expire threshold on the line above."
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Rendering stops prerendering at await connection(), and any component that calls a function awaiting it is excluded from prerendering with the rest of its output",
+      "source": "[^conn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "await connection() // prerendering stops here ... Now any component that calls getVisitorCount() will be excluded from prerendering, along with the rest of its output.",
+      "note": "getVisitorCount is exactly a function awaiting connection()."
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "With Cache Components, the nearest <Suspense> fallback is prerendered into the static shell, and code after connection() runs at request time",
+      "source": "[^conn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The nearest boundary's fallback is prerendered into the static shell, and the code after connection() runs at request time.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Caching does not fix a connection() call: its point is to opt the wrapped subtree into per-request rendering, so the fix is <Suspense>",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This fix does not apply to connection(). The whole point of connection() is to opt into per-request rendering for the wrapped subtree ... Use Wrap in or move into Suspense instead.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Next.js expects a parent <Suspense> around any component awaiting per-request data, to show a fallback, and treats any async data as per-request unless cached with use cache",
+      "source": "[^br]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Next.js assumes that by default any asynchronous data is expected to be accessed each time a user request is being handled unless you specifically cache it using \"use cache\".",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Usual triggers: awaiting params in a Page or Layout or searchParams in a Page; calling cookies(), headers() or connection(); fetching data not cached with use cache",
+      "source": "[^br]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Awaiting params in a Page or Layout, or awaiting searchParams in a Page / Calling cookies(), headers(), or connection() / Fetching data that isn't cached with \"use cache\"",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Next.js cannot prerender the dependent tree, so navigations block; an ancestor boundary can let the initial route prerender, yet a later client navigation without a closer boundary delays the route update",
+      "source": "[^bpd][^bpr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An ancestor <Suspense> boundary can allow the initial route to prerender. During a later client navigation, however, uncached data without a closer boundary in the destination route delays the route update.",
+      "note": "bpr says the same for runtime data."
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A use cache scope counts as runtime data when expire < 5 min, stale < 30 s, or revalidate is 0",
+      "source": "[^bpr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A use cache scope is also treated as runtime data when its expire is under five minutes, stale is under 30 seconds, or revalidate is 0.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The browser sends language preferences as Accept-Language, and the guide recommends choosing the locale from them",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It's recommended to use the user's language preferences in the browser to select which locale to use. Changing your preferred language will modify the incoming Accept-Language header",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Proxy checks whether the pathname holds a supported locale; if not, prefixes the path with the chosen locale and returns NextResponse.redirect",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// Check if there is any supported locale in the pathname ... request.nextUrl.pathname = `/${locale}${pathname}` ... return NextResponse.redirect(request.nextUrl)",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Every special file under app/[lang] so lang reaches every layout and page; page narrows with hasLocale, notFound() for unsupported, getDictionary adds nothing to the client bundle as Server Components",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Because all layouts and pages in the app/ directory default to Server Components, we do not need to worry about the size of the translation files affecting our client-side JavaScript bundle size.",
+      "note": "hasLocale narrowing and notFound() also on the page."
+    },
+    {
+      "id": "C28",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The staleTimes page enables the option under experimental with dynamic: 30 and static: 180",
+      "source": "[^st]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "experimental: { staleTimes: { dynamic: 30, static: 180, }, },",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The Next.js 15 post gives dynamic: 30 alone as the way to opt back into the Client Cache behavior from before version 15",
+      "source": "[^n15]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can opt into the previous Client Router Cache behavior by setting the following configuration: ... staleTimes: { dynamic: 30, },",
+      "note": "Same page ties staleTimes to that cache ('custom configuration of the Router Cache'), so the doc's current name refers to the same cache."
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "A better-sqlite3 query completes during prerendering unless await connection() comes before it, which makes it wait for an incoming request",
+      "source": "[^conn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Queries from synchronous database drivers like better-sqlite3 complete during prerendering. Call connection() before your query to wait for an incoming request before running it",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "await params in app/product/[id]/page.js is a common trigger; fix moves it into ProductDetails under <Suspense fallback=Loading product...>; loading.js simpler for whole page; generateStaticParams [{slug:'hello-world'}] makes await params valid",
+      "source": "[^br]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For Layout and Page params, you can use generateStaticParams to provide sample values for build-time validation, which allows you to await params directly without Suspense.",
+      "note": "ProductDetails, 'Loading product...', loading.js alternative and hello-world sample all present."
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "With accept-language 'en-US,en;q=0.5', locales ['en-US','nl-NL','nl'], default 'en-US', match returns 'en-US', and Proxy turns /products into a redirect to /en-US/products",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "match(languages, locales, defaultLocale) // -> 'en-US' ... // e.g. incoming request is /products // The new URL is now /en-US/products",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "On Node.js 24.22.1, the check kept /nl-NL/products and /nl, and sent /products, /nlx/products and / to /en-US/products, /en-US/nlx/products and /en-US/",
+      "source": "[^probe-01]",
+      "verdict": "observed",
+      "probe": "probe-01",
+      "severity": "none",
+      "page_says": "/products->/en-US/products; /nl-NL/products->keep; /nl->keep; /nlx/products->/en-US/nlx/products; /->/en-US/",
+      "note": "Probe copies the guide's pathnameHasLocale predicate verbatim and prints the computed result; it can fail if the logic differs, status pass on node:24.22.1-alpine; claim worded as an observation with its version."
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "In app/[lang]/layout.tsx, generateStaticParams returns [{lang:'en-US'},{lang:'de'}], and the root layout renders <html lang={(await params).lang}>",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "return [{ lang: 'en-US' }, { lang: 'de' }] ... <html lang={(await params).lang}>",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The table's keys and defaults are the page's, and the page marks the feature experimental, subject to change and not recommended for production",
+      "source": "[^st]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This feature is currently experimental and subject to change, it's not recommended for production.",
+      "note": "Table values (0 seconds, 5 minutes, applies-to) match the page."
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "History: experimental since v14.2.0; v15.0.0 changed the dynamic default from 30 seconds to 0",
+      "source": "[^st]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "v15.0.0 | The dynamic staleTimes default changed from 30s to 0s. | v14.2.0 | Experimental staleTimes introduced.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Unit seconds (stale: 300 is 5 min); default: stale 5 min, revalidate 15 min, expire never; seconds: stale 30 s, revalidate 1 s, expire 1 min",
+      "source": "[^cl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cacheLife({ stale: 300 }) // 5 minutes ... | default | Standard content | 5 minutes | 15 minutes | never | | seconds | Real-time data | 30 seconds | 1 second | 1 minute |",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Of the presets, only seconds falls under a prerender threshold: its expire of 1 minute excludes it from prerenders",
+      "source": "[^cl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Of the presets, only seconds falls under any of these thresholds: its expire of 1 minute excludes it from prerenders.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Type function connection(): Promise<void>, no parameters, promise not meant to be consumed; introduced v15.0.0-RC, stable v15.0.0",
+      "source": "[^conn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "function connection(): Promise<void> ... The function does not accept any parameters. ... It is not meant to be consumed. ... v15.0.0 | connection stabilized. | v15.0.0-RC | connection introduced.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "It replaces unstable_noStore, and is only necessary when dynamic rendering is required and common Request-time APIs are not used",
+      "source": "[^conn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "connection replaces unstable_noStore to better align with the future of Next.js. The function is only necessary when dynamic rendering is required and common Request-time APIs are not used.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "With Cache Components, put the caller inside <Suspense> directly or via loading.js; prefer io() (also resolves immediately in use cache); connection() only when rendering should wait for a real request",
+      "source": "[^conn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "prefer io() for excluding content from the static shell. ... it can also be called inside a \"use cache\" scope, where it resolves immediately. Reach for connection() only when rendering should wait for a real user request.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Set cacheComponents: true with partialPrefetching explicitly (unset logs a warning); false only while migrating an app that adopted Cache Components first; both options go away next major",
+      "source": "[^cc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Set partialPrefetching explicitly. Leaving it unset logs a warning ... Set it to false only while migrating ... Both features will be enabled everywhere in the next major release, and the options will be removed.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "It requires the Node.js runtime and does not support the runtime route segment config: remove any runtime export",
+      "source": "[^cc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Cache Components requires the Node.js runtime and does not support the runtime route segment config. Remove any runtime export",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "dynamic, revalidate, fetchCache replaced by use cache/cacheLife and error once the flag is on; remove force-dynamic; unstable_noStore not needed; to force request time, connection() plus <Suspense>",
+      "source": "[^mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "route segments that still export dynamic, revalidate, or fetchCache will error. ... With Cache Components, nothing is cached unless you add use cache ... call connection() before the work and wrap it in <Suspense>.",
+      "note": "force-dynamic: 'Remove the config ... uncached data and Request-time APIs already run at request time'."
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Data used while prerendering: you must cache it with use cache; data needed every request: you must provide a <Suspense> fallback, from just above the component to the Root Layout",
+      "source": "[^br]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If this data should be accessed on every user request you must provide a fallback UI using Suspense ... It can be immediately above the component accessing this data or even in your Root Layout.",
+      "note": "First half: 'you must cache is using \"use cache\"'."
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Uncached data fix cards: Stream, Cache, Block (export const instant = false)",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "StreamWrap in or move into Suspense ... CacheCache the component or data ... BlockAllow blocking route // page.tsx or layout.tsx export const instant = false",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Runtime data fix cards: Stream and Block",
+      "source": "[^bpr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "StreamWrap in or move into Suspense ... BlockAllow blocking route",
+      "note": "Only two cards; 'Extend the cache lifetime' is under 'Other options', not a card."
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "For a short cache that caused the runtime-data message: expire >= 5 min, stale >= 30 s, revalidate > 0, or keep it short and put the cached work inside <Suspense>",
+      "source": "[^bpr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a short cache triggered this error, set expire to at least five minutes, stale to at least 30 seconds, and revalidate above 0. ... keep it and place the cached work inside <Suspense>.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Validation runs by default in Cache Components apps; instant = false opts out one segment; experimental.instantInsights.validationLevel 'manual-warning' limits it to segments exporting instant",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Instant-navigation validation runs by default in Cache Components apps ... set experimental.instantInsights.validationLevel to 'manual-warning' in next.config. This limits validation to segments that explicitly export instant.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Detection libraries @formatjs/intl-localematcher and negotiator; sub-path or domain routing; matcher '/((?!_next).*)'; dictionaries.ts imports 'server-only' and loads JSON with dynamic import()",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Routing can be internationalized by either the sub-path (/fr/products) or domain (my-site.fr/products). ... // Skip all internal paths (_next) '/((?!_next).*)',",
+      "note": "Imports of match, Negotiator, 'server-only' and import('./dictionaries/en.json') on the page."
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "next/root-params exports a getter per dynamic segment above the root layout; importing file needs no 'server-only'; getters run in Server Components and server utilities, not Client Components, Server Actions or Route Handlers",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Root parameter getters run in Server Components and server-side utilities, but not in Client Components, Server Actions, or Route Handlers.",
+      "note": "Also 'Files that import from next/root-params do not need import 'server-only''."
+    },
+    {
+      "id": "C52",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "30 seconds was the dynamic default until v15.0.0 changed it to 0 seconds",
+      "source": "[^st]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "v15.0.0 | The dynamic staleTimes default changed from 30s to 0s.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Next.js 15 set the stale time of Page segments to 0 so the client reflects the latest Page data, while back/forward navigation still restores from cache",
+      "source": "[^n15]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we are changing the default behavior to have a staleTime of 0 for Page segments. ... Back/forward navigation will still restore from cache",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Getting the old behavior back takes staleTimes.dynamic: 30",
+      "source": "[^n15]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can opt into the previous Client Router Cache behavior by setting the following configuration: ... dynamic: 30,",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Use Cache Components with use cache and cacheLife, the stable alternative the staleTimes page names",
+      "source": "[^st]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For a stable alternative with per-scope client stale times, use Cache Components with use cache and cacheLife.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The client router enforces at least 30 seconds of stale for cacheLife",
+      "source": "[^cl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Minimum of 30 seconds is enforced to ensure prefetched links remain usable",
+      "note": "The time-based-only qualifier concerns invalidation, which this sentence does not discuss; it is stated in §3.1."
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The blocking-route example says a cacheLife('seconds') entry is not prerendered on the server but the client router can reuse it up to 30 s unless the user refreshes",
+      "source": "[^br]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Next.js won't prerender it on the server but the client router // can reuse the result for up to 30 seconds unless the user manually refreshes",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The App Router's useRouter no longer returns locale, locales, defaultLocale or domainLocales, because built-in i18n is no longer necessary in the app directory",
+      "source": "[^arm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The locale, locales, defaultLocale, domainLocales values have been removed because built-in i18n Next.js features are no longer necessary in the app directory.",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "One report: i18n key plus App Router generateStaticParams failed next build with the export-path error; worked with i18n commented out; contributor reproduced on 16.4.0-canary.8, closed as duplicate of #46622, no fix version",
+      "source": "[^iss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I can still reproduce this on 16.4.0-canary.8, but it is already tracked in #46622. Closing this as a duplicate",
+      "note": "Rank 6, role 6 only; error text and 'SSG works fine when I comment out the i18n section' on the page."
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The component that calls connection() is excluded from prerendering along with the rest of its output",
+      "source": "[^conn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Now any component that calls getVisitorCount() will be excluded from prerendering, along with the rest of its output.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "connection() opts the wrapped subtree into per-request rendering",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The whole point of connection() is to opt into per-request rendering for the wrapped subtree",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "With Cache Components, without a boundary, navigations to the route block",
+      "source": "[^conn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Without a boundary, navigations to the route block instead of being instant.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Accessing cookies(), headers() or searchParams outside <Suspense> surfaces the blocking-prerender-runtime insight",
+      "source": "[^mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "accessing them outside a <Suspense> boundary surfaces the blocking-prerender-runtime insight.",
+      "note": "Side 1 of the open conflict."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Insights do not change the HTTP response; the route still returns 200 with rendered HTML in dev; the insight appears only in the dev overlay, dev-server log or MCP get_errors",
+      "source": "[^mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Insights don't show up in the HTTP response. An offending route still returns 200 with rendered HTML in dev. The insight only appears in the dev overlay, the dev-server log, or the MCP get_errors tool.",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "blocking-route lists cookies() and headers() among its triggers and says if the error only appears during next build, e.g. CI, next build --debug-prerender gives prerender stack traces",
+      "source": "[^br]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the error only appears during next build (for example in CI), run next build --debug-prerender for prerender stack traces that name the exact component.",
+      "note": "Side 2 of the open conflict."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The runtime-data page says 'This error is part of the Instant Navigations feature introduced in Next.js 16.3'",
+      "source": "[^bpr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This error is part of the Instant Navigations feature introduced in Next.js 16.3.",
+      "note": "Saved text breaks the sentence across lines; wording identical."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The blocking-route page puts cookies(), headers() and connection() under one message",
+      "source": "[^br]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Calling cookies(), headers(), or connection()",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The 16.3 pages file await connection() under uncached data and request-bound reads under runtime data, with different fixes",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a fetch() request, database call, await connection(), or other asynchronous IO ran outside of <Suspense>. ... Request-bound reads (cookies(), headers(), params, searchParams) have different fixes.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The blocking-route page still says 'client router cache'",
+      "source": "[^br]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a non-zero caching time for the client router cache to reuse the cache entry in the browser",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Don't use instant = false to dismiss the error: navigations are not instant, the user waits for the full server render; it does not disable prerendering, only instant-navigation validation",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This export does not disable prerendering. The route still prerenders if it can. It only disables instant-navigation validation for the route.",
+      "note": "'Don't use this to dismiss the error' and the waiting trade-off on the same page."
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "instant = false does not clear synchronous IO build errors such as new Date(), Math.random() and crypto.randomUUID()",
+      "source": "[^mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It also does not clear synchronous IO build errors: calls like new Date(), Math.random(), and crypto.randomUUID() still fail the prerender.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A boundary around the whole page body can pass validation with an empty shell, which defeats instant navigation",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A <Suspense> boundary placed around the whole page body can pass validation with an empty shell, which defeats the point of an instant navigation.",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "<html lang> and other root-element attributes cannot be wrapped in <Suspense>; a cookie value there belongs in a pre-paint client script, with suppressHydrationWarning on <html>",
+      "source": "[^bpd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Root-element attributes (<html lang>, <html dir>, <html data-theme>) can't be wrapped in <Suspense>. ... Move the read to a pre-paint client script ... add suppressHydrationWarning on <html>",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Without a matcher, Proxy runs on every request incl. _next/static, _next/image, public/, and redirects can block CSS/JS/images; documented matcher excludes api, _next/static, _next/image, favicon.ico, sitemap.xml, robots.txt",
+      "source": "[^proxy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Without a matcher, Proxy runs on every request, including static files (_next/static), image optimizations (_next/image), and assets in the public/ folder.",
+      "note": "Matcher '/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)' on the page."
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The i18n guide's matcher skips _next paths only",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// Skip all internal paths (_next) '/((?!_next).*)',",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A matcher that excludes a path also skips Server Function calls on it, so a matcher change can silently remove Proxy coverage",
+      "source": "[^proxy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a Proxy matcher that excludes a path will also skip Server Function calls on that path. A matcher change ... can silently remove Proxy coverage.",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The guide's snippets use three locale lists: ['en-US','nl-NL','nl'] in Proxy, en and nl dictionaries, en-US and de in generateStaticParams",
+      "source": "[^i18n]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "let locales = ['en-US', 'nl-NL', 'nl'] ... en: () => import('./dictionaries/en.json') ... return [{ lang: 'en-US' }, { lang: 'de' }]",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "On Node.js 24.22.1, the in-operator check returned false for de and true for toString and constructor, while Object.hasOwn returned false for toString",
+      "source": "[^probe-02]",
+      "verdict": "observed",
+      "probe": "probe-02",
+      "severity": "none",
+      "page_says": "en=true nl=true de=false toString=true constructor=true | hasOwn toString=false",
+      "note": "Probe reproduces the guide's 'locale in dictionaries' predicate (loaders replaced by Promise.resolve, which does not affect 'in'); computed output, can fail; status pass; worded as an observation with version."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Whether a runtime-data read outside <Suspense> is an error or an insight under Cache Components",
+      "winner": "none: [^mig] rank 1 vs [^br]/[^bpr] rank 1",
+      "loser": "none (same rank, no arbitrating Rank 1 page in cache)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.4, marked ⚖️ open conflict, each side with source and rank)",
+      "ok": true
+    },
+    {
+      "topic": "Grouping of connection() with cookies()/headers() (blocking-route) versus uncached vs runtime data (16.3 pages)",
+      "winner": "[^bpd]/[^bpr] rank 1 (roles 2-5 use the 16.3 split)",
+      "loser": "[^br] rank 1 (older grouping, older 'client router cache' name)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.5)",
+      "ok": true
+    },
+    {
+      "topic": "staleTimes.dynamic default 30 s (pre-15) vs 0 s",
+      "winner": "[^st] rank 1 (0 s in §5.1)",
+      "loser": "pre-15 default, recorded as history",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.1)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "4.1, 4.2 and 4.5 restate documentation snippets (config, code) without a run or an observed output; only 4.4 (match() input and result, probe-01 output) and 4.3 (before/after) are concrete runs. Lowers diataxis_rigor to 4."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: turn 4.1, 4.2 or 4.5 into runs with inputs and outputs, for example show what a navigation does under dynamic: 30 vs the default 0 per the staleTimes page [^st] and the Next.js 15 post [^n15], or what the rendered <html lang> is for /de per the i18n guide's generateStaticParams [^i18n]; otherwise leave them as quoted examples. No grounding change is needed."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 78,
+    "claims": 78,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

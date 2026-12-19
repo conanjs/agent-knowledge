@@ -1,0 +1,63 @@
+$ sed -n '55,66p;100,127p' node_modules/next/dist/server/web/spec-extension/revalidate.js
+function updateTag(tag) {
+    const workStore = _workasyncstorageexternal.workAsyncStorage.getStore();
+    // TODO: change this after investigating why phase: 'action' is
+    // set for route handlers
+    if (!workStore || workStore.page.endsWith('/route')) {
+        throw new Error('updateTag can only be called from within a Server Action. ' + 'To invalidate cache tags in Route Handlers or other contexts, use revalidateTag instead. ' + 'See more info here: https://nextjs.org/docs/app/api-reference/functions/updateTag');
+    }
+    // updateTag uses immediate expiration (no profile) without deprecation warning
+    return revalidate([
+        (0, _encodeheadersafe.encodeHeaderSafe)(tag)
+    ], `updateTag(${JSON.stringify(tag)})`, undefined);
+}
+function revalidate(tags, expression, profile) {
+    const store = _workasyncstorageexternal.workAsyncStorage.getStore();
+    if (!store || !store.incrementalCache) {
+        throw new Error(`Invariant: static generation store missing in ${expression}`);
+    }
+    const workUnitStore = _workunitasyncstorageexternal.workUnitAsyncStorage.getStore();
+    if (workUnitStore) {
+        // Prefer the more specific contexts over the general render-phase error.
+        switch(workUnitStore.type){
+            case 'build-time-generator':
+                throw (0, _usecachemessages.createRevalidateInBuildTimeGeneratorError)(store.route, expression, workUnitStore.functionName);
+            case 'cache':
+            case 'private-cache':
+            case 'unstable-cache':
+                throw (0, _usecachemessages.createRevalidateInCachedFunctionError)(store.route, expression);
+            case 'prerender':
+            case 'prerender-runtime':
+            case 'prerender-client':
+            case 'validation-client':
+            case 'prerender-legacy':
+            case 'request':
+                break;
+            default:
+                workUnitStore;
+        }
+        if (workUnitStore.phase === 'render') {
+            throw (0, _usecachemessages.createRevalidateDuringRenderError)(store.route, expression);
+        }
+$ sed -n '288,299p' node_modules/next/dist/build/create-compiler-aliases.js
+function createAppRouterApiAliases(isServerOnlyLayer) {
+    const mapping = {
+        head: 'next/dist/client/components/noop-head',
+        dynamic: 'next/dist/api/app-dynamic',
+        link: 'next/dist/client/app-dir/link',
+        form: 'next/dist/client/app-dir/form'
+    };
+    if (isServerOnlyLayer) {
+        mapping['error'] = 'next/dist/api/error.react-server';
+        mapping['navigation'] = 'next/dist/api/navigation.react-server';
+        mapping['link'] = 'next/dist/client/app-dir/link.react-server';
+    }
+$ head -1 node_modules/next/dist/client/app-dir/link.js; head -1 node_modules/next/dist/client/app-dir/link.react-server.js; sed -n '25,26p' node_modules/next/dist/client/app-dir/link.react-server.js
+'use client';
+"use strict";
+const _link = /*#__PURE__*/ _interop_require_wildcard._(require("./link"));
+function LinkComponent(props) {
+$ head -2 node_modules/@mui/material/Button/Button.js; head -1 node_modules/@mantine/core/esm/components/Button/Button.mjs
+"use strict";
+'use client';
+"use client";

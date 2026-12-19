@@ -1,0 +1,1250 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (claims judged as role 1 for the React rule, role 5 for the file-level facts)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^react-use-client]",
+      "url": "https://react.dev/reference/rsc/use-client",
+      "cache": "cache/710e8089a449.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^radix-composition]",
+      "url": "https://www.radix-ui.com/primitives/docs/guides/composition",
+      "cache": "cache/93e7bd972cf0.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: radix-ui.com/primitives/docs/"
+    },
+    {
+      "ref": "[^baseui-composition]",
+      "url": "https://base-ui.com/react/handbook/composition",
+      "cache": "cache/4a7e101b5193.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: base-ui.com/react/"
+    },
+    {
+      "ref": "[^ra-ssrprovider]",
+      "url": "https://react-spectrum.adobe.com/react-aria/SSRProvider.html",
+      "cache": "cache/f0f984a2e894.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react-spectrum.adobe.com/react-aria/"
+    },
+    {
+      "ref": "[^ra-styling]",
+      "url": "https://react-spectrum.adobe.com/react-aria/styling.html",
+      "cache": "cache/ee8ddb72bc12.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react-spectrum.adobe.com/react-aria/"
+    },
+    {
+      "ref": "[^hui-menu]",
+      "url": "https://headlessui.com/react/menu",
+      "cache": "cache/a67ad884c7c9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Headless UI (@headlessui/react)",
+      "rank_basis": "rule 2: the project's own docs site; the saved page documents the @headlessui/react Menu component and imports from '@headlessui/react'"
+    },
+    {
+      "ref": "[^radix-pkg]",
+      "url": "https://unpkg.com/radix-ui@1.8.4/package.json",
+      "cache": "cache/ac1fa5dd31e1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: the published npm package file at an exact version (equivalent to source at a tag), served verbatim by unpkg"
+    },
+    {
+      "ref": "[^radix-index]",
+      "url": "https://unpkg.com/radix-ui@1.8.4/dist/index.mjs",
+      "cache": "cache/d99618674efa.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^radix-dialog]",
+      "url": "https://unpkg.com/@radix-ui/react-dialog@1.3.4/dist/index.mjs",
+      "cache": "cache/fb2104892069.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^radix-slot]",
+      "url": "https://unpkg.com/@radix-ui/react-slot@1.5.3/dist/index.mjs",
+      "cache": "cache/6743adf198cf.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^baseui-pkg]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/package.json",
+      "cache": "cache/d6d85225b490.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^baseui-index]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/index.mjs",
+      "cache": "cache/56af065966ee.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^baseui-dialog-index]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/dialog/index.mjs",
+      "cache": "cache/81d7cccf58b4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^baseui-dialogroot]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/dialog/root/DialogRoot.mjs",
+      "cache": "cache/4c6a93e8e476.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^baseui-button]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/button/Button.mjs",
+      "cache": "cache/0dac76047270.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^baseui-render]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/internals/useRenderElement.mjs",
+      "cache": "cache/9f4b086aa4f2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^rac-pkg]",
+      "url": "https://unpkg.com/react-aria-components@1.23.0/package.json",
+      "cache": "cache/394207ba9482.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^rac-index]",
+      "url": "https://unpkg.com/react-aria-components@1.23.0/dist/exports/index.mjs",
+      "cache": "cache/572f9a930159.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^rac-button-entry]",
+      "url": "https://unpkg.com/react-aria-components@1.23.0/dist/exports/Button.mjs",
+      "cache": "cache/b29c8ad71586.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^rac-button-private]",
+      "url": "https://unpkg.com/react-aria-components@1.23.0/dist/private/Button.mjs",
+      "cache": "cache/6e4a8aaee9b1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^hui-pkg]",
+      "url": "https://unpkg.com/@headlessui/react@2.2.10/package.json",
+      "cache": "cache/40d3084a98fc.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^hui-index]",
+      "url": "https://unpkg.com/@headlessui/react@2.2.10/dist/headlessui.esm.js",
+      "cache": "cache/de8efd6d8b53.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^hui-dialog]",
+      "url": "https://unpkg.com/@headlessui/react@2.2.10/dist/components/dialog/dialog.js",
+      "cache": "cache/7181b4c4419e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^hui-close]",
+      "url": "https://unpkg.com/@headlessui/react@2.2.10/dist/internal/close-provider.js",
+      "cache": "cache/a23354330f80.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: published package file at an exact version (source at a tag equivalent)"
+    },
+    {
+      "ref": "[^rs-5876]",
+      "url": "https://github.com/adobe/react-spectrum/issues/5876",
+      "cache": "cache/9aff893c2601.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^baseui-4045]",
+      "url": "https://github.com/mui/base-ui/issues/4045",
+      "cache": "cache/050f269848d4.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^radix-2104]",
+      "url": "https://github.com/radix-ui/primitives/discussions/2104",
+      "cache": "cache/c423f6dda393.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^hui-2021]",
+      "url": "https://github.com/tailwindlabs/headlessui/issues/2021",
+      "cache": "cache/dfbfb71a5720.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 61,
+    "checked_roles_1_5": 61,
+    "claims_role_6": 19,
+    "checked_role_6": 19,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "React's reference says a library that ships its own 'use client' markers can be used directly from Server Components",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If these libraries have been updated to be compatible with React Server Components, then they will already include 'use client' markers of their own, allowing you to use them directly from your Server Components.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "In the published files of Radix (radix-ui 1.8.4), Base UI 1.9.0 and Headless UI 2.2.10, the marker sits at the top of the component files read here (the Dialog files, and for Base UI also Button), while the root entry file has none; Radix's @radix-ui/react-slot 1.5.3 file has no directive either",
+      "source": "[^radix-dialog][^baseui-dialogroot][^baseui-button][^hui-dialog][^radix-index][^baseui-index][^hui-index][^radix-slot]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "radix-dialog page (@radix-ui/react-dialog@1.3.4) line 1: \"use client\"; radix-index (radix-ui@1.8.4): import * as Dialog from \"@radix-ui/react-dialog\"; (no version). Searched all eight cited pages for '1.3.4' and 'radix-ui@1.8.4' dependency: not found.",
+      "note": "The claim labels the Radix Dialog file as part of radix-ui 1.8.4. The cited Dialog file is @radix-ui/react-dialog 1.3.4, a different package and version; no cited page ties radix-ui 1.8.4 to react-dialog 1.3.4 (only the uncited [^radix-pkg] shows the dependency \"@radix-ui/react-dialog\": \"1.3.4\"). Versions stay apart, so the Radix half is unsupported as cited. The Base UI, Headless UI, root-entry and Slot parts are entailed (DialogRoot.mjs and Button.mjs start with 'use client'; headlessui dialog.js starts with \"use client\"; the three root files and react-slot have no directive)."
+    },
+    {
+      "id": "C3",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "React Aria Components 1.23.0 instead imports client-only in its root and Button entry files, and its own comment says this causes a build-time error when the package is imported from a React Server Component",
+      "source": "[^rac-index][^rac-button-entry]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "import \"client-only\"; ... // Mark as a client only package. This will cause a build time error if you try // to import it from a React Server Component in a framework like Next.js.",
+      "note": "The doc's scope is the Next.js App Router, so the 'in a framework like Next.js' example is within scope."
+    },
+    {
+      "id": "C4",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "The slot props (asChild, render, as) need a custom component that forwards a ref (Radix recommends it always, though not every part needs it), and Radix and Base UI also need it to spread the props it receives",
+      "source": "[^radix-composition][^baseui-composition][^hui-menu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Base UI: The custom component must forward the ref, and spread all the received props on its underlying DOM node. Headless UI: making sure your custom components forward refs",
+      "note": "Radix: 'Your component must spread props' and 'must forward ref ... Whilst this isn't necessary for all parts, we recommend always doing it'."
+    },
+    {
+      "id": "C5",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "a function that is neither a Server Function nor exported from a client-marked module cannot be passed as a prop from a Server Component to a Client Component",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Notably, these are not supported: Functions that are not exported from client-marked modules or marked with 'use server'",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "React's reference says libraries updated for RSC 'will already include 'use client' markers of their own, allowing you to use them directly from your Server Components'",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If these libraries have been updated to be compatible with React Server Components, then they will already include 'use client' markers of their own, allowing you to use them directly",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "a library that has not been updated, or a component that needs props such as event handlers that can only be specified on the client, may need your own Client Component file in between",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a library hasn't been updated, or if a component needs props like event handlers that can only be specified on the client, you may need to add your own Client Component file in between",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The first line of @radix-ui/react-dialog@1.3.4/dist/index.mjs is \"use client\";, while the first statement of radix-ui@1.8.4/dist/index.mjs is an import of @radix-ui/react-accessible-icon with no directive above it",
+      "source": "[^radix-dialog][^radix-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"use client\"; / // src/index.ts import * as AccessibleIcon from \"@radix-ui/react-accessible-icon\";",
+      "note": "Each version is checked against its own page."
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "radix-ui 1.8.4 maps \".\" (import) to ./dist/index.mjs and depends on @radix-ui/react-dialog 1.3.4 and @radix-ui/react-slot 1.5.3; that root file imports each primitive as a namespace from its own package",
+      "source": "[^radix-pkg][^radix-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\".\": { \"import\": { ... \"default\": \"./dist/index.mjs\" ... \"@radix-ui/react-dialog\": \"1.3.4\", ... \"@radix-ui/react-slot\": \"1.5.3\"",
+      "note": "Root file contains only import * as lines then one export block."
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "@base-ui/react 1.9.0 maps \".\" to ./index.mjs and \"./dialog\" to ./dialog/index.mjs",
+      "source": "[^baseui-pkg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\".\": { \"import\": { \"types\": \"./index.d.mts\", \"default\": \"./index.mjs\" ... \"./dialog\": { \"import\": { ... \"default\": \"./dialog/index.mjs\"",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "the Base UI root file re-exports each component folder with export * from",
+      "source": "[^baseui-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "export * from \"./accordion/index.mjs\"; export * from \"./alert-dialog/index.mjs\";",
+      "note": "Every non-comment line is an export * from."
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "react-aria-components 1.23.0 maps \".\" (import) to ./dist/exports/index.mjs and lists client-only ^0.0.1 as a dependency",
+      "source": "[^rac-pkg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"import\": \"./dist/exports/index.mjs\" ... \"dependencies\": { ... \"client-only\": \"^0.0.1\",",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "@headlessui/react 2.2.10 maps import to ./dist/headlessui.esm.js, a file that re-exports component files such as ./components/button/button.js",
+      "source": "[^hui-pkg][^hui-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"import\": \"./dist/headlessui.esm.js\" / export*from'./components/button/button.js';",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Every Radix part that renders a DOM element accepts asChild; when true, Radix renders no default element and clones the part's child, passing it the props and behavior it needs",
+      "source": "[^radix-composition]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All Radix primitive parts that render a DOM element accept an asChild prop. When asChild is set to true, Radix will not render a default DOM element, instead cloning the part's child",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The render prop composes a Base UI part with your own React components, and it takes either a React element or a function",
+      "source": "[^baseui-composition]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use the render prop to compose a Base UI part with your own React components. ... you might want to pass a function to the render prop instead of a React element.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "React Aria: className and style also accept functions that receive the component's states, render props may be used as children, and the slot prop tells apart several instances of the same component",
+      "source": "[^ra-styling]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The className and style props also accept functions which receive states for styling. ... Render props may also be used as children ... These are distinguished by the slot prop",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The as prop renders a component as a different element or as your own component, and each component exposes its state through render props",
+      "source": "[^hui-menu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use the as prop to render the component as a different element or as your own custom component ... Each component also exposes information about its current state via render props",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "'use client' introduces a server-client boundary in the module dependency tree, not the render tree: a usage is a Client Component if its module has the directive or is a transitive dependency of one, otherwise a Server Component",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A component usage is considered a Client Component if it is defined in module with 'use client' directive or when it is a transitive dependency of a module that contains a 'use client' directive. Otherwise, it is a Server Component.",
+      "note": "'not the render tree' is on line 476."
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "When a server-evaluated module imports values from a 'use client' module, the values must be a React component or a supported serializable prop value; any other use throws an exception",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the values must either be a React component or supported serializable prop values to be passed to a Client Component. Any other use case will throw an exception.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A Client Component can render a Server Component passed as JSX; the Copyright Server Component passed to InspirationGenerator as children is fully executed before InspirationGenerator starts rendering",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Client Components can render Server Components because you can pass JSX as props. ... the Copyright component is fully executed before InspirationGenerator starts rendering.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "React lists the APIs that force a third-party component onto the client: createContext, React and React DOM Hooks except use and useId, forwardRef, memo, startTransition, and client APIs such as DOM insertion",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Third-party components that use any of the following React APIs must run on the client: createContext / react and react-dom Hooks, excluding use and useId / forwardRef / memo / startTransition",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "the Radix Dialog file imports createContextScope from @radix-ui/react-context and calls React.useState",
+      "source": "[^radix-dialog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "import { createContextScope } from \"@radix-ui/react-context\"; ... const [titleId, setTitleId] = React.useState(defaultTitleId);",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "the React Aria Components Button file creates its ButtonContext with createContext and imports useRef and useEffect",
+      "source": "[^rac-button-private]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "import $9s8kH$react, {createContext as $9s8kH$createContext, useRef as $9s8kH$useRef, useEffect as $9s8kH$useEffect} from \"react\";",
+      "note": "ButtonContext = (0, $9s8kH$createContext)({}) at line 38."
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "the Headless UI Dialog file imports createContext, useContext, useEffect and useReducer from React, and close-provider.js builds a context with createContext",
+      "source": "[^hui-dialog][^hui-close]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "import l,{Fragment as $,createContext as pe,createRef as se,useCallback as de,useContext as ue,useEffect as Te,useMemo as fe,useReducer as ge,useRef as j}from\"react\"",
+      "note": "close-provider: let e=n(()=>{}) with n = createContext."
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Radix, Base UI and Headless UI put 'use client' at the top of the component files read here and leave the root entry file without it",
+      "source": "[^radix-dialog][^radix-index][^baseui-dialogroot][^baseui-button][^baseui-index][^hui-dialog][^hui-close][^hui-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"use client\"; (react-dialog, headlessui dialog.js, close-provider.js) / 'use client'; (DialogRoot.mjs, Button.mjs); root files: no 'use client' found by search",
+      "note": "No version is stated here, so the Radix package split does not matter. Base UI dialog/index.mjs (no directive) is a barrel, not a component file under the doc's §2 definition."
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Radix's Slot package (@radix-ui/react-slot 1.5.3) has none",
+      "source": "[^radix-slot]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "var __defProp = Object.defineProperty; (first statement; 'use client' not found in file)",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Slot passes children through useUnwrappedLazy, then, without a Slottable, uses the child only when React.Children.count(children) === 1 and React.isValidElement(children)",
+      "source": "[^radix-slot]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "children = useUnwrappedLazy(children); ... !hasSlottable && React.Children.count(children) === 1 && React.isValidElement(children)",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "If no element was found and children is present, it throws an error built from the message \"failed to slot onto its children. Expected a single React element child or `Slottable`.\"",
+      "source": "[^radix-slot]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "throw new Error( hasSlottable ? createSlottableError(ownerName) : createSlotError(ownerName) ) ... failed to slot onto its `Slottable`. Expected `Slottable` to receive a single React element child.",
+      "note": "Dropped condition: the quoted message is thrown only when there is no Slottable; with a Slottable that does not resolve to an element the file throws a different message. Step 2 does not repeat step 1's 'without a Slottable'."
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A render element created in a Server Component reaches the client as a lazy wrapper with no .props or .ref, so Base UI unwraps it before reading them; the file labels this a workaround for a React issue",
+      "source": "[^baseui-render]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// Workaround for https://github.com/react/react/issues/32392 // The Flight client hands over a lazy wrapper in place of a render element created in a // Server Component. The wrapper exposes no `.props` or `.ref`",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "If render is a function Base UI calls it with (props, state); if an element, merges props and clones it. In development builds an element failing isValidElement throws 'Base UI: The `render` prop was provided an invalid React element'; the comment notes cloneElement throws anyway",
+      "source": "[^baseui-render]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "return render(props, state); ... if (process.env.NODE_ENV !== 'production') { if (!React.isValidElement(render)) { throw new Error(['Base UI: The `render` prop was provided an invalid React element",
+      "note": "Comment: 'React.cloneElement() throws if React.isValidElement() is false'."
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "React Aria: with React 16 or 17, SSR apps must be wrapped in an SSRProvider so generated ids match; with React 18 or newer it is not necessary, because React Aria uses React.useId internally",
+      "source": "[^ra-ssrprovider]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When using SSR with React Aria in React 16 or 17, applications must be wrapped in an SSRProvider. ... If you're using React 18 or newer, SSRProvider is not necessary",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Radix: the Dialog file creates its default title and content ids with useId() imported from @radix-ui/react-id",
+      "source": "[^radix-dialog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "import { useId } from \"@radix-ui/react-id\"; ... const defaultTitleId = useId(); const defaultContentId = useId();",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Headless UI: the Dialog file imports useId from its own ../../hooks/use-id.js",
+      "source": "[^hui-dialog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "useId as k}from'../../hooks/use-id.js'",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Radix Tooltip.Trigger asChild with an <a>: the trigger, a button by default, is the <a>; with MyButton written with React.forwardRef and {...props}, nested Tooltip.Trigger asChild > Dialog.Trigger asChild > MyButton",
+      "source": "[^radix-composition]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default this part is rendered as a button, though you may want to add a tooltip to a link (a tag) as well. ... <Tooltip.Trigger asChild> <Dialog.Trigger asChild> <MyButton>Open dialog</MyButton>",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Base UI Toolbar.Button with render={<Menu.Trigger .../>}: one <button> with className=\"menu-trigger toolbar-button\", style {color:'blue', padding:4}, both click handlers starting with handleMenuClick, both refs",
+      "source": "[^baseui-composition]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "className=\"menu-trigger toolbar-button\" ... style={{ color: 'blue', padding: 4 }} ... Both click handlers, starting with handleMenuClick. ... Both refs",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Headless UI MenuButton as={MyCustomButton} (forwardRef, ref and {...props}); as={Fragment} renders the child directly; a MenuItem as=\"div\" around an <a> would get the props and break keyboard link following",
+      "source": "[^hui-menu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the MenuItem had an as=\"div\", then the props provided by Headless UI would be forwarded to the div instead of the a, which means that you can't go to the URL ... via your keyboard.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "ListBoxItem className function picks selected/unselected from state, and Button slot=\"increment\"/\"decrement\" inside a NumberField are told apart by slot",
+      "source": "[^ra-styling]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "<ListBoxItem className={({isSelected}) => isSelected ? 'selected' : 'unselected'}> ... <Button slot=\"increment\">+</Button> <Button slot=\"decrement\">-</Button>",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Both belong in a Client Component file, because the package is marked client-only and fails the build when imported from a Server Component",
+      "source": "[^rac-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// Mark as a client only package. This will cause a build time error if you try // to import it from a React Server Component in a framework like Next.js.",
+      "note": "Within the doc's Next.js App Router scope."
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "radix-ui@1.8.4 dist/index.mjs (root): // src/index.ts, then import * as AccessibleIcon ...; no directive",
+      "source": "[^radix-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// src/index.ts import * as AccessibleIcon from \"@radix-ui/react-accessible-icon\";",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "@radix-ui/react-dialog@1.3.4 dist/index.mjs: \"use client\"; directive yes",
+      "source": "[^radix-dialog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"use client\";",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "@radix-ui/react-slot@1.5.3 dist/index.mjs: var __defProp = Object.defineProperty;, no directive",
+      "source": "[^radix-slot]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "var __defProp = Object.defineProperty;",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "@base-ui/react@1.9.0 index.mjs (root): licence comment, then export * from \"./accordion/index.mjs\"; no directive",
+      "source": "[^baseui-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "* @base-ui/react v1.9.0 * * @license MIT ... */ export * from \"./accordion/index.mjs\";",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "@base-ui/react@1.9.0 dialog/index.mjs: export * as Dialog from \"./index.parts.mjs\"; no directive",
+      "source": "[^baseui-dialog-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "export * as Dialog from \"./index.parts.mjs\";",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "@base-ui/react@1.9.0 dialog/root/DialogRoot.mjs: 'use client'; yes",
+      "source": "[^baseui-dialogroot]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "'use client';",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "@base-ui/react@1.9.0 button/Button.mjs: 'use client'; yes",
+      "source": "[^baseui-button]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "'use client';",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "react-aria-components@1.23.0 dist/exports/index.mjs (root): an import from ../private/Autocomplete.mjs; the file also has import \"client-only\"; no directive",
+      "source": "[^rac-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "import {Autocomplete as ... } from \"../private/Autocomplete.mjs\"; ... import \"client-only\";",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "react-aria-components@1.23.0 dist/exports/Button.mjs: an import from ../private/Button.mjs, then import \"client-only\";",
+      "source": "[^rac-button-entry]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "import {Button as ..., ButtonContext as ...} from \"../private/Button.mjs\"; import \"client-only\";",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "@headlessui/react@2.2.10 dist/headlessui.esm.js (root): export*from'./components/button/button.js'; no directive",
+      "source": "[^hui-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "export*from'./components/button/button.js';",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "@headlessui/react@2.2.10 dist/components/dialog/dialog.js: \"use client\"; yes",
+      "source": "[^hui-dialog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"use client\";import l,{Fragment as $,createContext as pe",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "@headlessui/react@2.2.10 dist/internal/close-provider.js: \"use client\"; yes",
+      "source": "[^hui-close]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"use client\";import r,{createContext as n,useContext as i}from\"react\";",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "'use client' must be at the very beginning of a file, above any imports or other code (comments are OK), in single or double quotes, not backticks",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "'use client' must be at the very beginning of a file, above any imports or other code (comments are OK). They must be written with single or double quotes, but not backticks.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Prop values passed from a Server Component to a Client Component must be serializable",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Prop values passed from a Server Component to Client Component must be serializable.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Supported include primitives, plain objects, arrays, Server Functions, Client or Server Component elements (JSX) and Promises; not supported are non-client-exported, non-'use server' functions, classes, and instances of any class other than the listed built-ins",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Functions that are Server Functions / Client or Server Component elements (JSX) / Promises / Notably, these are not supported: ... Classes / Objects that are instances of any class (other than the built-ins mentioned)",
+      "note": "Arrays are under 'Iterables containing serializable values'."
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "React Aria Components 1.23.0: the root and Button entry files carry the comment 'Mark as a client only package. This will cause a build time error if you try to import it from a React Server Component in a framework like Next.js.'",
+      "source": "[^rac-index][^rac-button-entry]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// Mark as a client only package. This will cause a build time error if you try // to import it from a React Server Component in a framework like Next.js.",
+      "note": "Present in both files."
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Radix asChild: your component must spread props (else it will break); it must also forward a ref, because Radix sometimes attaches one (e.g. to measure size); Radix recommends always doing it, though not every part needs it",
+      "source": "[^radix-composition]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Radix will sometimes need to attach a ref to your component (for example to measure its size). ... Whilst this isn't necessary for all parts, we recommend always doing it",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "When you change the element type, keeping it accessible is your responsibility: Tooltip.Trigger must be a focusable element that responds to pointer and keyboard events",
+      "source": "[^radix-composition]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it is your responsibility to ensure it remains accessible and functional. In the case of Tooltip.Trigger for example, it must be a focusable element that can respond to pointer and keyboard events.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Base UI render: the custom component must forward the ref and spread all received props on its underlying DOM node",
+      "source": "[^baseui-composition]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The custom component must forward the ref, and spread all the received props on its underlying DOM node.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A render element must pass React.isValidElement, because it is cloned with props to replace the default element",
+      "source": "[^baseui-render]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A valid React element must be provided to the `render` prop because it is cloned with props to replace the default element.",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Base UI merge rules: class names combined starting with the render element's; styles merged, render element wins; other attributes render element wins; component props read by each part; render keeps all refs, mergeProps keeps only the rightmost",
+      "source": "[^baseui-composition]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "mergeProps keeps only the rightmost ref, while the render prop keeps all of them.",
+      "note": "Each listed rule appears under 'How props are merged'."
+    },
+    {
+      "id": "C60",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Headless UI as: custom components must forward refs so Headless UI can wire things up, and Menu and MenuItem render no element by default, rendering their children directly",
+      "source": "[^hui-menu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Menu and MenuItem do not render an element, and instead render their children directly by default. Use the as prop ... making sure your custom components forward refs so that Headless UI can wire things up",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "React Aria SSRProvider: required around the app only for SSR with React 16 or 17, imported from @react-aria/ssr; with React 18 or newer not necessary and can be removed",
+      "source": "[^ra-ssrprovider]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you're using React 18 or newer, SSRProvider is not necessary and can be removed from your app. ... import {SSRProvider} from '@react-aria/ssr';",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "React says a library that includes its own 'use client' markers can be used directly from Server Components",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "they will already include 'use client' markers of their own, allowing you to use them directly from your Server Components.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Right for React Aria Components 1.23.0, whose root and Button entry files import client-only and say this causes a build-time error from a React Server Component",
+      "source": "[^rac-index][^rac-button-entry]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "import \"client-only\"; ... This will cause a build time error if you try // to import it from a React Server Component",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A Headless UI user who wrapped everything that used Tab in one big Client Component reported that all child components inside it become Client Components too",
+      "source": "[^hui-2021]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this makes all child components within this big client component become client components, too.",
+      "note": "Rank 6, attributed as a report; allowed in role 6."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A library with its own markers needs no wrapping boundary; your own Client Component file may be needed when a component needs props, such as event handlers, that can only be specified on the client",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a library hasn't been updated, or if a component needs props like event handlers that can only be specified on the client, you may need to add your own Client Component file in between",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Wrapping pushes more of the page to the client: the Headless UI reporter above found that a big client component turns all its children into Client Components",
+      "source": "[^hui-2021]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "This approach can result to a big client component since it's hard to pass several server components through the client component's props, this makes all child components within this big client component become client components, too.",
+      "note": "Drops the reporter's condition (it is hard to pass server components through props). As written, 'all its children' reads as a general rule and clashes with the Rank 1 rule in §3.1 step 3 that a Server Component passed as children stays a Server Component."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Radix, 2023: a community answer said to create a wrapper and put 'use client' on top, after benoitgrelard wrote on 24 April 2023 that they 'may eventually do this'. It held then; at @radix-ui/react-dialog 1.3.4 the file starts with \"use client\";",
+      "source": "[^radix-2104][^radix-dialog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "benoitgrelard Apr 24, 2023 We may eventually do this ... tyzh-dev May 1, 2023 ... For now you can create a wrapper around your components and put \"use client\" on top.",
+      "note": "Disagreement recorded with ranks (Rank 6 vs Rank 1). The page uses double quotes inside the quoted phrase where the doc uses single quotes; wording otherwise matches."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Headless UI, November 2022: a contributor wrote that 'as of 1.7.4, @headlessui/react was marked as a client-side-only package', and advised using it only in components that have \"use client\"",
+      "source": "[^hui-2021]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "thecrypticace on Nov 18, 2022 Contributor ... This is why, as of 1.7.4, @headlessui/react was marked as a client-side-only package. ... only use these in components that have \"use client\";",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "At 2.2.10 the Dialog and close-provider files start with \"use client\";",
+      "source": "[^hui-dialog][^hui-close]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"use client\";import l,{Fragment as $ ... / \"use client\";import r,{createContext as n",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Radix Slot throws when it has children but no single React element child (or a Slottable that resolves to one)",
+      "source": "[^radix-slot]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (!slottableElement) { if (children || children === 0) { throw new Error(",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the child component must spread props, or 'it will break'; it must forward a ref where Radix attaches one, which Radix says is not necessary for all parts but recommends always",
+      "source": "[^radix-composition]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If your component doesn't support those props, it will break. ... Whilst this isn't necessary for all parts, we recommend always doing it",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Base UI throws on a render value that is not a valid React element, and the custom component must forward the ref and spread the props",
+      "source": "[^baseui-render][^baseui-composition]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React.cloneElement() throws if React.isValidElement() is false, so we can throw before with custom message.",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A render function cannot come from a Server Component file: functions that are not Server Functions or exported from client-marked modules are not supported as props from a Server Component to a Client Component",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Notably, these are not supported: Functions that are not exported from client-marked modules or marked with 'use server'",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A Member of the adobe/react-spectrum repository gave this reason for a build failure: composeRenderProps returns a function, 'so it cannot be passed to a client component (props must be serializable)'",
+      "source": "[^rs-5876]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The reason for this is that composeRenderProps returns a function, so it cannot be passed to a client component (props must be serializable).",
+      "note": "Author devongovett is labelled Member on the page."
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In February 2026 a Base UI user using render in Next.js without 'use client' got 'Element type is invalid...'; a contributor asked whether the pkg.pr.new build for PR #3856 fixes it; the user said it did but used a custom Link component instead for now",
+      "source": "[^baseui-4045]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@atomiks oh yea that fixes the issue, but for now I made custom Link component instead of using the Button component with render props",
+      "note": "Opened Feb 11, 2026; atomiks labelled Contributor; 'This error was shown in the PR: #3856'."
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The 1.9.0 code unwraps the lazy wrapper a Server Component render element arrives in",
+      "source": "[^baseui-render]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Flight client hands over a lazy wrapper in place of a render element created in a // Server Component.",
+      "note": "The doc correctly says the link to PR #3856 is not shown."
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A custom child written with forwardRef uses forwardRef, which React lists among the APIs that make a third-party component run on the client",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Third-party components that use any of the following React APIs must run on the client: ... forwardRef",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "devongovett, a Member, wrote in February 2024 that all React Spectrum components are Client Components because they consume contexts, that they are still SSR-rendered and hydrate, and that the bundling means client-only cannot be added to some components but not others",
+      "source": "[^rs-5876]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the way we currently bundle components means that we can't just add client-only to some components but not others.",
+      "note": "Feb 19 and Feb 28, 2024 comments, both labelled Member."
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A user reported being 'forced to wrap any and all spectrum components'; another noted one may want to leave DialogTrigger and Button in Server Components; the build error (v1.1.0) was \"'client-only' cannot be imported from a Server Component module...\"",
+      "source": "[^rs-5876]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we are forced to wrap any and all spectrum components in it's own 'use client' component ... may want to leave DialogTrigger and Button directly in RSC components.",
+      "note": "Version v1.1.0 and the error text are in the issue body."
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In the 2023 Radix discussion a user suggested some bundlers or tools strip out the \"use client\" convention, and a Headless UI comment quotes the Next.js docs of the time saying some bundlers might strip out \"use client\" directives",
+      "source": "[^radix-2104][^hui-2021]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Maybe some bundlers or tools strip out the \"use client\" convention ... It's worth noting some bundlers might strip out \"use client\" directives.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Whether Radix users must write their own 'use client' wrapper",
+      "winner": "[^radix-dialog] rank 1 (react-dialog 1.3.4 starts with \"use client\";)",
+      "loser": "[^radix-2104] rank 6 (2023 advice to wrap)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.2)",
+      "ok": true
+    },
+    {
+      "topic": "Whether Headless UI is a client-only package to import only from 'use client' files",
+      "winner": "[^hui-dialog][^hui-close] rank 1 (2.2.10 files carry \"use client\")",
+      "loser": "[^hui-2021] rank 6 (1.7.4-era contributor comment)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.2)",
+      "ok": true
+    },
+    {
+      "topic": "Whether a big Client Component turns all its children into Client Components",
+      "winner": "[^react-use-client] rank 1 (a Server Component passed as children stays a Server Component; stated in §3.1)",
+      "loser": "[^hui-2021] rank 6 (reporter's remark)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.1, 6.2)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "C2: the TL;DR puts the Radix Dialog file under 'radix-ui 1.8.4', but the cited Dialog page is @radix-ui/react-dialog 1.3.4 and no cited page links the two versions; only the uncited [^radix-pkg] shows the dependency \"@radix-ui/react-dialog\": \"1.3.4\"."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C28 (§3.4 Radix step 2): the quoted 'failed to slot onto its children' message is thrown only without a Slottable; with a Slottable the file throws 'failed to slot onto its `Slottable`'. The step drops that condition."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C66 (§6.2 Harm): 'a big client component turns all its children into Client Components' drops the reporter's condition and reads as a general rule against React's rule that children passed as JSX stay Server Components."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "§4 restates the libraries' doc snippets with no run of its own (it says so); §4.4 adds little beyond §2. Acceptable but the weakest section."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Summary",
+      "action": "In the TL;DR sentence on markers, add [^radix-pkg] to the citation list, or rewrite the Radix part as 'Radix (`radix-ui` 1.8.4, whose Dialog is `@radix-ui/react-dialog` 1.3.4)' and cite [^radix-pkg] for the version link (package.json: \"@radix-ui/react-dialog\": \"1.3.4\")."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "In §3.4 Radix step 2, write: 'If no element was found and `children` is present, it throws: without a `Slottable` the message is \"failed to slot onto its children. Expected a single React element child or `Slottable`.\"; with a `Slottable` it is \"failed to slot onto its `Slottable`. Expected `Slottable` to receive a single React element child.\"' ✅[^radix-slot]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In §6.2 Harm, keep the reporter's condition: 'the Headless UI reporter found that, because it is hard to pass several Server Components through a Client Component's props, all child components inside the big client component became Client Components' ✅[^hui-2021], and add that Server Components passed as `children` stay Server Components (§3.1 step 3, [^react-use-client])."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

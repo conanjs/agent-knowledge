@@ -1,0 +1,78 @@
+image: kb-nextjs-lab-standalone:2026-12-16 (Dockerfile), container 733fbef47ada
+$ docker run -d -p 127.0.0.1:34120:3000 -e NEXT_PUBLIC_LAB=run-time-value -e LAB_SERVER_VALUE=run-time-server-value kb-nextjs-lab-standalone:2026-12-16
+
+$ docker logs <id>
+▲ Next.js 16.5.2
+- Local:         http://localhost:3000
+- Network:       http://0.0.0.0:3000
+✓ Ready in 0ms
+✓ Running next.config took 6ms
+
+$ docker exec <id> id
+uid=1000(node) gid=1000(node) groups=1000(node)
+$ docker exec <id> sh -c "ls -la /app /app/.next; ls /app/public"
+/app:
+total 40
+drwxr-xr-x  1 root root 4096 Dec 16 10:06 .
+drwxr-xr-x  1 root root 4096 Dec 16 10:06 ..
+drwxr-xr-x  1 node node 4096 Dec 16 10:06 .next
+drwxr-xr-x 14 node node 4096 Dec 16 10:06 node_modules
+-rw-r--r--  1 node node  657 Dec 16 10:06 package.json
+drwxr-xr-x  2 node node 4096 Dec 16 09:48 public
+-rw-r--r--  1 node node 7809 Dec 16 10:06 server.js
+
+/app/.next:
+total 60
+drwxr-xr-x 1 node node  4096 Dec 16 10:06 .
+drwxr-xr-x 1 root root  4096 Dec 16 10:06 ..
+-rw-r--r-- 1 node node    21 Dec 16 10:06 BUILD_ID
+-rw-r--r-- 1 node node   388 Dec 16 10:06 app-path-routes-manifest.json
+-rw-r--r-- 1 node node  2759 Dec 16 10:06 build-manifest.json
+-rw-rw-r-- 1 node node    20 Dec 16 10:06 package.json
+-rw-r--r-- 1 node node  3969 Dec 16 10:06 prerender-manifest.json
+-rw-r--r-- 1 node node 10606 Dec 16 10:06 required-server-files.json
+-rw-r--r-- 1 node node  2735 Dec 16 10:06 routes-manifest.json
+drwxr-xr-x 1 node node  4096 Dec 16 10:06 server
+drwxr-xr-x 4 node node  4096 Dec 16 10:05 static
+lab.txt
+$ docker exec <id> sh -c "ls -a /app | grep -i env || echo no-env-file-in-/app"
+no-env-file-in-/app
+
+$ curl -i http://127.0.0.1:34120/   (headers; body checks below)
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+x-nextjs-stale-time: 300
+X-Powered-By: Next.js
+Cache-Control: s-maxage=31536000
+ETag: "22ycp7mdnd601"
+Content-Type: text/html; charset=utf-8
+Content-Length: 7777
+body contains 'lab home': 1; contains 'mantine-button-on-home': 1
+
+$ curl -i http://127.0.0.1:34120/lab.txt
+HTTP/1.1 200 OK
+Cache-Control: public, max-age=0
+ETag: W/"1d-1a27e411848"
+Content-Type: text/plain; charset=UTF-8
+Content-Length: 29
+Vary: Accept-Encoding
+lab static file from public/
+
+$ curl -i http://127.0.0.1:34120/_next/static/chunks/3j769o9a7tugg.css
+HTTP/1.1 200 OK
+Cache-Control: public, max-age=31536000, immutable
+ETag: W/"41655-1a27e50cfb8"
+Content-Type: text/css; charset=UTF-8
+Content-Length: 267861
+Vary: Accept-Encoding
+
+$ curl -i http://127.0.0.1:34120/_next/static/chunks/0yqdxqiidp7wp.js
+HTTP/1.1 200 OK
+Cache-Control: public, max-age=31536000, immutable
+ETag: W/"5104-1a27e50cfb8"
+Content-Type: application/javascript; charset=UTF-8
+Content-Length: 20740
+Vary: Accept-Encoding

@@ -1,0 +1,905 @@
+{
+  "profile": "practitioner",
+  "question": "How the Next.js team and experienced engineers apply App Router rendering and routing in Next.js 16.x (latest 16.5.2, React 19.3): the Next.js 16 release post (and 16.x minor posts) on Cache Components, routing and navigation changes; the official guides on composition patterns (pushing 'use client' down, passing Server Components as children, context providers, wrapping third-party components, the server-only package), Suspense placement, upgrading from 15 to 16 (async request APIs, codemods). Each pattern with its stated reason.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://nextjs.org/blog/next-16",
+      "cache": "cache/7405f8a4072c.txt",
+      "fetched": "2026-12-16T09:16:22Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Next.js official blog, release post for Next.js 16)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://nextjs.org/docs/app/guides",
+      "cache": "cache/e0d39af8e482.txt",
+      "fetched": "2026-12-16T09:16:23Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Next.js official docs, guides index)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
+      "cache": "cache/f66d8e2f74a8.txt",
+      "fetched": "2026-12-16T09:08:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Next.js official docs)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx",
+      "cache": "cache/258be5ad4bec.txt",
+      "fetched": "2026-12-16T09:17:32Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "github.com/vercel/next.js/",
+      "rank_basis": "tier A: github.com/vercel/next.js/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/optimizing-the-static-shell.mdx",
+      "cache": "cache/49b794a1499d.txt",
+      "fetched": "2026-12-16T09:17:32Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "github.com/vercel/next.js/",
+      "rank_basis": "tier A: github.com/vercel/next.js/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://nextjs.org/blog/next-16-4",
+      "cache": "cache/153343ccc6fd.txt",
+      "fetched": "2026-12-16T09:17:33Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Next.js official blog, release post for Next.js 16.4)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The Next.js 16 post gives the upgrade codemod as the automated way to upgrade, and points to the upgrade guide where the codemod cannot migrate everything.",
+      "quote": "# Use the automated upgrade CLI npx @next/codemod@canary upgrade latest",
+      "loc": {
+        "heading": "Next.js 16 | Next.js",
+        "lines": [
+          200,
+          201
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The post says to read the upgrade guide for cases the codemod cannot fully migrate.",
+      "quote": "For cases where the codemod can't fully migrate your code, please read the upgrade guide.",
+      "loc": {
+        "heading": "Next.js 16 | Next.js",
+        "lines": [
+          209,
+          209
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Cache Components center on the \"use cache\" directive, which caches pages, components and functions, with compiler-generated cache keys.",
+      "quote": "They center around the new \"use cache\" directive, which can be used to cache pages, components, and functions, and which leverages the compiler to automatically generate cache keys wherever it",
+      "loc": {
+        "heading": "Cache Components",
+        "lines": [
+          215,
+          215
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "With Cache Components caching is opt-in; all dynamic code in a page, layout or API route runs at request time by default. Stated reason: better alignment with what developers expect from a full-stack framework.",
+      "quote": "caching with Cache Components is entirely opt-in. All dynamic code in any page, layout, or API route is executed at request time by default, giving Next.js an out-of-the-box experience that’s better aligned with what developers expect from a full-stack application framework.",
+      "loc": {
+        "heading": "Cache Components",
+        "lines": [
+          217,
+          217
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Cache Components complete Partial Prerendering (PPR, introduced 2023), which lets parts of a static page be rendered dynamically via Suspense instead of choosing static or dynamic per URL.",
+      "quote": "Prior to PPR, Next.js had to choose whether to render each URL statically or dynamically; there was no middle ground. PPR eliminated this dichotomy, and let developers opt portions of their static pages into dynamic rendering (via Suspense) without sacrificing the fast initial load of fully static pages.",
+      "loc": {
+        "heading": "Cache Components",
+        "lines": [
+          219,
+          219
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Cache Components are enabled with cacheComponents: true in next.config.ts; the experimental.ppr flag was removed in favour of it.",
+      "quote": "You can enable Cache Components in your next.config.ts file: … cacheComponents: true, … the previous experimental experimental.ppr flag and configuration options have been removed in favor of the Cache Components configuration.",
+      "loc": {
+        "heading": "Cache Components",
+        "lines": [
+          221,
+          233
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Layout deduplication: when several prefetched URLs share a layout, the layout is downloaded once (example: 50 product links).",
+      "quote": "Layout deduplication: When prefetching multiple URLs with a shared layout, the layout is downloaded once instead of separately for each Link. For example, a page with 50 product links now downloads the shared layout once instead of 50 times",
+      "loc": {
+        "heading": "Enhanced Routing and Navigation",
+        "lines": [
+          383,
+          383
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Incremental prefetching fetches only parts not already cached; the prefetch cache cancels requests off-viewport, prioritises hover/re-entry, and re-prefetches invalidated data.",
+      "quote": "Incremental prefetching: Next.js only prefetches parts not already in cache, rather than entire pages. The prefetch cache now: Cancels requests when the link leaves the viewport Prioritizes link prefetching on hover or when re-entering the viewport Re-prefetches links when their data is invalidated",
+      "loc": {
+        "heading": "Enhanced Routing and Navigation",
+        "lines": [
+          385,
+          391
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Stated trade-off of the new prefetching: more individual requests but lower total transfer; no code changes needed.",
+      "quote": "Trade-off: You may see more individual prefetch requests, but with much lower total transfer sizes. We believe this is the right trade-off for nearly all applications.",
+      "loc": {
+        "heading": "Enhanced Routing and Navigation",
+        "lines": [
+          395,
+          397
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Removed in 16: synchronous params/searchParams props access and synchronous cookies(), headers(), draftMode(); they must be awaited.",
+      "quote": "Sync params, searchParams props access | Must use async: await params, await searchParams | … Sync cookies(), headers(), draftMode() access | Must use async: await cookies(), await headers(), await draftMode() |",
+      "loc": {
+        "heading": "Removals",
+        "lines": [
+          514,
+          516
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "experimental.dynamicIO was renamed to cacheComponents; experimental.ppr and the route-level experimental_ppr export were removed.",
+      "quote": "experimental.dynamicIO flag | Renamed to cacheComponents | … experimental.ppr flag | PPR flag removed; evolving into Cache Components programming model |",
+      "loc": {
+        "heading": "Removals",
+        "lines": [
+          504,
+          506
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "The guides index page is for the App Router docs at version v16.5.2.",
+      "quote": "Using App RouterFeatures available in /appLatestv16.5.2",
+      "loc": {
+        "heading": "Guides",
+        "lines": [
+          101,
+          101
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "The guides include 'Rendering Philosophy', which treats static and dynamic rendering as a spectrum at component level.",
+      "quote": "Learn how Next.js treats static and dynamic rendering as a spectrum at the component level, and what this means for deployment.",
+      "loc": {
+        "heading": "Guides",
+        "lines": [
+          533,
+          535
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The guides include 'Server and Client Boundary', on where each component kind runs and how the boundary works.",
+      "quote": "Learn where Server and Client Components run in the App Router and how the boundary between them works.",
+      "loc": {
+        "heading": "Guides",
+        "lines": [
+          557,
+          559
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The guides include 'Migrating to Cache Components' (from route segment configs) and 'Adopting Partial Prefetching' (what changes for Link).",
+      "quote": "Learn how to migrate from route segment configs to Cache Components in Next.js.",
+      "loc": {
+        "heading": "Guides",
+        "lines": [
+          469,
+          471
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "'use client' marks the boundary between the server and client module graphs; everything a marked file imports or directly renders goes into the client bundle, so not every client component needs the directive.",
+      "quote": "\"use client\" is used to declare a boundary between the Server and Client module graphs (trees). Once a file is marked with \"use client\", all of its imports and the components it directly renders are included in the client bundle.",
+      "loc": {
+        "heading": "Using Client Components",
+        "lines": [
+          314,
+          316
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "Server Components passed as children or other props are not part of the Client Component's module graph; they are rendered on the server and passed as output.",
+      "quote": "It does not apply to Server Components passed as children or other props. Those components are not imported into the Client Component’s module graph. They are rendered on the server and passed to the Client Component as rendered output.",
+      "loc": {
+        "heading": "Using Client Components",
+        "lines": [
+          318,
+          318
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "Pattern: put 'use client' on the files of interactive components rather than marking large UI parts as client; reason: smaller client JS bundles (example: only Search in a Layout).",
+      "quote": "To reduce the size of your client JavaScript bundles, add 'use client' at the top of the files that define your interactive components instead of marking large parts of your UI as Client Components.",
+      "loc": {
+        "heading": "Reducing JS bundle size",
+        "lines": [
+          322,
+          326
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "Props to Client Components are serialized into the RSC Payload; pass only the fields used, and props must be serializable by React.",
+      "quote": "Props are serialized into the RSC Payload, which is inlined in the page's HTML on the initial load and fetched on client-side navigations. Pass Client Components only the fields they use, like post.likes in this example, instead of the whole post object.",
+      "loc": {
+        "heading": "Passing data from Server to Client Components",
+        "lines": [
+          394,
+          400
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "Interleaving: a Server Component can be passed as a prop (commonly children) to a Client Component, e.g. a server-fetched Cart inside a client Modal.",
+      "quote": "You can pass Server Components as a prop to a Client Component. This allows you to visually nest server-rendered UI within Client components. A common pattern is to use children to create a slot in a <ClientComponent>.",
+      "loc": {
+        "heading": "Interleaving Server and Client Components",
+        "lines": [
+          402,
+          406
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Server Components passed as props are still rendered on the server ahead of time; the payload holds their result plus placeholders and JS references for Client Components.",
+      "quote": "In this pattern, Server Components are rendered on the server ahead of time, even when passed as props to Client Components.",
+      "loc": {
+        "heading": "Interleaving Server and Client Components",
+        "lines": [
+          441,
+          441
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "React context is not supported in Server Components; the pattern is a Client Component provider that accepts children, imported into a Server Component such as the layout.",
+      "quote": "However, React context is not supported in Server Components. To use context, create a Client Component that accepts children:",
+      "loc": {
+        "heading": "Context providers",
+        "lines": [
+          445,
+          447
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Render providers as deep as possible (wrap {children}, not <html>); reason: easier for Next.js to optimize static parts of Server Components.",
+      "quote": "You should render providers as deep as possible in the tree – notice how ThemeProvider only wraps {children} instead of the entire <html> document. This makes it easier for Next.js to optimize the static parts of your Server Components.",
+      "loc": {
+        "heading": "Context providers",
+        "lines": [
+          497,
+          499
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "A third-party component using client-only features without 'use client' errors in a Server Component; wrap it in your own Client Component file. Reason: Next.js does not know it uses client-only features.",
+      "quote": "However, if you try to use it directly within a Server Component, you'll see an error. This is because Next.js doesn't know <Carousel /> is using client-only features. To fix this, you can wrap third-party components that rely on client-only features in your own Client Components:",
+      "loc": {
+        "heading": "Third-party components",
+        "lines": [
+          535,
+          537
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Library authors should add 'use client' to client-dependent entry points so users need no wrappers; some bundlers may strip the directive.",
+      "quote": "If you’re building a component library, add the \"use client\" directive to entry points that rely on client-only features. This lets your users import components into Server Components without needing to create wrappers.",
+      "loc": {
+        "heading": "Advice for Library Authors",
+        "lines": [
+          573,
+          577
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "Modules can be shared between server and client, so server-only code can be imported into the client by accident; only NEXT_PUBLIC_ env vars reach the client bundle, others become empty strings.",
+      "quote": "In Next.js, only environment variables prefixed with NEXT_PUBLIC_ are included in the client bundle. If variables are not prefixed, Next.js replaces them with an empty string.",
+      "loc": {
+        "heading": "Preventing environment poisoning",
+        "lines": [
+          600,
+          604
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Importing 'server-only' in a module makes importing it from a Client Component a build-time error; client-only does the reverse for browser-only code.",
+      "quote": "To prevent accidental usage in Client Components, you can use the server-only package. … Now, if you try to import the module into a Client Component, there will be a build-time error.",
+      "loc": {
+        "heading": "Preventing environment poisoning",
+        "lines": [
+          606,
+          624
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "Installing server-only/client-only is optional in Next.js, which handles these imports internally; install only if lint rules flag extraneous dependencies.",
+      "quote": "In Next.js, installing server-only or client-only is optional. However, if your linting rules flag extraneous dependencies, you may install them to avoid issues.",
+      "loc": {
+        "heading": "Preventing environment poisoning",
+        "lines": [
+          628,
+          628
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "The upgrade guide recommends running the upgrade CLI with a coding agent: npx next@canary upgrade --agent=latest.",
+      "quote": "## Use a coding agent (recommended) Run the latest upgrade CLI from your app's directory: ```bash filename=\"Terminal\" npx next@canary upgrade --agent=latest",
+      "loc": {
+        "heading": "## Use a coding agent (recommended)",
+        "lines": [
+          13,
+          18
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Manual path: run the upgrade codemod (npx @next/codemod@canary upgrade latest).",
+      "quote": "To update to Next.js version 16, you can use the `upgrade` [codemod](/docs/app/guides/upgrading/codemods#160):",
+      "loc": {
+        "heading": "## Using the codemod",
+        "lines": [
+          42,
+          52
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "The upgrade codemod updates turbopack config, migrates next lint, middleware to proxy, removes unstable_ prefixes and experimental_ppr.",
+      "quote": "- Migrate from deprecated `middleware` convention to `proxy` - Remove `unstable_` prefix from stabilized APIs - Remove `experimental_ppr` Route Segment Config from pages and layouts",
+      "loc": {
+        "heading": "## Using the codemod",
+        "lines": [
+          62,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "The upgrade codemod does not migrate synchronous request API access; apps that still use it must also run next-async-request-api.",
+      "quote": "The `upgrade` codemod does not run every migration codemod. If your app still uses synchronous `params`, `searchParams`, `cookies()`, `headers()`, or `draftMode()` access from the Next.js 15 compatibility period, also run the async Request APIs codemod: ```bash filename=\"Terminal\" npx @next/codemod@canary next-async-request-api .",
+      "loc": {
+        "heading": "## Using the codemod",
+        "lines": [
+          70,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "Next.js 15 allowed temporary sync access to request APIs; 16 removes it fully, for cookies, headers, draftMode, params (layout, page, route, default, image files) and searchParams (page).",
+      "quote": "Starting with **Next.js 16**, synchronous access is fully removed. These APIs can only be accessed asynchronously.",
+      "loc": {
+        "heading": "## Async Request APIs (Breaking change)",
+        "lines": [
+          263,
+          273
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "npx next typegen generates global PageProps, LayoutProps and RouteContext type helpers for typed async params/searchParams; typegen came in 15.5.",
+      "quote": "To help migrate to async `params` and `searchParams`, you can run [`npx next typegen`](/docs/app/api-reference/cli/next#next-typegen-options) to automatically generate these globally available types helpers:",
+      "loc": {
+        "heading": "### Migrating types for async Request-time APIs",
+        "lines": [
+          277,
+          285
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "Routing overhaul (layout deduplication, incremental prefetching) needs no code changes; trade-off is more but smaller prefetch requests.",
+      "quote": "These changes require **no code modifications** and are designed to improve performance across all apps. However, you may see more individual prefetch requests with much lower total transfer sizes.",
+      "loc": {
+        "heading": "## Enhanced Routing and Navigation",
+        "lines": [
+          555,
+          564
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "16 removes the experimental PPR flag and experimental_ppr; PPR is opted into via cacheComponents. PPR in 16 differs from 15 canaries; current PPR users should stay on their 15 canary.",
+      "quote": "Starting with **Next.js 16**, you can opt into PPR using the [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) configuration.",
+      "loc": {
+        "heading": "## Partial Prerendering (PPR)",
+        "lines": [
+          568,
+          572
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "PPR in 16 works differently than in 15 canaries; users of PPR today are told to stay on their current 15 canary and see the migration guide.",
+      "quote": "PPR in **Next.js 16** works differently than in **Next.js 15** canaries. If you are using PPR today, stay in the current Next.js 15 canary you are using.",
+      "loc": {
+        "heading": "## Partial Prerendering (PPR)",
+        "lines": [
+          583,
+          583
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "In 16 every parallel route slot needs an explicit default.js or the build fails; notFound() or return null keeps the old behaviour.",
+      "quote": "All [parallel route](/docs/app/api-reference/file-conventions/parallel-routes) slots now require explicit `default.js` files. Builds will fail without them.",
+      "loc": {
+        "heading": "## Parallel Routes `default.js` requirement",
+        "lines": [
+          923,
+          927
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "With Cache Components a static shell is prerendered while request-time content streams; apps written before often await request data at the top of a layout or page, leaving a small shell of one broad loading state.",
+      "quote": "Apps written before Cache Components often await request data near the top of a layout or page. With Cache Components enabled, those routes may already have a small static shell, sometimes made up of one broad loading state.",
+      "loc": {
+        "heading": "title: Optimizing the static shell",
+        "lines": [
+          19,
+          21
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "The patterns (data access near UI, focused Suspense, avoiding waterfalls, stable loading states) apply to other App Router apps too; cache directives and validation require Cache Components.",
+      "quote": "Many of the underlying patterns, such as moving data access closer to the UI that needs it, streaming with focused `<Suspense>` boundaries, avoiding waterfalls, and designing stable loading states, are also useful in other App Router applications. The cache directives and validation workflow require Cache Components.",
+      "loc": {
+        "heading": "title: Optimizing the static shell",
+        "lines": [
+          25,
+          25
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "Keep static UI outside Suspense boundaries that contain slow/request-time work; reason: the fallback temporarily replaces everything in the boundary.",
+      "quote": "Static UI can sit inside a boundary without a problem. However, if the same boundary also contains slow or request-time work, that fallback temporarily replaces the static UI too.",
+      "loc": {
+        "heading": "### Keep static UI in the shell",
+        "lines": [
+          71,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "Move stable UI out of loading states and push the boundary down to the smaller region that can suspend.",
+      "quote": "To keep headings, navigation, cached content, and other stable UI visible, take them out of any loading state they do not need to be part of. Then move the boundary down to the smaller region that can suspend:",
+      "loc": {
+        "heading": "### Keep static UI in the shell",
+        "lines": [
+          84,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "Awaiting request-time work near the top of a layout/page can block the whole page; split out the region that needs it and let only it suspend.",
+      "quote": "If a layout or page awaits that work near the top, it can block the whole page from rendering. Split out the region that needs the result and let only that region suspend so the rest of the page can render first.",
+      "loc": {
+        "heading": "### Stream request-time work",
+        "lines": [
+          99,
+          101
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "Push data access down: move params, searchParams or other request reads into the Server Component for that region, placed behind Suspense (pass the params promise down).",
+      "quote": "Move `params`, `searchParams`, or another request-time data read into the Server Component that represents the relevant UI region. Place that component behind `<Suspense>` so its siblings can render while the work resolves:",
+      "loc": {
+        "heading": "#### Push data access down",
+        "lines": [
+          126,
+          126
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "Client Components can use useParams()/useSearchParams() for URL data instead of a promise; both resolve synchronously during client navigation.",
+      "quote": "For URL data, a Client Component can often call [`useParams()`](/docs/app/api-reference/functions/use-params) or [`useSearchParams()`](/docs/app/api-reference/functions/use-search-params) instead of receiving a promise. Both hooks resolve synchronously during a client navigation because the router already has the URL.",
+      "loc": {
+        "heading": "#### Push data access down",
+        "lines": [
+          244,
+          244
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "A single loading.tsx for the segment can remain as an outer fallback once focused Suspense boundaries are added, or be removed.",
+      "quote": "The `loading.tsx` file can remain as an outer fallback, or be removed when the route no longer needs it.",
+      "loc": {
+        "heading": "#### Design loading states",
+        "lines": [
+          250,
+          250
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "Sibling boundaries for independent regions with predictable size; nested boundaries to reveal in stages or avoid layout shift. Nesting changes reveal order, not request order.",
+      "quote": "**Reveal related regions in stages.** Nest boundaries when the group should first appear together and then reveal more detail, or when revealing a variable-height region by itself could shift the content below it: … Nesting changes the reveal order. It does not make independent requests sequential.",
+      "loc": {
+        "heading": "#### Design loading states",
+        "lines": [
+          263,
+          274
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "Keep the layout-owning container outside the boundary so skeleton and completed UI share it; use an empty fallback only when the resolved component has no visual footprint.",
+      "quote": "Use an empty fallback only when the resolved component also has no visual footprint, such as an authorization gate that returns `null`. Otherwise, provide a fallback that reserves space for the completed UI.",
+      "loc": {
+        "heading": "#### Design loading states",
+        "lines": [
+          292,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "Caching a function or component does not cache its parents or siblings; cache reusable results so they render in the static shell, with a lifetime chosen by freshness needs.",
+      "quote": "Caching a function or component does not cache its parents or siblings. When a result can be reused, cache the function or component so its completed UI can render in the static shell.",
+      "loc": {
+        "heading": "### Cache reusable work",
+        "lines": [
+          301,
+          301
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "With Cache Components, next dev validates whether each page load or client navigation has instant UI; a shared-layout fallback may cover a page load but not a navigation.",
+      "quote": "A route may already have instant UI for one entry point but show an insight for another. For example, a fallback in a shared layout may cover a page load without covering a client navigation within that layout.",
+      "loc": {
+        "heading": "## Follow validation as you refactor",
+        "lines": [
+          336,
+          336
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "unauthorized()/forbidden() run after streaming starts leave the status at 200; check access before streaming if 401/403 matters. A layout redirect alone does not protect queries or Server Actions.",
+      "quote": "If an authorization interrupt such as [`unauthorized()`](/docs/app/api-reference/functions/unauthorized) or [`forbidden()`](/docs/app/api-reference/functions/forbidden) runs after streaming starts, it can render its UI, but the response status remains `200`. If the HTTP `401` or `403` status matters, check access before streaming begins.",
+      "loc": {
+        "heading": "### Step 2: Move authentication behind Suspense",
+        "lines": [
+          594,
+          594
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "Cache Components is named as the new 16.x programming model and will become the default in Next.js 17.",
+      "quote": "This new programming model is called Cache Components, and it will become the default in Next.js 17.",
+      "loc": {
+        "heading": "Next.js 16.4 | Next.js",
+        "lines": [
+          166,
+          166
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "From 16.4 the team recommends Cache Components for every app, and create-next-app enables it by default for new apps; before, it was not recommended universally due to cost/performance gaps.",
+      "quote": "Starting with Next.js 16.4, we’re excited to recommend Cache Components as the best choice for every Next.js app. As of today, all new apps created with create-next-app will have Cache Components enabled by default.",
+      "loc": {
+        "heading": "Next.js 16.4 | Next.js",
+        "lines": [
+          168,
+          174
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "For existing apps, next upgrade --agent gives agents version-specific upgrade guidance, with Skills for Cache Components refactors.",
+      "quote": "The new next upgrade --agent command gives agents version-specific guidance on upgrading your app, and dedicated Skills help agents with any refactorings needed for you to adopt Cache Components.",
+      "loc": {
+        "heading": "Next.js 16.4 | Next.js",
+        "lines": [
+          176,
+          176
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "'use cache' is described as a component-level Cache-Control; Next.js caches the component UI in the browser during client navigations and optionally on the server.",
+      "quote": "Next.js interprets these 'use cache' annotations as it renders your pages, caching your component's UI in the browser (during client navigations) and, optionally, on the server (during server rendering, or ahead of time during the build).",
+      "loc": {
+        "heading": "What are Cache Components?",
+        "lines": [
+          219,
+          219
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "In the 16.4 post 'Cache Components' means two flags: cacheComponents: true and partialPrefetching: true; Partial Prefetching is now considered part of the model.",
+      "quote": "cacheComponents: true, partialPrefetching: true, }; export default nextConfig; Cache Components first shipped without Partial Prefetching, but it's now considered part of the model.",
+      "loc": {
+        "heading": "What's new in Cache Components",
+        "lines": [
+          234,
+          240
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S6",
+      "summary": "16.4 adds ensureStatic route export; 'navigation' fails the build if any dynamic content is in the page. Reason: prevent a dynamic component from sneaking into a route and adding compute cost.",
+      "quote": "By setting ensureStatic to \"navigation\", Next.js will fail the build if any dynamic content is ever included in this page, ensuring that navigations to this route will never render at request time.",
+      "loc": {
+        "heading": "Ensuring shells, prefetches, or pages are static",
+        "lines": [
+          294,
+          294
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "ensureStatic also accepts 'prefetch' and 'shell', and on a layout applies to all pages within it.",
+      "quote": "you can also set ensureStatic to \"prefetch\" (to ensure links with explicit prefetching to this route only fetch static content) or \"shell\" (to ensure that only static content is fetched when this route is first discovered)",
+      "loc": {
+        "heading": "Ensuring shells, prefetches, or pages are static",
+        "lines": [
+          296,
+          298
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S6",
+      "summary": "16.4 adds await navigation() (from next/cache) to exclude cached content from a prefetch until a real navigation; reason: avoid prefetching costly content for every visible link.",
+      "quote": "The new navigation API lets you exclude loading cached content during a prefetch, effectively deferring it until an actual navigation takes place.",
+      "loc": {
+        "heading": "Excluding content from a prefetch",
+        "lines": [
+          408,
+          412
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S6",
+      "summary": "16.4 also adds await prefetch() to exclude cached content from a route's shell until an explicit <Link prefetch> or router.prefetch().",
+      "quote": "we've also added prefetch(), which you can await to exclude cached content that would otherwise be included in a route's shell.",
+      "loc": {
+        "heading": "Excluding content from a prefetch",
+        "lines": [
+          448,
+          448
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S6",
+      "summary": "Next.js 16.4 ships with React 19.3.",
+      "quote": "Next.js 16.4 ships with React 19.3, bringing stable View Transitions and Fragment Refs",
+      "loc": {
+        "heading": "React 19.3",
+        "lines": [
+          550,
+          550
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Is the upgrade codemod the full automated path to 16?",
+      "facts": [
+        "F1",
+        "F32",
+        "F29"
+      ],
+      "note": "the 16 release post presents the codemod as the automated upgrade; the v16.5.2 upgrade guide adds that it does not run the async request API codemod and recommends the agent CLI first"
+    },
+    {
+      "id": "X2",
+      "topic": "Is Cache Components opt-in or the default?",
+      "facts": [
+        "F4",
+        "F53",
+        "F52"
+      ],
+      "note": "the 16.0 post calls it entirely opt-in; the 16.4 post says create-next-app enables it by default and it becomes the default in 17 (version-dependent)"
+    },
+    {
+      "id": "X3",
+      "topic": "Which flags make up Cache Components",
+      "facts": [
+        "F6",
+        "F56"
+      ],
+      "note": "the 16.0 post and upgrade guide show cacheComponents: true only; the 16.4 post adds partialPrefetching: true as part of the model"
+    }
+  ]
+}

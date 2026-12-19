@@ -1,0 +1,22 @@
+$ node scripts/browser.mjs http://127.0.0.1:34110 /posts-dynamic    (provider default staleTime: 60 s)
+browser: chromium 159.0.4402.55 (channel msedge)
+page: /posts-dynamic -> HTTP 200
+text of #posts after hydration: status=success data=counter-value-3
+data-source calls counted by the route handler during this page load: 1 (counter 2 -> 3)
+requests to /api/counter sent by the browser: 0
+
+$ node scripts/browser.mjs http://127.0.0.1:34110 /posts-stale0     (useQuery staleTime: 0)
+browser: chromium 159.0.4402.55 (channel msedge)
+page: /posts-stale0 -> HTTP 200
+text of #posts after hydration: status=success data=counter-value-5
+data-source calls counted by the route handler during this page load: 2 (counter 3 -> 5)
+requests to /api/counter sent by the browser: 1
+  GET http://127.0.0.1:34110/api/counter (fetch)
+
+$ node scripts/browser.mjs http://127.0.0.1:34110 /posts            (how-to as written; route prerendered at build)
+browser: chromium 159.0.4402.55 (channel msedge)
+page: /posts -> HTTP 200
+text of #posts after hydration: status=success data=counter-value-6
+data-source calls counted by the route handler during this page load: 1 (counter 5 -> 6)
+requests to /api/counter sent by the browser: 1
+  GET http://127.0.0.1:34110/api/counter (fetch)
