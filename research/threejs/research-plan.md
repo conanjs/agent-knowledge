@@ -67,7 +67,7 @@ Topic-level docs written after the runs: `learning-path.md`, `best-practices.md`
 
 ## 4. How each run works
 
-The `research-orchestrator` agent (`frameworks/knowledge/agents/research-orchestrator/body.md`), started with `REQUEST` (the run's row of section 3 plus this section), `RUN = <REPO>/research/threejs/<subtopic>-2026-12-16`, `REPO` = the worktree root, `MODE: full-verified`, `CAP: 4`. It writes `RUN/plan.md` and stops; this session checks that the plan stays inside section 3's row and then continues it with `APPROVED: yes`.
+The `research-orchestrator` agent (`frameworks/knowledge/agents/research-orchestrator.md`), started with `REQUEST` (the run's row of section 3 plus this section), `RUN = <REPO>/research/threejs/<subtopic>-2026-12-16`, `REPO` = the worktree root, `MODE: full-verified`, `CAP: 4`. It writes `RUN/plan.md` and stops; this session checks that the plan stays inside section 3's row and then continues it with `APPROVED: yes`.
 
 | Profile | Sub-question template | Must find |
 |---|---|---|

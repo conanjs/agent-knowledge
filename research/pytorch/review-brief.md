@@ -3,7 +3,7 @@
 An independent review of the typed docs of one subtopic, `knowledge/pytorch/SUB/`, before they are committed. You did not write them. `REPO` is the root of this worktree.
 
 ## Read first
-- `plugin/skills/review-knowledge-doc/SKILL.md`: its steps 1 to 4 are your procedure, its table (a to j) your checklist.
+- `skills/review-knowledge-doc/SKILL.md`: its steps 1 to 4 are your procedure, its table (a to j) your checklist.
 - `frameworks/knowledge/schemas/_system.md` (§3 claim marks, §4 rules, §4.1 ranks and section map) and `knowledge-doc.schema.md`.
 - Every typed doc of the subtopic in full, and the subtopic `index.md`. The promoted deep dive (`SUB-deep-dive.md`) passed a judge: read it for context, do not edit it.
 

@@ -38,7 +38,7 @@ FIX-BRIEF3.md, and this brief adapts them to the Windows machine.
 
 ## What the docs must satisfy
 - The rules: `frameworks/knowledge/schemas/_system.md` (KB-1..KB-17), `deep-dive.schema.md`,
-  `knowledge-doc.schema.md`, and the checklist a–j in `plugin/skills/review-knowledge-doc/SKILL.md`.
+  `knowledge-doc.schema.md`, and the checklist a–j in `skills/review-knowledge-doc/SKILL.md`.
 - Sources: the Go spec, the Go docs and release notes, and the Go source at the tag the docs name (go1.27.4 on
   https://github.com/golang/go or https://cs.opensource.google/go), plus golang.org/x and staticcheck at the versions
   the docs name; for NestJS, docs.nestjs.com and the source at v12.6.3 (github.com/nestjs/nest), and the official

@@ -27,7 +27,7 @@ each finding needs evidence you actually saw (a source page you opened, or a com
 ## What the docs must satisfy
 Rules: `frameworks/knowledge/schemas/_system.md` (KB-1..KB-17), `frameworks/knowledge/schemas/deep-dive.schema.md`,
 `frameworks/knowledge/schemas/knowledge-doc.schema.md`, and the checklist a–j in
-`plugin/skills/review-knowledge-doc/SKILL.md`. The structural validator already PASSES with no warnings on these
+`skills/review-knowledge-doc/SKILL.md`. The structural validator already PASSES with no warnings on these
 files: do not re-run it; spend your effort on meaning and truth.
 
 ## Priorities (in order)

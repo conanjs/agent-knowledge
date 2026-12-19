@@ -411,7 +411,7 @@ Each phase ends with a check V can see, and the next starts only on V's yes. Pha
 | 2 | `evaluate-research.mjs stage1 <run> <n>`: the judge's input folder with `stage1.json` (each source's tier, and for tier A its rank and rule), and `--sample <k> --seed <s> [--include …]` (replaces the Phase 0 scripts `make_input.py` and `sample_claims.py`). The validator's result for a doc outside `knowledge/` is not in it yet | **Done**, 2 scenarios |
 | 3 | The verdict JSON schema, checked by the same tool | — |
 | 4 | Judge v4 (`d8dcf5d`): takes tier A ranks from `stage1.json` and adds the tier B rating guide (§2.1); recalibrated on the 3 calibration docs, about 360k tokens | **Done**: passes calibration (`research/_calibration/REPORT.md` §3.5), 373k tokens |
-| 5 | The judge's `claude.yaml` header (model `claude-opus-5-5`; no Agent, WebFetch or WebSearch). Codex and Copilot headers only after a calibration run on them. Linking through agent-config's `agent-sources` | **Done**: agent-config `installer/mapping.yaml` lists `{{KNOWLEDGE_REPO}}/frameworks/knowledge/agents`, and `~/.claude/agents/knowledge-judge.md` links to the built file. A plain `build-agents` run (agent-config's own checks) does not read `agent-sources` and deletes the built file; tracked as agent-config T-10 |
+| 5 | The judge as an agent every session can start. First built from a `claude.yaml` header (model `claude-opus-5-5`; no Agent, WebFetch or WebSearch) through agent-config's `agent-sources`; since 2026-12-19 one file, `agents/knowledge-judge.md`, with those limits as rules in its body and the model under `metadata`, linked by agent-config's installer (`link-each`), not built | **Done**: agent-config `installer/mapping.yaml` lists `{{KNOWLEDGE_REPO}}/frameworks/knowledge/agents`, and `~/.claude/agents/knowledge-judge.md` links to the built file. A plain `build-agents` run (agent-config's own checks) does not read `agent-sources` and deletes the built file; tracked as agent-config T-10 |
 | 6 | The patch loop (at most 2 rounds) and status mapping (§3.5), written for the orchestrator's body (Phase 3) | — |
 | 7 | Offline audit of 10 verified docs: about 110k tokens each (the clean Phase 0 doc's cost), so about 1.1M | **Done**: 6 FAIL, 4 PASS; 1,177k tokens (`research/_audit/REPORT.md`) |
 
@@ -453,8 +453,8 @@ Changes made at the decision, **not yet tested by a run** (the next real run is 
 |---|---|---|
 | Rank rules and the new KB rules | Framework | `schemas/_system.md`, both doc schemas, `tools/classify-source/source-ranks.json` |
 | Scripts | Tools with scenarios | `tools/classify-source/`, `tools/evaluate-research/`, `tools/run-code-harness/`, `tools/fetch-source/` |
-| `research-orchestrator` | Agent (optional thin skill as its trigger) | `frameworks/knowledge/agents/research-orchestrator/` (body + headers); trigger, if any: `plugin/skills/research-knowledge/SKILL.md` |
-| `research-worker`, `knowledge-judge` | Agents | `frameworks/knowledge/agents/<name>/` (body + one header per coding agent) |
+| `research-orchestrator` | Agent (optional thin skill as its trigger) | `frameworks/knowledge/agents/research-orchestrator.md` (one file); trigger, if any: `skills/research-knowledge/SKILL.md` |
+| `research-worker`, `knowledge-judge` | Agents | `frameworks/knowledge/agents/<name>.md` (one file each) |
 | Run folders | Evidence | `research/<topic>/<slug>/`: `plan.md`, `ledger/`, `verdicts/` committed; `cache/` gitignored, `verdicts/` committed (decided by V, 2026-11-22) |
 
 ## 7. Open decisions and risks

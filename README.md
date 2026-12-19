@@ -29,16 +29,19 @@ Run `pnpm install` once first (pnpm version: `packageManager` in `package.json`)
 1. Clone it anywhere, for example: `git clone https://github.com/conanjs/agent-knowledge.git ~/workspace/agent-knowledge`. Below, `<clone>` is that folder.
 2. Add one line to the instructions your coding agent loads for every session, pointing at the clone, for example:
    > Knowledge base: look things up from `<clone>/knowledge/index.md`; to write or update a doc there, follow `<clone>/frameworks/knowledge/index.md`.
-3. Install the plugin (below) for the `review-knowledge-doc` skill.
+3. Link the skills and agents (below) for the `review-knowledge-doc` skill and the research agents.
 
-## Skills (plugin)
+## Skills and agents
 
-`plugin/` is a plugin for Claude Code, Codex and GitHub Copilot CLI with the skills for working on this knowledge base (today `review-knowledge-doc`). `.claude-plugin/marketplace.json` (Claude Code, Copilot CLI) and `.agents/plugins/marketplace.json` (Codex) make the clone a local marketplace; how the install works: `knowledge/ai-agents/plugin-marketplace-install-flow.md`. Install from the clone:
+Each is written once for every coding agent, with no plugin and nothing to build:
+
+- `skills/<name>/SKILL.md`: the skills for working on this knowledge base (today `review-knowledge-doc`).
+- `frameworks/knowledge/agents/<name>.md`: the research agents (`research-orchestrator`, `research-worker`, `knowledge-judge`), one Markdown file each with `name`, `description` and `metadata` in the front matter. A limit an agent must keep (which agents it may start, no web fetch) is a rule in its body, not a tool list.
+
+[agent-config](https://github.com/conanjs/agent-config-next)'s installer links them when `{{KNOWLEDGE_REPO}}` names this clone: each skill into `~/.agent-config/skills`, `~/.claude/skills` and `~/.agents/skills`, each agent into `~/.claude/agents`. Without that installer, link them yourself, for example:
 
 ```bash
-claude plugin marketplace add <clone> && claude plugin install agent-knowledge@agent-knowledge
-copilot plugin marketplace add <clone> && copilot plugin install agent-knowledge@agent-knowledge
-codex plugin marketplace add <clone> && codex plugin add agent-knowledge@agent-knowledge
+ln -s <clone>/skills/review-knowledge-doc ~/.claude/skills/review-knowledge-doc
 ```
 
-Claude Code and Copilot CLI read the plugin from the clone, so an edit shows in the next session. Codex copies it: run `codex plugin add agent-knowledge@agent-knowledge` again after an edit.
+A link reads the clone, so an edit shows in the next session.

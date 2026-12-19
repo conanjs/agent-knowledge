@@ -23,7 +23,7 @@ The brief every synthesis agent of `research-plan.md` gets, with its own `RUN`, 
    - `## Takeaways` (tag `[rule-candidate]` where a takeaway could become a rule), then `## Verification status` with exactly `- Verified: <n> claims (✅) · Unverified: <n> claims (⚠️) · Last verified: 2026-12-16` (singular for 1), then `## References` ordered by rank (1 first), then `## Related` (sibling docs, then `knowledge/` docs outside the topic named by path, such as `webgpu/`, `threejs/`, `performance/`);
    - a `verified` doc holds no `⚠️`. A claim you cannot back from a saved passage is left out and listed in your reply.
 4. **Subtopic index** `knowledge/babylonjs/<SUB>/index.md` (`topic-index/v1`, `kind: subtopic`, `topic: babylonjs/<SUB>`): one paragraph of what it covers and what not (name the "not covered" items of `report.md`), a Docs row for the deep dive (Type `deep-dive`) and each typed doc, References, Related.
-5. **Check:** from `REPO`, `pnpm run -s validate-docs`. Fix every FAIL and every warning in your files. Ignore findings in other folders. Then read each of your files in full against the review list in `plugin/skills/review-knowledge-doc/SKILL.md` step 3 (a–j) and fix what you find. Do not commit.
+5. **Check:** from `REPO`, `pnpm run -s validate-docs`. Fix every FAIL and every warning in your files. Ignore findings in other folders. Then read each of your files in full against the review list in `skills/review-knowledge-doc/SKILL.md` step 3 (a–j) and fix what you find. Do not commit.
 
 ## Reply (at most 15 lines)
 The files written with type and claim count; claims of the deep dive that found no home and why; what the review step found and fixed; any validator warning left; the two sentences a topic index row needs for this subtopic.
