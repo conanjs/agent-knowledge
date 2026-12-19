@@ -1,0 +1,632 @@
+[
+ {
+  "line": 22,
+  "heading": "## Problem",
+  "claim": "Traditionally a navigation to a server-rendered page also triggers a full page load, which clears state, resets the scroll position and blocks interactivity ✅[^linking]",
+  "context": "A server-rendered page has a built-in delay: the client must wait for the server to respond before the new route can be shown ✅[^linking]. Traditionally a navigation to a server-rendered page also triggers a full page load, which clears state, resets the scroll position and blocks interactivity ✅[^linking]. Next.js hides both with prefetching and client-side transitions, but the result is easy to misread: a layout that \"does not re-render\" looks like a bug, a link list fires more requests than expected, and a dynamic route with no loading state still waits for the server.",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0.25,
+  "cover_any": 0.38,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- `<Link>` makes client-side transitions: Next.js keeps shared layouts and UI and replaces only the current page with the prefetched loading state or the new page ✅[^linking]"
+ },
+ {
+  "line": 27,
+  "heading": "## Mental model",
+  "claim": "**Artifact:** the layout from the Next.js docs: one link that is prefetched and one plain anchor that is not ✅[^linking]",
+  "context": "**Artifact:** the layout from the Next.js docs: one link that is prefetched and one plain anchor that is not ✅[^linking]:",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.42,
+  "cover_any": 0.5,
+  "cover_ctx": 0.42,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- `<Link>` makes client-side transitions: Next.js keeps shared layouts and UI and replaces only the current page with the prefetched loading state or the new page ✅[^linking]"
+ },
+ {
+  "line": 48,
+  "heading": "## Mental model",
+  "claim": "- **Prefetching:** loading a route in the background before the user navigates to it ✅[^gloss]",
+  "context": "- **Prefetching:** loading a route in the background before the user navigates to it ✅[^gloss].",
+  "labels": [
+   "gloss"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/glossary"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.29,
+  "cover_any": 0.43,
+  "cover_ctx": 0.29,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Within one render pass (request), `fetch` GET requests with the same URL and options run once, across Server Components, layouts, pages and `generateMetadata`/`generateStaticParams`, but not in Route Handlers ✅[^glossary]"
+ },
+ {
+  "line": 49,
+  "heading": "## Mental model",
+  "claim": "- **Client-side navigation (soft navigation):** the page content updates without a full page reload, keeping shared layouts interactive and preserving browser state ✅[^gloss]",
+  "context": "- **Client-side navigation (soft navigation):** the page content updates without a full page reload, keeping shared layouts interactive and preserving browser state ✅[^gloss]. A **hard navigation** is a full-page load, such as a browser refresh ✅[^parallel].",
+  "labels": [
+   "gloss"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/glossary"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 17,
+  "cover_same_url": 0.35,
+  "cover_any": 0.41,
+  "cover_ctx": 0.35,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- **Segment, page, layout, route group, Route Handler.** A route segment is the part of the URL path between two slashes, defined by a folder in `app`; a page is UI unique to a route, from `page.js`; a layout is UI shared between pages that preserves state and does not re-render on navigation, from `layout.js`; a route group is a folder in parentheses such as `(marketing)` that organizes routes without changing the URL; a Route Handler is a function in `route.js` that handles HTTP requests with the Web Request and Response APIs ✅[^gloss]"
+ },
+ {
+  "line": 62,
+  "heading": "## How it works",
+  "claim": "**How much is prefetched, by default.** For a static route, the full route is prefetched; for a dynamic route, prefetching is skipped, or the route is partially prefetched if a `loading.tsx` is present, in which case shared layouts and loading skeletons can be requested ahead of time ✅[^linking]",
+  "context": "3. **How much is prefetched, by default.** For a static route, the full route is prefetched; for a dynamic route, prefetching is skipped, or the route is partially prefetched if a `loading.tsx` is present, in which case shared layouts and loading skeletons can be requested ahead of time ✅[^linking]. By skipping or partially prefetching dynamic routes, Next.js avoids unnecessary work on the server for routes the users may never visit ✅[^linking].",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 24,
+  "cover_same_url": 0.25,
+  "cover_any": 0.29,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "With `prefetch={false}`, static routes load only on click and dynamic routes must render on the server before the client can navigate ✅[^linking]"
+ },
+ {
+  "line": 62,
+  "heading": "## How it works",
+  "claim": "By skipping or partially prefetching dynamic routes, Next.js avoids unnecessary work on the server for routes the users may never visit ✅[^linking]",
+  "context": "3. **How much is prefetched, by default.** For a static route, the full route is prefetched; for a dynamic route, prefetching is skipped, or the route is partially prefetched if a `loading.tsx` is present, in which case shared layouts and loading skeletons can be requested ahead of time ✅[^linking]. By skipping or partially prefetching dynamic routes, Next.js avoids unnecessary work on the server for routes the users may never visit ✅[^linking].",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0.25,
+  "cover_any": 0.31,
+  "cover_ctx": 0.31,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "With `prefetch={false}`, static routes load only on click and dynamic routes must render on the server before the client can navigate ✅[^linking]"
+ },
+ {
+  "line": 63,
+  "heading": "## How it works",
+  "claim": "**The `prefetch` prop chooses the amount** ✅[^link]",
+  "context": "4. **The `prefetch` prop chooses the amount** ✅[^link]:",
+  "labels": [
+   "link"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/02-components/link.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.4,
+  "cover_any": 0.4,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- Prefetching starts when a `<Link>` enters the viewport; if the prefetched data has expired by the time the user hovers, Next.js will attempt to prefetch it again; prefetching is only enabled in production ✅[^link]"
+ },
+ {
+  "line": 72,
+  "heading": "## How it works",
+  "claim": "The `\"shell\"`, `\"prefetch\"` and `\"navigation\"` values were added in v16.5.0; `\"shell\"` and `\"prefetch\"` are aliases for the default and `true`, and only `\"navigation\"` adds new behavior ✅[^link]",
+  "context": "The `\"shell\"`, `\"prefetch\"` and `\"navigation\"` values were added in v16.5.0; `\"shell\"` and `\"prefetch\"` are aliases for the default and `true`, and only `\"navigation\"` adds new behavior ✅[^link].",
+  "labels": [
+   "link"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/02-components/link.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0.44,
+  "cover_any": 0.44,
+  "cover_ctx": 0.44,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The rows follow the `<Link>` reference, which also records that `\"shell\"`, `\"prefetch\"` and `\"navigation\"` were added in v16.5.0 ✅[^link]"
+ },
+ {
+  "line": 73,
+  "heading": "## How it works",
+  "claim": "To also prefetch cached content that depends on a link's URL data, such as `searchParams` or dynamic params, set `prefetch={true}` on that link; this per-link prefetch costs a server invocation per prefetchable link ✅[^caching]",
+  "context": "5. **What the App Shell prefetch holds.** With Partial Prefetching enabled, the router prefetches each route's App Shell by default; it includes static content and session data derived from `cookies()` and `headers()`. To also prefetch cached content that depends on a link's URL data, such as `searchParams` or dynamic params, set `prefetch={true}` on that link; this per-link prefetch costs a server invocation per prefetchable link ✅[^caching].",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 18,
+  "cover_same_url": 0.44,
+  "cover_any": 0.44,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The Rank 1 Caching page settles it for 16.5.2: with Partial Prefetching, `prefetch={true}` also prefetches cached content that depends on searchParams or dynamic params ✅[^caching]"
+ },
+ {
+  "line": 74,
+  "heading": "## How it works",
+  "claim": "The release post adds that the prefetch cache cancels requests when the link leaves the viewport, prioritizes link prefetching on hover or when re-entering the viewport, and re-prefetches links when their data is invalidated ✅[^next16]",
+  "context": "6. **Next.js 16 prefetches less per request.** With layout deduplication, a shared layout is downloaded once when several URLs are prefetched; with incremental prefetching, only the parts not already in the cache are prefetched, rather than entire pages. These changes require no code modifications, and the guide says you may see more individual prefetch requests with much lower total transfer sizes ✅[^upgrade]. The release post adds that the prefetch cache cancels requests when the link leaves the viewport, prioritizes link prefetching on hover or when re-entering the viewport, and re-prefetches links when their data is invalidated ✅[^next16].",
+  "labels": [
+   "next16"
+  ],
+  "urls": [
+   "https://nextjs.org/blog/next-16"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 20,
+  "cover_same_url": 0.2,
+  "cover_any": 0.3,
+  "cover_ctx": 0.2,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The Next.js 16 release post shows `next build` naming Turbopack and timing each build step ✅[^blog-16]"
+ },
+ {
+  "line": 75,
+  "heading": "## How it works",
+  "claim": "**The click.** Instead of reloading the page, Next.js updates the content by keeping any shared layouts and UI (user interface), and replacing the current page with the prefetched loading state or a new page if available ✅[^linking]",
+  "context": "7. **The click.** Instead of reloading the page, Next.js updates the content by keeping any shared layouts and UI (user interface), and replacing the current page with the prefetched loading state or a new page if available ✅[^linking]. Next.js also scrolls to the top of the page during client-side transitions ✅[^linking].",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 22,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- `<Link>` makes client-side transitions: Next.js keeps shared layouts and UI and replaces only the current page with the prefetched loading state or the new page ✅[^linking]"
+ },
+ {
+  "line": 85,
+  "heading": "## Worked example",
+  "claim": "Both links are in the viewport, so both routes are prefetched ✅[^link]",
+  "context": "| 1 | Opens `/` | Both links are in the viewport, so both routes are prefetched ✅[^link] |",
+  "labels": [
+   "link"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/02-components/link.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.5,
+  "cover_any": 0.67,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- Prefetching starts when a `<Link>` enters the viewport; if the prefetched data has expired by the time the user hovers, Next.js will attempt to prefetch it again; prefetching is only enabled in production ✅[^link]"
+ },
+ {
+  "line": 90,
+  "heading": "## Worked example",
+  "claim": "A plain `<a>` was not prefetched ✅[^linking]",
+  "context": "| 6 | Clicks \"Contact\" | A plain `<a>` was not prefetched ✅[^linking]; it is an ordinary browser navigation, not a `<Link>` transition |",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.25,
+  "cover_any": 0.5,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "With a `loading.tsx` file, Next.js wraps the `page.tsx` contents in a `<Suspense>` boundary; the prefetched fallback shows while the route loads and is swapped for the content once ready ✅[^linking]"
+ },
+ {
+  "line": 98,
+  "heading": "## Edge cases",
+  "claim": "Prefetching is skipped ✅[^linking]",
+  "context": "| Dynamic route with no `loading.tsx`, default `prefetch`, no Partial Prefetching | Prefetching is skipped ✅[^linking]; the user waits for a server response before navigation, which can give the impression that the app is not responding ✅[^linking] | There is no loading state to prefetch; the docs' answer is streaming with `loading.tsx` ✅[^linking] |",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": null,
+  "best_claim": "With `prefetch={false}`, static routes load only on click and dynamic routes must render on the server before the client can navigate ✅[^linking]"
+ },
+ {
+  "line": 98,
+  "heading": "## Edge cases",
+  "claim": "; the user waits for a server response before navigation, which can give the impression that the app is not responding ✅[^linking]",
+  "context": "| Dynamic route with no `loading.tsx`, default `prefetch`, no Partial Prefetching | Prefetching is skipped ✅[^linking]; the user waits for a server response before navigation, which can give the impression that the app is not responding ✅[^linking] | There is no loading state to prefetch; the docs' answer is streaming with `loading.tsx` ✅[^linking] |",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.23,
+  "cover_any": 0.46,
+  "cover_ctx": 0.23,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "With `prefetch={false}`, static routes load only on click and dynamic routes must render on the server before the client can navigate ✅[^linking]"
+ },
+ {
+  "line": 98,
+  "heading": "## Edge cases",
+  "claim": "There is no loading state to prefetch; the docs' answer is streaming with `loading.tsx` ✅[^linking]",
+  "context": "| Dynamic route with no `loading.tsx`, default `prefetch`, no Partial Prefetching | Prefetching is skipped ✅[^linking]; the user waits for a server response before navigation, which can give the impression that the app is not responding ✅[^linking] | There is no loading state to prefetch; the docs' answer is streaming with `loading.tsx` ✅[^linking] |",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.38,
+  "cover_any": 0.5,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- `<Link>` makes client-side transitions: Next.js keeps shared layouts and UI and replaces only the current page with the prefetched loading state or the new page ✅[^linking]"
+ },
+ {
+  "line": 99,
+  "heading": "## Edge cases",
+  "claim": "The docs present it for large lists of links, such as an infinite scroll table, and offer prefetching only on hover as a way to reduce resource usage without fully disabling prefetch ✅[^linking]",
+  "context": "| `prefetch={false}` | Static routes are only fetched when the user clicks the link, and dynamic routes need to be rendered on the server first before the client can navigate to them ✅[^linking] | The docs present it for large lists of links, such as an infinite scroll table, and offer prefetching only on hover as a way to reduce resource usage without fully disabling prefetch ✅[^linking] |",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 21,
+  "cover_same_url": 0.14,
+  "cover_any": 0.24,
+  "cover_ctx": 0.19,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "With `prefetch={false}`, static routes load only on click and dynamic routes must render on the server before the client can navigate ✅[^linking]"
+ },
+ {
+  "line": 100,
+  "heading": "## Edge cases",
+  "claim": "Each of these prefetches is a server render for one user and one link ✅[^link]",
+  "context": "| `prefetch=\"navigation\"` with Partial Prefetching enabled, on content that reads request data such as cookies | Each of these prefetches is a server render for one user and one link ✅[^link] | Content deferred with `navigation()` is rendered at prefetch time; without Partial Prefetching, `\"navigation\"` behaves like `true` ✅[^link] |",
+  "labels": [
+   "link"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/02-components/link.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.38,
+  "cover_any": 0.63,
+  "cover_ctx": 0.38,
+  "best_file": "research\\nextjs\\rendering-and-routing-2026-12-16\\doc.md",
+  "best_claim": "- Prefetching starts when a `<Link>` enters the viewport; if the prefetched data has expired when the user hovers, Next.js prefetches again; prefetching is only enabled in production ✅[^link]"
+ },
+ {
+  "line": 100,
+  "heading": "## Edge cases",
+  "claim": "Content deferred with `navigation()` is rendered at prefetch time; without Partial Prefetching, `\"navigation\"` behaves like `true` ✅[^link]",
+  "context": "| `prefetch=\"navigation\"` with Partial Prefetching enabled, on content that reads request data such as cookies | Each of these prefetches is a server render for one user and one link ✅[^link] | Content deferred with `navigation()` is rendered at prefetch time; without Partial Prefetching, `\"navigation\"` behaves like `true` ✅[^link] |",
+  "labels": [
+   "link"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/02-components/link.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.3,
+  "cover_any": 0.5,
+  "cover_ctx": 0.3,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- Prefetching starts when a `<Link>` enters the viewport; if the prefetched data has expired by the time the user hovers, Next.js will attempt to prefetch it again; prefetching is only enabled in production ✅[^link]"
+ },
+ {
+  "line": 103,
+  "heading": "## Edge cases",
+  "claim": "It may cover a page load without covering a client navigation within that layout ✅[^shell]",
+  "context": "| A fallback in a shared layout | It may cover a page load without covering a client navigation within that layout ✅[^shell] | A route may already have instant UI for one entry point but show an insight for another ✅[^shell] |",
+  "labels": [
+   "shell"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/optimizing-the-static-shell.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.25,
+  "cover_any": 0.5,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- **Harm and instead:** awaiting request-time work near the top of a layout or page can block the whole page from rendering; move `params`, `searchParams` or other request reads into the Server Component for the region that needs them, behind `<Suspense>`, so its siblings render first ✅[^shell]"
+ },
+ {
+  "line": 103,
+  "heading": "## Edge cases",
+  "claim": "A route may already have instant UI for one entry point but show an insight for another ✅[^shell]",
+  "context": "| A fallback in a shared layout | It may cover a page load without covering a client navigation within that layout ✅[^shell] | A route may already have instant UI for one entry point but show an insight for another ✅[^shell] |",
+  "labels": [
+   "shell"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/optimizing-the-static-shell.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.08,
+  "cover_any": 0.33,
+  "cover_ctx": 0.08,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- **Harm and instead:** awaiting request-time work near the top of a layout or page can block the whole page from rendering; move `params`, `searchParams` or other request reads into the Server Component for the region that needs them, behind `<Suspense>`, so its siblings render first ✅[^shell]"
+ },
+ {
+  "line": 104,
+  "heading": "## Edge cases",
+  "claim": "Fix it with the CSS property `scroll-padding-top` ✅[^linking]",
+  "context": "| Content behind a sticky or fixed header after navigation | Fix it with the CSS property `scroll-padding-top` ✅[^linking] | Next.js scrolls to the top during client-side transitions ✅[^linking] |",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.2,
+  "cover_any": 0.6,
+  "cover_ctx": 0.2,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "A dynamic segment that could be prerendered but has no `generateStaticParams` falls back to dynamic rendering at request time ✅[^linking]"
+ },
+ {
+  "line": 104,
+  "heading": "## Edge cases",
+  "claim": "Next.js scrolls to the top during client-side transitions ✅[^linking]",
+  "context": "| Content behind a sticky or fixed header after navigation | Fix it with the CSS property `scroll-padding-top` ✅[^linking] | Next.js scrolls to the top during client-side transitions ✅[^linking] |",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.57,
+  "cover_any": 0.57,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- `<Link>` makes client-side transitions: Next.js keeps shared layouts and UI and replaces only the current page with the prefetched loading state or the new page ✅[^linking]"
+ },
+ {
+  "line": 105,
+  "heading": "## Edge cases",
+  "claim": "Link to it with a plain `<a>` element instead of `<Link>` ✅[^handlers]",
+  "context": "| A Route Handler as a link target | Link to it with a plain `<a>` element instead of `<Link>` ✅[^handlers] | Route Handlers do not participate in layouts or client-side navigations like a page ✅[^handlers] |",
+  "labels": [
+   "handlers"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/route-handlers"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0,
+  "cover_any": 0.75,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 105,
+  "heading": "## Edge cases",
+  "claim": "Route Handlers do not participate in layouts or client-side navigations like a page ✅[^handlers]",
+  "context": "| A Route Handler as a link target | Link to it with a plain `<a>` element instead of `<Link>` ✅[^handlers] | Route Handlers do not participate in layouts or client-side navigations like a page ✅[^handlers] |",
+  "labels": [
+   "handlers"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/route-handlers"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.38,
+  "cover_any": 0.5,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- Route Handlers support GET, POST, PUT, PATCH, DELETE, HEAD and OPTIONS, and any other method gets `405 Method Not Allowed`; they are not cached by default, only GET can opt in (for example with `export const dynamic = 'force-static'`), and the `dynamic` export is not supported when Cache Components is enabled ✅[^handlers]"
+ },
+ {
+  "line": 111,
+  "heading": "## Trade-offs",
+  "claim": "Dynamic routes without a loading state are not prefetched ✅[^linking]",
+  "context": "| Default prefetch | Static routes arrive in full; dynamic routes with a loading state navigate immediately ✅[^linking] | Dynamic routes without a loading state are not prefetched ✅[^linking] |",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.43,
+  "cover_any": 0.71,
+  "cover_ctx": 0.43,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- `<Link>` makes client-side transitions: Next.js keeps shared layouts and UI and replaces only the current page with the prefetched loading state or the new page ✅[^linking]"
+ },
+ {
+  "line": 112,
+  "heading": "## Trade-offs",
+  "claim": "URL-dependent cached content is ready before the click ✅[^caching]",
+  "context": "| `prefetch={true}` with Partial Prefetching | URL-dependent cached content is ready before the click ✅[^caching] | A server invocation per prefetchable link ✅[^caching] |",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The Rank 1 Caching page settles it for 16.5.2: with Partial Prefetching, `prefetch={true}` also prefetches cached content that depends on searchParams or dynamic params ✅[^caching]"
+ },
+ {
+  "line": 112,
+  "heading": "## Trade-offs",
+  "claim": "A server invocation per prefetchable link ✅[^caching]",
+  "context": "| `prefetch={true}` with Partial Prefetching | URL-dependent cached content is ready before the click ✅[^caching] | A server invocation per prefetchable link ✅[^caching] |",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.2,
+  "cover_any": 0.4,
+  "cover_ctx": 0.2,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "A per-instance, in-memory store by default, ephemeral on serverless; `use cache: remote` moves the result to a durable cache handler shared across instances ✅[^caching]"
+ },
+ {
+  "line": 113,
+  "heading": "## Trade-offs",
+  "claim": "Avoids unnecessary usage of resources when rendering large lists of links ✅[^linking]",
+  "context": "| `prefetch={false}` | Avoids unnecessary usage of resources when rendering large lists of links ✅[^linking] | Routes are fetched, or rendered on the server, only after the click ✅[^linking] |",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.13,
+  "cover_any": 0.25,
+  "cover_ctx": 0.13,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- **Prerendering and dynamic rendering.** Prerendering happens at build time or during revalidation and its result is cached; dynamic rendering happens at request time in response to a client request ✅[^linking]"
+ },
+ {
+  "line": 113,
+  "heading": "## Trade-offs",
+  "claim": "Routes are fetched, or rendered on the server, only after the click ✅[^linking]",
+  "context": "| `prefetch={false}` | Avoids unnecessary usage of resources when rendering large lists of links ✅[^linking] | Routes are fetched, or rendered on the server, only after the click ✅[^linking] |",
+  "labels": [
+   "linking"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.57,
+  "cover_any": 0.57,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "With `prefetch={false}`, static routes load only on click and dynamic routes must render on the server before the client can navigate ✅[^linking]"
+ }
+]

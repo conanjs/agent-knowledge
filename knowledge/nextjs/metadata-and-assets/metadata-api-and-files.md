@@ -56,7 +56,7 @@ Three actors take part:
 - **The Next.js server** — its job: resolve and merge the declarations and render the page, via the evaluation order below.
 - **The client** — a browser, a JavaScript-executing crawler or an HTML-limited bot; its job: read the tags, via the HTML it receives.
 
-1. **The files declare.** A segment exports either a `Metadata` object or a `generateMetadata` function that returns one; both are only supported in Server Components, and one segment cannot export both ✅[^gm]. They are server-only because metadata must be resolved on the server before the page component renders, which lets Next.js put it in the initial HTML response ✅[^gm]. When metadata does not depend on request information, the reference says it should be a static `metadata` object rather than `generateMetadata` ✅[^gm].
+1. **The files declare.** A segment exports either a `Metadata` object or a `generateMetadata` function that returns one; both are only supported in Server Components, and one segment cannot export both ✅[^gm]. When the page can be prerendered and `generateMetadata` adds no dynamic behaviour, resolving metadata on the server lets Next.js include it in the initial HTML response ✅[^gm]. When metadata does not depend on request information, the reference says it should be a static `metadata` object rather than `generateMetadata` ✅[^gm].
 2. **The server evaluates from the root down.** Segments are evaluated from the root segment down to the one closest to the final `page.js`, and their objects are shallowly merged in that order: a duplicate key is replaced, so nested fields such as `openGraph` and `robots` from an earlier segment are overwritten by the last segment that defines them ✅[^gm]. The `other` field is the exception: its custom tag names are merged across segments, and the later value wins for a name defined twice ✅[^gm].
 3. **`generateMetadata` can read its parents.** Its second argument, `parent`, is a promise of the metadata resolved for the parent segments ✅[^gm]. The reference's example awaits it and returns `openGraph.images` with the page's own image first and the parent's images after, extending the parent's list rather than replacing it ✅[^gm].
 4. **Two tags are always there.** `<meta charset="utf-8" />` and `<meta name="viewport" content="width=device-width, initial-scale=1" />` are added even when a route defines no metadata ✅[^guide-meta].
@@ -83,6 +83,8 @@ A route `/about` with a root layout, a page that sets only a title, and a genera
 The same mechanism draws app icons: an `app/icon.tsx` that returns an `ImageResponse` and exports `size = { width: 32, height: 32 }` and `contentType = 'image/png'` produces `<link rel="icon" href="/icon?<generated>" type="image/png" sizes="32x32" />` ✅[^icons].
 
 ## Edge cases
+**Metadata timing depends on the response.** Prerenderable pages whose `generateMetadata` adds no dynamic behaviour include metadata in the initial HTML ✅[^gm]. Otherwise, streaming can send the initial UI before metadata resolves; HTML-limited bots instead wait for metadata before the response starts, and `htmlLimitedBots: /.*/` disables streaming metadata for every user agent ✅[^gm]. See How it works, steps 6–8.
+
 | Case | What happens | Why |
 |---|---|---|
 | A page sets `openGraph: { title }` under a layout that also set a description | `og:description` disappears ✅[^gm] | Shallow merge: the page's `openGraph` replaces the whole object; the reference suggests a shared variable spread into each segment's `openGraph` to keep common fields ✅[^gm] |
@@ -119,7 +121,7 @@ The same mechanism draws app icons: an `app/icon.tsx` that returns an `ImageResp
 - Prefer colocated `opengraph-image` files; set `openGraph.images` in a page only when it is meant to override them.
 
 ## Verification status
-- Verified: 77 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 79 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/metadata-and-assets/metadata-and-assets-deep-dive.md` — the deep dive this doc was synthesized from.

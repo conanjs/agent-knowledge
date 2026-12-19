@@ -1,0 +1,245 @@
+{
+ "doc_claims": 70,
+ "pool": 30,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 30,
+ "seed": 20261219,
+ "strata": {
+  "## Problem": [
+   1,
+   1
+  ],
+  "## Mental model": [
+   3,
+   3
+  ],
+  "## How it works": [
+   7,
+   7
+  ],
+  "## Worked example": [
+   2,
+   2
+  ],
+  "## Edge cases": [
+   12,
+   12
+  ],
+  "## Trade-offs": [
+   5,
+   5
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "Traditionally a navigation to a server-rendered page also triggers a full page load, which clears state, resets the scroll position and blocks interactivity ✅[^linking]",
+   "context": "A server-rendered page has a built-in delay: the client must wait for the server to respond before the new route can be shown ✅[^linking]. Traditionally a navigation to a server-rendered page also triggers a full page load, which clears state, resets the scroll position and blocks interactivity ✅[^linking]. Next.js hides both with prefetching and client-side transitions, but the result is easy to misread: a layout that \"does not re-render\" looks like a bug, a link list fires more requests than expected, and a dynamic route with no loading state still waits for the server."
+  },
+  {
+   "id": "S2",
+   "line": 27,
+   "heading": "## Mental model",
+   "claim": "**Artifact:** the layout from the Next.js docs: one link that is prefetched and one plain anchor that is not ✅[^linking]",
+   "context": "**Artifact:** the layout from the Next.js docs: one link that is prefetched and one plain anchor that is not ✅[^linking]:"
+  },
+  {
+   "id": "S3",
+   "line": 48,
+   "heading": "## Mental model",
+   "claim": "- **Prefetching:** loading a route in the background before the user navigates to it ✅[^gloss]",
+   "context": "- **Prefetching:** loading a route in the background before the user navigates to it ✅[^gloss]."
+  },
+  {
+   "id": "S4",
+   "line": 49,
+   "heading": "## Mental model",
+   "claim": "- **Client-side navigation (soft navigation):** the page content updates without a full page reload, keeping shared layouts interactive and preserving browser state ✅[^gloss]",
+   "context": "- **Client-side navigation (soft navigation):** the page content updates without a full page reload, keeping shared layouts interactive and preserving browser state ✅[^gloss]. A **hard navigation** is a full-page load, such as a browser refresh ✅[^parallel]."
+  },
+  {
+   "id": "S5",
+   "line": 62,
+   "heading": "## How it works",
+   "claim": "By skipping or partially prefetching dynamic routes, Next.js avoids unnecessary work on the server for routes the users may never visit ✅[^linking]",
+   "context": "3. **How much is prefetched, by default.** For a static route, the full route is prefetched; for a dynamic route, prefetching is skipped, or the route is partially prefetched if a `loading.tsx` is present, in which case shared layouts and loading skeletons can be requested ahead of time ✅[^linking]. By skipping or partially prefetching dynamic routes, Next.js avoids unnecessary work on the server for routes the users may never visit ✅[^linking]."
+  },
+  {
+   "id": "S6",
+   "line": 62,
+   "heading": "## How it works",
+   "claim": "**How much is prefetched, by default.** For a static route, the full route is prefetched; for a dynamic route, prefetching is skipped, or the route is partially prefetched if a `loading.tsx` is present, in which case shared layouts and loading skeletons can be requested ahead of time ✅[^linking]",
+   "context": "3. **How much is prefetched, by default.** For a static route, the full route is prefetched; for a dynamic route, prefetching is skipped, or the route is partially prefetched if a `loading.tsx` is present, in which case shared layouts and loading skeletons can be requested ahead of time ✅[^linking]. By skipping or partially prefetching dynamic routes, Next.js avoids unnecessary work on the server for routes the users may never visit ✅[^linking]."
+  },
+  {
+   "id": "S7",
+   "line": 63,
+   "heading": "## How it works",
+   "claim": "**The `prefetch` prop chooses the amount** ✅[^link]",
+   "context": "4. **The `prefetch` prop chooses the amount** ✅[^link]:"
+  },
+  {
+   "id": "S8",
+   "line": 72,
+   "heading": "## How it works",
+   "claim": "The `\"shell\"`, `\"prefetch\"` and `\"navigation\"` values were added in v16.5.0; `\"shell\"` and `\"prefetch\"` are aliases for the default and `true`, and only `\"navigation\"` adds new behavior ✅[^link]",
+   "context": "The `\"shell\"`, `\"prefetch\"` and `\"navigation\"` values were added in v16.5.0; `\"shell\"` and `\"prefetch\"` are aliases for the default and `true`, and only `\"navigation\"` adds new behavior ✅[^link]."
+  },
+  {
+   "id": "S9",
+   "line": 73,
+   "heading": "## How it works",
+   "claim": "To also prefetch cached content that depends on a link's URL data, such as `searchParams` or dynamic params, set `prefetch={true}` on that link; this per-link prefetch costs a server invocation per prefetchable link ✅[^caching]",
+   "context": "5. **What the App Shell prefetch holds.** With Partial Prefetching enabled, the router prefetches each route's App Shell by default; it includes static content and session data derived from `cookies()` and `headers()`. To also prefetch cached content that depends on a link's URL data, such as `searchParams` or dynamic params, set `prefetch={true}` on that link; this per-link prefetch costs a server invocation per prefetchable link ✅[^caching]."
+  },
+  {
+   "id": "S10",
+   "line": 74,
+   "heading": "## How it works",
+   "claim": "The release post adds that the prefetch cache cancels requests when the link leaves the viewport, prioritizes link prefetching on hover or when re-entering the viewport, and re-prefetches links when their data is invalidated ✅[^next16]",
+   "context": "6. **Next.js 16 prefetches less per request.** With layout deduplication, a shared layout is downloaded once when several URLs are prefetched; with incremental prefetching, only the parts not already in the cache are prefetched, rather than entire pages. These changes require no code modifications, and the guide says you may see more individual prefetch requests with much lower total transfer sizes ✅[^upgrade]. The release post adds that the prefetch cache cancels requests when the link leaves the viewport, prioritizes link prefetching on hover or when re-entering the viewport, and re-prefetches links when their data is invalidated ✅[^next16]."
+  },
+  {
+   "id": "S11",
+   "line": 75,
+   "heading": "## How it works",
+   "claim": "**The click.** Instead of reloading the page, Next.js updates the content by keeping any shared layouts and UI (user interface), and replacing the current page with the prefetched loading state or a new page if available ✅[^linking]",
+   "context": "7. **The click.** Instead of reloading the page, Next.js updates the content by keeping any shared layouts and UI (user interface), and replacing the current page with the prefetched loading state or a new page if available ✅[^linking]. Next.js also scrolls to the top of the page during client-side transitions ✅[^linking]."
+  },
+  {
+   "id": "S12",
+   "line": 85,
+   "heading": "## Worked example",
+   "claim": "Both links are in the viewport, so both routes are prefetched ✅[^link]",
+   "context": "| 1 | Opens `/` | Both links are in the viewport, so both routes are prefetched ✅[^link] |"
+  },
+  {
+   "id": "S13",
+   "line": 90,
+   "heading": "## Worked example",
+   "claim": "A plain `<a>` was not prefetched ✅[^linking]",
+   "context": "| 6 | Clicks \"Contact\" | A plain `<a>` was not prefetched ✅[^linking]; it is an ordinary browser navigation, not a `<Link>` transition |"
+  },
+  {
+   "id": "S14",
+   "line": 98,
+   "heading": "## Edge cases",
+   "claim": "There is no loading state to prefetch; the docs' answer is streaming with `loading.tsx` ✅[^linking]",
+   "context": "| Dynamic route with no `loading.tsx`, default `prefetch`, no Partial Prefetching | Prefetching is skipped ✅[^linking]; the user waits for a server response before navigation, which can give the impression that the app is not responding ✅[^linking] | There is no loading state to prefetch; the docs' answer is streaming with `loading.tsx` ✅[^linking] |"
+  },
+  {
+   "id": "S15",
+   "line": 98,
+   "heading": "## Edge cases",
+   "claim": "Prefetching is skipped ✅[^linking]",
+   "context": "| Dynamic route with no `loading.tsx`, default `prefetch`, no Partial Prefetching | Prefetching is skipped ✅[^linking]; the user waits for a server response before navigation, which can give the impression that the app is not responding ✅[^linking] | There is no loading state to prefetch; the docs' answer is streaming with `loading.tsx` ✅[^linking] |"
+  },
+  {
+   "id": "S16",
+   "line": 98,
+   "heading": "## Edge cases",
+   "claim": "; the user waits for a server response before navigation, which can give the impression that the app is not responding ✅[^linking]",
+   "context": "| Dynamic route with no `loading.tsx`, default `prefetch`, no Partial Prefetching | Prefetching is skipped ✅[^linking]; the user waits for a server response before navigation, which can give the impression that the app is not responding ✅[^linking] | There is no loading state to prefetch; the docs' answer is streaming with `loading.tsx` ✅[^linking] |"
+  },
+  {
+   "id": "S17",
+   "line": 99,
+   "heading": "## Edge cases",
+   "claim": "The docs present it for large lists of links, such as an infinite scroll table, and offer prefetching only on hover as a way to reduce resource usage without fully disabling prefetch ✅[^linking]",
+   "context": "| `prefetch={false}` | Static routes are only fetched when the user clicks the link, and dynamic routes need to be rendered on the server first before the client can navigate to them ✅[^linking] | The docs present it for large lists of links, such as an infinite scroll table, and offer prefetching only on hover as a way to reduce resource usage without fully disabling prefetch ✅[^linking] |"
+  },
+  {
+   "id": "S18",
+   "line": 100,
+   "heading": "## Edge cases",
+   "claim": "Content deferred with `navigation()` is rendered at prefetch time; without Partial Prefetching, `\"navigation\"` behaves like `true` ✅[^link]",
+   "context": "| `prefetch=\"navigation\"` with Partial Prefetching enabled, on content that reads request data such as cookies | Each of these prefetches is a server render for one user and one link ✅[^link] | Content deferred with `navigation()` is rendered at prefetch time; without Partial Prefetching, `\"navigation\"` behaves like `true` ✅[^link] |"
+  },
+  {
+   "id": "S19",
+   "line": 100,
+   "heading": "## Edge cases",
+   "claim": "Each of these prefetches is a server render for one user and one link ✅[^link]",
+   "context": "| `prefetch=\"navigation\"` with Partial Prefetching enabled, on content that reads request data such as cookies | Each of these prefetches is a server render for one user and one link ✅[^link] | Content deferred with `navigation()` is rendered at prefetch time; without Partial Prefetching, `\"navigation\"` behaves like `true` ✅[^link] |"
+  },
+  {
+   "id": "S20",
+   "line": 103,
+   "heading": "## Edge cases",
+   "claim": "A route may already have instant UI for one entry point but show an insight for another ✅[^shell]",
+   "context": "| A fallback in a shared layout | It may cover a page load without covering a client navigation within that layout ✅[^shell] | A route may already have instant UI for one entry point but show an insight for another ✅[^shell] |"
+  },
+  {
+   "id": "S21",
+   "line": 103,
+   "heading": "## Edge cases",
+   "claim": "It may cover a page load without covering a client navigation within that layout ✅[^shell]",
+   "context": "| A fallback in a shared layout | It may cover a page load without covering a client navigation within that layout ✅[^shell] | A route may already have instant UI for one entry point but show an insight for another ✅[^shell] |"
+  },
+  {
+   "id": "S22",
+   "line": 104,
+   "heading": "## Edge cases",
+   "claim": "Next.js scrolls to the top during client-side transitions ✅[^linking]",
+   "context": "| Content behind a sticky or fixed header after navigation | Fix it with the CSS property `scroll-padding-top` ✅[^linking] | Next.js scrolls to the top during client-side transitions ✅[^linking] |"
+  },
+  {
+   "id": "S23",
+   "line": 104,
+   "heading": "## Edge cases",
+   "claim": "Fix it with the CSS property `scroll-padding-top` ✅[^linking]",
+   "context": "| Content behind a sticky or fixed header after navigation | Fix it with the CSS property `scroll-padding-top` ✅[^linking] | Next.js scrolls to the top during client-side transitions ✅[^linking] |"
+  },
+  {
+   "id": "S24",
+   "line": 105,
+   "heading": "## Edge cases",
+   "claim": "Route Handlers do not participate in layouts or client-side navigations like a page ✅[^handlers]",
+   "context": "| A Route Handler as a link target | Link to it with a plain `<a>` element instead of `<Link>` ✅[^handlers] | Route Handlers do not participate in layouts or client-side navigations like a page ✅[^handlers] |"
+  },
+  {
+   "id": "S25",
+   "line": 105,
+   "heading": "## Edge cases",
+   "claim": "Link to it with a plain `<a>` element instead of `<Link>` ✅[^handlers]",
+   "context": "| A Route Handler as a link target | Link to it with a plain `<a>` element instead of `<Link>` ✅[^handlers] | Route Handlers do not participate in layouts or client-side navigations like a page ✅[^handlers] |"
+  },
+  {
+   "id": "S26",
+   "line": 111,
+   "heading": "## Trade-offs",
+   "claim": "Dynamic routes without a loading state are not prefetched ✅[^linking]",
+   "context": "| Default prefetch | Static routes arrive in full; dynamic routes with a loading state navigate immediately ✅[^linking] | Dynamic routes without a loading state are not prefetched ✅[^linking] |"
+  },
+  {
+   "id": "S27",
+   "line": 112,
+   "heading": "## Trade-offs",
+   "claim": "A server invocation per prefetchable link ✅[^caching]",
+   "context": "| `prefetch={true}` with Partial Prefetching | URL-dependent cached content is ready before the click ✅[^caching] | A server invocation per prefetchable link ✅[^caching] |"
+  },
+  {
+   "id": "S28",
+   "line": 112,
+   "heading": "## Trade-offs",
+   "claim": "URL-dependent cached content is ready before the click ✅[^caching]",
+   "context": "| `prefetch={true}` with Partial Prefetching | URL-dependent cached content is ready before the click ✅[^caching] | A server invocation per prefetchable link ✅[^caching] |"
+  },
+  {
+   "id": "S29",
+   "line": 113,
+   "heading": "## Trade-offs",
+   "claim": "Avoids unnecessary usage of resources when rendering large lists of links ✅[^linking]",
+   "context": "| `prefetch={false}` | Avoids unnecessary usage of resources when rendering large lists of links ✅[^linking] | Routes are fetched, or rendered on the server, only after the click ✅[^linking] |"
+  },
+  {
+   "id": "S30",
+   "line": 113,
+   "heading": "## Trade-offs",
+   "claim": "Routes are fetched, or rendered on the server, only after the click ✅[^linking]",
+   "context": "| `prefetch={false}` | Avoids unnecessary usage of resources when rendering large lists of links ✅[^linking] | Routes are fetched, or rendered on the server, only after the click ✅[^linking] |"
+  }
+ ]
+}

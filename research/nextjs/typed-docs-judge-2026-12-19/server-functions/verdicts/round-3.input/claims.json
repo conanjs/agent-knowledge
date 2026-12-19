@@ -1,0 +1,210 @@
+{
+ "doc_claims": 79,
+ "pool": 25,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 25,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   1
+  ],
+  "## Problem": [
+   1,
+   1
+  ],
+  "## Mental model": [
+   1,
+   1
+  ],
+  "## How it works": [
+   11,
+   11
+  ],
+  "## Edge cases": [
+   8,
+   8
+  ],
+  "## Trade-offs": [
+   3,
+   3
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "It reads like a local function call, but it is reachable by direct POST requests, not just through the application's UI, so authentication and authorization are verified inside every Server Function ✅[^mutating]",
+   "context": "**TL;DR:** A Server Function is an asynchronous function that runs on the server and is called from the client through a network request; it is marked with the `use server` directive ✅[^mutating]. It reads like a local function call, but it is reachable by direct POST requests, not just through the application's UI, so authentication and authorization are verified inside every Server Function ✅[^mutating]. Server Functions are designed for server-side mutations, and the client dispatches and awaits them one at a time ✅[^mutating]."
+  },
+  {
+   "id": "S2",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "But render-time gating, only rendering a form on an authenticated page, is not a security boundary, because requests can be sent without going through the UI ✅[^server-actions]",
+   "context": "The code hides the network. `await deletePost(id)` in a click handler looks like a call between two functions of one program, so the function gets the trust of a private helper: no session check, because \"the button is only rendered for admins\". But render-time gating, only rendering a form on an authenticated page, is not a security boundary, because requests can be sent without going through the UI ✅[^server-actions]. A second surprise is speed: a developer who uses Server Functions to read data finds the calls queued one behind another (see Edge cases)."
+  },
+  {
+   "id": "S3",
+   "line": 27,
+   "heading": "## Mental model",
+   "claim": "**Artifact:** a Server Function that checks the sender and the right to act on this one row, from the data-security guide ✅[^data-security]",
+   "context": "**Artifact:** a Server Function that checks the sender and the right to act on this one row, from the data-security guide ✅[^data-security]:"
+  },
+  {
+   "id": "S4",
+   "line": 54,
+   "heading": "## How it works",
+   "claim": "A Server Function can be inlined in a Server Component; it is not possible to define one in a Client Component, which instead imports it from a file that has `\"use server\"` at the top, or receives it as a prop ✅[^mutating]",
+   "context": "1. **Marking.** Place `use server` at the top of an asynchronous function to mark that function, or at the top of a separate file to mark all exports of that file ✅[^mutating]. A Server Function can be inlined in a Server Component; it is not possible to define one in a Client Component, which instead imports it from a file that has `\"use server\"` at the top, or receives it as a prop ✅[^mutating]."
+  },
+  {
+   "id": "S5",
+   "line": 56,
+   "heading": "## How it works",
+   "claim": "**The request.** A Server Action runs as a POST request against the page that invokes it ✅[^server-actions]",
+   "context": "3. **The request.** A Server Action runs as a POST request against the page that invokes it ✅[^server-actions]. Behind the scenes actions use the POST method, and only this HTTP method can invoke them ✅[^mutating]."
+  },
+  {
+   "id": "S6",
+   "line": 58,
+   "heading": "## How it works",
+   "claim": "In Client Components, forms invoking Server Actions queue submissions if JavaScript is not loaded yet and are prioritized for hydration; after hydration, the browser does not refresh on form submission ✅[^mutating]",
+   "context": "5. **Progressive enhancement.** Server Components support progressive enhancement by default: forms that call Server Actions are submitted even if JavaScript has not loaded yet or is disabled ✅[^mutating]. In Client Components, forms invoking Server Actions queue submissions if JavaScript is not loaded yet and are prioritized for hydration; after hydration, the browser does not refresh on form submission ✅[^mutating]."
+  },
+  {
+   "id": "S7",
+   "line": 59,
+   "heading": "## How it works",
+   "claim": "; the Server Actions guide describes these calls as wrapped in `startTransition` ✅[^server-actions]",
+   "context": "6. **Calling from an event handler or an effect.** A Client Component can invoke a Server Function from an event handler such as `onClick`, or from `useEffect` ✅[^mutating]; the Server Actions guide describes these calls as wrapped in `startTransition` ✅[^server-actions]."
+  },
+  {
+   "id": "S8",
+   "line": 59,
+   "heading": "## How it works",
+   "claim": "**Calling from an event handler or an effect.** A Client Component can invoke a Server Function from an event handler such as `onClick`, or from `useEffect` ✅[^mutating]",
+   "context": "6. **Calling from an event handler or an effect.** A Client Component can invoke a Server Function from an event handler such as `onClick`, or from `useEffect` ✅[^mutating]; the Server Actions guide describes these calls as wrapped in `startTransition` ✅[^server-actions]."
+  },
+  {
+   "id": "S9",
+   "line": 60,
+   "heading": "## How it works",
+   "claim": "**`useActionState`.** The hook returns the current state, a dispatch function and a pending flag: `const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState, permalink?)` ✅[^use-action-state]",
+   "context": "7. **`useActionState`.** The hook returns the current state, a dispatch function and a pending flag: `const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState, permalink?)` ✅[^use-action-state]. Called with a Server Function, the function receives the previous state as its first argument and the submitted `FormData` as its second, and its return value becomes the next state ✅[^react-sf]. When the function passed to it is a Server Function, users can submit the form before hydration finishes, and with a `permalink` the browser navigates to that URL when the form is submitted before the JavaScript bundle loads ✅[^react-sf]. With Server Functions, `initialState` needs to be serializable ✅[^use-action-state]."
+  },
+  {
+   "id": "S10",
+   "line": 60,
+   "heading": "## How it works",
+   "claim": "With Server Functions, `initialState` needs to be serializable ✅[^use-action-state]",
+   "context": "7. **`useActionState`.** The hook returns the current state, a dispatch function and a pending flag: `const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState, permalink?)` ✅[^use-action-state]. Called with a Server Function, the function receives the previous state as its first argument and the submitted `FormData` as its second, and its return value becomes the next state ✅[^react-sf]. When the function passed to it is a Server Function, users can submit the form before hydration finishes, and with a `permalink` the browser navigates to that URL when the form is submitted before the JavaScript bundle loads ✅[^react-sf]. With Server Functions, `initialState` needs to be serializable ✅[^use-action-state]."
+  },
+  {
+   "id": "S11",
+   "line": 61,
+   "heading": "## How it works",
+   "claim": "This is a property of the client dispatcher: the server does not queue Server Actions, and each one runs in its own request as it arrives ✅[^server-actions]",
+   "context": "8. **One at a time.** Next.js dispatches Server Actions one at a time per client: if a user triggers three in quick succession, the second waits for the first to finish, then the third waits for the second, which keeps the re-rendered server tree consistent with the action result that produced it ✅[^server-actions]. This is a property of the client dispatcher: the server does not queue Server Actions, and each one runs in its own request as it arrives ✅[^server-actions]."
+  },
+  {
+   "id": "S12",
+   "line": 62,
+   "heading": "## How it works",
+   "claim": "**The answer.** When an action is invoked, Next.js can return both the updated UI and new data in a single server roundtrip ✅[^mutating]",
+   "context": "9. **The answer.** When an action is invoked, Next.js can return both the updated UI and new data in a single server roundtrip ✅[^mutating]. Which invalidation calls put a re-rendered page into that response is covered in `nextjs/data-and-caching/revalidation.md`. After a mutation the function calls `revalidatePath` or `revalidateTag` to revalidate the Next.js cache and show the updated data, or `refresh` to refresh the client router ✅[^mutating]."
+  },
+  {
+   "id": "S13",
+   "line": 63,
+   "heading": "## How it works",
+   "claim": "Variables that an action defined inside a component closes over are sent to the client and back, and Next.js automatically encrypts them, with a new private key generated for each action every time the application is built ✅[^data-security]",
+   "context": "10. **What the framework checks.** Next.js compares the request's `Origin` header to the `Host` header (or `X-Forwarded-Host`) and aborts the request if they do not match, so Server Actions can only be invoked on the same host as the page that hosts them ✅[^data-security]. It creates encrypted, non-deterministic IDs for the client to reference and call the action, and removes unused Server Actions from the client bundle ✅[^data-security]. Variables that an action defined inside a component closes over are sent to the client and back, and Next.js automatically encrypts them, with a new private key generated for each action every time the application is built ✅[^data-security]. Action requests are capped at 1MB by default ✅[^server-actions]."
+  },
+  {
+   "id": "S14",
+   "line": 64,
+   "heading": "## How it works",
+   "claim": "**What you check.** Framework protections are not a substitute for application-level checks ✅[^server-actions]",
+   "context": "11. **What you check.** Framework protections are not a substitute for application-level checks ✅[^server-actions]. Inside every action: authenticate and authorize, because a page-level authentication check does not extend to the Server Actions defined within it, and checking permission on the specific resource prevents IDOR ✅[^data-security]; validate input from the client, such as form data, URL parameters, headers and `searchParams` ✅[^data-security]; and return only what the UI needs, not raw database records, because return values are serialized and sent to the client ✅[^data-security]."
+  },
+  {
+   "id": "S15",
+   "line": 102,
+   "heading": "## Edge cases",
+   "claim": "Calls wait for each other; `Promise.all` on the client does not parallelize them ✅[^server-actions]",
+   "context": "| Server Functions used to fetch data | Calls wait for each other; `Promise.all` on the client does not parallelize them ✅[^server-actions] | They are designed for mutations. For parallel reads, fetch in Server Components, or do the parallel work inside a single Server Function or Route Handler ✅[^mutating] |"
+  },
+  {
+   "id": "S16",
+   "line": 105,
+   "heading": "## Edge cases",
+   "claim": "Dead code elimination removes unused actions from the client bundle, but the guide says to still treat Server Actions as reachable and verify authentication and authorization inside each one ✅[^data-security]",
+   "context": "| An exported action that nothing imports | It can still be called externally: a created and exported Server Action is reachable via a direct POST request ✅[^data-security] | Dead code elimination removes unused actions from the client bundle, but the guide says to still treat Server Actions as reachable and verify authentication and authorization inside each one ✅[^data-security] |"
+  },
+  {
+   "id": "S17",
+   "line": 107,
+   "heading": "## Edge cases",
+   "claim": "The Rank 1 data-security guide of the 16 docs describes encrypted, non-deterministic IDs and governs ✅[^data-security]",
+   "context": "| Version note: action IDs in 2023 | A security post from October 2023, written before Next.js 14 was released, says the identifier is currently a hash of the source code location ✅[^security-2023] (Rank 4) | The Rank 1 data-security guide of the 16 docs describes encrypted, non-deterministic IDs and governs ✅[^data-security] |"
+  },
+  {
+   "id": "S18",
+   "line": 108,
+   "heading": "## Edge cases",
+   "claim": "It is encrypted, but it is sent to the client and back ✅[^data-security]",
+   "context": "| A secret in a variable that an inline action closes over | It is encrypted, but it is sent to the client and back ✅[^data-security] | The guide does not recommend relying on encryption alone to keep sensitive values from the client ✅[^data-security] |"
+  },
+  {
+   "id": "S19",
+   "line": 109,
+   "heading": "## Edge cases",
+   "claim": "The 2023 post says these are not encrypted, as an opt-out for performance ✅[^security-2023]",
+   "context": "| Arguments bound with `.bind()` | The 2023 post says these are not encrypted, as an opt-out for performance ✅[^security-2023] (Rank 4) | Stated for Next.js 14; no page of the 16 docs read for this doc repeats or withdraws it |"
+  },
+  {
+   "id": "S20",
+   "line": 110,
+   "heading": "## Edge cases",
+   "claim": "Each instance may end up with a different encryption key ✅[^data-security]",
+   "context": "| Several self-hosted instances | Each instance may end up with a different encryption key ✅[^data-security]; requests that land on a different replica fail if the keys do not match ✅[^arcjet] (Rank 4) | Set `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`, so keys are persistent across builds and all instances use the same one ✅[^data-security]; see `nextjs/build-and-deployment/build-outputs-and-self-hosting.md` |"
+  },
+  {
+   "id": "S21",
+   "line": 111,
+   "heading": "## Edge cases",
+   "claim": "Requests are aborted ✅[^data-security]",
+   "context": "| A reverse proxy in front, so `Origin` and `Host` differ | Requests are aborted ✅[^data-security] | The guide recommends `experimental.serverActions.allowedOrigins` to name additional trusted hosts ✅[^data-security] |"
+  },
+  {
+   "id": "S22",
+   "line": 114,
+   "heading": "## Edge cases",
+   "claim": "The UI must reflect the new cookie value ✅[^mutating]",
+   "context": "| A cookie set or deleted in a Server Action | Next.js re-renders the current page and its layouts on the server ✅[^mutating] | The UI must reflect the new cookie value ✅[^mutating] |"
+  },
+  {
+   "id": "S23",
+   "line": 122,
+   "heading": "## Trade-offs",
+   "claim": "Callable from handlers such as `onClick`, and from `useEffect` ✅[^mutating]",
+   "context": "| Server Function from an event handler | Callable from handlers such as `onClick`, and from `useEffect` ✅[^mutating] | One at a time per client here too ✅[^server-actions] |"
+  },
+  {
+   "id": "S24",
+   "line": 123,
+   "heading": "## Trade-offs",
+   "claim": ", and for webhooks and other callers outside a Server Action ✅[^revalidate-tag]",
+   "context": "| Route Handler | The guide's choice for non-mutation requests that need parallelism ✅[^server-actions], and for webhooks and other callers outside a Server Action ✅[^revalidate-tag] | No single-roundtrip re-render: a Route Handler call does not immediately refresh an open page's Client Cache ✅[^revalidate-tag] |"
+  },
+  {
+   "id": "S25",
+   "line": 123,
+   "heading": "## Trade-offs",
+   "claim": "The guide's choice for non-mutation requests that need parallelism ✅[^server-actions]",
+   "context": "| Route Handler | The guide's choice for non-mutation requests that need parallelism ✅[^server-actions], and for webhooks and other callers outside a Server Action ✅[^revalidate-tag] | No single-roundtrip re-render: a Route Handler call does not immediately refresh an open page's Client Cache ✅[^revalidate-tag] |"
+  }
+ ]
+}

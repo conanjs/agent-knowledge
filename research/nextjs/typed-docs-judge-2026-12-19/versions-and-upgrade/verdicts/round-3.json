@@ -1,0 +1,432 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 5
+    },
+    {
+      "heading": "## Scope",
+      "role": 5
+    },
+    {
+      "heading": "## Catalog",
+      "role": 5
+    },
+    {
+      "heading": "## Lookup notes",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    },
+    {
+      "heading": "## Related",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^proxy-ref]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/proxy.mdx",
+      "cache": "cache/677965898532.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^proxy-guide]",
+      "url": "https://nextjs.org/docs/app/getting-started/proxy",
+      "cache": "cache/9622994566b3.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^upgrade-16]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx",
+      "cache": "cache/258be5ad4bec.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^blog-16]",
+      "url": "https://nextjs.org/blog/next-16",
+      "cache": "cache/7405f8a4072c.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/blog/next-"
+    },
+    {
+      "ref": "[^support-policy]",
+      "url": "https://nextjs.org/support-policy",
+      "cache": "cache/8123d1e84f21.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/"
+    },
+    {
+      "ref": "[^ghsa]",
+      "url": "https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw",
+      "cache": "cache/75bc1d8025c5.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^docker-readme]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/examples/with-docker/README.md",
+      "cache": "cache/d8f1168d8da6.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^intersol]",
+      "url": "https://www.intersol.si/articles/nextjs-16-in-production",
+      "cache": "cache/7ede5f79d2c0.txt",
+      "tier": "A",
+      "rank": 4,
+      "rank_basis": "tier A: intersol.si/articles/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 20,
+    "checked_roles_1_5": 20,
+    "claims_role_6": 5,
+    "checked_role_6": 5,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "The upgrade from 15 has a codemod; four of its changes fail a build or change behaviour without one: Turbopack as the default bundler, the `middleware` → `proxy` rename with its `nodejs`-only runtime, the removal of synchronous request APIs, and the removal of `next lint` ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "cache/258be5ad4bec.txt:23: \"## Or upgrade manually\"",
+      "note": "Replace without one with require review; codemods are optional and middleware can be retained for Edge."
+    },
+    {
+      "id": "S2",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Starts when a new major is released; lasts for two years following the major's initial release ✅[^support-policy]",
+      "source": "[^support-policy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/8123d1e84f21.txt:119: \"Each major version will remain in Maintenance LTS for two years following the initial release.\"",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "— ✅[^support-policy]",
+      "source": "[^support-policy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/8123d1e84f21.txt:127: \"In rare circumstances, depending on the severity of the underlying bug, we will patch versions of Next.js that are outside of our LTS policy.\"",
+      "note": ""
+    },
+    {
+      "id": "S4",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "The support policy \"highly encourage[s]\" serving production applications with either the latest Active or Maintenance LTS release, and does not recommend serving production traffic from canary versions ✅[^support-policy]",
+      "source": "[^support-policy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/8123d1e84f21.txt:107: \"serve production applications with either the latest Active or Maintenance LTS release.\"",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Node.js 18 is no longer supported ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:102: \"Node.js 18 no longer supported\"",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Remove `--turbopack` from the scripts ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:108: \"Turbopack is stable and used by default with `next dev` and `next build`\"",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Rename the file to `proxy.ts` and the function to `proxy`, by hand or with the codemod ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:613: \"Rename your function to `proxy`.\"",
+      "note": ""
+    },
+    {
+      "id": "S8",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Flags that contained `middleware` are renamed, for example `skipMiddlewareUrlNormalize` → `skipProxyUrlNormalize` ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:625: \"`skipMiddlewareUrlNormalize` is now `skipProxyUrlNormalize`\"",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Rename them; the version 16 codemod updates these flags too ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:646: \"is able to update these flags too.\"",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Add a `default.js` that calls `notFound()` or returns `null` to keep the previous behaviour ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:927: \"create a [`default.js`]\"",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "The `next lint` command is removed, and `next build` no longer runs linting ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:1139: \"The `next lint` command has been removed. Use Biome or ESLint directly. `next build` no longer runs linting.\"",
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Use Biome or ESLint directly ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:1139: \"Use Biome or ESLint directly.\"",
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Use environment variables instead ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:1173: \"Use environment variables instead.\"",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "All AMP (Accelerated Mobile Pages) APIs and configuration are removed ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:1109: \"All AMP APIs and configurations have been removed:\"",
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Remove the `amp` configuration and `next/amp` usage ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:1112: \"`next/amp` hook imports and usage (`useAmp`)\"",
+      "note": ""
+    },
+    {
+      "id": "S16",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Set a lower value, for example `60`, to get the previous behaviour ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:705: \"change `minimumCacheTTL` to a lower value, for example back to `60` seconds:\"",
+      "note": ""
+    },
+    {
+      "id": "S17",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "List every quality level the app uses in `images.qualities` ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:794: \"Add required values to `images.qualities`\"",
+      "note": ""
+    },
+    {
+      "id": "S18",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "`images.maximumRedirects` default: unlimited → 3 ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:827: \"The default for `images.maximumRedirects` has changed from unlimited to 3 redirects maximum.\"",
+      "note": ""
+    },
+    {
+      "id": "S19",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Optimizing images from local IP addresses is blocked by default ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:798: \"A new security restriction blocks local IP optimization by default.\"",
+      "note": ""
+    },
+    {
+      "id": "S20",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Set `images.dangerouslyAllowLocalIP` to `true` only for private networks ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:798: \"Set `images.dangerouslyAllowLocalIP` to `true` only for private networks.\"",
+      "note": ""
+    },
+    {
+      "id": "S21",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "The guide names one such case: the `upgrade` codemod does not run every migration codemod, so code with synchronous request API access also needs `next-async-request-api` ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:73: \"npx @next/codemod@canary next-async-request-api .\"",
+      "note": ""
+    },
+    {
+      "id": "S22",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "- **Maintenance LTS updates can break.** For Maintenance LTS versions, updates land as semver-minor releases even if they are breaking changes ✅[^support-policy]",
+      "source": "[^support-policy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/8123d1e84f21.txt:125: \"For Maintenance LTS versions, updates will land as semver-minor releases, even if they are breaking changes.\"",
+      "note": ""
+    },
+    {
+      "id": "S23",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "; the upgrade guide's minimum, 20.9.0, governs ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:102: \"Minimum version now `20.9.0` (LTS)\"",
+      "note": ""
+    },
+    {
+      "id": "S24",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "- **Security floor on the old lines.** An app that stays on 15 for now should be at 15.2.3 or later, the release that fixes the middleware authorization bypass CVE-2025-29927 (CVE = Common Vulnerabilities and Exposures, the public catalog that numbers security flaws) ✅[^ghsa]",
+      "source": "[^ghsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/75bc1d8025c5.txt:233: \"For Next.js 15.x, this issue is fixed in 15.2.3\"",
+      "note": ""
+    },
+    {
+      "id": "S25",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "A `quality` prop that is not in `images.qualities` is coerced to the nearest allowed value ✅[^intersol]",
+      "source": "[^intersol]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/7ede5f79d2c0.txt:116: \"Any quality prop not in the list is coerced to the nearest allowed value.\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "S1: Replace without one with require review; codemods are optional and middleware can be retained for Edge."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Summary",
+      "action": "S1: Replace without one with require review; codemods are optional and middleware can be retained for Edge."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 25,
+    "claims": 25,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

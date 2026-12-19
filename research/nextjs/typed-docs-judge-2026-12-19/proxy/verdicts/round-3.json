@@ -1,0 +1,320 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 2
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    },
+    {
+      "heading": "## Related",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^proxy-ref]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/proxy.mdx",
+      "cache": "cache/677965898532.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^proxy-guide]",
+      "url": "https://nextjs.org/docs/app/getting-started/proxy",
+      "cache": "cache/9622994566b3.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^self-hosting]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/self-hosting.mdx",
+      "cache": "cache/cf52cfd5c3a5.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^upgrade-16]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx",
+      "cache": "cache/258be5ad4bec.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^auth]",
+      "url": "https://nextjs.org/docs/app/guides/authentication",
+      "cache": "cache/a45045bebccb.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^ghsa]",
+      "url": "https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw",
+      "cache": "cache/75bc1d8025c5.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^checklist]",
+      "url": "https://nextjs.org/docs/app/guides/production-checklist",
+      "cache": "cache/e64df9bab77f.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^postmortem]",
+      "url": "https://nextjs.org/blog/cve-2025-29927",
+      "cache": "cache/414a262b6586.txt",
+      "tier": "A",
+      "rank": 4,
+      "rank_basis": "tier A: nextjs.org/blog/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 4,
+    "checked_roles_1_5": 4,
+    "claims_role_6": 7,
+    "checked_role_6": 7,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Problem",
+      "role": 1,
+      "claim": "It was also skipped for every affected app in CVE-2025-29927 (CVE = Common Vulnerabilities and Exposures, the public catalog of security flaws), where authorization checks could be bypassed when they occurred in middleware ✅[^ghsa]",
+      "source": "[^ghsa]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "cache/75bc1d8025c5.txt:229: \"It is possible to bypass authorization checks within a Next.js application, if the authorization check occurs in middleware.\"",
+      "note": "Replace skipped for every affected app with checks could be bypassed in affected apps."
+    },
+    {
+      "id": "S2",
+      "section": "## Mental model",
+      "role": 2,
+      "claim": "**Artifact:** the file from the official convention page; it redirects every request under `/about/` to `/home` ✅[^proxy-ref]",
+      "source": "[^proxy-ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/677965898532.txt:49: \"matcher: '/about/:path*'\"",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Only one `proxy.ts` file is supported per project; its logic can be split into modules that the file imports ✅[^proxy-guide]",
+      "source": "[^proxy-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9622994566b3.txt:205: \"While only one proxy.ts file is supported per project, you can still organize your proxy logic into modules.\"",
+      "note": ""
+    },
+    {
+      "id": "S4",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "**What it is for.** Common uses are modifying headers for all pages or a subset, rewriting to different pages for A/B tests or experiments, and programmatic redirects based on request properties; for simple redirects the `redirects` configuration in `next.config.ts` comes first ✅[^proxy-guide]",
+      "source": "[^proxy-guide]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "cache/9622994566b3.txt:189: \"For simple redirects, consider using the redirects configuration in next.config.ts first.\"",
+      "note": "Keep consider using rather than an unconditional priority rule."
+    },
+    {
+      "id": "S5",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Auth logic or redirects can unintentionally block CSS, JS or images from loading ✅[^proxy-ref]",
+      "source": "[^proxy-ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/677965898532.txt:81: \"auth logic or redirects can unintentionally block CSS, JS, or images from loading.\"",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Proxy does not apply directive transforms; reuse cached data through an external cache or data store, or move the work to a Server Component or Route Handler ✅[^proxy-guide]",
+      "source": "[^proxy-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9622994566b3.txt:197: \"To reuse cached data in Proxy, use an external cache or data store.\"",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Not intended for slow data fetching; the directives have no effect; `fetch` options such as `cache`, `next.revalidate` and `next.tags` do not cache responses ✅[^proxy-guide]",
+      "source": "[^proxy-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/9622994566b3.txt:195: \"Directives such as use cache and use server have no effect in Proxy, because Proxy does not apply directive transforms.\"",
+      "note": ""
+    },
+    {
+      "id": "S8",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "`waitUntil` only extends the Proxy invocation until the promise settles ✅[^proxy-ref]",
+      "source": "[^proxy-ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/677965898532.txt:716: \"extends the lifetime of the Proxy until the promise settles.\"",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Best effort: it is not retried, and it stops when Proxy reaches its time limit or the server stops ✅[^proxy-ref]",
+      "source": "[^proxy-ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/677965898532.txt:734: \"The work is not retried, and it stops when the Proxy reaches its time limit or the server stops.\"",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "Must not query the database; not sufficient alone ✅[^auth]",
+      "source": "[^auth]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "cache/a45045bebccb.txt:883: \"avoid database checks to prevent performance issues.\"",
+      "note": "Use the guide recommends avoiding database checks, rather than must not."
+    },
+    {
+      "id": "S11",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "The placement the guides call for: as close as possible to the data source, and inside each Server Function rather than in Proxy alone ✅[^auth][^proxy-ref]",
+      "source": "[^auth] [^proxy-ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/677965898532.txt:257: \"Always verify authentication and authorization inside each Server Function rather than relying on Proxy alone.\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Problem",
+      "rule": "grounding",
+      "evidence": "S1: Replace skipped for every affected app with checks could be bypassed in affected apps."
+    },
+    {
+      "severity": "WARN",
+      "section": "## How it works",
+      "rule": "grounding",
+      "evidence": "S4: Keep consider using rather than an unconditional priority rule."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Trade-offs",
+      "rule": "grounding",
+      "evidence": "S10: Use the guide recommends avoiding database checks, rather than must not."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "evidence": "Derived request outcomes rather than a recorded run; label as a walkthrough, retain lab verification as follow-up."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Problem",
+      "action": "S1: Replace skipped for every affected app with checks could be bypassed in affected apps."
+    },
+    {
+      "section": "## How it works",
+      "action": "S4: Keep consider using rather than an unconditional priority rule."
+    },
+    {
+      "section": "## Trade-offs",
+      "action": "S10: Use the guide recommends avoiding database checks, rather than must not."
+    },
+    {
+      "section": "## Worked example",
+      "action": "Derived request outcomes rather than a recorded run; label as a walkthrough, retain lab verification as follow-up."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 11,
+    "claims": 11,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

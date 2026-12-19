@@ -1,0 +1,527 @@
+[
+ {
+  "line": 17,
+  "heading": "## Summary",
+  "claim": "**TL;DR:** A Server Component fetches its own data with any asynchronous I/O, such as `fetch` or a database client ✅[^fetching]",
+  "context": "**TL;DR:** A Server Component fetches its own data with any asynchronous I/O, such as `fetch` or a database client ✅[^fetching]. `fetch` requests are not cached by default and block the page from rendering until they complete, so each one is either cached with `use cache` or streamed behind `<Suspense>` ✅[^fetching]. Awaits written one after another run in sequence; start independent requests first and await them together with `Promise.all` ✅[^fetching].",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.25,
+  "cover_any": 0.5,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "For an ORM (object-relational mapper) or database query, wrap the function in `React.cache`, so several components share one result within the same request ✅[^fetching]"
+ },
+ {
+  "line": 22,
+  "heading": "## Problem",
+  "claim": "When data is fetched in Server Components, it is fetched and rendered on the server for each request, and with any slow data request the whole route is blocked from rendering until all the data is fetched ✅[^fetching]",
+  "context": "When data is fetched in Server Components, it is fetched and rendered on the server for each request, and with any slow data request the whole route is blocked from rendering until all the data is fetched ✅[^fetching]. Two habits make this worse: writing `await` after `await` for requests that do not depend on each other, which makes them sequential ✅[^fetching], and passing one fetched object down through props because fetching it again \"would cost a second request\", which memoization makes unnecessary ✅[^fetching].",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 17,
+  "cover_same_url": 0.35,
+  "cover_any": 0.41,
+  "cover_ctx": 0.41,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**Harm and fix:** an uncached `fetch` blocks the page from rendering until the request completes; cache the result with `use cache`, or wrap the fetching component in `<Suspense>` to stream fresh data at request time ✅[^fetching]"
+ },
+ {
+  "line": 22,
+  "heading": "## Problem",
+  "claim": ", and passing one fetched object down through props because fetching it again \"would cost a second request\", which memoization makes unnecessary ✅[^fetching]",
+  "context": "When data is fetched in Server Components, it is fetched and rendered on the server for each request, and with any slow data request the whole route is blocked from rendering until all the data is fetched ✅[^fetching]. Two habits make this worse: writing `await` after `await` for requests that do not depend on each other, which makes them sequential ✅[^fetching], and passing one fetched object down through props because fetching it again \"would cost a second request\", which memoization makes unnecessary ✅[^fetching].",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 15,
+  "cover_same_url": 0.2,
+  "cover_any": 0.27,
+  "cover_ctx": 0.27,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "For an ORM (object-relational mapper) or database query, wrap the function in `React.cache`, so several components share one result within the same request ✅[^fetching]"
+ },
+ {
+  "line": 48,
+  "heading": "## How it works",
+  "claim": "For data access that does not use `fetch`, wrap the function in `React.cache`; several components can then call it within the same request while sharing one result, and each request gets its own memoization scope ✅[^fetching]",
+  "context": "3. **Duplicates are removed inside one render.** Identical `fetch` requests in a React component tree are memoized by default, so a component can fetch the data it needs instead of receiving it through drilled props ✅[^fetching]. For data access that does not use `fetch`, wrap the function in `React.cache`; several components can then call it within the same request while sharing one result, and each request gets its own memoization scope ✅[^fetching].",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 24,
+  "cover_same_url": 0.42,
+  "cover_any": 0.46,
+  "cover_ctx": 0.58,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "For an ORM (object-relational mapper) or database query, wrap the function in `React.cache`, so several components share one result within the same request ✅[^fetching]"
+ },
+ {
+  "line": 49,
+  "heading": "## How it works",
+  "claim": "**Sequential by dependency.** Sequential fetching happens when one request depends on data from another, for example playlists that need an artist ID; the first request must resolve quickly, as it blocks everything else, and the page suggests caching its result if the data changes infrequently ✅[^fetching]",
+  "context": "4. **Sequential by dependency.** Sequential fetching happens when one request depends on data from another, for example playlists that need an artist ID; the first request must resolve quickly, as it blocks everything else, and the page suggests caching its result if the data changes infrequently ✅[^fetching].",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 29,
+  "cover_same_url": 0.28,
+  "cover_any": 0.28,
+  "cover_ctx": 0.34,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**Harm and fix:** an uncached `fetch` blocks the page from rendering until the request completes; cache the result with `use cache`, or wrap the fetching component in `<Suspense>` to stream fresh data at request time ✅[^fetching]"
+ },
+ {
+  "line": 50,
+  "heading": "## How it works",
+  "claim": "**Sequential by accident.** Layouts and pages are rendered in parallel by default, so each segment starts fetching as soon as possible; but within any component, multiple `async`/`await` requests are still sequential if placed one after the other ✅[^fetching]",
+  "context": "5. **Sequential by accident.** Layouts and pages are rendered in parallel by default, so each segment starts fetching as soon as possible; but within any component, multiple `async`/`await` requests are still sequential if placed one after the other ✅[^fetching].",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 25,
+  "cover_same_url": 0.16,
+  "cover_any": 0.28,
+  "cover_ctx": 0.36,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**Harm and fix:** an uncached `fetch` blocks the page from rendering until the request completes; cache the result with `use cache`, or wrap the fetching component in `<Suspense>` to stream fresh data at request time ✅[^fetching]"
+ },
+ {
+  "line": 51,
+  "heading": "## How it works",
+  "claim": "**Parallel on purpose.** Start multiple requests by calling `fetch`, then await them with `Promise.all`; requests begin as soon as `fetch` is called ✅[^fetching]",
+  "context": "6. **Parallel on purpose.** Start multiple requests by calling `fetch`, then await them with `Promise.all`; requests begin as soon as `fetch` is called ✅[^fetching].",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.17,
+  "cover_any": 0.17,
+  "cover_ctx": 0.58,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "For an ORM (object-relational mapper) or database query, wrap the function in `React.cache`, so several components share one result within the same request ✅[^fetching]"
+ },
+ {
+  "line": 53,
+  "heading": "## How it works",
+  "claim": "**Streaming.** Breaking the page into smaller chunks and progressively sending them from the server to the client is called streaming; there are two ways to use it, a `loading.js` file that wraps a page, and a `<Suspense>` boundary that wraps a component ✅[^fetching]",
+  "context": "8. **Streaming.** Breaking the page into smaller chunks and progressively sending them from the server to the client is called streaming; there are two ways to use it, a `loading.js` file that wraps a page, and a `<Suspense>` boundary that wraps a component ✅[^fetching]. `loading.js` is nested inside `layout.js` and automatically wraps `page.js` and any children below in a `<Suspense>` boundary ✅[^fetching]. `<Suspense>` is more granular: content outside the boundary can be shown immediately while the content inside streams in, as long as nothing outside the boundary is awaited first (the sequential case in Edge cases) ✅[^fetching].",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 22,
+  "cover_same_url": 0.27,
+  "cover_any": 0.36,
+  "cover_ctx": 0.32,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**Harm and fix:** an uncached `fetch` blocks the page from rendering until the request completes; cache the result with `use cache`, or wrap the fetching component in `<Suspense>` to stream fresh data at request time ✅[^fetching]"
+ },
+ {
+  "line": 53,
+  "heading": "## How it works",
+  "claim": "`loading.js` is nested inside `layout.js` and automatically wraps `page.js` and any children below in a `<Suspense>` boundary ✅[^fetching]",
+  "context": "8. **Streaming.** Breaking the page into smaller chunks and progressively sending them from the server to the client is called streaming; there are two ways to use it, a `loading.js` file that wraps a page, and a `<Suspense>` boundary that wraps a component ✅[^fetching]. `loading.js` is nested inside `layout.js` and automatically wraps `page.js` and any children below in a `<Suspense>` boundary ✅[^fetching]. `<Suspense>` is more granular: content outside the boundary can be shown immediately while the content inside streams in, as long as nothing outside the boundary is awaited first (the sequential case in Edge cases) ✅[^fetching].",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.15,
+  "cover_any": 0.54,
+  "cover_ctx": 0.23,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**TL;DR:** In Next.js 16, `fetch` requests are not cached by default: you cache a result with the `use cache` directive, or stream fresh data behind `<Suspense>` ✅[^fetching]"
+ },
+ {
+  "line": 54,
+  "heading": "## How it works",
+  "claim": "**With Cache Components, the boundary decides what is prerendered.** The fallback ships with the prerendered shell while the async work runs at request time ✅[^caching]",
+  "context": "9. **With Cache Components, the boundary decides what is prerendered.** The fallback ships with the prerendered shell while the async work runs at request time ✅[^caching]. The deeper the async work sits in the tree, the more of the page can be prerendered; the Caching page calls this the structural pattern Cache Components rewards, for all runtime APIs and async operations like data fetches ✅[^caching].",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 14,
+  "cover_same_url": 0.5,
+  "cover_any": 0.71,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **Fresh data.** For a component that needs fresh data on every request, do not use `use cache`: wrap it in `<Suspense>` with a fallback, which ships in the prerendered shell ✅[^caching]"
+ },
+ {
+  "line": 54,
+  "heading": "## How it works",
+  "claim": "The deeper the async work sits in the tree, the more of the page can be prerendered; the Caching page calls this the structural pattern Cache Components rewards, for all runtime APIs and async operations like data fetches ✅[^caching]",
+  "context": "9. **With Cache Components, the boundary decides what is prerendered.** The fallback ships with the prerendered shell while the async work runs at request time ✅[^caching]. The deeper the async work sits in the tree, the more of the page can be prerendered; the Caching page calls this the structural pattern Cache Components rewards, for all runtime APIs and async operations like data fetches ✅[^caching].",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 24,
+  "cover_same_url": 0.33,
+  "cover_any": 0.33,
+  "cover_ctx": 0.42,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "(Rank 1); the Caching page's \"runtime APIs\" are `cookies`, `headers`, `searchParams` and `params` ✅[^caching]"
+ },
+ {
+  "line": 55,
+  "heading": "## How it works",
+  "claim": "**Handing a promise to a Client Component.** A Server Component can start a fetch without awaiting it and pass the promise as a prop; the Client Component reads it with React's `use` API inside a `<Suspense>` boundary, whose fallback is shown while the promise resolves ✅[^fetching]",
+  "context": "10. **Handing a promise to a Client Component.** A Server Component can start a fetch without awaiting it and pass the promise as a prop; the Client Component reads it with React's `use` API inside a `<Suspense>` boundary, whose fallback is shown while the promise resolves ✅[^fetching].",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 24,
+  "cover_same_url": 0.25,
+  "cover_any": 0.38,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**Harm and fix:** an uncached `fetch` blocks the page from rendering until the request completes; cache the result with `use cache`, or wrap the fetching component in `<Suspense>` to stream fresh data at request time ✅[^fetching]"
+ },
+ {
+  "line": 80,
+  "heading": "## Worked example",
+  "claim": "`checkIsAvailable('42')` runs; the item request continues while it does ✅[^fetching]",
+  "context": "2. `checkIsAvailable('42')` runs; the item request continues while it does ✅[^fetching].",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.33,
+  "cover_any": 0.5,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Scoped to the current request only: each request gets its own memoization scope, with no sharing between requests ✅[^fetching]"
+ },
+ {
+  "line": 81,
+  "heading": "## Worked example",
+  "claim": "If the page renders `<Item id=\"42\" />`, its `getItem('42')` is an identical `fetch` call, so it reuses the request that `preload()` started ✅[^fetching]",
+  "context": "3. If the page renders `<Item id=\"42\" />`, its `getItem('42')` is an identical `fetch` call, so it reuses the request that `preload()` started ✅[^fetching]. Without step 1, that request would start only now, after the availability check: a request waterfall, which preloading avoids ✅[^fetching].",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.31,
+  "cover_any": 0.31,
+  "cover_ctx": 0.31,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "For an ORM (object-relational mapper) or database query, wrap the function in `React.cache`, so several components share one result within the same request ✅[^fetching]"
+ },
+ {
+  "line": 81,
+  "heading": "## Worked example",
+  "claim": "Without step 1, that request would start only now, after the availability check: a request waterfall, which preloading avoids ✅[^fetching]",
+  "context": "3. If the page renders `<Item id=\"42\" />`, its `getItem('42')` is an identical `fetch` call, so it reuses the request that `preload()` started ✅[^fetching]. Without step 1, that request would start only now, after the availability check: a request waterfall, which preloading avoids ✅[^fetching].",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.2,
+  "cover_any": 0.3,
+  "cover_ctx": 0.3,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "For an ORM (object-relational mapper) or database query, wrap the function in `React.cache`, so several components share one result within the same request ✅[^fetching]"
+ },
+ {
+  "line": 88,
+  "heading": "## Edge cases",
+  "claim": "The entire operation fails ✅[^fetching]",
+  "context": "| One request in `Promise.all` fails | The entire operation fails ✅[^fetching] | The page names the `Promise.allSettled` method as the way to handle this ✅[^fetching] |",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.25,
+  "cover_any": 0.5,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**TL;DR:** In Next.js 16, `fetch` requests are not cached by default: you cache a result with the `use cache` directive, or stream fresh data behind `<Suspense>` ✅[^fetching]"
+ },
+ {
+  "line": 88,
+  "heading": "## Edge cases",
+  "claim": "The page names the `Promise.allSettled` method as the way to handle this ✅[^fetching]",
+  "context": "| One request in `Promise.all` fails | The entire operation fails ✅[^fetching] | The page names the `Promise.allSettled` method as the way to handle this ✅[^fetching] |",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.29,
+  "cover_any": 0.43,
+  "cover_ctx": 0.29,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**Harm and fix:** an uncached `fetch` blocks the page from rendering until the request completes; cache the result with `use cache`, or wrap the fetching component in `<Suspense>` to stream fresh data at request time ✅[^fetching]"
+ },
+ {
+  "line": 89,
+  "heading": "## Edge cases",
+  "claim": "Cache Components reports this with a build-time error ✅[^fetching]",
+  "context": "| A layout reads uncached or runtime data (`cookies()`, `headers()`, an uncached fetch) and the segment has a `loading.js` | The layout does not fall back to the same segment's `loading.js`: it blocks navigation until it finishes rendering ✅[^fetching] | `loading.js` sits inside `layout.js`; wrap the access in its own `<Suspense>` boundary or move the fetching into `page.js`. Cache Components reports this with a build-time error ✅[^fetching] |",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.4,
+  "cover_any": 0.6,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "The function must deduplicate matching calls: `fetch` is memoized, an ORM call goes through `React.cache`, and with Cache Components the function gets `use cache`, or `use cache: private` when it reads `cookies()` or `headers()` ✅[^fetching]"
+ },
+ {
+  "line": 90,
+  "heading": "## Edge cases",
+  "claim": "The page still waits for the first request before displaying anything ✅[^fetching]",
+  "context": "| A sequential page with a `<Suspense>` around the dependent part only | The page still waits for the first request before displaying anything ✅[^fetching] | The first `await` is outside every boundary; wrap the whole page, for example with `loading.js` ✅[^fetching] |",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.33,
+  "cover_any": 0.56,
+  "cover_ctx": 0.44,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**Harm and fix:** an uncached `fetch` blocks the page from rendering until the request completes; cache the result with `use cache`, or wrap the fetching component in `<Suspense>` to stream fresh data at request time ✅[^fetching]"
+ },
+ {
+  "line": 90,
+  "heading": "## Edge cases",
+  "claim": "The first `await` is outside every boundary; wrap the whole page, for example with `loading.js` ✅[^fetching]",
+  "context": "| A sequential page with a `<Suspense>` around the dependent part only | The page still waits for the first request before displaying anything ✅[^fetching] | The first `await` is outside every boundary; wrap the whole page, for example with `loading.js` ✅[^fetching] |",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.27,
+  "cover_any": 0.45,
+  "cover_ctx": 0.36,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "For an ORM (object-relational mapper) or database query, wrap the function in `React.cache`, so several components share one result within the same request ✅[^fetching]"
+ },
+ {
+  "line": 93,
+  "heading": "## Edge cases",
+  "claim": "Route Handlers are not part of the React component tree ✅[^glossary]",
+  "context": "| The same deduplication expected in a Route Handler | `fetch` is not memoized there ✅[^glossary] | Route Handlers are not part of the React component tree ✅[^glossary] |",
+  "labels": [
+   "glossary"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/glossary"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.44,
+  "cover_any": 0.56,
+  "cover_ctx": 0.56,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "In Next.js, Client Components can also be rendered on the server during initial page generation ✅[^gloss]"
+ },
+ {
+  "line": 95,
+  "heading": "## Edge cases",
+  "claim": "Next.js waits for data fetching to finish and sends the fully rendered page instead of streaming it ✅[^fetching]",
+  "context": "| Bots and crawlers | Next.js waits for data fetching to finish and sends the fully rendered page instead of streaming it ✅[^fetching] | They are served differently from browsers ✅[^fetching] |",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 14,
+  "cover_same_url": 0.36,
+  "cover_any": 0.43,
+  "cover_ctx": 0.43,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**Harm and fix:** an uncached `fetch` blocks the page from rendering until the request completes; cache the result with `use cache`, or wrap the fetching component in `<Suspense>` to stream fresh data at request time ✅[^fetching]"
+ },
+ {
+  "line": 95,
+  "heading": "## Edge cases",
+  "claim": "They are served differently from browsers ✅[^fetching]",
+  "context": "| Bots and crawlers | Next.js waits for data fetching to finish and sends the fully rendered page instead of streaming it ✅[^fetching] | They are served differently from browsers ✅[^fetching] |",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.25,
+  "cover_any": 0.5,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**TL;DR:** In Next.js 16, `fetch` requests are not cached by default: you cache a result with the `use cache` directive, or stream fresh data behind `<Suspense>` ✅[^fetching]"
+ },
+ {
+  "line": 101,
+  "heading": "## Trade-offs",
+  "claim": "Does not cover the layout of its own segment ✅[^fetching]",
+  "context": "| `loading.js` | Streams the entire page: on navigation the user immediately sees the layout and a loading state ✅[^fetching] | Does not cover the layout of its own segment ✅[^fetching] |",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.43,
+  "cover_any": 0.71,
+  "cover_ctx": 0.43,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Scoped to the current request only: each request gets its own memoization scope, with no sharing between requests ✅[^fetching]"
+ },
+ {
+  "line": 102,
+  "heading": "## Trade-offs",
+  "claim": "Granular; the option the page recommends for runtime or uncached data ✅[^fetching]",
+  "context": "| `<Suspense>` close to the data access | Granular; the option the page recommends for runtime or uncached data ✅[^fetching] | One boundary and one fallback to design per streamed part |",
+  "labels": [
+   "fetching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fetching-data"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.44,
+  "cover_any": 0.56,
+  "cover_ctx": 0.44,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**Harm and fix:** an uncached `fetch` blocks the page from rendering until the request completes; cache the result with `use cache`, or wrap the fetching component in `<Suspense>` to stream fresh data at request time ✅[^fetching]"
+ }
+]

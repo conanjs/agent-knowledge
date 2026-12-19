@@ -1,0 +1,1263 @@
+[
+ {
+  "line": 17,
+  "heading": "## Summary",
+  "claim": "), the folder-name conventions (`[slug]`, `(group)`, `_private`, `@slot`, `(.)intercept`) ✅[^structure]",
+  "context": "**TL;DR:** The lookup tables for the `app` directory of Next.js 16: the special files and the order in which they nest (`layout.js` outermost, then `template.js`, `error.js`, `loading.js`, `not-found.js`, and `page.js` innermost ✅[^structure]), the folder-name conventions (`[slug]`, `(group)`, `_private`, `@slot`, `(.)intercept`) ✅[^structure], what `generateStaticParams` must return ✅[^gsp], when a parallel route slot needs a `default.js` ✅[^parallel], and the rules of Route Handlers in `route.js` ✅[^handlers].",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.13,
+  "cover_any": 0.25,
+  "cover_ctx": 0.13,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The special files of a segment render in this order, outermost first: `layout.js`, `template.js`, `error.js` (a React error boundary), `loading.js` (a React Suspense boundary), `not-found.js` (an error boundary for \"not found\" UI), then `page.js` or a nested `layout.js`; the hierarchy repeats per segment, a child segment's components nesting inside its parent segment's components ✅[^structure]"
+ },
+ {
+  "line": 32,
+  "heading": "## Catalog",
+  "claim": "Rows are in nesting order where one applies: each file wraps the files below it in the same segment ✅[^structure]",
+  "context": "Rows are in nesting order where one applies: each file wraps the files below it in the same segment ✅[^structure].",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.42,
+  "cover_any": 0.42,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The special files of a segment render in this order, outermost first: `layout.js`, `template.js`, `error.js` (a React error boundary), `loading.js` (a React Suspense boundary), `not-found.js` (an error boundary for \"not found\" UI), then `page.js` or a nested `layout.js`; the hierarchy repeats per segment, a child segment's components nesting inside its parent segment's components ✅[^structure]"
+ },
+ {
+  "line": 36,
+  "heading": "## Catalog",
+  "claim": "Layout: UI shared between pages ✅[^structure]",
+  "context": "| `layout` | `.js` `.jsx` `.tsx` | Layout: UI shared between pages ✅[^structure] | Outermost; layouts in the folder hierarchy are nested and wrap child layouts through their `children` prop ✅[^layouts] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0,
+  "cover_any": 1,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 36,
+  "heading": "## Catalog",
+  "claim": "Outermost; layouts in the folder hierarchy are nested and wrap child layouts through their `children` prop ✅[^layouts]",
+  "context": "| `layout` | `.js` `.jsx` `.tsx` | Layout: UI shared between pages ✅[^structure] | Outermost; layouts in the folder hierarchy are nested and wrap child layouts through their `children` prop ✅[^layouts] |",
+  "labels": [
+   "layouts"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/layouts-and-pages"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.17,
+  "cover_any": 0.42,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "**\"Layouts re-render on navigation.\"** Wrong: on navigation, layouts preserve state, remain interactive and do not re-render ✅[^layouts]"
+ },
+ {
+  "line": 37,
+  "heading": "## Catalog",
+  "claim": "Re-rendered layout ✅[^structure]",
+  "context": "| `template` | `.js` `.jsx` `.tsx` | Re-rendered layout ✅[^structure] | Between `layout.js` and `error.js`; wraps `error.js`, `loading.js`, `not-found.js` and `page.js`, but not the `layout.js` of the same segment ✅[^template] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0,
+  "cover_any": 0.5,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 38,
+  "heading": "## Catalog",
+  "claim": "Inside `template` ✅[^structure]",
+  "context": "| `error` | `.js` `.jsx` `.tsx` | Error UI; a React error boundary ✅[^structure] | Inside `template` ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The special files of a segment render in this order, outermost first: `layout.js`, `template.js`, `error.js` (a React error boundary), `loading.js` (a React Suspense boundary), `not-found.js` (an error boundary for \"not found\" UI), then `page.js` or a nested `layout.js`; the hierarchy repeats per segment, a child segment's components nesting inside its parent segment's components ✅[^structure]"
+ },
+ {
+  "line": 40,
+  "heading": "## Catalog",
+  "claim": "Inside `loading` ✅[^structure]",
+  "context": "| `not-found` | `.js` `.jsx` `.tsx` | Not found UI; a React error boundary for \"not found\" UI ✅[^structure] | Inside `loading` ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0.5,
+  "cover_any": 1,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The special files of a segment render in this order, outermost first: `layout.js`, `template.js`, `error.js` (a React error boundary), `loading.js` (a React Suspense boundary), `not-found.js` (an error boundary for \"not found\" UI), then `page.js` or a nested `layout.js`; the hierarchy repeats per segment, a child segment's components nesting inside its parent segment's components ✅[^structure]"
+ },
+ {
+  "line": 41,
+  "heading": "## Catalog",
+  "claim": "Innermost, or a nested `layout.js` takes this place ✅[^structure]",
+  "context": "| `page` | `.js` `.jsx` `.tsx` | Page: UI unique to a route ✅[^structure][^gloss] | Innermost, or a nested `layout.js` takes this place ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.4,
+  "cover_any": 0.4,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The special files of a segment render in this order, outermost first: `layout.js`, `template.js`, `error.js` (a React error boundary), `loading.js` (a React Suspense boundary), `not-found.js` (an error boundary for \"not found\" UI), then `page.js` or a nested `layout.js`; the hierarchy repeats per segment, a child segment's components nesting inside its parent segment's components ✅[^structure]"
+ },
+ {
+  "line": 43,
+  "heading": "## Catalog",
+  "claim": "API endpoint ✅[^structure]",
+  "context": "| `route` | `.js` `.ts` | API endpoint ✅[^structure] | Does not participate in layouts ✅[^handlers] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0,
+  "cover_any": 0.5,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 43,
+  "heading": "## Catalog",
+  "claim": "Does not participate in layouts ✅[^handlers]",
+  "context": "| `route` | `.js` `.ts` | API endpoint ✅[^structure] | Does not participate in layouts ✅[^handlers] |",
+  "labels": [
+   "handlers"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/route-handlers"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 3,
+  "cover_same_url": 0.33,
+  "cover_any": 0.67,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- Route Handlers support GET, POST, PUT, PATCH, DELETE, HEAD and OPTIONS, and any other method gets `405 Method Not Allowed`; they are not cached by default, only GET can opt in (for example with `export const dynamic = 'force-static'`), and the `dynamic` export is not supported when Cache Components is enabled ✅[^handlers]"
+ },
+ {
+  "line": 44,
+  "heading": "## Catalog",
+  "claim": "Parallel route fallback page ✅[^structure]",
+  "context": "| `default` | `.js` `.jsx` `.tsx` | Parallel route fallback page ✅[^structure] | Rendered in a slot, see \"Parallel routes\" |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.25,
+  "cover_any": 0.75,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The syntax and the rows come from the Project Structure page ✅[^structure]"
+ },
+ {
+  "line": 50,
+  "heading": "## Catalog",
+  "claim": "Not until a `page.js` or `route.js` file is added to the segment; only the content returned by `page.js` or `route.js` is sent to the client ✅[^structure]",
+  "context": "| When a route is public | Not until a `page.js` or `route.js` file is added to the segment; only the content returned by `page.js` or `route.js` is sent to the client ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.33,
+  "cover_any": 0.42,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The special files of a segment render in this order, outermost first: `layout.js`, `template.js`, `error.js` (a React error boundary), `loading.js` (a React Suspense boundary), `not-found.js` (an error boundary for \"not found\" UI), then `page.js` or a nested `layout.js`; the hierarchy repeats per segment, a child segment's components nesting inside its parent segment's components ✅[^structure]"
+ },
+ {
+  "line": 59,
+  "heading": "## Catalog",
+  "claim": "Server Component by default ✅[^template]",
+  "context": "| Component type | Server Component by default ✅[^sc] | Server Component by default ✅[^template] |",
+  "labels": [
+   "template"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/template.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 3,
+  "cover_same_url": 0.33,
+  "cover_any": 1,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "On a remount, Client Component state resets, effects re-synchronize and the DOM inside is recreated ✅[^template]"
+ },
+ {
+  "line": 60,
+  "heading": "## Catalog",
+  "claim": "`children`, a page or another layout ✅[^layouts]",
+  "context": "| Props | `children`, a page or another layout ✅[^layouts] | `children` (required) ✅[^template] |",
+  "labels": [
+   "layouts"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/layouts-and-pages"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.25,
+  "cover_any": 0.5,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "Using `searchParams` opts the page into dynamic rendering, because it needs an incoming request ✅[^layouts]"
+ },
+ {
+  "line": 66,
+  "heading": "## Catalog",
+  "claim": "A route segment ✅[^structure]",
+  "context": "| `folder` | A route segment ✅[^structure] | `app/blog/authors/page.tsx` | `/blog/authors` ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0.5,
+  "cover_any": 1,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The special files of a segment render in this order, outermost first: `layout.js`, `template.js`, `error.js` (a React error boundary), `loading.js` (a React Suspense boundary), `not-found.js` (an error boundary for \"not found\" UI), then `page.js` or a nested `layout.js`; the hierarchy repeats per segment, a child segment's components nesting inside its parent segment's components ✅[^structure]"
+ },
+ {
+  "line": 66,
+  "heading": "## Catalog",
+  "claim": "`/blog/authors` ✅[^structure]",
+  "context": "| `folder` | A route segment ✅[^structure] | `app/blog/authors/page.tsx` | `/blog/authors` ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 1,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 67,
+  "heading": "## Catalog",
+  "claim": "`/blog/my-first-post` ✅[^structure]",
+  "context": "| `[segment]` | Dynamic segment, one param ✅[^structure] | `app/blog/[slug]/page.tsx` | `/blog/my-first-post` ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 1,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 68,
+  "heading": "## Catalog",
+  "claim": "Catch-all segment ✅[^structure]",
+  "context": "| `[...segment]` | Catch-all segment ✅[^structure] | `app/shop/[...slug]/page.tsx` | `/shop/clothing`, `/shop/clothing/shirts` ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0.5,
+  "cover_any": 1,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The special files of a segment render in this order, outermost first: `layout.js`, `template.js`, `error.js` (a React error boundary), `loading.js` (a React Suspense boundary), `not-found.js` (an error boundary for \"not found\" UI), then `page.js` or a nested `layout.js`; the hierarchy repeats per segment, a child segment's components nesting inside its parent segment's components ✅[^structure]"
+ },
+ {
+  "line": 68,
+  "heading": "## Catalog",
+  "claim": "`/shop/clothing`, `/shop/clothing/shirts` ✅[^structure]",
+  "context": "| `[...segment]` | Catch-all segment ✅[^structure] | `app/shop/[...slug]/page.tsx` | `/shop/clothing`, `/shop/clothing/shirts` ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 69,
+  "heading": "## Catalog",
+  "claim": "`/docs`, `/docs/layouts-and-pages`, `/docs/api-reference/use-router` ✅[^structure]",
+  "context": "| `[[...segment]]` | Optional catch-all segment ✅[^structure] | `app/docs/[[...slug]]/page.tsx` | `/docs`, `/docs/layouts-and-pages`, `/docs/api-reference/use-router` ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 3,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0.33,
+  "best_file": null,
+  "best_claim": "The syntax and the rows come from the Project Structure page ✅[^structure]"
+ },
+ {
+  "line": 70,
+  "heading": "## Catalog",
+  "claim": "`/cart` ✅[^structure]",
+  "context": "| `(group)` | Route group: organizes routes without affecting the URL, and enables per-group layouts ✅[^gloss] | `app/(shop)/cart/page.tsx` | `/cart` ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 1,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 71,
+  "heading": "## Catalog",
+  "claim": "Not routable ✅[^structure]",
+  "context": "| `_folder` | Private folder: colocates non-routable files ✅[^structure] | `app/blog/_components/Post.tsx` | Not routable ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 2,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The special files of a segment render in this order, outermost first: `layout.js`, `template.js`, `error.js` (a React error boundary), `loading.js` (a React Suspense boundary), `not-found.js` (an error boundary for \"not found\" UI), then `page.js` or a nested `layout.js`; the hierarchy repeats per segment, a child segment's components nesting inside its parent segment's components ✅[^structure]"
+ },
+ {
+  "line": 72,
+  "heading": "## Catalog",
+  "claim": "Named slot of a parallel route ✅[^structure]",
+  "context": "| `@folder` | Named slot of a parallel route ✅[^structure] | `app/@analytics/views/page.js` | `/views` ✅[^parallel] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0,
+  "cover_any": 1,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 72,
+  "heading": "## Catalog",
+  "claim": "`/views` ✅[^parallel]",
+  "context": "| `@folder` | Named slot of a parallel route ✅[^structure] | `app/@analytics/views/page.js` | `/views` ✅[^parallel] |",
+  "labels": [
+   "parallel"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/parallel-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 1,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 73,
+  "heading": "## Catalog",
+  "claim": "Intercept a route at the same level ✅[^structure]",
+  "context": "| `(.)folder` | Intercept a route at the same level ✅[^structure] | — | Typical use: preview a sibling route in a modal ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.25,
+  "cover_any": 0.75,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The special files of a segment render in this order, outermost first: `layout.js`, `template.js`, `error.js` (a React error boundary), `loading.js` (a React Suspense boundary), `not-found.js` (an error boundary for \"not found\" UI), then `page.js` or a nested `layout.js`; the hierarchy repeats per segment, a child segment's components nesting inside its parent segment's components ✅[^structure]"
+ },
+ {
+  "line": 73,
+  "heading": "## Catalog",
+  "claim": "Typical use: preview a sibling route in a modal ✅[^structure]",
+  "context": "| `(.)folder` | Intercept a route at the same level ✅[^structure] | — | Typical use: preview a sibling route in a modal ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0,
+  "cover_any": 0.33,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 74,
+  "heading": "## Catalog",
+  "claim": "Typical use: open a child of the parent as an overlay ✅[^structure]",
+  "context": "| `(..)folder` | Intercept a route of the parent level ✅[^structure] | — | Typical use: open a child of the parent as an overlay ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.43,
+  "cover_any": 0.43,
+  "cover_ctx": 0.43,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The special files of a segment render in this order, outermost first: `layout.js`, `template.js`, `error.js` (a React error boundary), `loading.js` (a React Suspense boundary), `not-found.js` (an error boundary for \"not found\" UI), then `page.js` or a nested `layout.js`; the hierarchy repeats per segment, a child segment's components nesting inside its parent segment's components ✅[^structure]"
+ },
+ {
+  "line": 75,
+  "heading": "## Catalog",
+  "claim": "Intercept two levels up ✅[^structure]",
+  "context": "| `(..)(..)folder` | Intercept two levels up ✅[^structure] | — | Typical use: a deeply nested overlay ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 3,
+  "cover_same_url": 0,
+  "cover_any": 0.33,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 75,
+  "heading": "## Catalog",
+  "claim": "Typical use: a deeply nested overlay ✅[^structure]",
+  "context": "| `(..)(..)folder` | Intercept two levels up ✅[^structure] | — | Typical use: a deeply nested overlay ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.2,
+  "cover_any": 0.2,
+  "cover_ctx": 0.2,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The special files of a segment render in this order, outermost first: `layout.js`, `template.js`, `error.js` (a React error boundary), `loading.js` (a React Suspense boundary), `not-found.js` (an error boundary for \"not found\" UI), then `page.js` or a nested `layout.js`; the hierarchy repeats per segment, a child segment's components nesting inside its parent segment's components ✅[^structure]"
+ },
+ {
+  "line": 76,
+  "heading": "## Catalog",
+  "claim": "Intercept from the root ✅[^structure]",
+  "context": "| `(...)folder` | Intercept from the root ✅[^structure] | — | Typical use: show an arbitrary route in the current view ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 3,
+  "cover_same_url": 0.33,
+  "cover_any": 0.67,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The special files of a segment render in this order, outermost first: `layout.js`, `template.js`, `error.js` (a React error boundary), `loading.js` (a React Suspense boundary), `not-found.js` (an error boundary for \"not found\" UI), then `page.js` or a nested `layout.js`; the hierarchy repeats per segment, a child segment's components nesting inside its parent segment's components ✅[^structure]"
+ },
+ {
+  "line": 76,
+  "heading": "## Catalog",
+  "claim": "Typical use: show an arbitrary route in the current view ✅[^structure]",
+  "context": "| `(...)folder` | Intercept from the root ✅[^structure] | — | Typical use: show an arbitrary route in the current view ✅[^structure] |",
+  "labels": [
+   "structure"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/project-structure"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.13,
+  "cover_any": 0.38,
+  "cover_ctx": 0.13,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The special files of a segment render in this order, outermost first: `layout.js`, `template.js`, `error.js` (a React error boundary), `loading.js` (a React Suspense boundary), `not-found.js` (an error boundary for \"not found\" UI), then `page.js` or a nested `layout.js`; the hierarchy repeats per segment, a child segment's components nesting inside its parent segment's components ✅[^structure]"
+ },
+ {
+  "line": 83,
+  "heading": "## Catalog",
+  "claim": "`{ slug: ['a', 'b'] }` ✅[^dynroutes]",
+  "context": "| `app/shop/[...slug]/page.js` | `/shop/a/b` | `{ slug: ['a', 'b'] }` ✅[^dynroutes] |",
+  "labels": [
+   "dynroutes"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "words": 1,
+  "cover_same_url": 0,
+  "cover_any": 1,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 84,
+  "heading": "## Catalog",
+  "claim": "`{ slug: undefined }` ✅[^dynroutes]",
+  "context": "| `app/shop/[[...slug]]/page.js` | `/shop` | `{ slug: undefined }` ✅[^dynroutes] |",
+  "labels": [
+   "dynroutes"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "words": 2,
+  "cover_same_url": 0,
+  "cover_any": 0.5,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 85,
+  "heading": "## Catalog",
+  "claim": "`{ slug: ['a'] }` ✅[^dynroutes]",
+  "context": "| `app/shop/[[...slug]]/page.js` | `/shop/a` | `{ slug: ['a'] }` ✅[^dynroutes] |",
+  "labels": [
+   "dynroutes"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "words": 1,
+  "cover_same_url": 0,
+  "cover_any": 1,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 90,
+  "heading": "## Catalog",
+  "claim": "The prop is a promise: use `async`/`await` or React's `use` function ✅[^dynroutes]",
+  "context": "| How to read it | The prop is a promise: use `async`/`await` or React's `use` function ✅[^dynroutes] |",
+  "labels": [
+   "dynroutes"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "words": 8,
+  "cover_same_url": 0,
+  "cover_any": 0.63,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 91,
+  "heading": "## Catalog",
+  "claim": "A Client Component page reads the prop with `use`; any Client Component can call the `useParams` hook ✅[^dynroutes]",
+  "context": "| In Client Components | A Client Component page reads the prop with `use`; any Client Component can call the `useParams` hook ✅[^dynroutes] |",
+  "labels": [
+   "dynroutes"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "words": 12,
+  "cover_same_url": 0,
+  "cover_any": 0.5,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 93,
+  "heading": "## Catalog",
+  "claim": "`PageProps<'/route'>`, `LayoutProps<'/route'>`, `RouteContext<'/route'>` ✅[^dynroutes]",
+  "context": "| Type helpers | `PageProps<'/route'>`, `LayoutProps<'/route'>`, `RouteContext<'/route'>` ✅[^dynroutes] |",
+  "labels": [
+   "dynroutes"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "words": 4,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 99,
+  "heading": "## Catalog",
+  "claim": "Used with dynamic route segments to statically generate routes at build time instead of on demand at request time ✅[^gsp]",
+  "context": "| Purpose | Used with dynamic route segments to statically generate routes at build time instead of on demand at request time ✅[^gsp] |",
+  "labels": [
+   "gsp"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/generate-static-params.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.36,
+  "cover_any": 0.36,
+  "cover_ctx": 0.36,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- `generateStaticParams` must always return an array, even an empty one, or the route is dynamically rendered; with Cache Components and dynamic routes it must return at least one param, and an empty array is a build error ✅[^gsp]"
+ },
+ {
+  "line": 105,
+  "heading": "## Catalog",
+  "claim": "Only paths provided by `generateStaticParams` are served; unspecified routes return 404, or match in the case of catch-all routes ✅[^gsp]",
+  "context": "| `export const dynamicParams = false` | Only paths provided by `generateStaticParams` are served; unspecified routes return 404, or match in the case of catch-all routes ✅[^gsp] |",
+  "labels": [
+   "gsp"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/generate-static-params.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.38,
+  "cover_any": 0.38,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "Returning only the first 10 posts from `generateStaticParams` renders those paths at build time and the others the first time they are visited; adding `export const dynamicParams = false` makes every other post a 404 ✅[^gsp]"
+ },
+ {
+  "line": 106,
+  "heading": "## Catalog",
+  "claim": "Not available: the option only exists without Cache Components ✅[^gsp]",
+  "context": "| `dynamicParams` with Cache Components | Not available: the option only exists without Cache Components ✅[^gsp] |",
+  "labels": [
+   "gsp"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/generate-static-params.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.57,
+  "cover_any": 0.57,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- `dynamicParams` controls whether paths not generated at build time can render, and is only available without Cache Components ✅[^gsp]"
+ },
+ {
+  "line": 107,
+  "heading": "## Catalog",
+  "claim": "Responses for the returned params are statically generated at build time; requests to other params are handled dynamically at request time ✅[^dynroutes]",
+  "context": "| In a dynamic Route Handler | Responses for the returned params are statically generated at build time; requests to other params are handled dynamically at request time ✅[^dynroutes] |",
+  "labels": [
+   "dynroutes"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "words": 14,
+  "cover_same_url": 0,
+  "cover_any": 0.43,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 115,
+  "heading": "## Catalog",
+  "claim": "A fallback rendered for unmatched slots during the initial load or a full-page reload ✅[^parallel]",
+  "context": "| What `default.js` is | A fallback rendered for unmatched slots during the initial load or a full-page reload ✅[^parallel] |",
+  "labels": [
+   "parallel"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/parallel-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.36,
+  "cover_any": 0.36,
+  "cover_ctx": 0.45,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The parallel routes reference at the same tag is the page for this convention and states the exceptions: unlike named slots, a missing `default.js` for `children` does not fail the build and a `404` is rendered instead (Rank 1) ✅[^parallel]"
+ },
+ {
+  "line": 121,
+  "heading": "## Catalog",
+  "claim": "Slots at one route segment level cannot be separately prerendered and dynamically rendered: if one slot is dynamic, all slots at that level must be dynamic ✅[^parallel]",
+  "context": "| Static and dynamic slots | Slots at one route segment level cannot be separately prerendered and dynamically rendered: if one slot is dynamic, all slots at that level must be dynamic ✅[^parallel] |",
+  "labels": [
+   "parallel"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/parallel-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 14,
+  "cover_same_url": 0.36,
+  "cover_any": 0.43,
+  "cover_ctx": 0.43,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The parallel routes reference at the same tag is the page for this convention and states the exceptions: unlike named slots, a missing `default.js` for `children` does not fail the build and a `404` is rendered instead (Rank 1) ✅[^parallel]"
+ },
+ {
+  "line": 122,
+  "heading": "## Catalog",
+  "claim": "`useSelectedLayoutSegment` and `useSelectedLayoutSegments` accept a `parallelRouteKey` parameter ✅[^parallel]",
+  "context": "| Reading the active segment of a slot | `useSelectedLayoutSegment` and `useSelectedLayoutSegments` accept a `parallelRouteKey` parameter ✅[^parallel] |",
+  "labels": [
+   "parallel"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/parallel-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.17,
+  "cover_any": 0.33,
+  "cover_ctx": 0.17,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- **Slots.** Parallel routes are created with named slots defined by the `@folder` convention; slots are not route segments and do not change the URL, and `children` is an implicit slot, so `app/page.js` equals `app/@children/page.js` ✅[^parallel]"
+ },
+ {
+  "line": 130,
+  "heading": "## Catalog",
+  "claim": "Together they create modals that support deep linking: the modal content is shareable through a URL, context is preserved on refresh, backwards navigation closes the modal and forwards navigation reopens it ✅[^parallel]",
+  "context": "| With parallel routes | Together they create modals that support deep linking: the modal content is shareable through a URL, context is preserved on refresh, backwards navigation closes the modal and forwards navigation reopens it ✅[^parallel] |",
+  "labels": [
+   "parallel"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/parallel-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 20,
+  "cover_same_url": 0.2,
+  "cover_any": 0.25,
+  "cover_ctx": 0.2,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- Parallel route slots differ by navigation type: on a soft navigation Next.js changes the subpage in one slot and keeps the other slots' active subpages; on a hard navigation (full page load) it renders `default.js` for the slots that do not match the URL ✅[^parallel]"
+ },
+ {
+  "line": 131,
+  "heading": "## Catalog",
+  "claim": "A click opens the modal instead of navigating to the `/login` page; on refresh or initial load, `/login` shows the main login page ✅[^parallel]",
+  "context": "| Docs' example, `app/@auth/(.)login/page.tsx` with a `<Link href=\"/login\">` | A click opens the modal instead of navigating to the `/login` page; on refresh or initial load, `/login` shows the main login page ✅[^parallel] |",
+  "labels": [
+   "parallel"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/parallel-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 14,
+  "cover_same_url": 0.29,
+  "cover_any": 0.29,
+  "cover_ctx": 0.29,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "With slots `@team` and `@analytics` under `app/`, navigating to `/settings` makes the `@team` slot render the `/settings` page while `@analytics` keeps its currently active page; on a refresh of `/settings`, Next.js renders `default.js` for `@analytics` ✅[^parallel]"
+ },
+ {
+  "line": 140,
+  "heading": "## Catalog",
+  "claim": "Next.js implements `OPTIONS` automatically and sets the `Allow` response header from the other methods defined in the handler ✅[^routeref]",
+  "context": "| `OPTIONS` not defined | Next.js implements `OPTIONS` automatically and sets the `Allow` response header from the other methods defined in the handler ✅[^routeref] |",
+  "labels": [
+   "routeref"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/route.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/route.mdx"
+  ],
+  "words": 13,
+  "cover_same_url": 0,
+  "cover_any": 0.38,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 142,
+  "heading": "## Catalog",
+  "claim": "Optional; `params` is a promise that resolves to the dynamic route parameters, for example `Promise<{ team: '1' }>` for `app/dashboard/[team]/route.js` at `/dashboard/1` ✅[^routeref]",
+  "context": "| Second parameter, `context` | Optional; `params` is a promise that resolves to the dynamic route parameters, for example `Promise<{ team: '1' }>` for `app/dashboard/[team]/route.js` at `/dashboard/1` ✅[^routeref] |",
+  "labels": [
+   "routeref"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/route.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/route.mdx"
+  ],
+  "words": 14,
+  "cover_same_url": 0,
+  "cover_any": 0.36,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 143,
+  "heading": "## Catalog",
+  "claim": "Anywhere inside the `app` directory, but not at the same route segment level as a `page.js` ✅[^handlers]",
+  "context": "| Where it may live | Anywhere inside the `app` directory, but not at the same route segment level as a `page.js` ✅[^handlers] |",
+  "labels": [
+   "handlers"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/route-handlers"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.27,
+  "cover_any": 0.55,
+  "cover_ctx": 0.27,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "There cannot be a `route.js` at the same route as a `page.js` ✅[^handlers]"
+ },
+ {
+  "line": 144,
+  "heading": "## Catalog",
+  "claim": "Conflict ✅[^handlers]",
+  "context": "| `app/page.js` + `app/route.js` | Conflict ✅[^handlers] |",
+  "labels": [
+   "handlers"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/route-handlers"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 1,
+  "cover_same_url": 0,
+  "cover_any": 1,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 145,
+  "heading": "## Catalog",
+  "claim": "Valid ✅[^handlers]",
+  "context": "| `app/page.js` + `app/api/route.js` | Valid ✅[^handlers] |",
+  "labels": [
+   "handlers"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/route-handlers"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 1,
+  "cover_same_url": 0,
+  "cover_any": 1,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 146,
+  "heading": "## Catalog",
+  "claim": "Each `route.js` or `page.js` file takes over all HTTP verbs for that route ✅[^handlers]",
+  "context": "| HTTP verbs | Each `route.js` or `page.js` file takes over all HTTP verbs for that route ✅[^handlers] |",
+  "labels": [
+   "handlers"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/route-handlers"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.33,
+  "cover_any": 0.44,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "There cannot be a `route.js` at the same route as a `page.js` ✅[^handlers]"
+ },
+ {
+  "line": 153,
+  "heading": "## Catalog",
+  "claim": "Does not participate in client-side navigations; link with a plain `<a>` instead of `<Link>` ✅[^handlers]",
+  "context": "| Navigation | Does not participate in client-side navigations; link with a plain `<a>` instead of `<Link>` ✅[^handlers] |",
+  "labels": [
+   "handlers"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/route-handlers"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.14,
+  "cover_any": 0.43,
+  "cover_ctx": 0.14,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- Route Handlers support GET, POST, PUT, PATCH, DELETE, HEAD and OPTIONS, and any other method gets `405 Method Not Allowed`; they are not cached by default, only GET can opt in (for example with `export const dynamic = 'force-static'`), and the `dynamic` export is not supported when Cache Components is enabled ✅[^handlers]"
+ },
+ {
+  "line": 158,
+  "heading": "## Lookup notes",
+  "claim": "- **A route group never appears in a route literal.** The type for `app/(api)/users/[id]/route.ts` is `RouteContext<'/users/[id]'>` ✅[^routeref]",
+  "context": "- **A route group never appears in a route literal.** The type for `app/(api)/users/[id]/route.ts` is `RouteContext<'/users/[id]'>` ✅[^routeref].",
+  "labels": [
+   "routeref"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/route.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/route.mdx"
+  ],
+  "words": 13,
+  "cover_same_url": 0,
+  "cover_any": 0.38,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 160,
+  "heading": "## Lookup notes",
+  "claim": "- **Route Handler caching changed in Next.js 15.** Before Next.js 15, `GET` Route Handlers were cached by default; starting in Next.js 15 they are uncached by default (a vendor engineering blog, Rank 4) ✅[^mistakes]",
+  "context": "- **Route Handler caching changed in Next.js 15.** Before Next.js 15, `GET` Route Handlers were cached by default; starting in Next.js 15 they are uncached by default (a vendor engineering blog, Rank 4) ✅[^mistakes]. The same post says a Server Component does not need to call a Route Handler: both run on the server, so the logic can be called directly, without the additional network hop ✅[^mistakes].",
+  "labels": [
+   "mistakes"
+  ],
+  "urls": [
+   "https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0.25,
+  "cover_any": 0.38,
+  "cover_ctx": 0.44,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**The losing side:** a 2024 Vercel blog post (Rank 4) suggests calling Server Actions from Client Components, instead of writing a Route Handler, to fetch or mutate data ✅[^mistakes]"
+ },
+ {
+  "line": 160,
+  "heading": "## Lookup notes",
+  "claim": "The same post says a Server Component does not need to call a Route Handler: both run on the server, so the logic can be called directly, without the additional network hop ✅[^mistakes]",
+  "context": "- **Route Handler caching changed in Next.js 15.** Before Next.js 15, `GET` Route Handlers were cached by default; starting in Next.js 15 they are uncached by default (a vendor engineering blog, Rank 4) ✅[^mistakes]. The same post says a Server Component does not need to call a Route Handler: both run on the server, so the logic can be called directly, without the additional network hop ✅[^mistakes].",
+  "labels": [
+   "mistakes"
+  ],
+  "urls": [
+   "https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 18,
+  "cover_same_url": 0.28,
+  "cover_any": 0.44,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**The losing side:** a 2024 Vercel blog post (Rank 4) suggests calling Server Actions from Client Components, instead of writing a Route Handler, to fetch or mutate data ✅[^mistakes]"
+ },
+ {
+  "line": 161,
+  "heading": "## Lookup notes",
+  "claim": "- **A placeholder param defeats validation.** With Cache Components, returning a placeholder such as `[{ slug: '__placeholder__' }]` from `generateStaticParams` and handling it with `notFound()` is possible, but it prevents build-time validation from working effectively and may cause runtime errors ✅[^gsp]",
+  "context": "- **A placeholder param defeats validation.** With Cache Components, returning a placeholder such as `[{ slug: '__placeholder__' }]` from `generateStaticParams` and handling it with `notFound()` is possible, but it prevents build-time validation from working effectively and may cause runtime errors ✅[^gsp].",
+  "labels": [
+   "gsp"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/generate-static-params.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 23,
+  "cover_same_url": 0.22,
+  "cover_any": 0.22,
+  "cover_ctx": 0.22,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- `generateStaticParams` must always return an array, even an empty one, or the route is dynamically rendered; with Cache Components and dynamic routes it must return at least one param, and an empty array is a build error ✅[^gsp]"
+ },
+ {
+  "line": 162,
+  "heading": "## Lookup notes",
+  "claim": "- **Build-time validation covers the sample params only.** With Cache Components, code paths that the sample params do not reach are validated during the first request with a runtime param ✅[^dynroutes]",
+  "context": "- **Build-time validation covers the sample params only.** With Cache Components, code paths that the sample params do not reach are validated during the first request with a runtime param ✅[^dynroutes].",
+  "labels": [
+   "dynroutes"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/dynamic-routes.mdx"
+  ],
+  "words": 19,
+  "cover_same_url": 0,
+  "cover_any": 0.42,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 163,
+  "heading": "## Lookup notes",
+  "claim": "- **Special Route Handlers.** Metadata files such as `sitemap.ts`, `opengraph-image.tsx` and `icon.tsx` remain static by default unless they use Request-time APIs or dynamic config options ✅[^handlers]",
+  "context": "- **Special Route Handlers.** Metadata files such as `sitemap.ts`, `opengraph-image.tsx` and `icon.tsx` remain static by default unless they use Request-time APIs or dynamic config options ✅[^handlers].",
+  "labels": [
+   "handlers"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/route-handlers"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 19,
+  "cover_same_url": 0.32,
+  "cover_any": 0.53,
+  "cover_ctx": 0.32,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- Route Handlers support GET, POST, PUT, PATCH, DELETE, HEAD and OPTIONS, and any other method gets `405 Method Not Allowed`; they are not cached by default, only GET can opt in (for example with `export const dynamic = 'force-static'`), and the `dynamic` export is not supported when Cache Components is enabled ✅[^handlers]"
+ }
+]

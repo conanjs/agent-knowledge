@@ -1,0 +1,185 @@
+{
+ "doc_claims": 72,
+ "pool": 22,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 22,
+ "seed": 20261219,
+ "strata": {
+  "## Mental model": [
+   3,
+   3
+  ],
+  "## How it works": [
+   6,
+   6
+  ],
+  "## Worked example": [
+   1,
+   1
+  ],
+  "## Edge cases": [
+   9,
+   9
+  ],
+  "## Trade-offs": [
+   3,
+   3
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 27,
+   "heading": "## Mental model",
+   "claim": "**Artifact:** one page of the Next.js docs with the three kinds of content, here reduced to its skeleton ✅[^caching]",
+   "context": "**Artifact:** one page of the Next.js docs with the three kinds of content, here reduced to its skeleton ✅[^caching]:"
+  },
+  {
+   "id": "S2",
+   "line": 47,
+   "heading": "## Mental model",
+   "claim": "- **Streaming:** the server sending parts of a page to the client as they become ready, rather than waiting for the entire page to render; it is enabled automatically with `loading.js` or manual `<Suspense>` boundaries ✅[^gloss]",
+   "context": "- **Streaming:** the server sending parts of a page to the client as they become ready, rather than waiting for the entire page to render; it is enabled automatically with `loading.js` or manual `<Suspense>` boundaries ✅[^gloss]. Like the flip panels turning one by one."
+  },
+  {
+   "id": "S3",
+   "line": 48,
+   "heading": "## Mental model",
+   "claim": "- **ISR** (Incremental Static Regeneration): in a route with dynamic param segments, `generateStaticParams` prerenders the URLs it lists at build time; any other URL is served the App Shell (the URL-independent shell, step 7 below) instantly, then upgraded in the background with its now-known params and cached for the next visitor ✅[^caching]",
+   "context": "- **ISR** (Incremental Static Regeneration): in a route with dynamic param segments, `generateStaticParams` prerenders the URLs it lists at build time; any other URL is served the App Shell (the URL-independent shell, step 7 below) instantly, then upgraded in the background with its now-known params and cached for the next visitor ✅[^caching]. Like a kiosk that prints a leaflet the first time someone asks for it and keeps copies for later visitors."
+  },
+  {
+   "id": "S4",
+   "line": 56,
+   "heading": "## How it works",
+   "claim": "**Two times to render.** Layouts and pages are React Server Components by default, and there are two types of server rendering, based on when it happens: prerendering and dynamic rendering ✅[^linking]",
+   "context": "1. **Two times to render.** Layouts and pages are React Server Components by default, and there are two types of server rendering, based on when it happens: prerendering and dynamic rendering ✅[^linking]. Prerendering is the default for components that do not use Request-time APIs, and a component becomes dynamic when it uses them ✅[^gloss]."
+  },
+  {
+   "id": "S5",
+   "line": 57,
+   "heading": "## How it works",
+   "claim": "The two lists differ (`draftMode()` in one, `params` in the other), and both pages introduce theirs with \"These include\" ✅[^gloss]",
+   "context": "2. **Which reads need a request.** The glossary lists the Request-time APIs as `cookies()`, `headers()`, `searchParams` and `draftMode()` ✅[^gloss]. The Caching page lists the *runtime APIs* as `cookies`, `headers`, `searchParams` and `params`, and adds that `generateStaticParams` can prerender specific `params` values at build time ✅[^caching]. The two lists differ (`draftMode()` in one, `params` in the other), and both pages introduce theirs with \"These include\" ✅[^gloss] ✅[^caching]; `nextjs/data-and-caching/caching-layers.md` §Edge cases settles the difference from the v16.5.2 source."
+  },
+  {
+   "id": "S6",
+   "line": 57,
+   "heading": "## How it works",
+   "claim": "✅[^caching]",
+   "context": "2. **Which reads need a request.** The glossary lists the Request-time APIs as `cookies()`, `headers()`, `searchParams` and `draftMode()` ✅[^gloss]. The Caching page lists the *runtime APIs* as `cookies`, `headers`, `searchParams` and `params`, and adds that `generateStaticParams` can prerender specific `params` values at build time ✅[^caching]. The two lists differ (`draftMode()` in one, `params` in the other), and both pages introduce theirs with \"These include\" ✅[^gloss] ✅[^caching]; `nextjs/data-and-caching/caching-layers.md` §Edge cases settles the difference from the v16.5.2 source."
+  },
+  {
+   "id": "S7",
+   "line": 59,
+   "heading": "## How it works",
+   "claim": "; Suspense boundaries define where the static shell ends and streaming begins ✅[^gloss]",
+   "context": "4. **With Cache Components: every route gets a static shell.** The model is enabled by setting `cacheComponents: true` in the Next config file ✅[^caching]. Prerendering then generates a static shell consisting of HTML for initial page loads and a serialized RSC Payload for client-side navigation ✅[^caching]. With Partial Prerendering, the static shell includes all statically renderable content plus the `<Suspense>` fallbacks for dynamic content that streams in later ✅[^gloss]; Suspense boundaries define where the static shell ends and streaming begins ✅[^gloss]."
+  },
+  {
+   "id": "S8",
+   "line": 73,
+   "heading": "## How it works",
+   "claim": "The type and the read are those of the docs' example ✅[^layouts]",
+   "context": "The type and the read are those of the docs' example ✅[^layouts]."
+  },
+  {
+   "id": "S9",
+   "line": 74,
+   "heading": "## How it works",
+   "claim": "`npx next typegen` generates globally available type helpers that help with async `params` and `searchParams` ✅[^upgrade]",
+   "context": "10. **Migrating old code.** The `upgrade` codemod does not run every migration codemod: an app that still uses synchronous `params`, `searchParams`, `cookies()`, `headers()` or `draftMode()` access from the Next.js 15 compatibility period also runs `npx @next/codemod@canary next-async-request-api .` ✅[^upgrade]. `npx next typegen` generates globally available type helpers that help with async `params` and `searchParams` ✅[^upgrade]."
+  },
+  {
+   "id": "S10",
+   "line": 88,
+   "heading": "## Worked example",
+   "claim": "When the layout instead passes the `params` promise into a `<Suspense>` boundary and the await happens inside it, `<Sidebar />`, `{children}` and the Suspense fallback are all part of the static shell, and only the heading streams in at request time ✅[^caching]",
+   "context": "A second run, for params: `app/shop/[slug]/layout.tsx` awaits `params` at the top and renders `<Sidebar />`, an `<h1>` with the slug, and `{children}`. If `slug` is not provided by `generateStaticParams`, the layout cannot be prerendered. When the layout instead passes the `params` promise into a `<Suspense>` boundary and the await happens inside it, `<Sidebar />`, `{children}` and the Suspense fallback are all part of the static shell, and only the heading streams in at request time ✅[^caching]."
+  },
+  {
+   "id": "S11",
+   "line": 95,
+   "heading": "## Edge cases",
+   "claim": "The dev overlay surfaces the blocking-route insight, with a fix card: wrap the read in, or move it into, `<Suspense>` ✅[^caching]",
+   "context": "| Uncached read with no `<Suspense>` around it (Cache Components) | The dev overlay surfaces the blocking-route insight, with a fix card: wrap the read in, or move it into, `<Suspense>` ✅[^caching] | The component cannot complete during prerendering |"
+  },
+  {
+   "id": "S12",
+   "line": 96,
+   "heading": "## Edge cases",
+   "claim": "It does not work: the boundary needs to be placed higher than the async component doing the data fetching (a vendor engineering blog, Rank 4) ✅[^mistakes]",
+   "context": "| `<Suspense>` placed inside the async component that fetches the data | It does not work: the boundary needs to be placed higher than the async component doing the data fetching (a vendor engineering blog, Rank 4) ✅[^mistakes] | A boundary catches what suspends below it |"
+  },
+  {
+   "id": "S13",
+   "line": 98,
+   "heading": "## Edge cases",
+   "claim": "A boundary's fallback replaces everything inside it; the guide says to take stable UI out of the loading state and move the boundary down to the smaller region that can suspend ✅[^shell]",
+   "context": "| Static UI inside a boundary that also contains slow or request-time work | The fallback temporarily replaces the static UI too ✅[^shell] | A boundary's fallback replaces everything inside it; the guide says to take stable UI out of the loading state and move the boundary down to the smaller region that can suspend ✅[^shell] |"
+  },
+  {
+   "id": "S14",
+   "line": 99,
+   "heading": "## Edge cases",
+   "claim": "Use it only when the resolved component also has no visual footprint, such as an authorization gate that returns `null`; otherwise provide a fallback that reserves space ✅[^shell]",
+   "context": "| An empty `<Suspense>` fallback | Use it only when the resolved component also has no visual footprint, such as an authorization gate that returns `null`; otherwise provide a fallback that reserves space ✅[^shell] | The completed UI would otherwise shift the layout |"
+  },
+  {
+   "id": "S15",
+   "line": 100,
+   "heading": "## Edge cases",
+   "claim": "It can render its UI, but the response status remains `200`; if the HTTP `401` or `403` status matters, check access before streaming begins ✅[^shell]",
+   "context": "| `unauthorized()` or `forbidden()` runs after streaming starts | It can render its UI, but the response status remains `200`; if the HTTP `401` or `403` status matters, check access before streaming begins ✅[^shell] | The status line was already sent |"
+  },
+  {
+   "id": "S16",
+   "line": 101,
+   "heading": "## Edge cases",
+   "claim": "Param values are unknown during prerendering, making params runtime data; param access must be wrapped in `<Suspense>` boundaries to provide fallback UI ✅[^dynroutes]",
+   "context": "| Dynamic route without `generateStaticParams` (Cache Components) | Param values are unknown during prerendering, making params runtime data; param access must be wrapped in `<Suspense>` boundaries to provide fallback UI ✅[^dynroutes] | Next.js generates a static shell at build time, and content loads on each request ✅[^dynroutes] |"
+  },
+  {
+   "id": "S17",
+   "line": 102,
+   "heading": "## Edge cases",
+   "claim": "The build will fail: during the build the route is executed with each sample param, and dynamic content or runtime data accessed incorrectly fails it ✅[^dynroutes]",
+   "context": "| Dynamic route with `generateStaticParams` (Cache Components) and a sample param that reaches a wrongly placed runtime read | The build will fail: during the build the route is executed with each sample param, and dynamic content or runtime data accessed incorrectly fails it ✅[^dynroutes] | Build-time validation only covers code paths that execute with the sample params; for runtime params not returned by `generateStaticParams`, validation occurs during the first request ✅[^dynroutes] |"
+  },
+  {
+   "id": "S18",
+   "line": 102,
+   "heading": "## Edge cases",
+   "claim": "Build-time validation only covers code paths that execute with the sample params; for runtime params not returned by `generateStaticParams`, validation occurs during the first request ✅[^dynroutes]",
+   "context": "| Dynamic route with `generateStaticParams` (Cache Components) and a sample param that reaches a wrongly placed runtime read | The build will fail: during the build the route is executed with each sample param, and dynamic content or runtime data accessed incorrectly fails it ✅[^dynroutes] | Build-time validation only covers code paths that execute with the sample params; for runtime params not returned by `generateStaticParams`, validation occurs during the first request ✅[^dynroutes] |"
+  },
+  {
+   "id": "S19",
+   "line": 104,
+   "heading": "## Edge cases",
+   "claim": "Some bots need the metadata in the `<head>` of the document, and with Partial Prerendering the metadata can stream in after the shell ✅[^caching]",
+   "context": "| A bot or crawler requests a page whose metadata is dynamic | Next.js detects it by its user agent, skips the static shell and renders the page dynamically at request time ✅[^caching] | Some bots need the metadata in the `<head>` of the document, and with Partial Prerendering the metadata can stream in after the shell ✅[^caching] |"
+  },
+  {
+   "id": "S20",
+   "line": 112,
+   "heading": "## Trade-offs",
+   "claim": "The deeper the async work sits in the tree, the more of the page can be prerendered ✅[^caching]",
+   "context": "| Read request data in the component that needs it, behind `<Suspense>` | The deeper the async work sits in the tree, the more of the page can be prerendered ✅[^caching] | More components and boundaries; each fallback has to be designed |"
+  },
+  {
+   "id": "S21",
+   "line": 114,
+   "heading": "## Trade-offs",
+   "claim": "The shell can keep the route's layout, navigation and headings visible instead of replacing the page with one broad fallback ✅[^shell]",
+   "context": "| Focused `<Suspense>` boundaries | The shell can keep the route's layout, navigation and headings visible instead of replacing the page with one broad fallback ✅[^shell] | More boundaries to place; the `loading.tsx` file can remain as an outer fallback, or be removed when the route no longer needs it ✅[^shell] |"
+  },
+  {
+   "id": "S22",
+   "line": 114,
+   "heading": "## Trade-offs",
+   "claim": "More boundaries to place; the `loading.tsx` file can remain as an outer fallback, or be removed when the route no longer needs it ✅[^shell]",
+   "context": "| Focused `<Suspense>` boundaries | The shell can keep the route's layout, navigation and headings visible instead of replacing the page with one broad fallback ✅[^shell] | More boundaries to place; the `loading.tsx` file can remain as an outer fallback, or be removed when the route no longer needs it ✅[^shell] |"
+  }
+ ]
+}

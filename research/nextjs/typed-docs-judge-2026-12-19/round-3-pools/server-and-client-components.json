@@ -1,0 +1,238 @@
+[
+ {
+  "line": 65,
+  "heading": "## How it works",
+  "claim": "In Next.js terms, Server Components are the default component type in the App Router: they render on the server, can fetch data directly, do not add to the client JavaScript bundle, and cannot use state or browser APIs ✅[^gloss]",
+  "context": "1. **Two component types.** React defines a Server Component as a component that renders ahead of time, before bundling, in an environment separate from the client app or the SSR server; that environment can run once at build time on a CI (continuous integration) server or for each request on a web server ✅[^rsc]. In Next.js terms, Server Components are the default component type in the App Router: they render on the server, can fetch data directly, do not add to the client JavaScript bundle, and cannot use state or browser APIs ✅[^gloss]. A Client Component is a component that runs in the browser; in Next.js it can also be rendered on the server during initial page generation, it can use state, effects, event handlers and browser APIs, and it is marked with `\"use client\"` at the top of a file ✅[^gloss]. There is no directive for Server Components ✅[^rsc].",
+  "labels": [
+   "gloss"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/glossary"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 27,
+  "cover_same_url": 0.52,
+  "cover_any": 0.52,
+  "cover_ctx": 0.56,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "Server Components render on the server, can fetch data directly, and do not add to the client JavaScript bundle ✅[^gloss]"
+ },
+ {
+  "line": 67,
+  "heading": "## How it works",
+  "claim": "**The boundary is in the module graph.** A module graph is a graph of file dependencies: each file is a node, and import/export relationships form the edges ✅[^gloss]",
+  "context": "3. **The boundary is in the module graph.** A module graph is a graph of file dependencies: each file is a node, and import/export relationships form the edges ✅[^gloss]. React says `'use client'` introduces a server-client boundary in the module dependency tree, creating a subtree of Client modules ✅[^useclient]; Next.js says it declares a boundary between the Server and Client module graphs ✅[^sc]. Once a file is marked, all of its imports and the components it directly renders are included in the client bundle, so the directive is not needed on every component meant for the client ✅[^sc].",
+  "labels": [
+   "gloss"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/glossary"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.25,
+  "cover_any": 0.42,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The Next.js glossary: a Server Function passed to a Client Component as a prop or bound to a form action ✅[^glossary]"
+ },
+ {
+  "line": 67,
+  "heading": "## How it works",
+  "claim": "; Next.js says it declares a boundary between the Server and Client module graphs ✅[^sc]",
+  "context": "3. **The boundary is in the module graph.** A module graph is a graph of file dependencies: each file is a node, and import/export relationships form the edges ✅[^gloss]. React says `'use client'` introduces a server-client boundary in the module dependency tree, creating a subtree of Client modules ✅[^useclient]; Next.js says it declares a boundary between the Server and Client module graphs ✅[^sc]. Once a file is marked, all of its imports and the components it directly renders are included in the client bundle, so the directive is not needed on every component meant for the client ✅[^sc].",
+  "labels": [
+   "sc"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/server-and-client-components"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.45,
+  "cover_any": 0.55,
+  "cover_ctx": 0.55,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "**Instead:** put `'use client'` on the files of interactive components rather than marking large parts of the UI as Client Components, to reduce the client JavaScript bundle ✅[^sc]"
+ },
+ {
+  "line": 73,
+  "heading": "## How it works",
+  "claim": "React states the reason: Client Components can render Server Components because JSX can be passed as props, and a parent-child render relationship does not guarantee the same render environment ✅[^useclient]",
+  "context": "9. **Composition.** A Server Component can be passed as a prop to a Client Component, commonly as `children`; such components are not imported into the Client Component's module graph, they are rendered on the server and passed in as rendered output ✅[^sc]. React states the reason: Client Components can render Server Components because JSX can be passed as props, and a parent-child render relationship does not guarantee the same render environment ✅[^useclient].",
+  "labels": [
+   "useclient"
+  ],
+  "urls": [
+   "https://react.dev/reference/rsc/use-client"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 19,
+  "cover_same_url": 0.42,
+  "cover_any": 0.47,
+  "cover_ctx": 0.58,
+  "best_file": "knowledge\\react\\ui-libraries\\primitives-in-server-components-deep-dive.md",
+  "best_claim": "This is one report, not a general rule: a Server Component passed to a Client Component as JSX, such as `children`, stays a Server Component; in React's example, the `Copyright` Server Component is fully executed before `InspirationGenerator` starts rendering ✅[^react-use-client]"
+ },
+ {
+  "line": 108,
+  "heading": "## Worked example",
+  "claim": "Had `modal.tsx` imported `cart.tsx` itself, step 1 would put `Cart` and its data-fetching code into the client bundle, because all imports of a marked file are included ✅[^sc]",
+  "context": "Had `modal.tsx` imported `cart.tsx` itself, step 1 would put `Cart` and its data-fetching code into the client bundle, because all imports of a marked file are included ✅[^sc].",
+  "labels": [
+   "sc"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/server-and-client-components"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 22,
+  "cover_same_url": 0.41,
+  "cover_any": 0.41,
+  "cover_ctx": 0.45,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "Which side a module is on: once a file has `\"use client\"`, all of its imports and the components it directly renders go into the client bundle; Server Components passed to it as `children` or other props are not in its module graph, and are rendered on the server and passed in as rendered output ✅[^sc]"
+ },
+ {
+  "line": 119,
+  "heading": "## Edge cases",
+  "claim": "The `server-only` package exists to prevent that accidental usage; a matching `client-only` package marks modules with client-only logic such as code that accesses `window` ✅[^sc]",
+  "context": "| The same module with `import 'server-only'` at the top | Importing it into a Client Component is a build-time error ✅[^sc] | The `server-only` package exists to prevent that accidental usage; a matching `client-only` package marks modules with client-only logic such as code that accesses `window` ✅[^sc] |",
+  "labels": [
+   "sc"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/server-and-client-components"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 15,
+  "cover_same_url": 0.2,
+  "cover_any": 0.2,
+  "cover_ctx": 0.2,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "- **Secrets in shared modules.** A server function that reads `API_KEY` can be imported and executed on the client, where only `NEXT_PUBLIC_` variables are included and others become an empty string, so it will not work as expected; importing `server-only` in that module turns the mistake into a build-time error ✅[^sc]"
+ },
+ {
+  "line": 120,
+  "heading": "## Edge cases",
+  "claim": "It works inside a Client Component; used directly in a Server Component it causes an error ✅[^sc]",
+  "context": "| A third-party component that uses `useState` but whose module has no `\"use client\"` | It works inside a Client Component; used directly in a Server Component it causes an error ✅[^sc] | Next.js does not know it uses client-only features; the fix is to re-export it from your own file that starts with `'use client'` ✅[^sc]. Library-specific placement is in `react/ui-libraries/styling-and-server-components.md` |",
+  "labels": [
+   "sc"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/server-and-client-components"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 8,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "A Server Component can be passed as a prop, usually `children`, to a Client Component, for example a `<Cart>` that fetches data on the server inside a `<Modal>` that toggles its visibility with client state; the `<Cart>` is still rendered on the server ahead of time, and the RSC Payload carries its result plus placeholders for the Client Components ✅[^sc]"
+ },
+ {
+  "line": 120,
+  "heading": "## Edge cases",
+  "claim": "Next.js does not know it uses client-only features; the fix is to re-export it from your own file that starts with `'use client'` ✅[^sc]",
+  "context": "| A third-party component that uses `useState` but whose module has no `\"use client\"` | It works inside a Client Component; used directly in a Server Component it causes an error ✅[^sc] | Next.js does not know it uses client-only features; the fix is to re-export it from your own file that starts with `'use client'` ✅[^sc]. Library-specific placement is in `react/ui-libraries/styling-and-server-components.md` |",
+  "labels": [
+   "sc"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/server-and-client-components"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.38,
+  "cover_any": 0.38,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "Which side a module is on: once a file has `\"use client\"`, all of its imports and the components it directly renders go into the client bundle; Server Components passed to it as `children` or other props are not in its module graph, and are rendered on the server and passed in as rendered output ✅[^sc]"
+ },
+ {
+  "line": 121,
+  "heading": "## Edge cases",
+  "claim": "It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.\" ✅[^flight-refs][^lab-client-fn]",
+  "context": "| A Server Component calls a plain function exported from a `'use client'` module, for example a parser kept next to the Client Component that uses it | The call throws \"Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.\" ✅[^flight-refs][^lab-client-fn]. In a lab on next 16.5.2, a prerendered page with the call failed `next build`; a page that awaits `searchParams` built cleanly and answered a request with status 500 ✅[^lab-client-fn]. An app on 16.5.2 hit it on such a per-request page, which `next build` had passed, and fixed it by moving the function to a module without the directive ✅[^app] | A server module that imports from a `'use client'` module may use what it imports only as a component or as serializable prop values: \"Any other use case will throw an exception\" ✅[^useclient]. The error is thrown where the page renders, so in the lab `next build` reported it only for the page it prerendered ✅[^lab-client-fn] |",
+  "labels": [
+   "flight-refs",
+   "lab-client-fn"
+  ],
+  "urls": [
+   "https://github.com/react/react/blob/v19.3.1/packages/react-server-dom-webpack/src/ReactFlightWebpackReferences.js"
+  ],
+  "local": [
+   "lab-client-fn"
+  ],
+  "unresolved": [],
+  "uncached": [
+   "https://github.com/react/react/blob/v19.3.1/packages/react-server-dom-webpack/src/ReactFlightWebpackReferences.js"
+  ],
+  "words": 12,
+  "cover_same_url": 0,
+  "cover_any": 0.58,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 121,
+  "heading": "## Edge cases",
+  "claim": "An app on 16.5.2 hit it on such a per-request page, which `next build` had passed, and fixed it by moving the function to a module without the directive ✅[^app]",
+  "context": "| A Server Component calls a plain function exported from a `'use client'` module, for example a parser kept next to the Client Component that uses it | The call throws \"Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.\" ✅[^flight-refs][^lab-client-fn]. In a lab on next 16.5.2, a prerendered page with the call failed `next build`; a page that awaits `searchParams` built cleanly and answered a request with status 500 ✅[^lab-client-fn]. An app on 16.5.2 hit it on such a per-request page, which `next build` had passed, and fixed it by moving the function to a module without the directive ✅[^app] | A server module that imports from a `'use client'` module may use what it imports only as a component or as serializable prop values: \"Any other use case will throw an exception\" ✅[^useclient]. The error is thrown where the page renders, so in the lab `next build` reported it only for the page it prerendered ✅[^lab-client-fn] |",
+  "labels": [
+   "app"
+  ],
+  "urls": [],
+  "local": [
+   "app"
+  ],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0,
+  "cover_any": 0.31,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 129,
+  "heading": "## Trade-offs",
+  "claim": "The server part stays out of the Client Component's module graph ✅[^sc]",
+  "context": "| Server UI passed as `children` into a Client Component | The server part stays out of the Client Component's module graph ✅[^sc] | The Client Component cannot import that component itself; a parent Server Component has to do the wiring |",
+  "labels": [
+   "sc"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/server-and-client-components"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.56,
+  "cover_any": 0.67,
+  "cover_ctx": 0.56,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "Which side a module is on: once a file has `\"use client\"`, all of its imports and the components it directly renders go into the client bundle; Server Components passed to it as `children` or other props are not in its module graph, and are rendered on the server and passed in as rendered output ✅[^sc]"
+ }
+]

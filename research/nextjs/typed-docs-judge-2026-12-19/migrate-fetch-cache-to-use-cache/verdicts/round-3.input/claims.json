@@ -1,0 +1,220 @@
+{
+ "doc_claims": 51,
+ "pool": 27,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 27,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   1
+  ],
+  "## Goal & prerequisites": [
+   1,
+   1
+  ],
+  "## Steps": [
+   9,
+   9
+  ],
+  "## Verify": [
+   4,
+   4
+  ],
+  "## Troubleshooting": [
+   12,
+   12
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "The work is driven by validation: in development Next.js reports the code that would block a route from rendering instantly, and the migration is done when those reports are gone ✅[^migrating]",
+   "context": "**TL;DR:** Enabling Cache Components replaces the route segment configs `dynamic`, `revalidate` and `fetchCache` with `use cache` and `cacheLife` ✅[^migrating]. A cached `fetch` moves into a function with the `use cache` directive, where `revalidate` and `tags` become `cacheLife` and `cacheTag` ✅[^migrating]. The work is driven by validation: in development Next.js reports the code that would block a route from rendering instantly, and the migration is done when those reports are gone ✅[^migrating]."
+  },
+  {
+   "id": "S2",
+   "line": 26,
+   "heading": "## Goal & prerequisites",
+   "claim": "- The Node.js runtime for every route: Cache Components does not support the `runtime` route segment config ✅[^migrating]",
+   "context": "- The Node.js runtime for every route: Cache Components does not support the `runtime` route segment config ✅[^migrating]."
+  },
+  {
+   "id": "S3",
+   "line": 45,
+   "heading": "## Steps",
+   "claim": "**Choose all at once or incremental.** To convert one route at a time, first opt every route out of validation with the codemod, which adds `export const instant = false` to every `page`, `layout` and `default` that does not already declare `instant` ✅[^migrating]",
+   "context": "2. **Choose all at once or incremental.** To convert one route at a time, first opt every route out of validation with the codemod, which adds `export const instant = false` to every `page`, `layout` and `default` that does not already declare `instant` ✅[^migrating]:"
+  },
+  {
+   "id": "S4",
+   "line": 49,
+   "heading": "## Steps",
+   "claim": "In a `src/` project pass `./src/app` ✅[^migrating]",
+   "context": "In a `src/` project pass `./src/app` ✅[^migrating]."
+  },
+  {
+   "id": "S5",
+   "line": 50,
+   "heading": "## Steps",
+   "claim": "**Replace each route segment config.** For every export, apply its row ✅[^migrating]",
+   "context": "3. **Replace each route segment config.** For every export, apply its row ✅[^migrating]:"
+  },
+  {
+   "id": "S6",
+   "line": 84,
+   "heading": "## Steps",
+   "claim": "To convert it, turn the wrapped function into a function with the `'use cache'` directive: the key-parts array is no longer needed, and the `options` object maps to `cacheLife` and `cacheTag` ✅[^migrating]",
+   "context": "5. **Leave `unstable_cache` for later, or convert it.** It continues to work with Cache Components. To convert it, turn the wrapped function into a function with the `'use cache'` directive: the key-parts array is no longer needed, and the `options` object maps to `cacheLife` and `cacheTag` ✅[^migrating]."
+  },
+  {
+   "id": "S7",
+   "line": 85,
+   "heading": "## Steps",
+   "claim": "**Move every read of `cookies()`, `headers()` or `searchParams` into a component wrapped in `<Suspense>`.** The rest of the page then prerenders as a static shell and the dynamic part streams in at request time ✅[^migrating]",
+   "context": "6. **Move every read of `cookies()`, `headers()` or `searchParams` into a component wrapped in `<Suspense>`.** The rest of the page then prerenders as a static shell and the dynamic part streams in at request time ✅[^migrating]. Pass the `params` or `searchParams` promise to that component as a prop and `await` it there, not at the top of the page ✅[^migrating]. Exception: in a route that uses `generateStaticParams` without Partial Prefetching, `await` `params` outside `<Suspense>` to preserve ISR (Incremental Static Regeneration) for unlisted paths ✅[^migrating]."
+  },
+  {
+   "id": "S8",
+   "line": 86,
+   "heading": "## Steps",
+   "claim": "In a Server Action, after a mutation whose result the user must see immediately, call `updateTag` ✅[^migrating]",
+   "context": "7. **Update the invalidation calls.** Tag data with `cacheTag` inside the `use cache` function instead of the `fetch` `next.tags` option. In Route Handlers and webhooks, change `revalidateTag('posts')` to `revalidateTag('posts', 'max')`. In a Server Action, after a mutation whose result the user must see immediately, call `updateTag` ✅[^migrating]. Two official pages word where `updateTag` may be called differently: see `nextjs/data-and-caching/caching-and-revalidation-reference.md` §Lookup notes."
+  },
+  {
+   "id": "S9",
+   "line": 88,
+   "heading": "## Steps",
+   "claim": "**Make every `generateStaticParams` return at least one param.** Returning an empty array now errors ✅[^migrating]",
+   "context": "9. **Make every `generateStaticParams` return at least one param.** Returning an empty array now errors ✅[^migrating]."
+  },
+  {
+   "id": "S10",
+   "line": 89,
+   "heading": "## Steps",
+   "claim": "**Give cached Route Handler and metadata code a `use cache` helper.** A `GET` handler calls a separate function marked with `use cache`, because the directive cannot be applied to the `GET` export itself; `generateMetadata` that reads external but not runtime data gets `use cache` ✅[^migrating]",
+   "context": "10. **Give cached Route Handler and metadata code a `use cache` helper.** A `GET` handler calls a separate function marked with `use cache`, because the directive cannot be applied to the `GET` export itself; `generateMetadata` that reads external but not runtime data gets `use cache` ✅[^migrating]."
+  },
+  {
+   "id": "S11",
+   "line": 91,
+   "heading": "## Steps",
+   "claim": "**If you chose incremental: convert one route at a time.** Remove `instant = false` from a route, resolve its insights by caching data with `use cache` or wrapping runtime data in `<Suspense>`, and repeat until no routes opt out ✅[^migrating]",
+   "context": "12. **If you chose incremental: convert one route at a time.** Remove `instant = false` from a route, resolve its insights by caching data with `use cache` or wrapping runtime data in `<Suspense>`, and repeat until no routes opt out ✅[^migrating]."
+  },
+  {
+   "id": "S12",
+   "line": 94,
+   "heading": "## Verify",
+   "claim": "Expected: none of the errors the guide names for leftovers, a segment that still exports `dynamic`, `revalidate` or `fetchCache`, or `empty-generate-static-params` ✅[^migrating]",
+   "context": "1. **Build.** Run `next build`. Expected: none of the errors the guide names for leftovers, a segment that still exports `dynamic`, `revalidate` or `fetchCache`, or `empty-generate-static-params` ✅[^migrating]. In the route table that `next build` prints, a prerendered sitemap is marked `○` (Static) ✅[^migrating]."
+  },
+  {
+   "id": "S13",
+   "line": 94,
+   "heading": "## Verify",
+   "claim": "In the route table that `next build` prints, a prerendered sitemap is marked `○` (Static) ✅[^migrating]",
+   "context": "1. **Build.** Run `next build`. Expected: none of the errors the guide names for leftovers, a segment that still exports `dynamic`, `revalidate` or `fetchCache`, or `empty-generate-static-params` ✅[^migrating]. In the route table that `next build` prints, a prerendered sitemap is marked `○` (Static) ✅[^migrating]."
+  },
+  {
+   "id": "S14",
+   "line": 96,
+   "heading": "## Verify",
+   "claim": "**Cache behaviour.** Start the app with verbose cache logging ✅[^use-cache]",
+   "context": "3. **Cache behaviour.** Start the app with verbose cache logging ✅[^use-cache]:"
+  },
+  {
+   "id": "S15",
+   "line": 101,
+   "heading": "## Verify",
+   "claim": "Expected: no match, since the guide's end condition is that no routes opt out ✅[^migrating]",
+   "context": "4. **No opt-outs left.** Search the `app` folder for `instant = false`. Expected: no match, since the guide's end condition is that no routes opt out ✅[^migrating]."
+  },
+  {
+   "id": "S16",
+   "line": 106,
+   "heading": "## Troubleshooting",
+   "claim": "Replace the export as in step 3 ✅[^migrating]",
+   "context": "| An error on a segment right after enabling the flag | The segment still exports `dynamic`, `revalidate` or `fetchCache` ✅[^migrating] | Replace the export as in step 3 ✅[^migrating] |"
+  },
+  {
+   "id": "S17",
+   "line": 107,
+   "heading": "## Troubleshooting",
+   "claim": "Pass `./src/app` in a `src/` project and check the file count ✅[^migrating]",
+   "context": "| The codemod reports `0 ok` | A wrong path: it reports `0 ok` instead of failing ✅[^migrating] | Pass `./src/app` in a `src/` project and check the file count ✅[^migrating] |"
+  },
+  {
+   "id": "S18",
+   "line": 107,
+   "heading": "## Troubleshooting",
+   "claim": "A wrong path: it reports `0 ok` instead of failing ✅[^migrating]",
+   "context": "| The codemod reports `0 ok` | A wrong path: it reports `0 ok` instead of failing ✅[^migrating] | Pass `./src/app` in a `src/` project and check the file count ✅[^migrating] |"
+  },
+  {
+   "id": "S19",
+   "line": 109,
+   "heading": "## Troubleshooting",
+   "claim": "Resolve the data before calling the function and pass only the values needed ✅[^use-cache]",
+   "context": "| The build hangs, then: `A \"use cache\" function took too long during prerendering` | The cached function awaits a Promise that resolves to uncached or runtime data created outside the `use cache` boundary (passed as a prop, through a closure, or from a shared `Map`); the timeout is 54 seconds by default ✅[^use-cache] | Resolve the data before calling the function and pass only the values needed ✅[^use-cache] |"
+  },
+  {
+   "id": "S20",
+   "line": 109,
+   "heading": "## Troubleshooting",
+   "claim": "The cached function awaits a Promise that resolves to uncached or runtime data created outside the `use cache` boundary (passed as a prop, through a closure, or from a shared `Map`); the timeout is 54 seconds by default ✅[^use-cache]",
+   "context": "| The build hangs, then: `A \"use cache\" function took too long during prerendering` | The cached function awaits a Promise that resolves to uncached or runtime data created outside the `use cache` boundary (passed as a prop, through a closure, or from a shared `Map`); the timeout is 54 seconds by default ✅[^use-cache] | Resolve the data before calling the function and pass only the values needed ✅[^use-cache] |"
+  },
+  {
+   "id": "S21",
+   "line": 111,
+   "heading": "## Troubleshooting",
+   "claim": "A short-lived cache (zero `revalidate` or `expire` under 5 minutes) is nested inside a `use cache` without an explicit `cacheLife` ✅[^cachelife]",
+   "context": "| An error during prerendering about a nested cache | A short-lived cache (zero `revalidate` or `expire` under 5 minutes) is nested inside a `use cache` without an explicit `cacheLife` ✅[^cachelife] | Add an explicit `cacheLife()` to the outer `use cache` ✅[^cachelife] |"
+  },
+  {
+   "id": "S22",
+   "line": 111,
+   "heading": "## Troubleshooting",
+   "claim": "Add an explicit `cacheLife()` to the outer `use cache` ✅[^cachelife]",
+   "context": "| An error during prerendering about a nested cache | A short-lived cache (zero `revalidate` or `expire` under 5 minutes) is nested inside a `use cache` without an explicit `cacheLife` ✅[^cachelife] | Add an explicit `cacheLife()` to the outer `use cache` ✅[^cachelife] |"
+  },
+  {
+   "id": "S23",
+   "line": 112,
+   "heading": "## Troubleshooting",
+   "claim": "`use cache` entries are in memory and are discarded with the instance ✅[^migrating]",
+   "context": "| Cached data is recomputed on most requests after the migration, on serverless | `use cache` entries are in memory and are discarded with the instance ✅[^migrating] | Step 11 ✅[^migrating] |"
+  },
+  {
+   "id": "S24",
+   "line": 112,
+   "heading": "## Troubleshooting",
+   "claim": "Step 11 ✅[^migrating]",
+   "context": "| Cached data is recomputed on most requests after the migration, on serverless | `use cache` entries are in memory and are discarded with the instance ✅[^migrating] | Step 11 ✅[^migrating] |"
+  },
+  {
+   "id": "S25",
+   "line": 114,
+   "heading": "## Troubleshooting",
+   "claim": "Make the `sitemap` function `async` and add `use cache` and `cacheLife` to it ✅[^migrating]",
+   "context": "| A sitemap that sets `lastModified` with `new Date()` is generated on every request, with no build error | Without the directive, Cache Components generates it per request ✅[^migrating] | Make the `sitemap` function `async` and add `use cache` and `cacheLife` to it ✅[^migrating] |"
+  },
+  {
+   "id": "S26",
+   "line": 115,
+   "heading": "## Troubleshooting",
+   "claim": "Add explicit reset logic, for example in a cleanup function or the submit handler ✅[^migrating]",
+   "context": "| A dropdown stays open, or a form keeps its values, after navigating away and back | With Cache Components, component state persists across navigations instead of being reset by unmounting ✅[^migrating] | Add explicit reset logic, for example in a cleanup function or the submit handler ✅[^migrating] |"
+  },
+  {
+   "id": "S27",
+   "line": 116,
+   "heading": "## Troubleshooting",
+   "claim": "Pass a profile, as in step 7 ✅[^upgrade-16]",
+   "context": "| TypeScript error on `revalidateTag('posts')` | The single-argument form is deprecated in 16 ✅[^upgrade-16] | Pass a profile, as in step 7 ✅[^upgrade-16] |"
+  }
+ ]
+}

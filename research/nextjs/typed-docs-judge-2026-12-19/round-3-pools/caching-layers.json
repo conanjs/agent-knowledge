@@ -1,0 +1,506 @@
+[
+ {
+  "line": 27,
+  "heading": "## Mental model",
+  "claim": "**Artifact:** one function, cached at the data level, from the official Caching page ✅[^caching]",
+  "context": "**Artifact:** one function, cached at the data level, from the official Caching page ✅[^caching]:",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.4,
+  "cover_any": 0.4,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "(Rank 1); the Caching page's \"runtime APIs\" are `cookies`, `headers`, `searchParams` and `params` ✅[^caching]"
+ },
+ {
+  "line": 51,
+  "heading": "## How it works",
+  "claim": "**Memoization.** Calling the same function several times during a render pass (request) executes it once: `fetch` GET requests with the same URL and options are memoized automatically across Server Components, layouts, pages and `generateMetadata`/`generateStaticParams`, but not in Route Handlers, which are not part of the React component tree; for non-`fetch` work the glossary points to React's `cache` function ✅[^glossary]",
+  "context": "1. **Memoization.** Calling the same function several times during a render pass (request) executes it once: `fetch` GET requests with the same URL and options are memoized automatically across Server Components, layouts, pages and `generateMetadata`/`generateStaticParams`, but not in Route Handlers, which are not part of the React component tree; for non-`fetch` work the glossary points to React's `cache` function ✅[^glossary]. `React.cache` is scoped to the current request only, with no sharing between requests ✅[^fetching]. This layer never makes a second request faster; it only removes duplicates inside one.",
+  "labels": [
+   "glossary"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/glossary"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 42,
+  "cover_same_url": 0.52,
+  "cover_any": 0.52,
+  "cover_ctx": 0.55,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Within one render pass (request), `fetch` GET requests with the same URL and options run once, across Server Components, layouts, pages and `generateMetadata`/`generateStaticParams`, but not in Route Handlers ✅[^glossary]"
+ },
+ {
+  "line": 52,
+  "heading": "## How it works",
+  "claim": "The first call with a given set of inputs runs the body and stores the output; every later call with the same inputs reuses it, within a render pass and across requests, for as long as the entry lasts ✅[^use-cache]",
+  "context": "2. **`use cache` (Cache Components).** `use cache` is a Cache Components feature, turned on with `cacheComponents` in `next.config.ts`; it marks a route, a React component or a function as cacheable, and the function or component must be `async` ✅[^use-cache]. The first call with a given set of inputs runs the body and stores the output; every later call with the same inputs reuses it, within a render pass and across requests, for as long as the entry lasts ✅[^use-cache]. Arguments and values captured from parent scopes become part of the cache key automatically, so different inputs produce separate entries ✅[^caching]. By default the result stays in a per-instance, in-memory store that is ephemeral on serverless; `use cache: remote` moves it to a durable cache handler shared across instances ✅[^caching]. `use cache: private` gives a lifetime to a function that reads `cookies`, `headers` or `searchParams` directly, and its results live only in the browser ✅[^caching].",
+  "labels": [
+   "use-cache"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/directives/use-cache"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 21,
+  "cover_same_url": 0.19,
+  "cover_any": 0.38,
+  "cover_ctx": 0.19,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "The implementation hash is computed in production builds with Turbopack; in development, with webpack, or when the code reads `process.env` in a way that cannot be analyzed statically, the build ID takes its place, so a new build invalidates every entry, and a configured `deploymentId` overrides the build ID for the key ✅[^use-cache]"
+ },
+ {
+  "line": 52,
+  "heading": "## How it works",
+  "claim": "Arguments and values captured from parent scopes become part of the cache key automatically, so different inputs produce separate entries ✅[^caching]",
+  "context": "2. **`use cache` (Cache Components).** `use cache` is a Cache Components feature, turned on with `cacheComponents` in `next.config.ts`; it marks a route, a React component or a function as cacheable, and the function or component must be `async` ✅[^use-cache]. The first call with a given set of inputs runs the body and stores the output; every later call with the same inputs reuses it, within a render pass and across requests, for as long as the entry lasts ✅[^use-cache]. Arguments and values captured from parent scopes become part of the cache key automatically, so different inputs produce separate entries ✅[^caching]. By default the result stays in a per-instance, in-memory store that is ephemeral on serverless; `use cache: remote` moves it to a durable cache handler shared across instances ✅[^caching]. `use cache: private` gives a lifetime to a function that reads `cookies`, `headers` or `searchParams` directly, and its results live only in the browser ✅[^caching].",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 17,
+  "cover_same_url": 0.24,
+  "cover_any": 0.29,
+  "cover_ctx": 0.24,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "During prerendering the header and the cached posts become part of the static shell, with the fallback for the preferences, which stream in at request time; reading `cookies()` here does not make the whole route dynamic, as the previous rendering model did ✅[^caching]"
+ },
+ {
+  "line": 53,
+  "heading": "## How it works",
+  "claim": "Existing `fetch` and `unstable_cache` caching keeps working after Cache Components is enabled ✅[^migrating]",
+  "context": "3. **The previous model's `fetch` Data Cache.** Without Cache Components, a `fetch` request is cached when it sets `cache: 'force-cache'`, and `unstable_cache` caches the result of database queries and other async functions that do not use `fetch` ✅[^prev-model]. This cache persists responses across deployments and across serverless instances; `use cache` defaults to in-memory storage, so its entries are discarded when the serverless instance is destroyed ✅[^migrating]. Existing `fetch` and `unstable_cache` caching keeps working after Cache Components is enabled ✅[^migrating].",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.3,
+  "cover_any": 0.5,
+  "cover_ctx": 0.3,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Inside the `use cache` scope the `fetch` is cached automatically, and `revalidate` and `tags` become `cacheLife` and `cacheTag` ✅[^migrating]"
+ },
+ {
+  "line": 54,
+  "heading": "## How it works",
+  "claim": "Every produced static shell can be served directly from a CDN, without going through to the upstream server ✅[^caching]",
+  "context": "4. **The static shell.** At build time Next.js renders the route's component tree: a `use cache` result is included in the static shell as long as its lifetime is not too short, and a `<Suspense>` fallback is included while its content streams at request time ✅[^caching]. The shell is HTML for initial page loads plus a serialized RSC Payload for client-side navigation; the approach is called Partial Prerendering and is the default behaviour with Cache Components ✅[^caching]. Every produced static shell can be served directly from a CDN, without going through to the upstream server ✅[^caching].",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.36,
+  "cover_any": 0.36,
+  "cover_ctx": 0.36,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Prerendering produces a static shell of HTML plus a serialized RSC (React Server Components) Payload; the approach is called Partial Prerendering (PPR) and is the default with Cache Components ✅[^caching]"
+ },
+ {
+  "line": 68,
+  "heading": "## Worked example",
+  "claim": "The `hours` profile means `stale` 5 minutes, `revalidate` 1 hour, `expire` 1 day ✅[^cachelife]",
+  "context": "The `hours` profile means `stale` 5 minutes, `revalidate` 1 hour, `expire` 1 day ✅[^cachelife]. One possible day, with a build at 09:00:",
+  "labels": [
+   "cachelife"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**Too short to prerender.** A `revalidate` of `0` or an `expire` under 5 minutes leaves the entry out of prerenders as a \"dynamic hole\" resolved at request time, and so does a `stale` under 30 seconds ✅[^cachelife]"
+ },
+ {
+  "line": 72,
+  "heading": "## Worked example",
+  "claim": "**09:31, a client navigation to the page.** The payload is included in the RSC sent for a client navigation or prefetch, and the browser keeps it fresh for its `stale` window ✅[^caching]",
+  "context": "3. **09:31, a client navigation to the page.** The payload is included in the RSC sent for a client navigation or prefetch, and the browser keeps it fresh for its `stale` window ✅[^caching], here 5 minutes; during that time the client-side router displays cached content immediately without any network request ✅[^cachelife].",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 17,
+  "cover_same_url": 0.41,
+  "cover_any": 0.47,
+  "cover_ctx": 0.41,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\rendering-and-routing-deep-dive.md",
+  "best_claim": "The static shell consists of HTML for initial loads and a serialized RSC Payload for client navigation, and this approach is Partial Prerendering ✅[^caching]"
+ },
+ {
+  "line": 72,
+  "heading": "## Worked example",
+  "claim": ", here 5 minutes; during that time the client-side router displays cached content immediately without any network request ✅[^cachelife]",
+  "context": "3. **09:31, a client navigation to the page.** The payload is included in the RSC sent for a client navigation or prefetch, and the browser keeps it fresh for its `stale` window ✅[^caching], here 5 minutes; during that time the client-side router displays cached content immediately without any network request ✅[^cachelife].",
+  "labels": [
+   "cachelife"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 14,
+  "cover_same_url": 0.29,
+  "cover_any": 0.43,
+  "cover_ctx": 0.29,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**Too short to prerender.** A `revalidate` of `0` or an `expire` under 5 minutes leaves the entry out of prerenders as a \"dynamic hole\" resolved at request time, and so does a `stale` under 30 seconds ✅[^cachelife]"
+ },
+ {
+  "line": 74,
+  "heading": "## Worked example",
+  "claim": "**The next day at 11:00, after a day with no traffic (past `expire`).** The server regenerates the content synchronously on this request ✅[^cachelife]",
+  "context": "5. **The next day at 11:00, after a day with no traffic (past `expire`).** The server regenerates the content synchronously on this request ✅[^cachelife].",
+  "labels": [
+   "cachelife"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.27,
+  "cover_any": 0.55,
+  "cover_ctx": 0.55,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "The preset values are those in the table above, and with no profile Next.js uses `default` ✅[^cachelife]"
+ },
+ {
+  "line": 87,
+  "heading": "## Edge cases",
+  "claim": "Entries typically do not persist across requests, so a cached function may run again on each request; build-time caching works normally ✅[^use-cache]",
+  "context": "| `use cache` on serverless, default handler | Entries typically do not persist across requests, so a cached function may run again on each request; build-time caching works normally ✅[^use-cache] | Each request can be a different instance, and the default store is in memory ✅[^use-cache] |",
+  "labels": [
+   "use-cache"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/directives/use-cache"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0.06,
+  "cover_any": 0.44,
+  "cover_ctx": 0.19,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "A cached scope cannot read `cookies()`, `headers()` or `searchParams`, including through a helper it calls (the `next-request-in-use-cache` error); read them outside and pass the values as arguments ✅[^use-cache]"
+ },
+ {
+  "line": 87,
+  "heading": "## Edge cases",
+  "claim": "Each request can be a different instance, and the default store is in memory ✅[^use-cache]",
+  "context": "| `use cache` on serverless, default handler | Entries typically do not persist across requests, so a cached function may run again on each request; build-time caching works normally ✅[^use-cache] | Each request can be a different instance, and the default store is in memory ✅[^use-cache] |",
+  "labels": [
+   "use-cache"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/directives/use-cache"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.44,
+  "cover_any": 0.56,
+  "cover_ctx": 0.44,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "A cached scope cannot read `cookies()`, `headers()` or `searchParams`, including through a helper it calls (the `next-request-in-use-cache` error); read them outside and pass the values as arguments ✅[^use-cache]"
+ },
+ {
+  "line": 89,
+  "heading": "## Edge cases",
+  "claim": "Prerendered output and the in-memory store start again: both are scoped to a single deployment ✅[^caching]",
+  "context": "| A new deploy | Prerendered output and the in-memory store start again: both are scoped to a single deployment ✅[^caching] | Entries in a durable cache handler can carry over while the cached function's code is unchanged, in production builds with Turbopack; with webpack they are scoped to a single deployment ✅[^caching] |",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.25,
+  "cover_any": 0.5,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Prerendering produces a static shell of HTML plus a serialized RSC (React Server Components) Payload; the approach is called Partial Prerendering (PPR) and is the default with Cache Components ✅[^caching]"
+ },
+ {
+  "line": 90,
+  "heading": "## Edge cases",
+  "claim": "For `stale`, the stated reason is that a prefetch would expire before the user could click ✅[^cachelife]",
+  "context": "| A cached function with a very short lifetime | It is left out of prerenders and resolved at request time: `revalidate` of `0`, `expire` under 5 minutes, or `stale` under 30 seconds ✅[^cachelife] | For `stale`, the stated reason is that a prefetch would expire before the user could click ✅[^cachelife] |",
+  "labels": [
+   "cachelife"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.33,
+  "cover_any": 0.44,
+  "cover_ctx": 0.44,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "The preset values are those in the table above, and with no profile Next.js uses `default` ✅[^cachelife]"
+ },
+ {
+  "line": 93,
+  "heading": "## Edge cases",
+  "claim": "All cached functions and components re-execute on every request and results are not saved to the cache ✅[^use-cache]",
+  "context": "| Draft Mode is enabled | All cached functions and components re-execute on every request and results are not saved to the cache ✅[^use-cache] | This keeps draft content always fresh without changes to the caching code ✅[^use-cache] |",
+  "labels": [
+   "use-cache"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/directives/use-cache"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.31,
+  "cover_any": 0.54,
+  "cover_ctx": 0.38,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "A cached scope cannot read `cookies()`, `headers()` or `searchParams`, including through a helper it calls (the `next-request-in-use-cache` error); read them outside and pass the values as arguments ✅[^use-cache]"
+ },
+ {
+  "line": 93,
+  "heading": "## Edge cases",
+  "claim": "This keeps draft content always fresh without changes to the caching code ✅[^use-cache]",
+  "context": "| Draft Mode is enabled | All cached functions and components re-execute on every request and results are not saved to the cache ✅[^use-cache] | This keeps draft content always fresh without changes to the caching code ✅[^use-cache] |",
+  "labels": [
+   "use-cache"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/directives/use-cache"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.22,
+  "cover_any": 0.33,
+  "cover_ctx": 0.22,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "The implementation hash is computed in production builds with Turbopack; in development, with webpack, or when the code reads `process.env` in a way that cannot be analyzed statically, the build ID takes its place, so a new build invalidates every entry, and a configured `deploymentId` overrides the build ID for the key ✅[^use-cache]"
+ },
+ {
+  "line": 94,
+  "heading": "## Edge cases",
+  "claim": "It is not added to the prerendered static shell; it is cached at runtime instead ✅[^caching]",
+  "context": "| A cached component gated behind request data (it receives a session id as a prop) | It is not added to the prerendered static shell; it is cached at runtime instead ✅[^caching] | It is gated behind request data ✅[^caching] |",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.56,
+  "cover_any": 0.56,
+  "cover_ctx": 0.56,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "During prerendering the header and the cached posts become part of the static shell, with the fallback for the preferences, which stream in at request time; reading `cookies()` here does not make the whole route dynamic, as the previous rendering model did ✅[^caching]"
+ },
+ {
+  "line": 94,
+  "heading": "## Edge cases",
+  "claim": "It is gated behind request data ✅[^caching]",
+  "context": "| A cached component gated behind request data (it receives a session id as a prop) | It is not added to the prerendered static shell; it is cached at runtime instead ✅[^caching] | It is gated behind request data ✅[^caching] |",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **Fresh data.** For a component that needs fresh data on every request, do not use `use cache`: wrap it in `<Suspense>` with a fallback, which ships in the prerendered shell ✅[^caching]"
+ },
+ {
+  "line": 95,
+  "heading": "## Edge cases",
+  "claim": "Next.js detects them by user agent, skips the static shell and renders the page dynamically at request time ✅[^caching]",
+  "context": "| Bots and crawlers that cannot handle streamed metadata | Next.js detects them by user agent, skips the static shell and renders the page dynamically at request time ✅[^caching] | They need the metadata inside `<head>`; data sources used at build time must then be available at request time too ✅[^caching] |",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 14,
+  "cover_same_url": 0.43,
+  "cover_any": 0.43,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Yet Next.js still produces a static shell for every route and requires the parts that cannot complete during prerendering to be cached, put behind `<Suspense>`, or the route opted out; an uncached read with no `<Suspense>` around it raises the blocking-route insight in the dev overlay ✅[^caching]"
+ },
+ {
+  "line": 95,
+  "heading": "## Edge cases",
+  "claim": "They need the metadata inside `<head>`; data sources used at build time must then be available at request time too ✅[^caching]",
+  "context": "| Bots and crawlers that cannot handle streamed metadata | Next.js detects them by user agent, skips the static shell and renders the page dynamically at request time ✅[^caching] | They need the metadata inside `<head>`; data sources used at build time must then be available at request time too ✅[^caching] |",
+  "labels": [
+   "caching"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/caching"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.42,
+  "cover_any": 0.42,
+  "cover_ctx": 0.42,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**Into the shell.** At build time a `use cache` result is included in the static shell as long as its lifetime is not too short, and a `<Suspense>` fallback is included while its content streams at request time ✅[^caching]"
+ },
+ {
+  "line": 96,
+  "heading": "## Edge cases",
+  "claim": "Route Handlers are not part of the React component tree ✅[^glossary]",
+  "context": "| The same deduplication in a Route Handler | `fetch` is not memoized there ✅[^glossary] | Route Handlers are not part of the React component tree ✅[^glossary] |",
+  "labels": [
+   "glossary"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/glossary"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.44,
+  "cover_any": 0.56,
+  "cover_ctx": 0.56,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "In Next.js, Client Components can also be rendered on the server during initial page generation ✅[^gloss]"
+ },
+ {
+  "line": 97,
+  "heading": "## Edge cases",
+  "claim": "In one audit this sent effectively 100% of real users to dynamic rendering of a page that was already cached, because real visitors always carry cookies (consent, locale, analytics) ✅[^antipatterns]",
+  "context": "| A proxy that sends a request to the cached route only when it carries no cookies | In one audit this sent effectively 100% of real users to dynamic rendering of a page that was already cached, because real visitors always carry cookies (consent, locale, analytics) ✅[^antipatterns] (Rank 1) | Its rule: only inputs that change the rendered document belong in the cache key or in a bypass condition, and preview, auth and cart data are never cached ✅[^antipatterns] |",
+  "labels": [
+   "antipatterns"
+  ],
+  "urls": [
+   "https://vercel.com/kb/fde/caching-antipatterns"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 21,
+  "cover_same_url": 0.19,
+  "cover_any": 0.19,
+  "cover_ctx": 0.19,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **Per-user data in the cache key.** Only inputs that change the rendered document belong in the cache key; consent, analytics and UI-preference cookies move below the cache boundary, and preview, auth and cart data are never cached ✅[^antipatterns]"
+ },
+ {
+  "line": 105,
+  "heading": "## Trade-offs",
+  "claim": "; typically platform fees ✅[^use-cache]",
+  "context": "| `use cache: remote` | Durable, shared across instances ✅[^caching] | A network roundtrip that pays off only at a high hit rate ✅[^caching]; typically platform fees ✅[^use-cache] |",
+  "labels": [
+   "use-cache"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/directives/use-cache"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 3,
+  "cover_same_url": 0,
+  "cover_any": 0.33,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 106,
+  "heading": "## Trade-offs",
+  "claim": "; the docs reserve it for compliance requirements or code that cannot be refactored to pass runtime data as arguments ✅[^use-cache]",
+  "context": "| `use cache: private` | Request data can be read directly, and the result can join a prefetch ✅[^caching] | Results live only in the browser ✅[^caching]; the docs reserve it for compliance requirements or code that cannot be refactored to pass runtime data as arguments ✅[^use-cache] |",
+  "labels": [
+   "use-cache"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/directives/use-cache"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.31,
+  "cover_any": 0.38,
+  "cover_ctx": 0.46,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "The implementation hash is computed in production builds with Turbopack; in development, with webpack, or when the code reads `process.env` in a way that cannot be analyzed statically, the build ID takes its place, so a new build invalidates every entry, and a configured `deploymentId` overrides the build ID for the key ✅[^use-cache]"
+ }
+]

@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import {spawnSync} from 'node:child_process';
+const run='research/nextjs/app-findings-judge-2026-12-19';
+const doc=fs.readFileSync('knowledge/nextjs/rendering-and-routing/server-and-client-components.md','utf8');
+const row=doc.split('\n').find(l=>l.startsWith('| A Server Component calls a plain function'));
+const refs=doc.split('\n').filter(l=>/\[\^(flight-refs|lab-client-fn|app|useclient)\]$/.test(l));
+fs.writeFileSync(run+'/doc.md','# Client-function finding audit\n\n## Edge cases\n| Case | What happens | Why |\n|---|---|---|\n'+row+'\n\n## References\n'+refs.join('\n')+'\n');
+fs.cpSync('research/nextjs/lab-client-function-2026-12-19',run+'/evidence/lab',{recursive:true});
+fs.cpSync('research/social-network-app-2026-12-16',run+'/evidence/app',{recursive:true,filter:p=>!p.includes('node_modules')&&!p.includes('.next')});
+const er='frameworks/knowledge/tools/evaluate-research/evaluate-research.mjs';
+console.log(spawnSync(process.execPath,[er,'stage1',run,'3'],{encoding:'utf8'}).stdout);
+const i=run+'/verdicts/round-3.input';fs.cpSync(run+'/evidence',i+'/evidence',{recursive:true});
+const parts=[row.slice(row.indexOf('The call throws'),row.indexOf('. In a lab')),row.slice(row.indexOf('In a lab'),row.indexOf('. An app')),row.slice(row.indexOf('An app'),row.indexOf(' | A server module')),row.slice(row.indexOf('A server module'),row.indexOf('. The error is thrown')),row.slice(row.indexOf('The error is thrown'),row.lastIndexOf(' |'))];
+fs.writeFileSync(i+'/claims.json',JSON.stringify({sampled:true,claims:parts.map((claim,n)=>({id:'S'+(n+1),line:6,heading:'## Edge cases',claim,context:row}))},null,2));

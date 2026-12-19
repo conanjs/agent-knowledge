@@ -1,0 +1,569 @@
+[
+ {
+  "line": 17,
+  "heading": "## Summary",
+  "claim": "The work is driven by validation: in development Next.js reports the code that would block a route from rendering instantly, and the migration is done when those reports are gone ✅[^migrating]",
+  "context": "**TL;DR:** Enabling Cache Components replaces the route segment configs `dynamic`, `revalidate` and `fetchCache` with `use cache` and `cacheLife` ✅[^migrating]. A cached `fetch` moves into a function with the `use cache` directive, where `revalidate` and `tags` become `cacheLife` and `cacheTag` ✅[^migrating]. The work is driven by validation: in development Next.js reports the code that would block a route from rendering instantly, and the migration is done when those reports are gone ✅[^migrating].",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 17,
+  "cover_same_url": 0.53,
+  "cover_any": 0.53,
+  "cover_ctx": 0.53,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "- **Instant navigation validation:** with Cache Components, Next.js validates in development whether navigating into each route renders instantly, and surfaces the code that would block it ✅[^mig]"
+ },
+ {
+  "line": 26,
+  "heading": "## Goal & prerequisites",
+  "claim": "- The Node.js runtime for every route: Cache Components does not support the `runtime` route segment config ✅[^migrating]",
+  "context": "- The Node.js runtime for every route: Cache Components does not support the `runtime` route segment config ✅[^migrating].",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.36,
+  "cover_any": 0.73,
+  "cover_ctx": 0.45,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- Migrating to Cache Components (Rank 1): accessing `cookies()`, `headers()` or `searchParams` outside `<Suspense>` surfaces the `blocking-prerender-runtime` **insight** ✅[^mig]"
+ },
+ {
+  "line": 45,
+  "heading": "## Steps",
+  "claim": "**Choose all at once or incremental.** To convert one route at a time, first opt every route out of validation with the codemod, which adds `export const instant = false` to every `page`, `layout` and `default` that does not already declare `instant` ✅[^migrating]",
+  "context": "2. **Choose all at once or incremental.** To convert one route at a time, first opt every route out of validation with the codemod, which adds `export const instant = false` to every `page`, `layout` and `default` that does not already declare `instant` ✅[^migrating]:",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 26,
+  "cover_same_url": 0.27,
+  "cover_any": 0.35,
+  "cover_ctx": 0.27,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "- `dynamic`, `revalidate` and `fetchCache` segment configs are replaced by `use cache` and `cacheLife`, and segments that still export them error once the flag is on; `dynamic = 'force-dynamic'`: remove it, because uncached data and Request-time APIs already run at request time; `unstable_noStore`: not needed, because nothing is cached without `use cache`; to force request time, call `connection()` before the work and wrap it in `<Suspense>` ✅[^mig]"
+ },
+ {
+  "line": 49,
+  "heading": "## Steps",
+  "claim": "In a `src/` project pass `./src/app` ✅[^migrating]",
+  "context": "In a `src/` project pass `./src/app` ✅[^migrating].",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0,
+  "cover_any": 0.25,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 50,
+  "heading": "## Steps",
+  "claim": "**Replace each route segment config.** For every export, apply its row ✅[^migrating]",
+  "context": "3. **Replace each route segment config.** For every export, apply its row ✅[^migrating]:",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.22,
+  "cover_any": 0.44,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "It also does not clear synchronous IO build errors such as `new Date()`, `Math.random()` and `crypto.randomUUID()` ✅[^mig]"
+ },
+ {
+  "line": 84,
+  "heading": "## Steps",
+  "claim": "To convert it, turn the wrapped function into a function with the `'use cache'` directive: the key-parts array is no longer needed, and the `options` object maps to `cacheLife` and `cacheTag` ✅[^migrating]",
+  "context": "5. **Leave `unstable_cache` for later, or convert it.** It continues to work with Cache Components. To convert it, turn the wrapped function into a function with the `'use cache'` directive: the key-parts array is no longer needed, and the `options` object maps to `cacheLife` and `cacheTag` ✅[^migrating].",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 18,
+  "cover_same_url": 0.33,
+  "cover_any": 0.33,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Inside the `use cache` scope the `fetch` is cached automatically, and `revalidate` and `tags` become `cacheLife` and `cacheTag` ✅[^migrating]"
+ },
+ {
+  "line": 85,
+  "heading": "## Steps",
+  "claim": "**Move every read of `cookies()`, `headers()` or `searchParams` into a component wrapped in `<Suspense>`.** The rest of the page then prerenders as a static shell and the dynamic part streams in at request time ✅[^migrating]",
+  "context": "6. **Move every read of `cookies()`, `headers()` or `searchParams` into a component wrapped in `<Suspense>`.** The rest of the page then prerenders as a static shell and the dynamic part streams in at request time ✅[^migrating]. Pass the `params` or `searchParams` promise to that component as a prop and `await` it there, not at the top of the page ✅[^migrating]. Exception: in a route that uses `generateStaticParams` without Partial Prefetching, `await` `params` outside `<Suspense>` to preserve ISR (Incremental Static Regeneration) for unlisted paths ✅[^migrating].",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 20,
+  "cover_same_url": 0.3,
+  "cover_any": 0.45,
+  "cover_ctx": 0.3,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "- `dynamic`, `revalidate` and `fetchCache` segment configs are replaced by `use cache` and `cacheLife`, and segments that still export them error once the flag is on; `dynamic = 'force-dynamic'`: remove it, because uncached data and Request-time APIs already run at request time; `unstable_noStore`: not needed, because nothing is cached without `use cache`; to force request time, call `connection()` before the work and wrap it in `<Suspense>` ✅[^mig]"
+ },
+ {
+  "line": 86,
+  "heading": "## Steps",
+  "claim": "In a Server Action, after a mutation whose result the user must see immediately, call `updateTag` ✅[^migrating]",
+  "context": "7. **Update the invalidation calls.** Tag data with `cacheTag` inside the `use cache` function instead of the `fetch` `next.tags` option. In Route Handlers and webhooks, change `revalidateTag('posts')` to `revalidateTag('posts', 'max')`. In a Server Action, after a mutation whose result the user must see immediately, call `updateTag` ✅[^migrating]. Two official pages word where `updateTag` may be called differently: see `nextjs/data-and-caching/caching-and-revalidation-reference.md` §Lookup notes.",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.27,
+  "cover_any": 0.45,
+  "cover_ctx": 0.55,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **`updateTag(tag)`** can only be called from a Server Action, and calling it elsewhere throws; Route Handlers and webhooks use `revalidateTag` with a cache profile instead ✅[^migrating]"
+ },
+ {
+  "line": 88,
+  "heading": "## Steps",
+  "claim": "**Make every `generateStaticParams` return at least one param.** Returning an empty array now errors ✅[^migrating]",
+  "context": "9. **Make every `generateStaticParams` return at least one param.** Returning an empty array now errors ✅[^migrating].",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.1,
+  "cover_any": 0.7,
+  "cover_ctx": 0.1,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **Next.js 16, Cache Components.** Fetches are uncached unless they run inside a `use cache` scope, and a route segment that still exports `dynamic`, `revalidate` or `fetchCache` errors ✅[^migrating]"
+ },
+ {
+  "line": 89,
+  "heading": "## Steps",
+  "claim": "**Give cached Route Handler and metadata code a `use cache` helper.** A `GET` handler calls a separate function marked with `use cache`, because the directive cannot be applied to the `GET` export itself; `generateMetadata` that reads external but not runtime data gets `use cache` ✅[^migrating]",
+  "context": "10. **Give cached Route Handler and metadata code a `use cache` helper.** A `GET` handler calls a separate function marked with `use cache`, because the directive cannot be applied to the `GET` export itself; `generateMetadata` that reads external but not runtime data gets `use cache` ✅[^migrating].",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 30,
+  "cover_same_url": 0.3,
+  "cover_any": 0.3,
+  "cover_ctx": 0.3,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "- `dynamic`, `revalidate` and `fetchCache` segment configs are replaced by `use cache` and `cacheLife`, and segments that still export them error once the flag is on; `dynamic = 'force-dynamic'`: remove it, because uncached data and Request-time APIs already run at request time; `unstable_noStore`: not needed, because nothing is cached without `use cache`; to force request time, call `connection()` before the work and wrap it in `<Suspense>` ✅[^mig]"
+ },
+ {
+  "line": 91,
+  "heading": "## Steps",
+  "claim": "**If you chose incremental: convert one route at a time.** Remove `instant = false` from a route, resolve its insights by caching data with `use cache` or wrapping runtime data in `<Suspense>`, and repeat until no routes opt out ✅[^migrating]",
+  "context": "12. **If you chose incremental: convert one route at a time.** Remove `instant = false` from a route, resolve its insights by caching data with `use cache` or wrapping runtime data in `<Suspense>`, and repeat until no routes opt out ✅[^migrating].",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 26,
+  "cover_same_url": 0.27,
+  "cover_any": 0.27,
+  "cover_ctx": 0.27,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "- `dynamic`, `revalidate` and `fetchCache` segment configs are replaced by `use cache` and `cacheLife`, and segments that still export them error once the flag is on; `dynamic = 'force-dynamic'`: remove it, because uncached data and Request-time APIs already run at request time; `unstable_noStore`: not needed, because nothing is cached without `use cache`; to force request time, call `connection()` before the work and wrap it in `<Suspense>` ✅[^mig]"
+ },
+ {
+  "line": 94,
+  "heading": "## Verify",
+  "claim": "Expected: none of the errors the guide names for leftovers, a segment that still exports `dynamic`, `revalidate` or `fetchCache`, or `empty-generate-static-params` ✅[^migrating]",
+  "context": "1. **Build.** Run `next build`. Expected: none of the errors the guide names for leftovers, a segment that still exports `dynamic`, `revalidate` or `fetchCache`, or `empty-generate-static-params` ✅[^migrating]. In the route table that `next build` prints, a prerendered sitemap is marked `○` (Static) ✅[^migrating].",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 15,
+  "cover_same_url": 0.47,
+  "cover_any": 0.47,
+  "cover_ctx": 0.47,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **Next.js 16, Cache Components.** Fetches are uncached unless they run inside a `use cache` scope, and a route segment that still exports `dynamic`, `revalidate` or `fetchCache` errors ✅[^migrating]"
+ },
+ {
+  "line": 94,
+  "heading": "## Verify",
+  "claim": "In the route table that `next build` prints, a prerendered sitemap is marked `○` (Static) ✅[^migrating]",
+  "context": "1. **Build.** Run `next build`. Expected: none of the errors the guide names for leftovers, a segment that still exports `dynamic`, `revalidate` or `fetchCache`, or `empty-generate-static-params` ✅[^migrating]. In the route table that `next build` prints, a prerendered sitemap is marked `○` (Static) ✅[^migrating].",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.2,
+  "cover_any": 0.4,
+  "cover_ctx": 0.3,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "- **`updateTag(tag)`** can only be called from a Server Action, and calling it elsewhere throws; Route Handlers and webhooks use `revalidateTag` with a cache profile instead ✅[^migrating]"
+ },
+ {
+  "line": 96,
+  "heading": "## Verify",
+  "claim": "**Cache behaviour.** Start the app with verbose cache logging ✅[^use-cache]",
+  "context": "3. **Cache behaviour.** Start the app with verbose cache logging ✅[^use-cache]:",
+  "labels": [
+   "use-cache"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/directives/use-cache"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.43,
+  "cover_any": 0.43,
+  "cover_ctx": 0.43,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **Request data inside `use cache`.** On a dynamically rendered route the `next-request-in-use-cache` error surfaces only when the route runs, so the code can pass `next build` and fail under `next start` ✅[^use-cache]"
+ },
+ {
+  "line": 101,
+  "heading": "## Verify",
+  "claim": "Expected: no match, since the guide's end condition is that no routes opt out ✅[^migrating]",
+  "context": "4. **No opt-outs left.** Search the `app` folder for `instant = false`. Expected: no match, since the guide's end condition is that no routes opt out ✅[^migrating].",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.11,
+  "cover_any": 0.33,
+  "cover_ctx": 0.11,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Inside the `use cache` scope the `fetch` is cached automatically, and `revalidate` and `tags` become `cacheLife` and `cacheTag` ✅[^migrating]"
+ },
+ {
+  "line": 106,
+  "heading": "## Troubleshooting",
+  "claim": "Replace the export as in step 3 ✅[^migrating]",
+  "context": "| An error on a segment right after enabling the flag | The segment still exports `dynamic`, `revalidate` or `fetchCache` ✅[^migrating] | Replace the export as in step 3 ✅[^migrating] |",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **Sharing `React.cache` across Cache Functions.** Each Cache Function has an isolated React cache scope, so one that preloads data does not share the result with another that consumes it; when the helper reads request data, replace the wrapper with `use cache: private` ✅[^migrating]"
+ },
+ {
+  "line": 107,
+  "heading": "## Troubleshooting",
+  "claim": "A wrong path: it reports `0 ok` instead of failing ✅[^migrating]",
+  "context": "| The codemod reports `0 ok` | A wrong path: it reports `0 ok` instead of failing ✅[^migrating] | Pass `./src/app` in a `src/` project and check the file count ✅[^migrating] |",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.2,
+  "cover_any": 0.4,
+  "cover_ctx": 0.2,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **`updateTag(tag)`** can only be called from a Server Action, and calling it elsewhere throws; Route Handlers and webhooks use `revalidateTag` with a cache profile instead ✅[^migrating]"
+ },
+ {
+  "line": 107,
+  "heading": "## Troubleshooting",
+  "claim": "Pass `./src/app` in a `src/` project and check the file count ✅[^migrating]",
+  "context": "| The codemod reports `0 ok` | A wrong path: it reports `0 ok` instead of failing ✅[^migrating] | Pass `./src/app` in a `src/` project and check the file count ✅[^migrating] |",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.22,
+  "cover_any": 0.44,
+  "cover_ctx": 0.22,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Inside the `use cache` scope the `fetch` is cached automatically, and `revalidate` and `tags` become `cacheLife` and `cacheTag` ✅[^migrating]"
+ },
+ {
+  "line": 109,
+  "heading": "## Troubleshooting",
+  "claim": "The cached function awaits a Promise that resolves to uncached or runtime data created outside the `use cache` boundary (passed as a prop, through a closure, or from a shared `Map`); the timeout is 54 seconds by default ✅[^use-cache]",
+  "context": "| The build hangs, then: `A \"use cache\" function took too long during prerendering` | The cached function awaits a Promise that resolves to uncached or runtime data created outside the `use cache` boundary (passed as a prop, through a closure, or from a shared `Map`); the timeout is 54 seconds by default ✅[^use-cache] | Resolve the data before calling the function and pass only the values needed ✅[^use-cache] |",
+  "labels": [
+   "use-cache"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/directives/use-cache"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 22,
+  "cover_same_url": 0.18,
+  "cover_any": 0.27,
+  "cover_ctx": 0.27,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "A cached scope cannot read `cookies()`, `headers()` or `searchParams`, including through a helper it calls (the `next-request-in-use-cache` error); read them outside and pass the values as arguments ✅[^use-cache]"
+ },
+ {
+  "line": 109,
+  "heading": "## Troubleshooting",
+  "claim": "Resolve the data before calling the function and pass only the values needed ✅[^use-cache]",
+  "context": "| The build hangs, then: `A \"use cache\" function took too long during prerendering` | The cached function awaits a Promise that resolves to uncached or runtime data created outside the `use cache` boundary (passed as a prop, through a closure, or from a shared `Map`); the timeout is 54 seconds by default ✅[^use-cache] | Resolve the data before calling the function and pass only the values needed ✅[^use-cache] |",
+  "labels": [
+   "use-cache"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/directives/use-cache"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.44,
+  "cover_any": 0.56,
+  "cover_ctx": 0.56,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "A cached scope cannot read `cookies()`, `headers()` or `searchParams`, including through a helper it calls (the `next-request-in-use-cache` error); read them outside and pass the values as arguments ✅[^use-cache]"
+ },
+ {
+  "line": 111,
+  "heading": "## Troubleshooting",
+  "claim": "A short-lived cache (zero `revalidate` or `expire` under 5 minutes) is nested inside a `use cache` without an explicit `cacheLife` ✅[^cachelife]",
+  "context": "| An error during prerendering about a nested cache | A short-lived cache (zero `revalidate` or `expire` under 5 minutes) is nested inside a `use cache` without an explicit `cacheLife` ✅[^cachelife] | Add an explicit `cacheLife()` to the outer `use cache` ✅[^cachelife] |",
+  "labels": [
+   "cachelife"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.36,
+  "cover_any": 0.45,
+  "cover_ctx": 0.36,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "`stale` controls the Client Cache, not the `Cache-Control` header: the server sends it in the `x-nextjs-stale-time` response header, with a minimum of 30 seconds enforced, which only applies to time-based expiration ✅[^cachelife]"
+ },
+ {
+  "line": 111,
+  "heading": "## Troubleshooting",
+  "claim": "Add an explicit `cacheLife()` to the outer `use cache` ✅[^cachelife]",
+  "context": "| An error during prerendering about a nested cache | A short-lived cache (zero `revalidate` or `expire` under 5 minutes) is nested inside a `use cache` without an explicit `cacheLife` ✅[^cachelife] | Add an explicit `cacheLife()` to the outer `use cache` ✅[^cachelife] |",
+  "labels": [
+   "cachelife"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.57,
+  "cover_any": 0.57,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\nextjs\\rendering-and-routing\\client-cache-connection-and-i18n-deep-dive.md",
+  "best_claim": "With Cache Components, `cacheLife`'s `stale` is how long the client can use cached data without checking the server; the server sends it in the `x-nextjs-stale-time` response header, and the client router enforces a minimum of 30 seconds, for time-based expiration only, so prefetched links stay usable ✅[^cl]"
+ },
+ {
+  "line": 112,
+  "heading": "## Troubleshooting",
+  "claim": "`use cache` entries are in memory and are discarded with the instance ✅[^migrating]",
+  "context": "| Cached data is recomputed on most requests after the migration, on serverless | `use cache` entries are in memory and are discarded with the instance ✅[^migrating] | Step 11 ✅[^migrating] |",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.56,
+  "cover_any": 0.78,
+  "cover_ctx": 0.56,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "The previous model's `fetch` Data Cache persisted cached responses across deployments and serverless instances, while `use cache` needs `use cache: remote` or a cache handler for storage that survives instance teardown ✅[^migrating]"
+ },
+ {
+  "line": 112,
+  "heading": "## Troubleshooting",
+  "claim": "Step 11 ✅[^migrating]",
+  "context": "| Cached data is recomputed on most requests after the migration, on serverless | `use cache` entries are in memory and are discarded with the instance ✅[^migrating] | Step 11 ✅[^migrating] |",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 1,
+  "cover_same_url": 0,
+  "cover_any": 1,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 114,
+  "heading": "## Troubleshooting",
+  "claim": "Make the `sitemap` function `async` and add `use cache` and `cacheLife` to it ✅[^migrating]",
+  "context": "| A sitemap that sets `lastModified` with `new Date()` is generated on every request, with no build error | Without the directive, Cache Components generates it per request ✅[^migrating] | Make the `sitemap` function `async` and add `use cache` and `cacheLife` to it ✅[^migrating] |",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.56,
+  "cover_any": 0.56,
+  "cover_ctx": 0.56,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "Inside the `use cache` scope the `fetch` is cached automatically, and `revalidate` and `tags` become `cacheLife` and `cacheTag` ✅[^migrating]"
+ },
+ {
+  "line": 115,
+  "heading": "## Troubleshooting",
+  "claim": "Add explicit reset logic, for example in a cleanup function or the submit handler ✅[^migrating]",
+  "context": "| A dropdown stays open, or a form keeps its values, after navigating away and back | With Cache Components, component state persists across navigations instead of being reset by unmounting ✅[^migrating] | Add explicit reset logic, for example in a cleanup function or the submit handler ✅[^migrating] |",
+  "labels": [
+   "migrating"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.27,
+  "cover_any": 0.36,
+  "cover_ctx": 0.27,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **`updateTag(tag)`** can only be called from a Server Action, and calling it elsewhere throws; Route Handlers and webhooks use `revalidateTag` with a cache profile instead ✅[^migrating]"
+ },
+ {
+  "line": 116,
+  "heading": "## Troubleshooting",
+  "claim": "Pass a profile, as in step 7 ✅[^upgrade-16]",
+  "context": "| TypeScript error on `revalidateTag('posts')` | The single-argument form is deprecated in 16 ✅[^upgrade-16] | Pass a profile, as in step 7 ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 3,
+  "cover_same_url": 0.33,
+  "cover_any": 0.33,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "- **Next.js 16 API changes.** `revalidateTag` requires a second argument, a `cacheLife` profile, and the single-argument form is deprecated and a TypeScript error; `cacheLife` and `cacheTag` are stable without the `unstable_` prefix; the experimental PPR flag and the `experimental_ppr` segment config are removed, and PPR is opted into with `cacheComponents` ✅[^upgrade-16]"
+ }
+]

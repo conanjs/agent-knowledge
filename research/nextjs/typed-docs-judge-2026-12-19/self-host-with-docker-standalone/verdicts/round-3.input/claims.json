@@ -1,0 +1,199 @@
+{
+ "doc_claims": 60,
+ "pool": 24,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 24,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   2,
+   2
+  ],
+  "## Goal & prerequisites": [
+   5,
+   5
+  ],
+  "## Steps": [
+   6,
+   6
+  ],
+  "## Verify": [
+   4,
+   4
+  ],
+  "## Troubleshooting": [
+   7,
+   7
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "**TL;DR:** Set `output: \"standalone\"`, build with the three-stage Dockerfile of the official `with-docker` example, and start the container with `node server.js` as the non-root `node` user ✅[^docker-file][^docker-readme]",
+   "context": "**TL;DR:** Set `output: \"standalone\"`, build with the three-stage Dockerfile of the official `with-docker` example, and start the container with `node server.js` as the non-root `node` user ✅[^docker-file][^docker-readme]. The pitfalls its sources document are static files (the standalone folder does not contain `public` and `.next/static` until they are copied ✅[^output]) and environment variables (`.env` is kept out of the image, and `NEXT_PUBLIC_` values must exist while the image is built ✅[^docker-readme])."
+  },
+  {
+   "id": "S2",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": ") and environment variables (`.env` is kept out of the image, and `NEXT_PUBLIC_` values must exist while the image is built ✅[^docker-readme]",
+   "context": "**TL;DR:** Set `output: \"standalone\"`, build with the three-stage Dockerfile of the official `with-docker` example, and start the container with `node server.js` as the non-root `node` user ✅[^docker-file][^docker-readme]. The pitfalls its sources document are static files (the standalone folder does not contain `public` and `.next/static` until they are copied ✅[^output]) and environment variables (`.env` is kept out of the image, and `NEXT_PUBLIC_` values must exist while the image is built ✅[^docker-readme])."
+  },
+  {
+   "id": "S3",
+   "line": 24,
+   "heading": "## Goal & prerequisites",
+   "claim": "A *multi-stage build* is a Dockerfile with several `FROM` stages, where a later stage copies files out of an earlier one; the example has three, `dependencies`, `builder` and `runner` ✅[^docker-readme]",
+   "context": "**Terms.** The *standalone output* is like a packed suitcase: the build puts only what the trip needs into one folder, `.next/standalone`, instead of shipping the whole wardrobe (`node_modules`); the folder can be deployed without installing `node_modules` ✅[^output]. A *multi-stage build* is a Dockerfile with several `FROM` stages, where a later stage copies files out of an earlier one; the example has three, `dependencies`, `builder` and `runner` ✅[^docker-readme]."
+  },
+  {
+   "id": "S4",
+   "line": 24,
+   "heading": "## Goal & prerequisites",
+   "claim": "**Terms.** The *standalone output* is like a packed suitcase: the build puts only what the trip needs into one folder, `.next/standalone`, instead of shipping the whole wardrobe (`node_modules`); the folder can be deployed without installing `node_modules` ✅[^output]",
+   "context": "**Terms.** The *standalone output* is like a packed suitcase: the build puts only what the trip needs into one folder, `.next/standalone`, instead of shipping the whole wardrobe (`node_modules`); the folder can be deployed without installing `node_modules` ✅[^output]. A *multi-stage build* is a Dockerfile with several `FROM` stages, where a later stage copies files out of an earlier one; the example has three, `dependencies`, `builder` and `runner` ✅[^docker-readme]."
+  },
+  {
+   "id": "S5",
+   "line": 27,
+   "heading": "## Goal & prerequisites",
+   "claim": "- Docker, and Node.js 20+ according to the example's README ✅[^docker-readme]",
+   "context": "- Docker, and Node.js 20+ according to the example's README ✅[^docker-readme]. The floor that Next.js 16 itself sets is higher, 20.9.0: see `nextjs/versions-and-upgrade.md`."
+  },
+  {
+   "id": "S6",
+   "line": 28,
+   "heading": "## Goal & prerequisites",
+   "claim": "- The example's `Dockerfile` and `.dockerignore`, from the `with-docker` example in the Next.js repository ✅[^docker-readme]",
+   "context": "- The example's `Dockerfile` and `.dockerignore`, from the `with-docker` example in the Next.js repository ✅[^docker-readme]."
+  },
+  {
+   "id": "S7",
+   "line": 29,
+   "heading": "## Goal & prerequisites",
+   "claim": "- A lockfile in the project (`package-lock.json`, `yarn.lock` or `pnpm-lock.yaml`): the Dockerfile picks the package manager from it and exits with \"No lockfile found.\" without one ✅[^docker-file]",
+   "context": "- A lockfile in the project (`package-lock.json`, `yarn.lock` or `pnpm-lock.yaml`): the Dockerfile picks the package manager from it and exits with \"No lockfile found.\" without one ✅[^docker-file]."
+  },
+  {
+   "id": "S8",
+   "line": 34,
+   "heading": "## Steps",
+   "claim": "Turn on the standalone output in `next.config.js` (or `next.config.ts`) ✅[^docker-readme]",
+   "context": "1. Turn on the standalone output in `next.config.js` (or `next.config.ts`) ✅[^docker-readme]:"
+  },
+  {
+   "id": "S9",
+   "line": 41,
+   "heading": "## Steps",
+   "claim": "Copy the example's `.dockerignore` to the project root ✅[^docker-readme]",
+   "context": "3. Copy the example's `.dockerignore` to the project root ✅[^docker-readme]. It excludes `.env`, so a local development file is never copied into the build context or the final image ✅[^docker-readme]."
+  },
+  {
+   "id": "S10",
+   "line": 72,
+   "heading": "## Steps",
+   "claim": "With the value of step 5, add `--build-arg NEXT_PUBLIC_SITE_URL=https://example.com` ✅[^docker-readme]",
+   "context": "With the value of step 5, add `--build-arg NEXT_PUBLIC_SITE_URL=https://example.com` ✅[^docker-readme]."
+  },
+  {
+   "id": "S11",
+   "line": 81,
+   "heading": "## Steps",
+   "claim": "Values read on the server at request time (Route Handlers, dynamically rendered Server Components, Server Actions) are read from the environment when the request happens, so they need nothing at build time; the README prefers this wherever it works, because it keeps one image promotable across environments ✅[^docker-readme]",
+   "context": "Values read on the server at request time (Route Handlers, dynamically rendered Server Components, Server Actions) are read from the environment when the request happens, so they need nothing at build time; the README prefers this wherever it works, because it keeps one image promotable across environments ✅[^docker-readme]. In the lab run this held for a variable without the `NEXT_PUBLIC_` prefix, while a `NEXT_PUBLIC_` variable read in the same server code showed its build-time value (Verify) ✅[^lab]."
+  },
+  {
+   "id": "S12",
+   "line": 88,
+   "heading": "## Steps",
+   "claim": "To listen on another port or host name, define `PORT` or `HOSTNAME` before running `server.js`; for example `PORT=8080 HOSTNAME=0.0.0.0 node server.js` starts the server on `http://0.0.0.0:8080` ✅[^output]",
+   "context": "To listen on another port or host name, define `PORT` or `HOSTNAME` before running `server.js`; for example `PORT=8080 HOSTNAME=0.0.0.0 node server.js` starts the server on `http://0.0.0.0:8080` ✅[^output]."
+  },
+  {
+   "id": "S13",
+   "line": 90,
+   "heading": "## Steps",
+   "claim": "**Optional build cache.** The Dockerfile's comments offer `--mount=type=cache,target=/app/.next/cache` on the build step to speed up rebuilds, with a stated cost: `.next/cache/fetch-cache` is then not included in the final image, so cached `fetch` responses from the build are not available at run time ✅[^docker-file]",
+   "context": "**Optional build cache.** The Dockerfile's comments offer `--mount=type=cache,target=/app/.next/cache` on the build step to speed up rebuilds, with a stated cost: `.next/cache/fetch-cache` is then not included in the final image, so cached `fetch` responses from the build are not available at run time ✅[^docker-file]."
+  },
+  {
+   "id": "S14",
+   "line": 96,
+   "heading": "## Verify",
+   "claim": "- Open `http://localhost:3000` in a browser, the README's own check after `docker run` ✅[^docker-readme]",
+   "context": "- Open `http://localhost:3000` in a browser, the README's own check after `docker run` ✅[^docker-readme]. Expected: the app's page, with its CSS, JavaScript and `public` files, because `server.js` serves `public` and `.next/static` automatically once they are in place ✅[^output]. Observed with `curl -i` against the container ✅[^lab]:"
+  },
+  {
+   "id": "S15",
+   "line": 100,
+   "heading": "## Verify",
+   "claim": "Expected: 404 for the files they carry ✅[^output]",
+   "context": "- Counter-check: build a second image from the same Dockerfile without the two `COPY` lines for `public` and `.next/static`. Expected: 404 for the files they carry ✅[^output]. Observed: `/` still returned 200; `/lab.txt` returned 404 with the HTML not-found page; the same two chunk URLs returned 404 with `text/plain`; the container log had no line about it ✅[^lab]."
+  },
+  {
+   "id": "S16",
+   "line": 101,
+   "heading": "## Verify",
+   "claim": "Expected: `value`, because such code reads the environment when the request happens ✅[^docker-readme]",
+   "context": "- Start the container with `-e MY_SECRET=value` and read `process.env.MY_SECRET` in a Route Handler or a dynamically rendered Server Component. Expected: `value`, because such code reads the environment when the request happens ✅[^docker-readme]. Observed with a variable named `LAB_SERVER_VALUE`, absent at build time and passed as `-e LAB_SERVER_VALUE=run-time-server-value`: a dynamically rendered page and a Route Handler both returned `run-time-server-value` ✅[^lab]."
+  },
+  {
+   "id": "S17",
+   "line": 102,
+   "heading": "## Verify",
+   "claim": "Expected: the browser shows the build's value, because it was inlined while `next build` ran ✅[^docker-readme]",
+   "context": "- Build with one `NEXT_PUBLIC_` value and run with another. Expected: the browser shows the build's value, because it was inlined while `next build` ran ✅[^docker-readme]. Observed with `--build-arg NEXT_PUBLIC_LAB=build-time-value` and `docker run -e NEXT_PUBLIC_LAB=run-time-value`: 1 file under `/app/.next/static` contained `build-time-value` and 0 contained `run-time-value`, and the browser showed `build-time-value` after hydration ✅[^lab]. Server code showed `build-time-value` as well (a dynamically rendered Server Component and a Route Handler), although `echo $NEXT_PUBLIC_LAB` inside the container printed `run-time-value` ✅[^lab]."
+  },
+  {
+   "id": "S18",
+   "line": 111,
+   "heading": "## Troubleshooting",
+   "claim": "Copy both folders (the `COPY` lines of step 4, or the `cp` command above), or serve them from a CDN (content delivery network) ✅[^output]",
+   "context": "| Everything under `_next/` and files from `public` return 404 when running `node .next/standalone/server.js`; reported on 15.1.1-canary.18 and closed as not planned, as expected behaviour according to the docs ✅[^issue-74275]. In the lab run on 16.5.2 the page itself still returned 200 while a `public` file and the chunks returned 404, with nothing in the container log ✅[^lab] | The standalone output does not copy `public` or `.next/static` by default ✅[^output] | Copy both folders (the `COPY` lines of step 4, or the `cp` command above), or serve them from a CDN (content delivery network) ✅[^output] |"
+  },
+  {
+   "id": "S19",
+   "line": 112,
+   "heading": "## Troubleshooting",
+   "claim": "Pass it at run time (step 8), or put non-secret defaults in `.env.production`, which is intentionally not ignored ✅[^docker-readme]",
+   "context": "| A value from `.env` is `undefined` inside the container, although the same code works with `next build && next start` locally ✅[^docker-readme] | The example's `.dockerignore` excludes `.env` ✅[^docker-readme] | Pass it at run time (step 8), or put non-secret defaults in `.env.production`, which is intentionally not ignored ✅[^docker-readme] |"
+  },
+  {
+   "id": "S20",
+   "line": 113,
+   "heading": "## Troubleshooting",
+   "claim": "It is inlined into the JavaScript sent to the browser, so it has to be present while `next build` runs ✅[^docker-readme]",
+   "context": "| A `NEXT_PUBLIC_` value is missing or the same in every environment | It is inlined into the JavaScript sent to the browser, so it has to be present while `next build` runs ✅[^docker-readme]; after the build the app no longer responds to changes of it ✅[^env-vars]. In the lab run, server code (a dynamically rendered Server Component and a Route Handler) showed the build-time value too, while the container's environment held another one ✅[^lab] | Pass it as a build argument (steps 5 and 6) ✅[^docker-readme]; for a value that must differ per environment at run time, serve it from your own API ✅[^env-vars] |"
+  },
+  {
+   "id": "S21",
+   "line": 114,
+   "heading": "## Troubleshooting",
+   "claim": "Never pass secrets as build arguments; keep credentials out of committed env files and pass them at run time ✅[^docker-readme]",
+   "context": "| A credential can be read from the image | Secrets passed as build arguments are recoverable from the image history; an env file present in the build context is copied into `.next/standalone`, ships inside the image and is readable by anyone who can pull it ✅[^docker-readme] | Never pass secrets as build arguments; keep credentials out of committed env files and pass them at run time ✅[^docker-readme]. To remove copied files after the build: `rm -f .next/standalone/.env .next/standalone/.env.production`, then set every variable the server needs at run time ✅[^output] |"
+  },
+  {
+   "id": "S22",
+   "line": 114,
+   "heading": "## Troubleshooting",
+   "claim": "To remove copied files after the build: `rm -f .next/standalone/.env .next/standalone/.env.production`, then set every variable the server needs at run time ✅[^output]",
+   "context": "| A credential can be read from the image | Secrets passed as build arguments are recoverable from the image history; an env file present in the build context is copied into `.next/standalone`, ships inside the image and is readable by anyone who can pull it ✅[^docker-readme] | Never pass secrets as build arguments; keep credentials out of committed env files and pass them at run time ✅[^docker-readme]. To remove copied files after the build: `rm -f .next/standalone/.env .next/standalone/.env.production`, then set every variable the server needs at run time ✅[^output] |"
+  },
+  {
+   "id": "S23",
+   "line": 115,
+   "heading": "## Troubleshooting",
+   "claim": "Stay on the `slim` tag, or test all dependencies on Alpine first ✅[^docker-readme]",
+   "context": "| Issues with some npm packages after switching the base image to Alpine | Alpine uses musl libc, the slim image glibc; the README chose slim for compatibility and lists when to consider Alpine instead: image size is critical, the npm packages need no native binaries that depend on glibc, all dependencies were tested with musl libc, or the deployment is security-focused ✅[^docker-readme] | Stay on the `slim` tag, or test all dependencies on Alpine first ✅[^docker-readme] |"
+  },
+  {
+   "id": "S24",
+   "line": 116,
+   "heading": "## Troubleshooting",
+   "claim": "Per-instance caches, per-build encryption keys and version skew ✅[^self-hosting]",
+   "context": "| Stale pages, failing Server Functions or full reloads once a second container runs | Per-instance caches, per-build encryption keys and version skew ✅[^self-hosting] | See `nextjs/build-and-deployment/build-outputs-and-self-hosting.md` |"
+  }
+ ]
+}

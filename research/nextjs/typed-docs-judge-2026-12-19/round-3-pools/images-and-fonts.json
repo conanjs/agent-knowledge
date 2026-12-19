@@ -1,0 +1,548 @@
+[
+ {
+  "line": 17,
+  "heading": "## Summary",
+  "claim": ": it points the browser at resized and re-encoded copies served from `/_next/image`, only for sources that `next.config.js` allows, and the `sizes` prop decides which widths the browser can pick from ✅[^img]",
+  "context": "**TL;DR:** The `next/image` component extends the HTML `<img>` element for automatic image optimization ✅[^img]: it points the browser at resized and re-encoded copies served from `/_next/image`, only for sources that `next.config.js` allows, and the `sizes` prop decides which widths the browser can pick from ✅[^img]. `next/font` downloads Google fonts at build time and serves every font from your own domain, so the browser sends no requests to Google ✅[^font]; a font is preloaded only on the routes related to the type of file where it is used ✅[^font].",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 19,
+  "cover_same_url": 0.21,
+  "cover_any": 0.26,
+  "cover_ctx": 0.32,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "Without `sizes`, an image with a `width` gets a limited `srcset` (for example 1x, 2x) and a `fill` image gets one from `deviceSizes` only; with `sizes`, Next.js generates a full `srcset` (for example 640w, 750w) ✅[^img]"
+ },
+ {
+  "line": 27,
+  "heading": "## Mental model",
+  "claim": "**Artifact:** what an image without `sizes` renders, from the Image Component reference ✅[^img]",
+  "context": "**Artifact:** what an image without `sizes` renders, from the Image Component reference ✅[^img]:",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.57,
+  "cover_any": 0.57,
+  "cover_ctx": 0.57,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- The defaults and notes in this table are the Image Component reference's ✅[^img]"
+ },
+ {
+  "line": 39,
+  "heading": "## Mental model",
+  "claim": "`srcset` lists the available image files with their widths or pixel densities; `sizes` defines the size of the image at different breakpoints, which the browser uses to choose the most appropriate entry of the generated `srcset` ✅[^img]",
+  "context": "- **`srcset` and `sizes`:** HTML attributes. `srcset` lists the available image files with their widths or pixel densities; `sizes` defines the size of the image at different breakpoints, which the browser uses to choose the most appropriate entry of the generated `srcset` ✅[^img]. Example: `sizes=\"(max-width: 768px) 100vw, 33vw\"` means full viewport width on narrow screens, a third otherwise.",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 19,
+  "cover_same_url": 0.26,
+  "cover_any": 0.26,
+  "cover_ctx": 0.32,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "With no `sizes`, the output `<img>` gets `srcset=\"/_next/image?url=%2Fprofile.jpg&w=640&q=75 1x, /_next/image?url=%2Fprofile.jpg&w=828&q=75 2x\"` and `src=\"/_next/image?url=%2Fprofile.jpg&w=828&q=75\"` ✅[^img]"
+ },
+ {
+  "line": 40,
+  "heading": "## Mental model",
+  "claim": "- **Image Optimization API:** the server endpoint that changes an image's quality, size or format, unless the image is `unoptimized`; the server always serves it at `/_next/image` ✅[^img]",
+  "context": "- **Image Optimization API:** the server endpoint that changes an image's quality, size or format, unless the image is `unoptimized`; the server always serves it at `/_next/image` ✅[^img]. Like the shop's back room.",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 15,
+  "cover_same_url": 0.27,
+  "cover_any": 0.27,
+  "cover_ctx": 0.27,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "**Quality.** A `quality` prop outside the configured `qualities` is coerced to the closest allowed entry (with `[50, 75, 100]`, 80 is served as 75), and a direct request to the optimization endpoint with a quality not in the list gets 400 Bad Request ✅[^img]"
+ },
+ {
+  "line": 41,
+  "heading": "## Mental model",
+  "claim": "- **Loader:** a function that builds the image URL from `src`, `width` and `quality` ✅[^img]",
+  "context": "- **Loader:** a function that builds the image URL from `src`, `width` and `quality` ✅[^img]. The default loader points at `/_next/image`; a custom one can point at another image service.",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.4,
+  "cover_any": 0.4,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "With no `sizes`, the output `<img>` gets `srcset=\"/_next/image?url=%2Fprofile.jpg&w=640&q=75 1x, /_next/image?url=%2Fprofile.jpg&w=828&q=75 2x\"` and `src=\"/_next/image?url=%2Fprofile.jpg&w=828&q=75\"` ✅[^img]"
+ },
+ {
+  "line": 52,
+  "heading": "## How it works",
+  "claim": "**The component needs a size.** `src` and `alt` are required ✅[^img]",
+  "context": "1. **The component needs a size.** `src` and `alt` are required ✅[^img]. You must set both `width` and `height` unless the image is statically imported or uses `fill`; they give the intrinsic size used for the aspect ratio, while CSS (Cascading Style Sheets) controls the rendered size ✅[^img]. When the size is unknown, the reference recommends `fill`, and the parent element must then have `position` set to `relative`, `fixed` or `absolute` ✅[^img].",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.56,
+  "cover_any": 0.56,
+  "cover_ctx": 0.56,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- `src` and `alt` are required ✅[^img]"
+ },
+ {
+  "line": 54,
+  "heading": "## How it works",
+  "claim": "**The browser picks a candidate.** It uses `sizes` to choose the most appropriate size from the `srcset`; when `sizes` is missing it assumes `100vw` ✅[^img]",
+  "context": "3. **The browser picks a candidate.** It uses `sizes` to choose the most appropriate size from the `srcset`; when `sizes` is missing it assumes `100vw` ✅[^img].",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.58,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "Without `sizes`, an image with a `width` gets a limited `srcset` (for example 1x, 2x) and a `fill` image gets one from `deviceSizes` only; with `sizes`, Next.js generates a full `srcset` (for example 640w, 750w) ✅[^img]"
+ },
+ {
+  "line": 57,
+  "heading": "## How it works",
+  "claim": "**It chooses a format.** Next.js reads the request's `Accept` header; when it matches several configured formats, the first in the array wins, and with no match (or an animated source) the original format is kept ✅[^img]",
+  "context": "6. **It chooses a format.** Next.js reads the request's `Accept` header; when it matches several configured formats, the first in the array wins, and with no match (or an animated source) the original format is kept ✅[^img]. A proxy or CDN (content delivery network) in front of a self-hosted Next.js must forward the `Accept` header ✅[^img].",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 21,
+  "cover_same_url": 0.24,
+  "cover_any": 0.29,
+  "cover_ctx": 0.24,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "**Wrong.** An absolute external `src` must be configured with `remotePatterns`, and the optimizer answers 400 Bad Request for any protocol, hostname, port or path that matches no pattern (§5.5); the opposite mistake, a pattern that leaves out `protocol`, `port`, `pathname` or `search`, implies `**` for them and may allow malicious actors to optimize URLs you did not intend ✅[^img]"
+ },
+ {
+  "line": 58,
+  "heading": "## How it works",
+  "claim": "With several formats configured, each format is cached separately ✅[^img]",
+  "context": "7. **It caches the result.** The optimized image's max age is the larger of `minimumCacheTTL` and the upstream `Cache-Control` header; there is no mechanism to invalidate the cache at this time, so otherwise you may need to change the `src` prop or delete the cached file under `<distDir>/cache/images` ✅[^img]. With several formats configured, each format is cached separately ✅[^img].",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- **AVIF or WebP.** AVIF generally takes 50% longer to encode but compresses 20% smaller than WebP, each format is cached separately, and the reference still recommends WebP for most use cases ✅[^img]"
+ },
+ {
+  "line": 68,
+  "heading": "## How it works",
+  "claim": "; they are served from the same domain as the deployment ✅[^guide-font]",
+  "context": "1. **The build downloads Google fonts.** CSS and font files are downloaded at build time and self-hosted with the rest of the static assets, and the browser sends no requests to Google ✅[^font]; they are served from the same domain as the deployment ✅[^guide-font].",
+  "labels": [
+   "guide-font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fonts"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.4,
+  "cover_any": 0.6,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "Fonts are scoped to the component they are used in, and applying one to the whole app means adding it to the root layout ✅[^guide-font]"
+ },
+ {
+  "line": 70,
+  "heading": "## How it works",
+  "claim": "**Variable fonts first.** The Getting Started guide recommends variable fonts for the best performance and flexibility, and a `weight` when a variable font is not possible ✅[^guide-font]",
+  "context": "3. **Variable fonts first.** The Getting Started guide recommends variable fonts for the best performance and flexibility, and a `weight` when a variable font is not possible ✅[^guide-font]; `weight` is required if the font is not variable ✅[^font]. For a variable Google font only the weight axis is included by default, to keep the file size down; `axes` adds others ✅[^font].",
+  "labels": [
+   "guide-font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fonts"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 17,
+  "cover_same_url": 0.29,
+  "cover_any": 0.41,
+  "cover_ctx": 0.29,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "**Instead.** For builds without Internet access, load font files kept in the project with `next/font/local`, which resolves `src` relative to the file that calls it and accepts fonts stored anywhere in the project, including `public` or inside `app` ✅[^guide-font]"
+ },
+ {
+  "line": 70,
+  "heading": "## How it works",
+  "claim": "; `weight` is required if the font is not variable ✅[^font]",
+  "context": "3. **Variable fonts first.** The Getting Started guide recommends variable fonts for the best performance and flexibility, and a `weight` when a variable font is not possible ✅[^guide-font]; `weight` is required if the font is not variable ✅[^font]. For a variable Google font only the weight axis is included by default, to keep the file size down; `axes` adds others ✅[^font].",
+  "labels": [
+   "font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/font"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.33,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "Result: Inter is applied globally, and any `<h1>` tags are styled with Roboto Mono ✅[^font]"
+ },
+ {
+  "line": 70,
+  "heading": "## How it works",
+  "claim": "For a variable Google font only the weight axis is included by default, to keep the file size down; `axes` adds others ✅[^font]",
+  "context": "3. **Variable fonts first.** The Getting Started guide recommends variable fonts for the best performance and flexibility, and a `weight` when a variable font is not possible ✅[^guide-font]; `weight` is required if the font is not variable ✅[^font]. For a variable Google font only the weight axis is included by default, to keep the file size down; `axes` adds others ✅[^font].",
+  "labels": [
+   "font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/font"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 16,
+  "cover_same_url": 0.25,
+  "cover_any": 0.31,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "For Google Fonts, the CSS and font files are downloaded at build time and self-hosted with the rest of the static assets, and the browser sends no requests to Google ✅[^font]"
+ },
+ {
+  "line": 73,
+  "heading": "## How it works",
+  "claim": "A loaded font is applied through its `className`, its `style` object, or a CSS variable named with the `variable` option ✅[^font]",
+  "context": "6. **Scope follows the component.** Fonts are scoped to the component they are used in; applying one to the whole app means adding it to the root layout ✅[^guide-font]. A loaded font is applied through its `className`, its `style` object, or a CSS variable named with the `variable` option ✅[^font].",
+  "labels": [
+   "font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/font"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.25,
+  "cover_any": 0.25,
+  "cover_ctx": 0.42,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "Result: Inter is applied globally, and any `<h1>` tags are styled with Roboto Mono ✅[^font]"
+ },
+ {
+  "line": 87,
+  "heading": "## Worked example",
+  "claim": "A second run, for fonts, with the Font Module reference's CSS variable method ✅[^font]",
+  "context": "A second run, for fonts, with the Font Module reference's CSS variable method ✅[^font]: the root layout loads `Inter` with `variable: '--font-inter'` and `Roboto_Mono` with `variable: '--font-roboto-mono'`, and puts both `.variable` class names on `<html>`; the global CSS sets `html { font-family: var(--font-inter); }` and `h1 { font-family: var(--font-roboto-mono); }`. Result: Inter applies everywhere and every `<h1>` uses Roboto Mono. With Tailwind CSS 4, the Vercel Academy fonts lesson maps `--font-sans` to `var(--font-inter)` inside `@theme inline` in `globals.css`, so the `font-sans` utility class uses the custom font ✅[^academy-font].",
+  "labels": [
+   "font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/font"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.45,
+  "cover_any": 0.45,
+  "cover_ctx": 0.55,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "Result: Inter is applied globally, and any `<h1>` tags are styled with Roboto Mono ✅[^font]"
+ },
+ {
+  "line": 97,
+  "heading": "## Edge cases",
+  "claim": "Local IP optimization is blocked by default; `dangerouslyAllowLocalIP: true` only on private networks, once you understand the SSRF (server-side request forgery) risk ✅[^img]",
+  "context": "| A server in a VPC (virtual private cloud) with split-horizon DNS (Domain Name System) | 400 Bad Request ✅[^img] | Local IP optimization is blocked by default; `dangerouslyAllowLocalIP: true` only on private networks, once you understand the SSRF (server-side request forgery) risk ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 17,
+  "cover_same_url": 0.18,
+  "cover_any": 1,
+  "cover_ctx": 0.18,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "**Quality.** A `quality` prop outside the configured `qualities` is coerced to the closest allowed entry (with `[50, 75, 100]`, 80 is served as 75), and a direct request to the optimization endpoint with a quality not in the list gets 400 Bad Request ✅[^img]"
+ },
+ {
+  "line": 98,
+  "heading": "## Edge cases",
+  "claim": "The reference recommends `unoptimized` over `dangerouslyAllowSVG`; it happens automatically when `src` ends with `.svg` ✅[^img]",
+  "context": "| An SVG `src` | The reference recommends `unoptimized` over `dangerouslyAllowSVG`; it happens automatically when `src` ends with `.svg` ✅[^img] | An untrusted SVG served from your origin can introduce vulnerabilities without the proper `Content-Disposition` and Content Security Policy headers ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.4,
+  "cover_any": 0.4,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "**Fetching the source.** The default loader does not forward headers when fetching the `src` image; for a `src` that needs authentication, the reference suggests `unoptimized` ✅[^img]"
+ },
+ {
+  "line": 98,
+  "heading": "## Edge cases",
+  "claim": "An untrusted SVG served from your origin can introduce vulnerabilities without the proper `Content-Disposition` and Content Security Policy headers ✅[^img]",
+  "context": "| An SVG `src` | The reference recommends `unoptimized` over `dangerouslyAllowSVG`; it happens automatically when `src` ends with `.svg` ✅[^img] | An untrusted SVG served from your origin can introduce vulnerabilities without the proper `Content-Disposition` and Content Security Policy headers ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 15,
+  "cover_same_url": 0.2,
+  "cover_any": 0.27,
+  "cover_ctx": 0.2,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "Without `sizes`, an image with a `width` gets a limited `srcset` (for example 1x, 2x) and a `fill` image gets one from `deviceSizes` only; with `sizes`, Next.js generates a full `srcset` (for example 640w, 750w) ✅[^img]"
+ },
+ {
+  "line": 99,
+  "heading": "## Edge cases",
+  "claim": "The cached optimized copy is not invalidated: there is no mechanism for it at this time ✅[^img]",
+  "context": "| A source image that changed upstream | The cached optimized copy is not invalidated: there is no mechanism for it at this time ✅[^img] | Change the `src` prop or delete the cached file under `<distDir>/cache/images` ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.56,
+  "cover_any": 0.56,
+  "cover_ctx": 0.56,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "**Cache.** The optimized image's max age is the larger of `minimumCacheTTL` and the upstream image's `Cache-Control`; there is no mechanism to invalidate the cache at this time, so the reference says it is best to keep `minimumCacheTTL` low; otherwise you may need to manually change the `src` prop or delete the cached file under `<distDir>/cache/images` ✅[^img]"
+ },
+ {
+  "line": 100,
+  "heading": "## Edge cases",
+  "claim": "The download happens in `next build` ✅[^font]",
+  "context": "| `next/font/google` in a build without Internet access (Rank 6 report, Next.js 14.2.5) | `Failed to fetch font \"Inter\"` ✅[^disc-68907] | The download happens in `next build` ✅[^font]; use `next/font/local` with font files kept in the project ✅[^guide-font] |",
+  "labels": [
+   "font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/font"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 5,
+  "cover_same_url": 0.4,
+  "cover_any": 0.6,
+  "cover_ctx": 0.4,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "For Google Fonts, the CSS and font files are downloaded at build time and self-hosted with the rest of the static assets, and the browser sends no requests to Google ✅[^font]"
+ },
+ {
+  "line": 101,
+  "heading": "## Edge cases",
+  "claim": "Two instances of the font ✅[^font]",
+  "context": "| The same font loaded in two files | Two instances of the font ✅[^font] | Each call hosts one instance; load once in a font definitions file ✅[^font] |",
+  "labels": [
+   "font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/font"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.5,
+  "cover_any": 0.75,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "For Google Fonts, the CSS and font files are downloaded at build time and self-hosted with the rest of the static assets, and the browser sends no requests to Google ✅[^font]"
+ },
+ {
+  "line": 104,
+  "heading": "## Edge cases",
+  "claim": "The reference (Rank 1) also says the field is required starting with Next.js 16, but documents `[75]` as the default used when no configuration is provided ✅[^img]",
+  "context": "| \"`qualities` is required in 16\" (Rank 6 post) | A DEV Community post calls it a required config ✅[^devto] | The reference (Rank 1) also says the field is required starting with Next.js 16, but documents `[75]` as the default used when no configuration is provided ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.31,
+  "cover_any": 0.46,
+  "cover_ctx": 0.31,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "**Wrong.** The reference says `sizes` should be used when the image uses `fill` or CSS makes it responsive; without it the browser assumes `100vw` and Next.js builds only a limited or `deviceSizes`-only `srcset` (§3.4) ✅[^img]"
+ },
+ {
+  "line": 110,
+  "heading": "## Trade-offs",
+  "claim": "Not for several possible LCP images or together with `loading`, and sets no fetch priority on its own ✅[^img]",
+  "context": "| `preload` | Starts loading one known LCP image, such as a hero image, before the browser discovers its `<img>` ✅[^img] | Not for several possible LCP images or together with `loading`, and sets no fetch priority on its own ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 14,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- **`preload` or `loading=\"eager\"`.** `preload` suits one known LCP (Largest Contentful Paint) image such as a hero image, not several images that could each be the LCP element, nor an image that uses `loading`; in most cases the reference says to use `loading=\"eager\"` for an above-the-fold image and add `fetchPriority=\"high\"` to prioritize it over other images ✅[^img]"
+ },
+ {
+  "line": 111,
+  "heading": "## Trade-offs",
+  "claim": "No `<link>` in `<head>` from Next.js; React may still preload eagerly loaded images during server rendering ✅[^img]",
+  "context": "| `loading=\"eager\"` plus `fetchPriority=\"high\"` | The reference's choice in most cases for an above-the-fold image ✅[^img] | No `<link>` in `<head>` from Next.js; React may still preload eagerly loaded images during server rendering ✅[^img] |",
+  "labels": [
+   "img"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/api-reference/components/image"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 13,
+  "cover_same_url": 0.31,
+  "cover_any": 0.38,
+  "cover_ctx": 0.31,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- `preload` (default `false`) inserts a `<link>` in `<head>` and does not set a fetch priority; from Next.js 16, `priority` is deprecated in favour of `preload`, or `loading=\"eager\"` when you only need to disable lazy loading; `loading` defaults to `lazy` ✅[^img]"
+ },
+ {
+  "line": 114,
+  "heading": "## Trade-offs",
+  "claim": "Any Google Font, self-hosted automatically and served from the deployment's own domain ✅[^guide-font]",
+  "context": "| `next/font/google` | Any Google Font, self-hosted automatically and served from the deployment's own domain ✅[^guide-font] | The build needs Internet access ✅[^disc-68907] |",
+  "labels": [
+   "guide-font"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/getting-started/fonts"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 11,
+  "cover_same_url": 0.27,
+  "cover_any": 0.45,
+  "cover_ctx": 0.27,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "**Instead.** For builds without Internet access, load font files kept in the project with `next/font/local`, which resolves `src` relative to the file that calls it and accepts fonts stored anywhere in the project, including `public` or inside `app` ✅[^guide-font]"
+ },
+ {
+  "line": 116,
+  "heading": "## Trade-offs",
+  "claim": "Images served by another service ✅[^selfhost]",
+  "context": "| A custom loader | Images served by another service ✅[^selfhost] | `remotePatterns`, `localPatterns` and `dangerouslyAllowLocalIP` no longer apply; the loader must protect itself ✅[^img] |",
+  "labels": [
+   "selfhost"
+  ],
+  "urls": [
+   "https://nextjs.org/docs/app/guides/self-hosting"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.25,
+  "cover_any": 0.5,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\metadata-and-assets\\metadata-and-assets-deep-dive.md",
+  "best_claim": "- **Self-hosting the optimizer.** Image Optimization works with zero configuration under `next start`, a separate service can be plugged in through an image loader, and Image Optimization can be used with a static export by defining a custom image loader; on glibc-based Linux it may need extra configuration to avoid excessive memory use ✅[^selfhost]"
+ }
+]

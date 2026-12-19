@@ -1,0 +1,357 @@
+{
+ "sampled": true,
+ "note": "Patch round 4: the claims written or rewritten after round 1 in the passages shown. round_1_claim names the round-1 claim (in that doc's round-1 group) that a claim replaces, or null for a claim added by a fix (a KB-17 or structure finding, or a sibling cell fixed with the same rule). doc_line is the line in the doc; line is the line in this doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/best-practices.md",
+   "round_1_group": "per-doc-round-3",
+   "claims": 1,
+   "lines_kept": 3
+  },
+  "D2": {
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "round_1_group": "per-doc-round-3",
+   "claims": 4,
+   "lines_kept": 8
+  },
+  "D3": {
+   "doc": "knowledge/nextjs/data-and-caching/caching-layers.md",
+   "round_1_group": "per-doc-round-3",
+   "claims": 1,
+   "lines_kept": 3
+  },
+  "D4": {
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "round_1_group": "per-doc-round-3",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D5": {
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "round_1_group": "per-doc-round-3",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D6": {
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "round_1_group": "per-doc-round-3",
+   "claims": 2,
+   "lines_kept": 2
+  },
+  "D7": {
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "round_1_group": "per-doc-round-3",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D8": {
+   "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+   "round_1_group": "per-doc-round-3",
+   "claims": 5,
+   "lines_kept": 9
+  },
+  "D9": {
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "round_1_group": "per-doc-round-3",
+   "claims": 3,
+   "lines_kept": 5
+  },
+  "D10": {
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "round_1_group": "per-doc-round-3",
+   "claims": 2,
+   "lines_kept": 6
+  },
+  "D11": {
+   "doc": "knowledge/nextjs/build-and-deployment/self-host-with-docker-standalone.md",
+   "round_1_group": "per-doc-round-3",
+   "claims": 2,
+   "lines_kept": 2
+  },
+  "D12": {
+   "doc": "knowledge/nextjs/versions-and-upgrade.md",
+   "round_1_group": "per-doc-round-3",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D13": {
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "round_1_group": "per-doc-round-3",
+   "claims": 3,
+   "lines_kept": 2
+  }
+ },
+ "sample_size": 27,
+ "claims": [
+  {
+   "id": "D1-P1",
+   "doc": "knowledge/nextjs/best-practices.md",
+   "doc_line": 61,
+   "line": 12,
+   "heading": "## [D1] Catalog",
+   "round_1_claim": null,
+   "claim": "| XB-8 | With default prefetching and Partial Prefetching disabled, a dynamic route that users reach through `<Link>` | Give it a `loading.tsx`, so that a loading state can be prefetched and shown on the click | always | Without one, prefetching of a dynamic route is skipped and the user waits for the server, which the docs say can look as if the app is not responding; their answer is streaming with `loading.tsx` ✅[^D1-linking]",
+   "context": "| XB-8 | With default prefetching and Partial Prefetching disabled, a dynamic route that users reach through `<Link>` | Give it a `loading.tsx`, so that a loading state can be prefetched and shown on the click | always | Without one, prefetching of a dynamic route is skipped and the user waits for the server, which the docs say can look as if the app is not responding; their answer is streaming with `loading.tsx` ✅[^D1-linking]; `rendering-and-routing/navigation-and-prefetching.md` §How it works 3, §Edge cases |"
+  },
+  {
+   "id": "D2-P1",
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "doc_line": 17,
+   "line": 18,
+   "heading": "## [D2] Summary",
+   "round_1_claim": null,
+   "claim": "so configure shared caching for consistent cache state, coordinate the encryption key and deployment ID across a rollout, and disable proxy buffering when streaming ✅[^D2-self-hosting]",
+   "context": "**TL;DR:** `next build` produces one of three things: the input of a Node.js server (`next start`), a self-contained `.next/standalone` folder with its own `server.js`, or a static `out` folder with no server; the Node.js server and a Docker container support all Next.js features, a static export only a limited set ✅[^D2-deploying][^D2-output][^D2-static-exports]. One server process handles every feature correctly ✅[^D2-platforms]. Several instances do not agree by themselves: each keeps its own cache, each build has its own Server Functions encryption key, and clients can meet two versions during a rollout, so configure shared caching for consistent cache state, coordinate the encryption key and deployment ID across a rollout, and disable proxy buffering when streaming ✅[^D2-self-hosting]."
+  },
+  {
+   "id": "D2-P2",
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "doc_line": 75,
+   "line": 24,
+   "heading": "## [D2] Edge cases",
+   "round_1_claim": null,
+   "claim": "The ID is generated per `next build`, unless `deploymentId` provides a constant value ✅[^D2-build-id]",
+   "context": "| Rebuilding for each environment stage | The build IDs differ unless `generateBuildId` returns a consistent ID, for example the latest git hash ✅[^D2-build-id] | The ID is generated per `next build`, unless `deploymentId` provides a constant value ✅[^D2-build-id] |"
+  },
+  {
+   "id": "D2-P3",
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "doc_line": 89,
+   "line": 29,
+   "heading": "## [D2] Trade-offs",
+   "round_1_claim": null,
+   "claim": "Output tracing selects the files needed in production instead of requiring all dependency files ✅[^D2-output]",
+   "context": "| Node.js server (`next build`, `next start`) | Supports all Next.js features; runs on any provider that supports Node.js ✅[^D2-deploying] | Output tracing selects the files needed in production instead of requiring all dependency files ✅[^D2-output] |"
+  },
+  {
+   "id": "D2-P4",
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "doc_line": 90,
+   "line": 30,
+   "heading": "## [D2] Trade-offs",
+   "round_1_claim": null,
+   "claim": "several containers can use the shared settings here to coordinate cache state and rollouts ✅[^D2-self-hosting]",
+   "context": "| Docker container with `output: 'standalone'` | Supports all features; runs on any provider that supports Docker containers, including orchestrators such as Kubernetes ✅[^D2-deploying]; no `node_modules` install in the image ✅[^D2-output] | `public` and `.next/static` must be copied or served by a CDN ✅[^D2-output]; several containers can use the shared settings here to coordinate cache state and rollouts ✅[^D2-self-hosting] |"
+  },
+  {
+   "id": "D3-P1",
+   "doc": "knowledge/nextjs/data-and-caching/caching-layers.md",
+   "doc_line": 106,
+   "line": 39,
+   "heading": "## [D3] Trade-offs",
+   "round_1_claim": null,
+   "claim": "the docs suggest it very rarely, for compliance requirements or code that cannot be refactored to pass runtime data as arguments ✅[^D3-use-cache]",
+   "context": "| `use cache: private` | Request data can be read directly, and the result can join a prefetch ✅[^D3-caching] | Results live only in the browser ✅[^D3-caching]; the docs suggest it very rarely, for compliance requirements or code that cannot be refactored to pass runtime data as arguments ✅[^D3-use-cache] |"
+  },
+  {
+   "id": "D4-P1",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 74,
+   "line": 46,
+   "heading": "## [D4] How it works",
+   "round_1_claim": null,
+   "claim": "can complete during prerendering; calling `connection()` before them defers them until a real request ✅[^D4-conn]",
+   "context": "7. **`connection()`.** Its type is `function connection(): Promise<void>`; it takes no parameters and its promise is not meant to be consumed ✅[^D4-conn]. It is for a component that uses no Request-time APIs such as `cookies` or `headers` but still needs different output per request, such as `Math.random()` or `new Date()` ✅[^D4-conn]. Queries from synchronous database drivers such as `better-sqlite3` can complete during prerendering; calling `connection()` before them defers them until a real request ✅[^D4-conn]."
+  },
+  {
+   "id": "D5-P1",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 22,
+   "line": 52,
+   "heading": "## [D5] Problem",
+   "round_1_claim": null,
+   "claim": "which automatic memoization makes unnecessary for identical `fetch` requests in the React component tree; non-`fetch` reads need `React.cache` ✅[^D5-fetching]",
+   "context": "When data is fetched in Server Components, it is fetched and rendered on the server for each request, and with any slow data request the whole route is blocked from rendering until all the data is fetched ✅[^D5-fetching]. Two habits make this worse: writing `await` after `await` for requests that do not depend on each other, which makes them sequential ✅[^D5-fetching], and passing one fetched object down through props because fetching it again \"would cost a second request\", which automatic memoization makes unnecessary for identical `fetch` requests in the React component tree; non-`fetch` reads need `React.cache` ✅[^D5-fetching]."
+  },
+  {
+   "id": "D6-P1",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 17,
+   "line": 58,
+   "heading": "## [D6] Summary",
+   "round_1_claim": null,
+   "claim": ": with the default loader and optimization enabled, it points the browser at resized and re-encoded copies served from `/_next/image` (prefixed with `basePath` when configured), for sources that `next.config.js` allows, and the `sizes` prop decides which widths the browser can pick from ✅[^D6-img]",
+   "context": "**TL;DR:** The `next/image` component extends the HTML `<img>` element for automatic image optimization ✅[^D6-img]: with the default loader and optimization enabled, it points the browser at resized and re-encoded copies served from `/_next/image` (prefixed with `basePath` when configured), for sources that `next.config.js` allows, and the `sizes` prop decides which widths the browser can pick from ✅[^D6-img]. `next/font` downloads Google fonts at build time and serves every font from your own domain, so the browser sends no requests to Google ✅[^D6-font]; a font is preloaded only on the routes related to the type of file where it is used ✅[^D6-font]."
+  },
+  {
+   "id": "D6-P2",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 40,
+   "line": 62,
+   "heading": "## [D6] Mental model",
+   "round_1_claim": null,
+   "claim": "the default endpoint is `/_next/image`, prefixed with `basePath` when configured ✅[^D6-img]",
+   "context": "- **Image Optimization API:** the server endpoint that changes an image's quality, size or format, unless the image is `unoptimized`; the default endpoint is `/_next/image`, prefixed with `basePath` when configured ✅[^D6-img]. Like the shop's back room."
+  },
+  {
+   "id": "D7-P1",
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_line": 45,
+   "line": 69,
+   "heading": "## [D7] Steps",
+   "round_1_claim": null,
+   "claim": "After enabling the flag and migrating segment configs, opt out routes that are not ready. One option is the whole-app codemod, which adds `export const instant = false` to every `page`, `layout` and `default` that does not already declare `instant` ✅[^D7-migrating]",
+   "context": "2. **Choose all at once or incremental.** After enabling the flag and migrating segment configs, opt out routes that are not ready. One option is the whole-app codemod, which adds `export const instant = false` to every `page`, `layout` and `default` that does not already declare `instant` ✅[^D7-migrating]:"
+  },
+  {
+   "id": "D8-P1",
+   "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+   "doc_line": 62,
+   "line": 76,
+   "heading": "## [D8] How it works",
+   "round_1_claim": null,
+   "claim": "**How much is prefetched, by default, without Partial Prefetching.** For a static route, the full route is prefetched; for a dynamic route, prefetching is skipped, or the route is partially prefetched if a `loading.tsx` is present, in which case shared layouts and loading skeletons can be requested ahead of time ✅[^D8-linking]",
+   "context": "3. **How much is prefetched, by default, without Partial Prefetching.** For a static route, the full route is prefetched; for a dynamic route, prefetching is skipped, or the route is partially prefetched if a `loading.tsx` is present, in which case shared layouts and loading skeletons can be requested ahead of time ✅[^D8-linking]. By skipping or partially prefetching dynamic routes, Next.js avoids unnecessary work on the server for routes the users may never visit ✅[^D8-linking]."
+  },
+  {
+   "id": "D8-P2",
+   "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+   "doc_line": 111,
+   "line": 89,
+   "heading": "## [D8] Trade-offs",
+   "round_1_claim": null,
+   "claim": "With default prefetching and Partial Prefetching disabled, dynamic routes without a loading state are not prefetched ✅[^D8-linking]",
+   "context": "| Default prefetch | Static routes arrive in full; dynamic routes with a loading state navigate immediately ✅[^D8-linking] | With default prefetching and Partial Prefetching disabled, dynamic routes without a loading state are not prefetched ✅[^D8-linking] |"
+  },
+  {
+   "id": "D8-P3",
+   "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+   "doc_line": 112,
+   "line": 90,
+   "heading": "## [D8] Trade-offs",
+   "round_1_claim": null,
+   "claim": "URL-dependent cached content can be ready before the click once its prefetch completes ✅[^D8-caching]",
+   "context": "| `prefetch={true}` with Partial Prefetching | URL-dependent cached content can be ready before the click once its prefetch completes ✅[^D8-caching] | A server invocation per prefetchable link ✅[^D8-caching] |"
+  },
+  {
+   "id": "D8-P4",
+   "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+   "doc_line": 104,
+   "line": 84,
+   "heading": "## [D8] Edge cases",
+   "round_1_claim": null,
+   "claim": "`Link` keeps the scroll position when the Page is visible; otherwise it scrolls to the first Page element, unless `scroll={false}` disables that behavior ✅[^D8-link]",
+   "context": "| Content behind a sticky or fixed header after navigation | Fix it with the CSS property `scroll-padding-top` ✅[^D8-linking] | `Link` keeps the scroll position when the Page is visible; otherwise it scrolls to the first Page element, unless `scroll={false}` disables that behavior ✅[^D8-link] |"
+  },
+  {
+   "id": "D8-P5",
+   "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+   "doc_line": 75,
+   "line": 78,
+   "heading": "## [D8] How it works",
+   "round_1_claim": null,
+   "claim": "`Link` preserves the scroll position when the Page is visible; otherwise it scrolls to the first Page element, unless `scroll={false}` disables that behavior ✅[^D8-link]",
+   "context": "7. **The click.** Instead of reloading the page, Next.js updates the content by keeping any shared layouts and UI (user interface), and replacing the current page with the prefetched loading state or a new page if available ✅[^D8-linking]. `Link` preserves the scroll position when the Page is visible; otherwise it scrolls to the first Page element, unless `scroll={false}` disables that behavior ✅[^D8-link]."
+  },
+  {
+   "id": "D9-P1",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 22,
+   "line": 96,
+   "heading": "## [D9] Problem",
+   "round_1_claim": null,
+   "claim": "Authorization checks could also be bypassed in affected apps in CVE-2025-29927 (CVE = Common Vulnerabilities and Exposures, the public catalog of security flaws), where authorization checks could be bypassed when they occurred in middleware ✅[^D9-ghsa]",
+   "context": "A file that sees every request looks like the natural place for access control, and many apps put their only authorization check there. That check is skipped whenever the request does not pass through Proxy: a `matcher` that excludes the path also skips Server Function calls on that path, and a matcher change or a refactor that moves a Server Function to another route can silently remove Proxy coverage ✅[^D9-proxy-ref]. Authorization checks could also be bypassed in affected apps in CVE-2025-29927 (CVE = Common Vulnerabilities and Exposures, the public catalog of security flaws), where authorization checks could be bypassed when they occurred in middleware ✅[^D9-ghsa]."
+  },
+  {
+   "id": "D9-P2",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 53,
+   "line": 100,
+   "heading": "## [D9] How it works",
+   "round_1_claim": null,
+   "claim": "for simple redirects the guide says to consider the `redirects` configuration in `next.config.ts` ✅[^D9-proxy-guide]",
+   "context": "6. **What it is for.** Common uses are modifying headers for all pages or a subset, rewriting to different pages for A/B tests or experiments, and programmatic redirects based on request properties; for simple redirects the guide says to consider the `redirects` configuration in `next.config.ts` ✅[^D9-proxy-guide]."
+  },
+  {
+   "id": "D9-P3",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 87,
+   "line": 105,
+   "heading": "## [D9] Trade-offs",
+   "round_1_claim": null,
+   "claim": "The guide recommends avoiding database checks for performance; not sufficient alone ✅[^D9-auth]",
+   "context": "| Optimistic check in Proxy (read the session cookie, redirect) | Runs on every route, so it centralizes redirect logic and pre-filters unauthorized users; the way to protect static routes ✅[^D9-auth] | The guide recommends avoiding database checks for performance; not sufficient alone ✅[^D9-auth] |"
+  },
+  {
+   "id": "D10-P1",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 95,
+   "line": 114,
+   "heading": "## [D10] Edge cases",
+   "round_1_claim": null,
+   "claim": "With the `type` argument, the path identifies route file structure; without it, the path is a literal destination URL ✅[^D10-revalidate-path]",
+   "context": "| `revalidatePath` on a route behind a rewrite or inside a route group | With rewrites, pass the destination path, not the source shown in the address bar; with `type`, include the route group, or that page or layout is not invalidated ✅[^D10-revalidate-path] | With the `type` argument, the path identifies route file structure; without it, the path is a literal destination URL ✅[^D10-revalidate-path] |"
+  },
+  {
+   "id": "D10-P2",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 110,
+   "line": 120,
+   "heading": "## [D10] Trade-offs",
+   "round_1_claim": null,
+   "claim": "Within the stale-serving window, subsequent reads get the stale value while a fresh fetch happens in the background ✅[^D10-server-actions]",
+   "context": "| `revalidateTag(tag, 'max')` | Within the stale-serving window, subsequent reads get the stale value while a fresh fetch happens in the background ✅[^D10-server-actions] | No immediate re-render; the change shows on a later read ✅[^D10-server-actions] |"
+  },
+  {
+   "id": "D11-P1",
+   "doc": "knowledge/nextjs/build-and-deployment/self-host-with-docker-standalone.md",
+   "doc_line": 24,
+   "line": 127,
+   "heading": "## [D11] Goal & prerequisites",
+   "round_1_claim": null,
+   "claim": "the example has three, `dependencies`, `builder` and `runner` ✅[^D11-docker-readme][^D11-docker-file]",
+   "context": "**Terms.** The *standalone output* is like a packed suitcase: the build puts only what the trip needs into one folder, `.next/standalone`, instead of shipping the whole wardrobe (`node_modules`); the folder can be deployed without installing `node_modules` ✅[^D11-output]. A *multi-stage build* is a Dockerfile with several `FROM` stages, where a later stage copies files out of an earlier one; the example has three, `dependencies`, `builder` and `runner` ✅[^D11-docker-readme][^D11-docker-file]."
+  },
+  {
+   "id": "D11-P2",
+   "doc": "knowledge/nextjs/build-and-deployment/self-host-with-docker-standalone.md",
+   "doc_line": 100,
+   "line": 131,
+   "heading": "## [D11] Verify",
+   "round_1_claim": null,
+   "claim": "Expected: the files they carry are unavailable from this output ✅[^D11-output]",
+   "context": "- Counter-check: build a second image from the same Dockerfile without the two `COPY` lines for `public` and `.next/static`. Expected: the files they carry are unavailable from this output ✅[^D11-output]. Observed: `/` still returned 200; `/lab.txt` returned 404 with the HTML not-found page; the same two chunk URLs returned 404 with `text/plain`; the container log had no line about it ✅[^D11-lab]."
+  },
+  {
+   "id": "D12-P1",
+   "doc": "knowledge/nextjs/versions-and-upgrade.md",
+   "doc_line": 17,
+   "line": 137,
+   "heading": "## [D12] Summary",
+   "round_1_claim": null,
+   "claim": "four changes require review during the upgrade: Turbopack as the default bundler, the `middleware` → `proxy` rename with its `nodejs`-only runtime, the removal of synchronous request APIs, and the removal of `next lint` ✅[^D12-upgrade-16]",
+   "context": "**TL;DR:** On 2026-12-16, Next.js 16.x is the Active LTS (long-term support) line and 15.x is in Maintenance LTS, with security releases for 15 published through Jan. 31, 2027 ✅[^D12-support-policy]. Next.js 16 needs Node.js 20.9.0 and TypeScript 5.1.0 at least ✅[^D12-upgrade-16]. The upgrade from 15 has a codemod; four changes require review during the upgrade: Turbopack as the default bundler, the `middleware` → `proxy` rename with its `nodejs`-only runtime, the removal of synchronous request APIs, and the removal of `next lint` ✅[^D12-upgrade-16]."
+  },
+  {
+   "id": "D13-P1",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "doc_line": 59,
+   "line": 144,
+   "heading": "## [D13] How it works",
+   "round_1_claim": null,
+   "claim": "For streaming metadata timing, see the open conflict in Edge cases. When metadata does not depend on request information, the reference says it should be a static `metadata` object rather than `generateMetadata` ✅[^D13-gm]",
+   "context": "1. **The files declare.** A segment exports either a `Metadata` object or a `generateMetadata` function that returns one; both are only supported in Server Components, and one segment cannot export both ✅[^D13-gm]. For streaming metadata timing, see the open conflict in Edge cases. When metadata does not depend on request information, the reference says it should be a static `metadata` object rather than `generateMetadata` ✅[^D13-gm]."
+  },
+  {
+   "id": "D13-P2",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "doc_line": 86,
+   "line": 147,
+   "heading": "## [D13] Edge cases",
+   "round_1_claim": null,
+   "claim": "The same Rank 1 `generateMetadata` reference says metadata must resolve before the page component renders ✅[^D13-gm]",
+   "context": "⚖️ open conflict — The same Rank 1 `generateMetadata` reference says metadata must resolve before the page component renders ✅[^D13-gm], but its Streaming metadata section allows initial UI without waiting for `generateMetadata` to complete ✅[^D13-gm]. These saved passages do not reconcile that unconditional explanation; use the streaming section’s stated conditions rather than assuming every page waits."
+  },
+  {
+   "id": "D13-P3",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "doc_line": 86,
+   "line": 147,
+   "heading": "## [D13] Edge cases",
+   "round_1_claim": null,
+   "claim": "but its Streaming metadata section allows initial UI without waiting for `generateMetadata` to complete ✅[^D13-gm]",
+   "context": "⚖️ open conflict — The same Rank 1 `generateMetadata` reference says metadata must resolve before the page component renders ✅[^D13-gm], but its Streaming metadata section allows initial UI without waiting for `generateMetadata` to complete ✅[^D13-gm]. These saved passages do not reconcile that unconditional explanation; use the streaming section’s stated conditions rather than assuming every page waits."
+  }
+ ]
+}

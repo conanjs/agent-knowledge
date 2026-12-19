@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** what keeps a result between requests → `nextjs/data-and-caching/caching-layers.md`; writes → `nextjs/data-and-caching/server-functions.md`; fetching in Client Components with a library → `react/data-fetching/client-cache-with-nextjs-app-router.md`; how streaming and Suspense render → `nextjs/rendering-and-routing/` and `react/core/suspense-transitions-and-actions.md`.
 
 ## Problem
-When data is fetched in Server Components, it is fetched and rendered on the server for each request, and with any slow data request the whole route is blocked from rendering until all the data is fetched ✅[^fetching]. Two habits make this worse: writing `await` after `await` for requests that do not depend on each other, which makes them sequential ✅[^fetching], and passing one fetched object down through props because fetching it again "would cost a second request", which memoization makes unnecessary ✅[^fetching].
+When data is fetched in Server Components, it is fetched and rendered on the server for each request, and with any slow data request the whole route is blocked from rendering until all the data is fetched ✅[^fetching]. Writing `await` after `await` for requests that do not depend on each other makes them sequential ✅[^fetching]. Deciding where to fetch shared data can also lead to unnecessary prop plumbing; How it works, step 3 explains how to share a result.
 
 ## Mental model
 **Analogy:** errands in town. Sequential fetching is waiting at the pharmacy counter until the prescription is ready and only then walking to the bakery. Parallel fetching is handing in the prescription, buying bread while it is prepared, and collecting both. Preloading is phoning the order in before leaving home. Streaming is a waiter who brings the starter while the main course is still cooking, instead of holding everything until the last plate is ready.
@@ -111,7 +111,7 @@ The page keeps `preload` next to the component that consumes the data, which mak
 - Keep a `preload` function next to the component that consumes its data.
 
 ## Verification status
-- Verified: 51 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 50 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/data-and-caching/data-and-caching-deep-dive.md` — the deep dive this doc was synthesized from.

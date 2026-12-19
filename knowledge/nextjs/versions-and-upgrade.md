@@ -5,7 +5,7 @@ topic: nextjs
 status: verified
 applies-to: ["Next.js 16.x (docs read at tag v16.5.2)", "Next.js 15 to 16 upgrade", "sources read 2026-12-16"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [nextjs, versions, lts, support-policy, upgrade, nextjs-16, codemod, turbopack, proxy, breaking-changes]
 derived-from: [nextjs/build-and-deployment/build-and-deployment-deep-dive.md]
 ranked-sources: true
@@ -14,7 +14,7 @@ ranked-sources: true
 # Next.js versions, support policy and the 15 to 16 upgrade
 
 ## Summary
-**TL;DR:** On 2026-12-16, Next.js 16.x is the Active LTS (long-term support) line and 15.x is in Maintenance LTS, with security releases for 15 published through Jan. 31, 2027 ✅[^support-policy]. Next.js 16 needs Node.js 20.9.0 and TypeScript 5.1.0 at least ✅[^upgrade-16]. The upgrade from 15 has a codemod; four of its changes fail a build or change behaviour without one: Turbopack as the default bundler, the `middleware` → `proxy` rename with its `nodejs`-only runtime, the removal of synchronous request APIs, and the removal of `next lint` ✅[^upgrade-16].
+**TL;DR:** On 2026-12-16, Next.js 16.x is the Active LTS (long-term support) line and 15.x is in Maintenance LTS, with security releases for 15 published through Jan. 31, 2027 ✅[^support-policy]. Next.js 16 needs Node.js 20.9.0 and TypeScript 5.1.0 at least ✅[^upgrade-16]. The upgrade from 15 has a codemod; four examples of changes to review during the upgrade are: Turbopack as the default bundler, the `middleware` → `proxy` rename with its `nodejs`-only runtime, the removal of synchronous request APIs, and the removal of `next lint` ✅[^upgrade-16].
 **Use this when:** you decide which Next.js major to run in production, check whether a Node.js or TypeScript version is enough, plan or review a 15 → 16 upgrade, or a 16 build fails on a project that worked on 15.
 **Not this doc:** the bundler flags and the `reactCompiler` option in full → `nextjs/build-and-deployment/build-and-config-reference.md`; what `proxy.ts` does → `nextjs/build-and-deployment/proxy.md`.
 

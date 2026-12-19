@@ -1,0 +1,430 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 2
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    },
+    {
+      "heading": "## Related",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^caching]",
+      "url": "https://nextjs.org/docs/app/getting-started/caching",
+      "cache": "cache/f13b7501daa8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^glossary]",
+      "url": "https://nextjs.org/docs/app/glossary",
+      "cache": "cache/6780609d4829.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^fetching]",
+      "url": "https://nextjs.org/docs/app/getting-started/fetching-data",
+      "cache": "cache/848598f4d3d8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^mutating]",
+      "url": "https://nextjs.org/docs/app/getting-started/mutating-data",
+      "cache": "cache/71e1d57d6ade.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^migrating]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx",
+      "cache": "cache/3ca9e5fc0045.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 15,
+    "checked_roles_1_5": 15,
+    "claims_role_6": 10,
+    "checked_role_6": 10,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "**TL;DR:** A Server Component fetches its own data with any asynchronous I/O, such as `fetch` or a database client ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:177: \"You can fetch data in Server Components using any asynchronous I/O\"",
+      "note": ""
+    },
+    {
+      "id": "S2",
+      "section": "## Problem",
+      "role": 1,
+      "claim": "When data is fetched in Server Components, it is fetched and rendered on the server for each request, and with any slow data request the whole route is blocked from rendering until all the data is fetched ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:242: \"If you have any slow data requests, the whole route will be blocked from rendering until all the data is fetched.\"",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Problem",
+      "role": 1,
+      "claim": ", and passing one fetched object down through props because fetching it again \"would cost a second request\", which memoization makes unnecessary ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "cache/848598f4d3d8.txt:208: \"Identical fetch requests in a React component tree are memoized by default\"",
+      "note": "Restrict automatic memoization to identical fetch requests in the React component tree; non-fetch functions require React.cache."
+    },
+    {
+      "id": "S4",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "For data access that does not use `fetch`, wrap the function in `React.cache`; several components can then call it within the same request while sharing one result, and each request gets its own memoization scope ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:548: \"Multiple components can then call the function within the same request while sharing one result:\"",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "**Sequential by dependency.** Sequential fetching happens when one request depends on data from another, for example playlists that need an artist ID; the first request must resolve quickly, as it blocks everything else, and the page suggests caching its result if the data changes infrequently ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:473: \"Ensure your data source can resolve the first request quickly\"",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "**Sequential by accident.** Layouts and pages are rendered in parallel by default, so each segment starts fetching as soon as possible; but within any component, multiple `async`/`await` requests are still sequential if placed one after the other ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:479: \"By default, layouts and pages are rendered in parallel.\"",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "**Parallel on purpose.** Start multiple requests by calling `fetch`, then await them with `Promise.all`; requests begin as soon as `fetch` is called ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:500: \"Requests begin as soon as fetch is called.\"",
+      "note": ""
+    },
+    {
+      "id": "S8",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "**Streaming.** Breaking the page into smaller chunks and progressively sending them from the server to the client is called streaming; there are two ways to use it, a `loading.js` file that wraps a page, and a `<Suspense>` boundary that wraps a component ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:244: \"break the page into smaller chunks and progressively send those chunks from the server to the client.\"",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "`loading.js` is nested inside `layout.js` and automatically wraps `page.js` and any children below in a `<Suspense>` boundary ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:274: \"loading.js will be nested inside layout.js\"",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "The deeper the async work sits in the tree, the more of the page can be prerendered; the Caching page calls this the structural pattern Cache Components rewards, for all runtime APIs and async operations like data fetches ✅[^caching]",
+      "source": "[^caching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/f13b7501daa8.txt:623: \"The deeper your async work sits in the tree, the more of the page can be prerendered.\"",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "**With Cache Components, the boundary decides what is prerendered.** The fallback ships with the prerendered shell while the async work runs at request time ✅[^caching]",
+      "source": "[^caching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/f13b7501daa8.txt:264: \"The fallback ships with the prerendered shell while the async work runs at request time.\"",
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "**Handing a promise to a Client Component.** A Server Component can start a fetch without awaiting it and pass the promise as a prop; the Client Component reads it with React's `use` API inside a `<Suspense>` boundary, whose fallback is shown while the promise resolves ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:382: \"the fallback will be shown while the promise is being resolved.\"",
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "`checkIsAvailable('42')` runs; the item request continues while it does ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:657: \"The item request continues while checkIsAvailable() runs.\"",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Without step 1, that request would start only now, after the availability check: a request waterfall, which preloading avoids ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:595: \"Preloading starts the request earlier so it can run in parallel with that work and avoid a request waterfall.\"",
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "If the page renders `<Item id=\"42\" />`, its `getItem('42')` is an identical `fetch` call, so it reuses the request that `preload()` started ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:657: \"the identical fetch call reuses the request that preload() started.\"",
+      "note": ""
+    },
+    {
+      "id": "S16",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The entire operation fails ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:544: \"If one request fails when using Promise.all, the entire operation will fail.\"",
+      "note": ""
+    },
+    {
+      "id": "S17",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The page names the `Promise.allSettled` method as the way to handle this ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:544: \"you can use the Promise.allSettled method instead.\"",
+      "note": ""
+    },
+    {
+      "id": "S18",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Cache Components reports this with a build-time error ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:276: \"Cache Components prevents this by guiding you with a build-time error.\"",
+      "note": ""
+    },
+    {
+      "id": "S19",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The first `await` is outside every boundary; wrap the whole page, for example with `loading.js` ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:471: \"you can wrap the entire page component in a <Suspense> boundary\"",
+      "note": ""
+    },
+    {
+      "id": "S20",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The page still waits for the first request before displaying anything ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:471: \"the page still waits for the artist data before displaying anything.\"",
+      "note": ""
+    },
+    {
+      "id": "S21",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Route Handlers are not part of the React component tree ✅[^glossary]",
+      "source": "[^glossary]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/6780609d4829.txt:303: \"not Route Handlers since they are not part of the React component tree\"",
+      "note": ""
+    },
+    {
+      "id": "S22",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "They are served differently from browsers ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:254: \"Bots and crawlers are served differently from browsers.\"",
+      "note": ""
+    },
+    {
+      "id": "S23",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Next.js waits for data fetching to finish and sends the fully rendered page instead of streaming it ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:254: \"Next.js waits for data fetching to finish and sends the fully rendered page instead of streaming it progressively.\"",
+      "note": ""
+    },
+    {
+      "id": "S24",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "Does not cover the layout of its own segment ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:276: \"a layout that accesses uncached or runtime data\"",
+      "note": ""
+    },
+    {
+      "id": "S25",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "Granular; the option the page recommends for runtime or uncached data ✅[^fetching]",
+      "source": "[^fetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/848598f4d3d8.txt:280: \"using <Suspense> closer to the runtime or uncached data access is recommended.\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Problem",
+      "rule": "grounding",
+      "evidence": "S3: Restrict automatic memoization to identical fetch requests in the React component tree; non-fetch functions require React.cache."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "evidence": "The source walkthrough is explicitly not a recorded run; retain that label and record a run in separate lab work."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Problem",
+      "action": "S3: Restrict automatic memoization to identical fetch requests in the React component tree; non-fetch functions require React.cache."
+    },
+    {
+      "section": "## Worked example",
+      "action": "The source walkthrough is explicitly not a recorded run; retain that label and record a run in separate lab work."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 25,
+    "claims": 25,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

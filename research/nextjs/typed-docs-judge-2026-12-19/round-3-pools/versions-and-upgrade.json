@@ -1,0 +1,527 @@
+[
+ {
+  "line": 17,
+  "heading": "## Summary",
+  "claim": "The upgrade from 15 has a codemod; four of its changes fail a build or change behaviour without one: Turbopack as the default bundler, the `middleware` → `proxy` rename with its `nodejs`-only runtime, the removal of synchronous request APIs, and the removal of `next lint` ✅[^upgrade-16]",
+  "context": "**TL;DR:** On 2026-12-16, Next.js 16.x is the Active LTS (long-term support) line and 15.x is in Maintenance LTS, with security releases for 15 published through Jan. 31, 2027 ✅[^support-policy]. Next.js 16 needs Node.js 20.9.0 and TypeScript 5.1.0 at least ✅[^upgrade-16]. The upgrade from 15 has a codemod; four of its changes fail a build or change behaviour without one: Turbopack as the default bundler, the `middleware` → `proxy` rename with its `nodejs`-only runtime, the removal of synchronous request APIs, and the removal of `next lint` ✅[^upgrade-16].",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 28,
+  "cover_same_url": 0.39,
+  "cover_any": 0.39,
+  "cover_ctx": 0.43,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Turbopack is now the default bundler for `next dev` and `next build`, the `middleware` file is renamed `proxy` and runs only on the `nodejs` runtime, and `reactCompiler` is stable but not enabled by default ✅[^upgrade-16]"
+ },
+ {
+  "line": 35,
+  "heading": "## Catalog",
+  "claim": "Starts when a new major is released; lasts for two years following the major's initial release ✅[^support-policy]",
+  "context": "| Maintenance LTS | Only critical bug fixes and essential security updates | Starts when a new major is released; lasts for two years following the major's initial release ✅[^support-policy] |",
+  "labels": [
+   "support-policy"
+  ],
+  "urls": [
+   "https://nextjs.org/support-policy"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 12,
+  "cover_same_url": 0.33,
+  "cover_any": 0.33,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Canary versions are published daily and are not recommended for production traffic; a major stays in Active LTS until the next major is released, then moves to Maintenance LTS, which ships only critical bug fixes and essential security updates ✅[^support-policy]"
+ },
+ {
+  "line": 36,
+  "heading": "## Catalog",
+  "claim": "— ✅[^support-policy]",
+  "context": "| Outside the policy | Patches only in rare circumstances, depending on the severity of the bug | — ✅[^support-policy] |",
+  "labels": [
+   "support-policy"
+  ],
+  "urls": [
+   "https://nextjs.org/support-policy"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 0,
+  "cover_same_url": 0,
+  "cover_any": 0,
+  "cover_ctx": 0,
+  "best_file": null,
+  "best_claim": null
+ },
+ {
+  "line": 38,
+  "heading": "## Catalog",
+  "claim": "The support policy \"highly encourage[s]\" serving production applications with either the latest Active or Maintenance LTS release, and does not recommend serving production traffic from canary versions ✅[^support-policy]",
+  "context": "The support policy \"highly encourage[s]\" serving production applications with either the latest Active or Maintenance LTS release, and does not recommend serving production traffic from canary versions ✅[^support-policy].",
+  "labels": [
+   "support-policy"
+  ],
+  "urls": [
+   "https://nextjs.org/support-policy"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 20,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Canary versions are published daily and are not recommended for production traffic; a major stays in Active LTS until the next major is released, then moves to Maintenance LTS, which ships only critical bug fixes and essential security updates ✅[^support-policy]"
+ },
+ {
+  "line": 52,
+  "heading": "## Catalog",
+  "claim": "Node.js 18 is no longer supported ✅[^upgrade-16]",
+  "context": "| Node.js | `20.9.0` (LTS) | Node.js 18 is no longer supported ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 3,
+  "cover_same_url": 0.33,
+  "cover_any": 0.67,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Turbopack is now the default bundler for `next dev` and `next build`, the `middleware` file is renamed `proxy` and runs only on the `nodejs` runtime, and `reactCompiler` is stable but not enabled by default ✅[^upgrade-16]"
+ },
+ {
+  "line": 69,
+  "heading": "## Catalog",
+  "claim": "Remove `--turbopack` from the scripts ✅[^upgrade-16]",
+  "context": "| Bundler | Turbopack is stable and used by default with `next dev` and `next build` ✅[^upgrade-16] | Remove `--turbopack` from the scripts ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.25,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The `experimental.turbopack` configuration moves out of `experimental` to the top-level `turbopack` key ✅[^upgrade-16]"
+ },
+ {
+  "line": 73,
+  "heading": "## Catalog",
+  "claim": "Rename the file to `proxy.ts` and the function to `proxy`, by hand or with the codemod ✅[^upgrade-16]",
+  "context": "| Proxy | The `middleware` filename is deprecated and renamed to `proxy`; the named export `middleware` is deprecated too ✅[^upgrade-16] | Rename the file to `proxy.ts` and the function to `proxy`, by hand or with the codemod ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.44,
+  "cover_any": 0.78,
+  "cover_ctx": 0.44,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Turbopack is now the default bundler for `next dev` and `next build`, the `middleware` file is renamed `proxy` and runs only on the `nodejs` runtime, and `reactCompiler` is stable but not enabled by default ✅[^upgrade-16]"
+ },
+ {
+  "line": 75,
+  "heading": "## Catalog",
+  "claim": "Flags that contained `middleware` are renamed, for example `skipMiddlewareUrlNormalize` → `skipProxyUrlNormalize` ✅[^upgrade-16]",
+  "context": "| Config flags | Flags that contained `middleware` are renamed, for example `skipMiddlewareUrlNormalize` → `skipProxyUrlNormalize` ✅[^upgrade-16] | Rename them; the version 16 codemod updates these flags too ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.33,
+  "cover_any": 0.33,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Turbopack is now the default bundler for `next dev` and `next build`, the `middleware` file is renamed `proxy` and runs only on the `nodejs` runtime, and `reactCompiler` is stable but not enabled by default ✅[^upgrade-16]"
+ },
+ {
+  "line": 75,
+  "heading": "## Catalog",
+  "claim": "Rename them; the version 16 codemod updates these flags too ✅[^upgrade-16]",
+  "context": "| Config flags | Flags that contained `middleware` are renamed, for example `skipMiddlewareUrlNormalize` → `skipProxyUrlNormalize` ✅[^upgrade-16] | Rename them; the version 16 codemod updates these flags too ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.43,
+  "cover_any": 0.43,
+  "cover_ctx": 0.43,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The `upgrade` codemod updates `next.config.js` to the new `turbopack` configuration, migrates `next lint` to the ESLint CLI, migrates `middleware` to `proxy`, removes the `unstable_` prefix from stabilized APIs and removes the `experimental_ppr` segment config, but it does not run every migration: an app still using synchronous `params`, `searchParams`, `cookies()`, `headers()` or `draftMode()` must also run `npx @next/codemod@canary next-async-request-api .` ✅[^upgrade-16]"
+ },
+ {
+  "line": 77,
+  "heading": "## Catalog",
+  "claim": "Add a `default.js` that calls `notFound()` or returns `null` to keep the previous behaviour ✅[^upgrade-16]",
+  "context": "| Parallel routes | All parallel route slots require an explicit `default.js`; builds fail without them ✅[^upgrade-16] | Add a `default.js` that calls `notFound()` or returns `null` to keep the previous behaviour ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.2,
+  "cover_any": 0.5,
+  "cover_ctx": 0.2,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Proxy runs on the `nodejs` runtime, which cannot be configured; the `edge` runtime is not supported in `proxy`, and apps that want `edge` keep using `middleware` ✅[^upgrade-16]"
+ },
+ {
+  "line": 78,
+  "heading": "## Catalog",
+  "claim": "The `next lint` command is removed, and `next build` no longer runs linting ✅[^upgrade-16]",
+  "context": "| Linting | The `next lint` command is removed, and `next build` no longer runs linting ✅[^upgrade-16] | Use Biome or ESLint directly ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.5,
+  "cover_any": 0.6,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Turbopack is now the default bundler for `next dev` and `next build`, the `middleware` file is renamed `proxy` and runs only on the `nodejs` runtime, and `reactCompiler` is stable but not enabled by default ✅[^upgrade-16]"
+ },
+ {
+  "line": 78,
+  "heading": "## Catalog",
+  "claim": "Use Biome or ESLint directly ✅[^upgrade-16]",
+  "context": "| Linting | The `next lint` command is removed, and `next build` no longer runs linting ✅[^upgrade-16] | Use Biome or ESLint directly ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.25,
+  "cover_any": 0.5,
+  "cover_ctx": 0.25,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The `upgrade` codemod updates `next.config.js` to the new `turbopack` configuration, migrates `next lint` to the ESLint CLI, migrates `middleware` to `proxy`, removes the `unstable_` prefix from stabilized APIs and removes the `experimental_ppr` segment config, but it does not run every migration: an app still using synchronous `params`, `searchParams`, `cookies()`, `headers()` or `draftMode()` must also run `npx @next/codemod@canary next-async-request-api .` ✅[^upgrade-16]"
+ },
+ {
+  "line": 79,
+  "heading": "## Catalog",
+  "claim": "Use environment variables instead ✅[^upgrade-16]",
+  "context": "| Runtime config | `serverRuntimeConfig` and `publicRuntimeConfig` are removed ✅[^upgrade-16] | Use environment variables instead ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 4,
+  "cover_same_url": 0.25,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\data-and-caching\\data-and-caching-deep-dive.md",
+  "best_claim": "**Harm:** readers see stale data while it revalidates, where `updateTag` would let a user see their own change right away instead of stale data ✅[^upgrade-16]"
+ },
+ {
+  "line": 80,
+  "heading": "## Catalog",
+  "claim": "All AMP (Accelerated Mobile Pages) APIs and configuration are removed ✅[^upgrade-16]",
+  "context": "| AMP | All AMP (Accelerated Mobile Pages) APIs and configuration are removed ✅[^upgrade-16] | Remove the `amp` configuration and `next/amp` usage ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 10,
+  "cover_same_url": 0.3,
+  "cover_any": 0.4,
+  "cover_ctx": 0.3,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The `upgrade` codemod updates `next.config.js` to the new `turbopack` configuration, migrates `next lint` to the ESLint CLI, migrates `middleware` to `proxy`, removes the `unstable_` prefix from stabilized APIs and removes the `experimental_ppr` segment config, but it does not run every migration: an app still using synchronous `params`, `searchParams`, `cookies()`, `headers()` or `draftMode()` must also run `npx @next/codemod@canary next-async-request-api .` ✅[^upgrade-16]"
+ },
+ {
+  "line": 80,
+  "heading": "## Catalog",
+  "claim": "Remove the `amp` configuration and `next/amp` usage ✅[^upgrade-16]",
+  "context": "| AMP | All AMP (Accelerated Mobile Pages) APIs and configuration are removed ✅[^upgrade-16] | Remove the `amp` configuration and `next/amp` usage ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 7,
+  "cover_same_url": 0.43,
+  "cover_any": 0.43,
+  "cover_ctx": 0.43,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The `upgrade` codemod updates `next.config.js` to the new `turbopack` configuration, migrates `next lint` to the ESLint CLI, migrates `middleware` to `proxy`, removes the `unstable_` prefix from stabilized APIs and removes the `experimental_ppr` segment config, but it does not run every migration: an app still using synchronous `params`, `searchParams`, `cookies()`, `headers()` or `draftMode()` must also run `npx @next/codemod@canary next-async-request-api .` ✅[^upgrade-16]"
+ },
+ {
+  "line": 81,
+  "heading": "## Catalog",
+  "claim": "Set a lower value, for example `60`, to get the previous behaviour ✅[^upgrade-16]",
+  "context": "| Images | `images.minimumCacheTTL` default: 60 seconds → 4 hours (14400 seconds) ✅[^upgrade-16] | Set a lower value, for example `60`, to get the previous behaviour ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.22,
+  "cover_any": 0.44,
+  "cover_ctx": 0.22,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Turbopack is now the default bundler for `next dev` and `next build`, the `middleware` file is renamed `proxy` and runs only on the `nodejs` runtime, and `reactCompiler` is stable but not enabled by default ✅[^upgrade-16]"
+ },
+ {
+  "line": 82,
+  "heading": "## Catalog",
+  "claim": "List every quality level the app uses in `images.qualities` ✅[^upgrade-16]",
+  "context": "| Images | `images.qualities` default: all qualities → only `[75]` ✅[^upgrade-16] | List every quality level the app uses in `images.qualities` ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.33,
+  "cover_any": 0.5,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Turbopack is now the default bundler for `next dev` and `next build`, the `middleware` file is renamed `proxy` and runs only on the `nodejs` runtime, and `reactCompiler` is stable but not enabled by default ✅[^upgrade-16]"
+ },
+ {
+  "line": 83,
+  "heading": "## Catalog",
+  "claim": "`images.maximumRedirects` default: unlimited → 3 ✅[^upgrade-16]",
+  "context": "| Images | `images.maximumRedirects` default: unlimited → 3 ✅[^upgrade-16] | Set the option if the image sources need another limit |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 3,
+  "cover_same_url": 0.33,
+  "cover_any": 0.33,
+  "cover_ctx": 0.33,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Turbopack is now the default bundler for `next dev` and `next build`, the `middleware` file is renamed `proxy` and runs only on the `nodejs` runtime, and `reactCompiler` is stable but not enabled by default ✅[^upgrade-16]"
+ },
+ {
+  "line": 84,
+  "heading": "## Catalog",
+  "claim": "Optimizing images from local IP addresses is blocked by default ✅[^upgrade-16]",
+  "context": "| Images | Optimizing images from local IP addresses is blocked by default ✅[^upgrade-16] | Set `images.dangerouslyAllowLocalIP` to `true` only for private networks ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.17,
+  "cover_any": 0.5,
+  "cover_ctx": 0.17,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Turbopack is now the default bundler for `next dev` and `next build`, the `middleware` file is renamed `proxy` and runs only on the `nodejs` runtime, and `reactCompiler` is stable but not enabled by default ✅[^upgrade-16]"
+ },
+ {
+  "line": 84,
+  "heading": "## Catalog",
+  "claim": "Set `images.dangerouslyAllowLocalIP` to `true` only for private networks ✅[^upgrade-16]",
+  "context": "| Images | Optimizing images from local IP addresses is blocked by default ✅[^upgrade-16] | Set `images.dangerouslyAllowLocalIP` to `true` only for private networks ✅[^upgrade-16] |",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.17,
+  "cover_any": 0.67,
+  "cover_ctx": 0.17,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Turbopack is now the default bundler for `next dev` and `next build`, the `middleware` file is renamed `proxy` and runs only on the `nodejs` runtime, and `reactCompiler` is stable but not enabled by default ✅[^upgrade-16]"
+ },
+ {
+  "line": 87,
+  "heading": "## Lookup notes",
+  "claim": "The guide names one such case: the `upgrade` codemod does not run every migration codemod, so code with synchronous request API access also needs `next-async-request-api` ✅[^upgrade-16]",
+  "context": "- **\"Automated\" does not mean complete.** The Next.js 16 release post presents `npx @next/codemod@canary upgrade latest` as the automated upgrade CLI, and sends readers to the upgrade guide for cases where the codemod cannot fully migrate the code ✅[^blog-16]. The guide names one such case: the `upgrade` codemod does not run every migration codemod, so code with synchronous request API access also needs `next-async-request-api` ✅[^upgrade-16].",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 17,
+  "cover_same_url": 0.47,
+  "cover_any": 0.47,
+  "cover_ctx": 0.47,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "The `upgrade` codemod updates `next.config.js` to the new `turbopack` configuration, migrates `next lint` to the ESLint CLI, migrates `middleware` to `proxy`, removes the `unstable_` prefix from stabilized APIs and removes the `experimental_ppr` segment config, but it does not run every migration: an app still using synchronous `params`, `searchParams`, `cookies()`, `headers()` or `draftMode()` must also run `npx @next/codemod@canary next-async-request-api .` ✅[^upgrade-16]"
+ },
+ {
+  "line": 88,
+  "heading": "## Lookup notes",
+  "claim": "- **Maintenance LTS updates can break.** For Maintenance LTS versions, updates land as semver-minor releases even if they are breaking changes ✅[^support-policy]",
+  "context": "- **Maintenance LTS updates can break.** For Maintenance LTS versions, updates land as semver-minor releases even if they are breaking changes ✅[^support-policy]; \"semver\" is semantic versioning, the major.minor.patch numbering scheme.",
+  "labels": [
+   "support-policy"
+  ],
+  "urls": [
+   "https://nextjs.org/support-policy"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 14,
+  "cover_same_url": 0.43,
+  "cover_any": 0.43,
+  "cover_ctx": 0.43,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "Canary versions are published daily and are not recommended for production traffic; a major stays in Active LTS until the next major is released, then moves to Maintenance LTS, which ships only critical bug fixes and essential security updates ✅[^support-policy]"
+ },
+ {
+  "line": 89,
+  "heading": "## Lookup notes",
+  "claim": "; the upgrade guide's minimum, 20.9.0, governs ✅[^upgrade-16]",
+  "context": "- **Node.js \"20+\" versus 20.9.0.** The official Docker example's README lists Node.js 20+ as a prerequisite ✅[^docker-readme]; the upgrade guide's minimum, 20.9.0, governs ✅[^upgrade-16].",
+  "labels": [
+   "upgrade-16"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 6,
+  "cover_same_url": 0.5,
+  "cover_any": 0.5,
+  "cover_ctx": 0.5,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- **React Compiler cost.** The upgrade guide says to expect higher compile times in development and builds because the React Compiler relies on Babel ✅[^upgrade-16]"
+ },
+ {
+  "line": 91,
+  "heading": "## Lookup notes",
+  "claim": "- **Security floor on the old lines.** An app that stays on 15 for now should be at 15.2.3 or later, the release that fixes the middleware authorization bypass CVE-2025-29927 (CVE = Common Vulnerabilities and Exposures, the public catalog that numbers security flaws) ✅[^ghsa]",
+  "context": "- **Security floor on the old lines.** An app that stays on 15 for now should be at 15.2.3 or later, the release that fixes the middleware authorization bypass CVE-2025-29927 (CVE = Common Vulnerabilities and Exposures, the public catalog that numbers security flaws) ✅[^ghsa]; details in `nextjs/build-and-deployment/proxy.md`.",
+  "labels": [
+   "ghsa"
+  ],
+  "urls": [
+   "https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 26,
+  "cover_same_url": 0.27,
+  "cover_any": 0.27,
+  "cover_ctx": 0.27,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- **Harm, as it happened.** CVE-2025-29927 (GHSA-f82v-jwr5-mffw, Critical, CVSS 3.1 score 9.1): authorization checks could be bypassed when they occurred in middleware, in `next` from 11.1.4 to before 12.3.5, 13.0.0 to before 13.5.9, 14.0 to before 14.2.25 and 15.0 to before 15.2.3; fixed in 12.3.5, 13.5.9, 14.2.25 and 15.2.3, with only a workaround (block external requests carrying the `x-middleware-subrequest` header) for 11.x ✅[^ghsa]"
+ },
+ {
+  "line": 92,
+  "heading": "## Lookup notes",
+  "claim": "A `quality` prop that is not in `images.qualities` is coerced to the nearest allowed value ✅[^intersol]",
+  "context": "- **Where one team's upgrade hurt (Rank 4, one write-up).** A `webpack()` function in `next.config` is the main migration risk: common needs such as SVG loaders and aliases have Turbopack equivalents under the `turbopack` key, but plugins that hook into webpack internals do not ✅[^intersol]. With `next lint` gone, CI (continuous integration) has to call ESLint as a separate step, otherwise linting silently stops happening ✅[^intersol]. A `quality` prop that is not in `images.qualities` is coerced to the nearest allowed value ✅[^intersol].",
+  "labels": [
+   "intersol"
+  ],
+  "urls": [
+   "https://www.intersol.si/articles/nextjs-16-in-production"
+  ],
+  "local": [],
+  "unresolved": [],
+  "uncached": [],
+  "words": 9,
+  "cover_same_url": 0.22,
+  "cover_any": 0.67,
+  "cover_ctx": 0.22,
+  "best_file": "knowledge\\nextjs\\build-and-deployment\\build-and-deployment-deep-dive.md",
+  "best_claim": "- **Practitioner notes (Rank 4, one team's upgrade).** A `webpack()` function in `next.config` is the main migration risk, since common needs have Turbopack equivalents but plugins that hook into webpack internals do not; and with `next lint` removed, CI must call ESLint as a separate step, or linting silently stops ✅[^intersol]"
+ }
+]

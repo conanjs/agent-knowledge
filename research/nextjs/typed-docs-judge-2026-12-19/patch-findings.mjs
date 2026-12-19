@@ -1,0 +1,31 @@
+// Exact replacements reviewed against the saved round-3 sources. Records changed passages for excerpt re-judging.
+import fs from 'node:fs';
+const base='research/nextjs/typed-docs-judge-2026-12-19/';
+const inventory=JSON.parse(fs.readFileSync(base+'round-3-inventory.json','utf8'));
+console.log(JSON.stringify(inventory).slice(0,300));
+const paths=fs.readdirSync('knowledge/nextjs',{recursive:true}).filter(p=>p.endsWith('.md'));
+const edits=[];
+function edit(slug,from,to){const rel='knowledge/nextjs/'+paths.find(p=>p.replaceAll('\\','/').split('/').at(-1)===slug+'.md');const old=fs.readFileSync(rel,'utf8');if(!old.includes(from))throw Error(slug+' missing '+from);const text=old.replace(from,to);fs.writeFileSync(rel,text);edits.push({rel,from,to});}
+edit('best-practices','| XB-8 | A dynamic route','| XB-8 | With default prefetching and Partial Prefetching disabled, a dynamic route');
+edit('build-outputs-and-self-hosting','so a shared cache handler, one encryption key, a deployment ID and unbuffered streaming have to be set up','so configure shared caching for consistent cache state, coordinate the encryption key and deployment ID across a rollout, and disable proxy buffering when streaming');
+edit('build-outputs-and-self-hosting','The ID is generated per `next build`','The ID is generated per `next build`, unless `deploymentId` provides a constant value');
+edit('build-outputs-and-self-hosting',"All files from the package's `dependencies` have to be installed to run `next start`",'Output tracing selects the files needed in production instead of requiring all dependency files');
+edit('build-outputs-and-self-hosting','several containers need the shared settings of this doc','several containers can use the shared settings here to coordinate cache state and rollouts');
+edit('caching-layers','the docs reserve it for compliance requirements or code that cannot be refactored to pass runtime data as arguments','the docs suggest it very rarely, for compliance requirements or code that cannot be refactored to pass runtime data as arguments');
+edit('client-cache-and-request-time-data','complete during prerendering unless `connection()` is called before them','can complete during prerendering; calling `connection()` before them defers them until a real request');
+edit('fetching-data-in-server-components','which memoization makes unnecessary','which automatic memoization makes unnecessary for identical `fetch` requests in the React component tree; non-`fetch` reads need `React.cache`');
+edit('images-and-fonts',': it points the browser at resized and re-encoded copies served from `/_next/image`, only for sources that `next.config.js` allows',': with the default loader and optimization enabled, it points the browser at resized and re-encoded copies served from `/_next/image` (prefixed with `basePath` when configured), for sources that `next.config.js` allows');
+edit('images-and-fonts','the server always serves it at `/_next/image`','the default endpoint is `/_next/image`, prefixed with `basePath` when configured');
+edit('migrate-fetch-cache-to-use-cache','To convert one route at a time, first opt every route out of validation with the codemod','After enabling the flag and migrating segment configs, opt out routes that are not ready. One option is the whole-app codemod');
+edit('navigation-and-prefetching','**How much is prefetched, by default.** For a static route','**How much is prefetched, by default, without Partial Prefetching.** For a static route');
+edit('navigation-and-prefetching','Dynamic routes without a loading state are not prefetched','With default prefetching and Partial Prefetching disabled, dynamic routes without a loading state are not prefetched');
+edit('navigation-and-prefetching','URL-dependent cached content is ready before the click','URL-dependent cached content can be ready before the click once its prefetch completes');
+edit('proxy','It was also skipped for every affected app in','Authorization checks could also be bypassed in affected apps in');
+edit('proxy','for simple redirects the `redirects` configuration in `next.config.ts` comes first','for simple redirects the guide says to consider the `redirects` configuration in `next.config.ts`');
+edit('proxy','Must not query the database; not sufficient alone','The guide recommends avoiding database checks for performance; not sufficient alone');
+edit('revalidation','The function operates on the route file structure, not on the URL visible to users','With the `type` argument, the path identifies route file structure; without it, the path is a literal destination URL');
+edit('revalidation','Nobody waits: subsequent reads get the stale value while a fresh fetch happens in the background','Within the stale-serving window, subsequent reads get the stale value while a fresh fetch happens in the background');
+edit('self-host-with-docker-standalone','the example has three, `dependencies`, `builder` and `runner` ✅[^docker-readme]','the example has three, `dependencies`, `builder` and `runner` ✅[^docker-readme][^docker-file]');
+edit('self-host-with-docker-standalone','Expected: 404 for the files they carry','Expected: the files they carry are unavailable from this output');
+edit('versions-and-upgrade','four of its changes fail a build or change behaviour without one','four changes require review during the upgrade');
+fs.writeFileSync(base+'patch-round-1-edits.json',JSON.stringify(edits,null,2)+'\n');

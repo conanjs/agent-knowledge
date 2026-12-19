@@ -1,0 +1,182 @@
+{
+ "doc_claims": 102,
+ "pool": 21,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 21,
+ "seed": 20261219,
+ "strata": {
+  "## Problem": [
+   2,
+   2
+  ],
+  "## Mental model": [
+   1,
+   1
+  ],
+  "## How it works": [
+   2,
+   2
+  ],
+  "## Worked example": [
+   7,
+   7
+  ],
+  "## Edge cases": [
+   2,
+   2
+  ],
+  "## Trade-offs": [
+   7,
+   7
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "A team expects the browser to keep a dynamic page for 30 seconds, but that default ended with v15.0.0 ✅[^st]",
+   "context": "Three habits from older Next.js versions break quietly in Next.js 16. A team expects the browser to keep a dynamic page for 30 seconds, but that default ended with v15.0.0 ✅[^st]. A team forces fresh data with `export const dynamic = 'force-dynamic'` or `unstable_noStore()`, but once Cache Components is on, a segment that still exports `dynamic` errors ✅[^mig]. A team reads `cookies()` or awaits a database call at the top of a page and gets a message that the route blocks navigations, because nothing gave Next.js a fallback to show ✅[^bpd][^bpr]."
+  },
+  {
+   "id": "S2",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "A team reads `cookies()` or awaits a database call at the top of a page and gets a message that the route blocks navigations, because nothing gave Next.js a fallback to show ✅[^bpd][^bpr]",
+   "context": "Three habits from older Next.js versions break quietly in Next.js 16. A team expects the browser to keep a dynamic page for 30 seconds, but that default ended with v15.0.0 ✅[^st]. A team forces fresh data with `export const dynamic = 'force-dynamic'` or `unstable_noStore()`, but once Cache Components is on, a segment that still exports `dynamic` errors ✅[^mig]. A team reads `cookies()` or awaits a database call at the top of a page and gets a message that the route blocks navigations, because nothing gave Next.js a fallback to show ✅[^bpd][^bpr]."
+  },
+  {
+   "id": "S3",
+   "line": 55,
+   "heading": "## Mental model",
+   "claim": "- **Uncached data:** a `fetch()` request, a database call, `await connection()` or other asynchronous IO (input/output) ✅[^bpd]",
+   "context": "- **Uncached data:** a `fetch()` request, a database call, `await connection()` or other asynchronous IO (input/output) ✅[^bpd]. Example: the `await connection()` in the artifact."
+  },
+  {
+   "id": "S4",
+   "line": 74,
+   "heading": "## How it works",
+   "claim": "Queries from synchronous database drivers such as `better-sqlite3` complete during prerendering unless `connection()` is called before them ✅[^conn]",
+   "context": "7. **`connection()`.** Its type is `function connection(): Promise<void>`; it takes no parameters and its promise is not meant to be consumed ✅[^conn]. It is for a component that uses no Request-time APIs such as `cookies` or `headers` but still needs different output per request, such as `Math.random()` or `new Date()` ✅[^conn]. Queries from synchronous database drivers such as `better-sqlite3` complete during prerendering unless `connection()` is called before them ✅[^conn]."
+  },
+  {
+   "id": "S5",
+   "line": 74,
+   "heading": "## How it works",
+   "claim": "It is for a component that uses no Request-time APIs such as `cookies` or `headers` but still needs different output per request, such as `Math.random()` or `new Date()` ✅[^conn]",
+   "context": "7. **`connection()`.** Its type is `function connection(): Promise<void>`; it takes no parameters and its promise is not meant to be consumed ✅[^conn]. It is for a component that uses no Request-time APIs such as `cookies` or `headers` but still needs different output per request, such as `Math.random()` or `new Date()` ✅[^conn]. Queries from synchronous database drivers such as `better-sqlite3` complete during prerendering unless `connection()` is called before them ✅[^conn]."
+  },
+  {
+   "id": "S6",
+   "line": 93,
+   "heading": "## Worked example",
+   "claim": "✅[^conn]",
+   "context": "| `next build` prerenders `/` | Rendering of `LuckyNumber` stops at `await connection()`; the `<h1>` and the nearest boundary's fallback `Drawing…` are prerendered into the static shell | ✅[^conn] |"
+  },
+  {
+   "id": "S7",
+   "line": 94,
+   "heading": "## Worked example",
+   "claim": "✅[^cc]",
+   "context": "| A visitor opens `/` | The static shell is served immediately and the dynamic content streams in when ready | ✅[^cc] |"
+  },
+  {
+   "id": "S8",
+   "line": 95,
+   "heading": "## Worked example",
+   "claim": "✅[^conn]",
+   "context": "| Same request | The code after `connection()` runs at request time, so `Your number: …` replaces the fallback with a new value per request | ✅[^conn] |"
+  },
+  {
+   "id": "S9",
+   "line": 96,
+   "heading": "## Worked example",
+   "claim": "✅[^bpd]",
+   "context": "| Variant: the `<Suspense>` is removed | `await connection()` now runs outside `<Suspense>`: navigations to `/` block instead of being instant, and the message's Cache fix does not apply to `connection()` | ✅[^bpd] |"
+  },
+  {
+   "id": "S10",
+   "line": 97,
+   "heading": "## Worked example",
+   "claim": "✅[^mig]",
+   "context": "| Variant: `unstable_noStore()` is called instead of `connection()` | Not needed under Cache Components, because nothing is cached without `use cache`; the guide's replacement is `connection()` plus `<Suspense>` | ✅[^mig] |"
+  },
+  {
+   "id": "S11",
+   "line": 103,
+   "heading": "## Worked example",
+   "claim": "Restored from cache, so the browser can restore the scroll position ✅[^n15]",
+   "context": "| No `staleTimes` (since v15.0.0, `dynamic` is 0 seconds) ✅[^st] | The client reflects the latest data of the Page components that the navigation activates ✅[^n15] | Restored from cache, so the browser can restore the scroll position ✅[^n15] |"
+  },
+  {
+   "id": "S12",
+   "line": 106,
+   "heading": "## Worked example",
+   "claim": "In both rows, `loading.js` stays cached for 5 minutes, or for the `staleTimes.static` value ✅[^n15]",
+   "context": "In both rows, `loading.js` stays cached for 5 minutes, or for the `staleTimes.static` value ✅[^n15]."
+  },
+  {
+   "id": "S13",
+   "line": 118,
+   "heading": "## Edge cases",
+   "claim": "A lower boundary keeps more prerendered content visible during the navigation ✅[^bpd]",
+   "context": "| One `<Suspense>` around the whole page body | It can pass validation with an empty shell, which defeats instant navigation ✅[^bpd] | A lower boundary keeps more prerendered content visible during the navigation ✅[^bpd] |"
+  },
+  {
+   "id": "S14",
+   "line": 119,
+   "heading": "## Edge cases",
+   "claim": "The document root cannot suspend ✅[^bpd]",
+   "context": "| A cookie-dependent `<html lang>` or other root-element attribute | It cannot be wrapped in `<Suspense>`; move the read to a pre-paint client script and add `suppressHydrationWarning` on `<html>` ✅[^bpd] | The document root cannot suspend ✅[^bpd] |"
+  },
+  {
+   "id": "S15",
+   "line": 127,
+   "heading": "## Trade-offs",
+   "claim": "Per-function or per-route control ✅[^cl]",
+   "context": "| `cacheLife({ stale })` inside `use cache` | Per-function or per-route control ✅[^cl] | Needs Cache Components ✅[^st]; never below 30 seconds for time-based expiration ✅[^cl] |"
+  },
+  {
+   "id": "S16",
+   "line": 128,
+   "heading": "## Trade-offs",
+   "claim": "The static shell ships instantly while the dynamic region streams in ✅[^bpd]",
+   "context": "| Stream: `<Suspense>` around the read | The static shell ships instantly while the dynamic region streams in ✅[^bpd] | The user sees a loading state for that region on every request ✅[^bpr] |"
+  },
+  {
+   "id": "S17",
+   "line": 128,
+   "heading": "## Trade-offs",
+   "claim": "The user sees a loading state for that region on every request ✅[^bpr]",
+   "context": "| Stream: `<Suspense>` around the read | The static shell ships instantly while the dynamic region streams in ✅[^bpd] | The user sees a loading state for that region on every request ✅[^bpr] |"
+  },
+  {
+   "id": "S18",
+   "line": 129,
+   "heading": "## Trade-offs",
+   "claim": "; not available for `connection()` ✅[^bpd]",
+   "context": "| Cache: `use cache` on the component or data | The cached response is reused until `cacheLife` revalidates or expires it, or its `cacheTag` is invalidated ✅[^bpd] | Freshness becomes a property of the cache configuration, not the data source ✅[^bpd]; not available for `connection()` ✅[^bpd] |"
+  },
+  {
+   "id": "S19",
+   "line": 129,
+   "heading": "## Trade-offs",
+   "claim": "Freshness becomes a property of the cache configuration, not the data source ✅[^bpd]",
+   "context": "| Cache: `use cache` on the component or data | The cached response is reused until `cacheLife` revalidates or expires it, or its `cacheTag` is invalidated ✅[^bpd] | Freshness becomes a property of the cache configuration, not the data source ✅[^bpd]; not available for `connection()` ✅[^bpd] |"
+  },
+  {
+   "id": "S20",
+   "line": 129,
+   "heading": "## Trade-offs",
+   "claim": "The cached response is reused until `cacheLife` revalidates or expires it, or its `cacheTag` is invalidated ✅[^bpd]",
+   "context": "| Cache: `use cache` on the component or data | The cached response is reused until `cacheLife` revalidates or expires it, or its `cacheTag` is invalidated ✅[^bpd] | Freshness becomes a property of the cache configuration, not the data source ✅[^bpd]; not available for `connection()` ✅[^bpd] |"
+  },
+  {
+   "id": "S21",
+   "line": 130,
+   "heading": "## Trade-offs",
+   "claim": "For a route that renders per request and has no useful static shell ✅[^bpd]",
+   "context": "| Block: `export const instant = false` | For a route that renders per request and has no useful static shell ✅[^bpd] | The navigation blocks until the render completes ✅[^bpd] |"
+  }
+ ]
+}

@@ -1,0 +1,434 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3
+    },
+    {
+      "heading": "## Goal & prerequisites",
+      "role": 1
+    },
+    {
+      "heading": "## Steps",
+      "role": 3
+    },
+    {
+      "heading": "## Verify",
+      "role": 3
+    },
+    {
+      "heading": "## Troubleshooting",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    },
+    {
+      "heading": "## Related",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^caching]",
+      "url": "https://nextjs.org/docs/app/getting-started/caching",
+      "cache": "cache/f13b7501daa8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^use-cache]",
+      "url": "https://nextjs.org/docs/app/api-reference/directives/use-cache",
+      "cache": "cache/2f3a334d36e7.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^cachelife]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx",
+      "cache": "cache/ecbe425e41ee.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^upgrade-16]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx",
+      "cache": "cache/258be5ad4bec.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^migrating]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx",
+      "cache": "cache/3ca9e5fc0045.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 15,
+    "checked_roles_1_5": 15,
+    "claims_role_6": 12,
+    "checked_role_6": 12,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "The work is driven by validation: in development Next.js reports the code that would block a route from rendering instantly, and the migration is done when those reports are gone ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:22: \"The migration is driven by **instant navigation validation**.\"",
+      "note": ""
+    },
+    {
+      "id": "S2",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "- The Node.js runtime for every route: Cache Components does not support the `runtime` route segment config ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:955: \"Cache Components requires the Node.js runtime\"",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "**Choose all at once or incremental.** To convert one route at a time, first opt every route out of validation with the codemod, which adds `export const instant = false` to every `page`, `layout` and `default` that does not already declare `instant` ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "cache/3ca9e5fc0045.txt:95: \"Opt out the routes that aren't ready.\"",
+      "note": "Make the codemod an optional way to opt out non-ready routes, after migrating segment configs. The source does not require first opting every route out."
+    },
+    {
+      "id": "S4",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "In a `src/` project pass `./src/app` ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:101: \"Pass `./src/app` in a `src/` project.\"",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "**Replace each route segment config.** For every export, apply its row ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:78: \"route segments that still export `dynamic`, `revalidate`, or `fetchCache` will error.\"",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "To convert it, turn the wrapped function into a function with the `'use cache'` directive: the key-parts array is no longer needed, and the `options` object maps to `cacheLife` and `cacheTag` ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:427: \"the key-parts array is no longer needed\"",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "**Move every read of `cookies()`, `headers()` or `searchParams` into a component wrapped in `<Suspense>`.** The rest of the page then prerenders as a static shell and the dynamic part streams in at request time ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:728: \"Move the access into a component wrapped in `<Suspense>`\"",
+      "note": ""
+    },
+    {
+      "id": "S8",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "In a Server Action, after a mutation whose result the user must see immediately, call `updateTag` ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:497: \"for mutations whose result the user must see immediately\"",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "**Make every `generateStaticParams` return at least one param.** Returning an empty array now errors ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:615: \"Returning an empty array now errors.\"",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "**Give cached Route Handler and metadata code a `use cache` helper.** A `GET` handler calls a separate function marked with `use cache`, because the directive cannot be applied to the `GET` export itself; `generateMetadata` that reads external but not runtime data gets `use cache` ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:830: \"the handler calls a cached helper.\"",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "**If you chose incremental: convert one route at a time.** Remove `instant = false` from a route, resolve its insights by caching data with `use cache` or wrapping runtime data in `<Suspense>`, and repeat until no routes opt out ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:107: \"Repeat until no routes opt out.\"",
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "section": "## Verify",
+      "role": 3,
+      "claim": "Expected: none of the errors the guide names for leftovers, a segment that still exports `dynamic`, `revalidate` or `fetchCache`, or `empty-generate-static-params` ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:78: \"route segments that still export `dynamic`, `revalidate`, or `fetchCache` will error.\"",
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "section": "## Verify",
+      "role": 3,
+      "claim": "In the route table that `next build` prints, a prerendered sitemap is marked `○` (Static) ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:892: \"a prerendered sitemap is marked `○` (Static).\"",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## Verify",
+      "role": 3,
+      "claim": "**Cache behaviour.** Start the app with verbose cache logging ✅[^use-cache]",
+      "source": "[^use-cache]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/2f3a334d36e7.txt:812: \"Set NEXT_PRIVATE_DEBUG_CACHE=1 for verbose cache logging:\"",
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "section": "## Verify",
+      "role": 3,
+      "claim": "Expected: no match, since the guide's end condition is that no routes opt out ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:107: \"Repeat until no routes opt out.\"",
+      "note": ""
+    },
+    {
+      "id": "S16",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Replace the export as in step 3 ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:78: \"Start by replacing those configs.\"",
+      "note": ""
+    },
+    {
+      "id": "S17",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Pass `./src/app` in a `src/` project and check the file count ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:101: \"so check the file count.\"",
+      "note": ""
+    },
+    {
+      "id": "S18",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "A wrong path: it reports `0 ok` instead of failing ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:101: \"A wrong path reports `0 ok` instead of failing\"",
+      "note": ""
+    },
+    {
+      "id": "S19",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Resolve the data before calling the function and pass only the values needed ✅[^use-cache]",
+      "source": "[^use-cache]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/2f3a334d36e7.txt:832: \"Resolve the data before calling the function and pass only the values you need.\"",
+      "note": ""
+    },
+    {
+      "id": "S20",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "The cached function awaits a Promise that resolves to uncached or runtime data created outside the `use cache` boundary (passed as a prop, through a closure, or from a shared `Map`); the timeout is 54 seconds by default ✅[^use-cache]",
+      "source": "[^use-cache]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/2f3a334d36e7.txt:828: \"causing a timeout after 54 seconds by default.\"",
+      "note": ""
+    },
+    {
+      "id": "S21",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "A short-lived cache (zero `revalidate` or `expire` under 5 minutes) is nested inside a `use cache` without an explicit `cacheLife` ✅[^cachelife]",
+      "source": "[^cachelife]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/ecbe425e41ee.txt:461: \"When a short-lived cache is nested inside another `use cache` without an explicit `cacheLife`\"",
+      "note": ""
+    },
+    {
+      "id": "S22",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Add an explicit `cacheLife()` to the outer `use cache` ✅[^cachelife]",
+      "source": "[^cachelife]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/ecbe425e41ee.txt:494: \"add an explicit `cacheLife()` to the outer `use cache`:\"",
+      "note": ""
+    },
+    {
+      "id": "S23",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "`use cache` entries are in memory and are discarded with the instance ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:419: \"`use cache` defaults to in-memory storage\"",
+      "note": ""
+    },
+    {
+      "id": "S24",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Step 11 ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:419: \"for storage that survives instance teardown.\"",
+      "note": ""
+    },
+    {
+      "id": "S25",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Make the `sitemap` function `async` and add `use cache` and `cacheLife` to it ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:890: \"make the function `async` and add the directive to it.\"",
+      "note": ""
+    },
+    {
+      "id": "S26",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Add explicit reset logic, for example in a cleanup function or the submit handler ✅[^migrating]",
+      "source": "[^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/3ca9e5fc0045.txt:997: \"you may need to add explicit reset logic:\"",
+      "note": ""
+    },
+    {
+      "id": "S27",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Pass a profile, as in step 7 ✅[^upgrade-16]",
+      "source": "[^upgrade-16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache/258be5ad4bec.txt:430: \"now requires a second argument\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Steps",
+      "rule": "grounding",
+      "evidence": "S3: Make the codemod an optional way to opt out non-ready routes, after migrating segment configs. The source does not require first opting every route out."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Steps",
+      "action": "S3: Make the codemod an optional way to opt out non-ready routes, after migrating segment configs. The source does not require first opting every route out."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 27,
+    "claims": 27,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

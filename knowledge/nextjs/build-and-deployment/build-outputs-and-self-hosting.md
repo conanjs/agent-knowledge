@@ -5,7 +5,7 @@ topic: nextjs/build-and-deployment
 status: verified
 applies-to: ["Next.js 16.x (docs read at tag v16.5.2)", "Next.js 15 to 16 upgrade", "sources read 2026-12-16"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [nextjs, self-hosting, standalone, static-export, environment-variables, cache-handler, version-skew, deployment-id, streaming, instrumentation]
 derived-from: [nextjs/build-and-deployment/build-and-deployment-deep-dive.md]
 ranked-sources: true
@@ -14,7 +14,7 @@ ranked-sources: true
 # Next.js build outputs and self-hosting
 
 ## Summary
-**TL;DR:** `next build` produces one of three things: the input of a Node.js server (`next start`), a self-contained `.next/standalone` folder with its own `server.js`, or a static `out` folder with no server; the Node.js server and a Docker container support all Next.js features, a static export only a limited set ✅[^deploying][^output][^static-exports]. One server process handles every feature correctly ✅[^platforms]. Several instances do not agree by themselves: each keeps its own cache, each build has its own Server Functions encryption key, and clients can meet two versions during a rollout, so a shared cache handler, one encryption key, a deployment ID and unbuffered streaming have to be set up ✅[^self-hosting].
+**TL;DR:** `next build` produces one of three things: the input of a Node.js server (`next start`), a self-contained `.next/standalone` folder with its own `server.js`, or a static `out` folder with no server; the Node.js server and a Docker container support all Next.js features, a static export only a limited set ✅[^deploying][^output][^static-exports]. One server process handles every feature correctly ✅[^platforms]. Several instances do not agree by themselves: each keeps its own cache, each build has its own Server Functions encryption key, and clients can meet two versions during a rollout, so configure shared caching for consistent cache state. All instances must use the same Server Functions encryption key; configure a deployment ID for rollout version-skew protection and disable proxy buffering when streaming ✅[^self-hosting].
 **Use this when:** you choose an output mode, run Next.js on more than one instance or behind nginx or a load balancer, wonder why a value is "frozen" in an image, or see stale pages, failing Server Functions or full page reloads after a deploy.
 **Not this doc:** exact option names, defaults and the unsupported-feature list → `nextjs/build-and-deployment/build-and-config-reference.md`; the container steps → `nextjs/build-and-deployment/self-host-with-docker-standalone.md`; the caching directives themselves → `nextjs/data-and-caching/`.
 
@@ -72,7 +72,7 @@ Steps 3 and 5 are what steps 4 and 5 of "How it works" do not give by default: a
 | A vendor tutorial says instances "stop agreeing" and recompute values the others already computed ✅[^upstash] | Stronger wording than the official guide; the official bound in the row above governs | The tutorial is a Rank 4 source, the platform guide Rank 1 |
 | A custom handler that keeps entries in a `Map` | Each pod has its own copy of the cache again ✅[^self-hosting] | The store is inside the process; entries must live where every instance can reach them, such as Redis or an object store ✅[^self-hosting] |
 | A custom handler that stores entries outside the process without serializing them | Errors such as `segmentData.get is not a function` or `failed to pipe response` on client-side navigation or prefetch requests ✅[^self-hosting] | An entry can contain `Buffer` and `Map` values that `JSON.stringify`/`JSON.parse` cannot serialize and restore on their own ✅[^self-hosting] |
-| Rebuilding for each environment stage | The build IDs differ unless `generateBuildId` returns a consistent ID, for example the latest git hash ✅[^build-id] | The ID is generated per `next build` ✅[^build-id] |
+| Rebuilding for each environment stage | The build IDs differ unless `generateBuildId` returns a consistent ID, for example the latest git hash ✅[^build-id] | For the `deploymentId` exception, see the next row |
 | `deploymentId` set, no `generateBuildId` | Next.js uses a constant build ID, and version skew is detected from the deployment ID instead ✅[^build-id] | The deployment ID takes over the role of the build ID |
 | A client reaches an instance of another deployment during a rollout | It reloads rather than navigates ✅[^deployment-id] | Next.js does not read `?dpl=` on incoming requests; a per-deployment value avoids skew only if the host or CDN also routes requests by deployment ✅[^deployment-id] |
 | The reload after a detected mismatch | Component state such as `useState` is lost; URL state and local storage persist ✅[^self-hosting] | The page is loaded again from the server |
@@ -86,8 +86,8 @@ Steps 3 and 5 are what steps 4 and 5 of "How it works" do not give by default: a
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| Node.js server (`next build`, `next start`) | Supports all Next.js features; runs on any provider that supports Node.js ✅[^deploying] | All files from the package's `dependencies` have to be installed to run `next start` ✅[^output] |
-| Docker container with `output: 'standalone'` | Supports all features; runs on any provider that supports Docker containers, including orchestrators such as Kubernetes ✅[^deploying]; no `node_modules` install in the image ✅[^output] | `public` and `.next/static` must be copied or served by a CDN ✅[^output]; several containers need the shared settings of this doc ✅[^self-hosting] |
+| Node.js server (`next build`, `next start`) | Supports all Next.js features; runs on any provider that supports Node.js ✅[^deploying]; output tracing selects the files needed in production instead of requiring all dependency files ✅[^output] | To deploy from the traces, copy the files each `.nft.json` lists to the deployment location ✅[^output] |
+| Docker container with `output: 'standalone'` | Supports all features; runs on any provider that supports Docker containers, including orchestrators such as Kubernetes ✅[^deploying]; no `node_modules` install in the image ✅[^output] | `public` and `.next/static` must be copied or served by a CDN ✅[^output]; all instances must use the same Server Functions encryption key; shared cache settings coordinate cache state across containers ✅[^self-hosting] |
 | Static export (`output: 'export'`) | Can be hosted on any web server that serves HTML/CSS/JS static assets ✅[^static-exports] | Features that need a Node.js server, or dynamic logic that cannot be computed during the build, are not supported ✅[^static-exports] |
 | Platform adapter | The Deployment Adapter API lets a platform customize how the app is built and deployed; verified adapters are open source, run the full Next.js compatibility test suite and are hosted under the Next.js GitHub organization ✅[^deploying] | Feature support varies by adapter ✅[^deploying] |
 
