@@ -1,0 +1,9 @@
+small: children of the supervisor: [(8, '/usr/local/bin/python -c from multiprocessing.resource_tracker import main;main(6) '), (9, '/usr/local/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_'), (10, '/usr/local/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_')]
+small: supervisor rss 28960 kB; workers [(9, 51308), (10, 52088)]
+big: children of the supervisor: [(15, '/usr/local/bin/python -c from multiprocessing.resource_tracker import main;main(6) '), (16, '/usr/local/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_'), (17, '/usr/local/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_')]
+big: supervisor rss 26500 kB; workers [(16, 255836), (17, 256912)]
+start: workers 2
+after SIGTTIN: workers 3
+after SIGTTOU: workers 2
+distinct pids answering after SIGTTOU: 2
+log lines: ['INFO:     Started server process [24]', 'INFO:     Started server process [23]', 'INFO:     Received SIGTTIN, increasing the number of processes.', 'INFO:     Started server process [28]', 'INFO:     Received SIGTTOU, decreasing number of processes.', 'INFO:     Shutting down', 'INFO:     Shutting down', 'INFO:     Shutting down']

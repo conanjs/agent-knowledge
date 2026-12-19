@@ -1,0 +1,495 @@
+{
+ "profile": "taxonomy",
+ "question": "For FastAPI 0.168.1, name and define: OpenAPI metadata (title, summary, version, openapi_tags, license_info, contact), get_openapi, app.openapi_schema, separate_input_output_schemas, swagger_ui_parameters, get_swagger_ui_html, callbacks=, app.webhooks, generate_unique_id_function, route_class / custom APIRoute, WSGIMiddleware, the GraphQL libraries the docs list, the OpenTelemetry instrumentation the docs describe. Must find: the official tutorial, how-to and advanced pages for each.",
+ "terms": [
+  "title",
+  "summary",
+  "version",
+  "contact",
+  "license_info",
+  "openapi_tags",
+  "openapi_url",
+  "docs_url",
+  "redoc_url",
+  "Metadata and Docs URLs",
+  "OpenAPI Callbacks",
+  "OpenAPI Webhooks",
+  "Including WSGI - Flask, Django, others",
+  "Generating SDKs",
+  "Extending OpenAPI",
+  "Separate OpenAPI Schemas for Input and Output or Not",
+  "Configure Swagger UI",
+  "Custom Docs UI Static Assets (Self-Hosting)",
+  "Custom Request and APIRoute class",
+  "Conditional OpenAPI",
+  "GraphQL",
+  "Strawberry",
+  "Ariadne",
+  "Tartiflette",
+  "Graphene",
+  "starlette-graphene3",
+  "GraphQLApp",
+  "OpenTelemetry",
+  "OTLP",
+  "FASTAPI_OTEL_AUTO_CONFIGURE",
+  "telemetry",
+  "operation_spans",
+  "span"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://fastapi.tiangolo.com/tutorial/metadata/",
+   "cache": "cache/afa173ffcef8.txt",
+   "fetched": "2026-12-16T16:55:10Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "fastapi.tiangolo.com/",
+   "rank_basis": "tier A: fastapi.tiangolo.com/",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://raw.githubusercontent.com/fastapi/fastapi/0.168.1/docs/en/mkdocs.yml",
+   "cache": "cache/ac001bd799cc.txt",
+   "fetched": "2026-12-16T16:55:10Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "raw.githubusercontent.com/fastapi/",
+   "rank_basis": "tier A: raw.githubusercontent.com/fastapi/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://fastapi.tiangolo.com/advanced/opentelemetry/",
+   "cache": "cache/7d6b7920ed28.txt",
+   "fetched": "2026-12-16T16:55:29Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "fastapi.tiangolo.com/",
+   "rank_basis": "tier A: fastapi.tiangolo.com/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://raw.githubusercontent.com/fastapi/fastapi/0.168.1/docs/en/docs/how-to/graphql.md",
+   "cache": "cache/71731391c116.txt",
+   "fetched": "2026-12-16T16:55:30Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "raw.githubusercontent.com/fastapi/",
+   "rank_basis": "tier A: raw.githubusercontent.com/fastapi/",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "The metadata fields set on FastAPI() are used in the OpenAPI specification and in the automatic API docs UIs.",
+   "quote": "You can set the following fields that are used in the OpenAPI specification and the automatic API docs UIs:",
+   "loc": {
+    "heading": "Metadata for API",
+    "lines": [
+     453,
+     453
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "title is a str: the title of the API.",
+   "quote": "title | str | The title of the API. |",
+   "loc": {
+    "heading": "Metadata for API",
+    "lines": [
+     459,
+     461
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "summary is a str short summary of the API, available since OpenAPI 3.1.0 and FastAPI 0.99.0.",
+   "quote": "summary | str | A short summary of the API. Available since OpenAPI 3.1.0, FastAPI 0.99.0. |",
+   "loc": {
+    "heading": "Metadata for API",
+    "lines": [
+     463,
+     465
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "version is the version of the user's own application, not the OpenAPI version.",
+   "quote": "version | str | The version of the API. This is the version of your own application, not of OpenAPI. For example 2.5.0. |",
+   "loc": {
+    "heading": "Metadata for API",
+    "lines": [
+     471,
+     473
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "contact is a dict of contact information with name, url and email fields; url and email MUST be in URL and email format.",
+   "quote": "contact | dict | The contact information for the exposed API. It can contain several fields.",
+   "loc": {
+    "heading": "Metadata for API",
+    "lines": [
+     479,
+     481
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "license_info is a dict of license information; its name is REQUIRED when license_info is set.",
+   "quote": "license_info | dict | The license information for the exposed API. It can contain several fields. … name | str | REQUIRED (if a license_info is set). The license name used for the API. |",
+   "loc": {
+    "heading": "Metadata for API",
+    "lines": [
+     495,
+     503
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "license_info.identifier is an SPDX license expression, mutually exclusive with url, available since OpenAPI 3.1.0 and FastAPI 0.99.0.",
+   "quote": "identifier | str | An SPDX license expression for the API. The identifier field is mutually exclusive of the url field. Available since OpenAPI 3.1.0, FastAPI 0.99.0. |",
+   "loc": {
+    "heading": "Metadata for API",
+    "lines": [
+     505,
+     505
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "openapi_tags adds metadata for the tags that group path operations; it is a list with one dict per tag.",
+   "quote": "You can also add additional metadata for the different tags used to group your path operations with the parameter openapi_tags. It takes a list containing one dictionary for each tag.",
+   "loc": {
+    "heading": "Metadata for tags",
+    "lines": [
+     603,
+     605
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "Each tag dict needs a name matching the tags parameter; description and externalDocs are optional.",
+   "quote": "name (required): a str with the same tag name you use in the tags parameter in your path operations and APIRouters.",
+   "loc": {
+    "heading": "Metadata for tags",
+    "lines": [
+     609,
+     609
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "The order of the tag metadata dicts sets the order of the tags in the docs UI.",
+   "quote": "The order of each tag metadata dictionary also defines the order shown in the docs UI.",
+   "loc": {
+    "heading": "Order of tags",
+    "lines": [
+     699,
+     699
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "The OpenAPI schema is served at /openapi.json by default, set by openapi_url; openapi_url=None disables the schema and the docs UIs.",
+   "quote": "By default, the OpenAPI schema is served at /openapi.json. But you can configure it with the parameter openapi_url. … If you want to disable the OpenAPI schema completely you can set openapi_url=None, that will also disable the documentation user interfaces that use it.",
+   "loc": {
+    "heading": "OpenAPI URL",
+    "lines": [
+     705,
+     719
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "Swagger UI is served at /docs (docs_url) and ReDoc at /redoc (redoc_url); each can be disabled with None.",
+   "quote": "Swagger UI: served at /docs. You can set its URL with the parameter docs_url. You can disable it by setting docs_url=None. ReDoc: served at /redoc. You can set its URL with the parameter redoc_url. You can disable it by setting redoc_url=None.",
+   "loc": {
+    "heading": "Docs URLs",
+    "lines": [
+     725,
+     735
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "At tag 0.168.1 the tutorial nav has the metadata page at tutorial/metadata.md.",
+   "quote": "- tutorial/metadata.md",
+   "loc": {
+    "heading": "nav:",
+    "lines": [
+     141,
+     141
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "At tag 0.168.1 the advanced guide has an OpenTelemetry page.",
+   "quote": "- advanced/opentelemetry.md",
+   "loc": {
+    "heading": "nav:",
+    "lines": [
+     170,
+     170
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "At tag 0.168.1 the advanced guide has pages for OpenAPI callbacks, OpenAPI webhooks, WSGI and client generation.",
+   "quote": "- advanced/openapi-callbacks.md - advanced/openapi-webhooks.md - advanced/wsgi.md - advanced/generate-clients.md",
+   "loc": {
+    "heading": "nav:",
+    "lines": [
+     176,
+     179
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S2",
+   "summary": "At tag 0.168.1 the how-to section has pages for GraphQL, custom request and route, conditional OpenAPI, extending OpenAPI, separate OpenAPI schemas, custom docs UI assets and configuring Swagger UI.",
+   "quote": "- how-to/graphql.md - how-to/custom-request-and-route.md - how-to/conditional-openapi.md - how-to/extending-openapi.md - how-to/separate-openapi-schemas.md - how-to/custom-docs-ui-assets.md - how-to/configure-swagger-ui.md",
+   "loc": {
+    "heading": "nav:",
+    "lines": [
+     201,
+     207
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S2",
+   "summary": "At tag 0.168.1 the reference has FastAPI class, APIRouter, middleware and OpenAPI (index, docs, models) pages.",
+   "quote": "- reference/openapi/index.md - reference/openapi/docs.md - reference/openapi/models.md",
+   "loc": {
+    "heading": "nav:",
+    "lines": [
+     228,
+     230
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S3",
+   "summary": "The live docs nav titles the advanced pages OpenAPI Callbacks, OpenAPI Webhooks, Including WSGI - Flask, Django, others, and Generating SDKs.",
+   "quote": "OpenAPI Callbacks OpenAPI Webhooks Including WSGI - Flask, Django, others Generating SDKs",
+   "loc": {
+    "heading": "Advanced User Guide",
+    "lines": [
+     277,
+     283
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S3",
+   "summary": "The live docs nav titles the how-to pages GraphQL, Custom Request and APIRoute class, Conditional OpenAPI, Extending OpenAPI, Separate OpenAPI Schemas for Input and Output or Not, Custom Docs UI Static Assets (Self-Hosting) and Configure Swagger UI.",
+   "quote": "GraphQL Custom Request and APIRoute class Conditional OpenAPI Extending OpenAPI Separate OpenAPI Schemas for Input and Output or Not Custom Docs UI Static Assets (Self-Hosting) Configure Swagger UI",
+   "loc": {
+    "heading": "How To - Recipes",
+    "lines": [
+     323,
+     335
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S3",
+   "summary": "OpenTelemetry is defined as standards and tools to collect telemetry (metrics, traces, logs) and send it to a monitoring service; a timed operation in a trace is a span.",
+   "quote": "Traces: records of individual requests and the operations performed to handle them. Each timed operation is called a span. … OpenTelemetry is a set of standards and tools for collecting telemetry and sending it to a monitoring service, where you can explore it in dashboards.",
+   "loc": {
+    "heading": "OpenTelemetry&para;",
+    "lines": [
+     463,
+     467
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S3",
+   "summary": "FastAPI has built-in OpenTelemetry support for HTTP request traces, metrics and logs, and traces and logs for WebSocket connections; a monitoring service must be configured to see it.",
+   "quote": "FastAPI provides OpenTelemetry support by default for HTTP request traces, metrics, and logs. WebSocket connections also provide traces and logs. To see that data, configure a monitoring service to receive it.",
+   "loc": {
+    "heading": "OpenTelemetry&para;",
+    "lines": [
+     469,
+     469
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S3",
+   "summary": "The fastapi[standard] extras include the telemetry-sending packages, and no custom code is needed to collect telemetry.",
+   "quote": "Install FastAPI with the standard extras, which include the packages for sending telemetry:",
+   "loc": {
+    "heading": "Install FastAPI&para;",
+    "lines": [
+     473,
+     473
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S3",
+   "summary": "OTLP is the OpenTelemetry protocol; FASTAPI_OTEL_AUTO_CONFIGURE=true turns on automatic exporter setup, with OTEL_SERVICE_NAME and OTEL_EXPORTER_OTLP_ENDPOINT naming the app and the base endpoint.",
+   "quote": "configure an endpoint that accepts OTLP, the OpenTelemetry protocol for sending telemetry. … FASTAPI_OTEL_AUTO_CONFIGURE=true enables FastAPI's automatic exporter setup. OTEL_SERVICE_NAME identifies your app in the monitoring service.",
+   "loc": {
+    "heading": "Other monitoring services&para;",
+    "lines": [
+     500,
+     508
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S3",
+   "summary": "Providers can be passed through the FastAPI telemetry dictionary (tracer_provider, meter_provider, logger_provider).",
+   "quote": "app = FastAPI(telemetry={\"tracer_provider\": tracer_provider})",
+   "loc": {
+    "heading": "Configure providers and exporters&para;",
+    "lines": [
+     546,
+     546
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S3",
+   "summary": "By default request traces include operation spans (dependencies, path operation function, serialization, background tasks); operation_spans=False keeps only the HTTP request span.",
+   "quote": "By default, request traces include spans for resolving dependencies, running your path operation function, serializing the response, and running each task in FastAPI's BackgroundTasks. … To record only the HTTP request span, set operation_spans to False:",
+   "loc": {
+    "heading": "Trace request operations&para;",
+    "lines": [
+     562,
+     566
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S3",
+   "summary": "The telemetry dictionary settings are tracing, metrics, logs, operation_spans (each default True), exclude (default None) and auto_configure.",
+   "quote": "The telemetry dictionary also accepts these settings:",
+   "loc": {
+    "heading": "Choose what to record&para;",
+    "lines": [
+     592,
+     611
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S3",
+   "summary": "OpenTelemetry uses global providers by default, so separate telemetry settings for mounted sub-applications are not guaranteed.",
+   "quote": "OpenTelemetry uses global providers by default. Independent telemetry configuration for mounted sub-applications is not guaranteed.",
+   "loc": {
+    "heading": "Configure providers and exporters&para;",
+    "lines": [
+     558,
+     558
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S4",
+   "summary": "FastAPI can integrate any GraphQL library that is ASGI-compatible, because FastAPI is ASGI-based, and GraphQL can sit next to normal path operations.",
+   "quote": "As **FastAPI** is based on the **ASGI** standard, it's very easy to integrate any **GraphQL** library also compatible with ASGI.",
+   "loc": {
+    "heading": "# GraphQL { #graphql }",
+    "lines": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S4",
+   "summary": "The docs list four ASGI GraphQL libraries: Strawberry, Ariadne, Tartiflette (via Tartiflette ASGI) and Graphene (via starlette-graphene3).",
+   "quote": "Here are some of the **GraphQL** libraries that have **ASGI** support. You could use them with **FastAPI**: … [Strawberry](https://strawberry.rocks/) … [Ariadne](https://ariadnegraphql.org/) … [Tartiflette](https://tartiflette.io/) … [Graphene](https://graphene-python.org/)",
+   "loc": {
+    "heading": "## GraphQL Libraries { #graphql-libraries }",
+    "lines": [
+     23,
+     31
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S4",
+   "summary": "Strawberry is the recommended GraphQL library because its design, based on type annotations, is closest to FastAPI's.",
+   "quote": "[**Strawberry**](https://strawberry.rocks/) is the **recommended** library as it has the design closest to **FastAPI's** design, it's all based on **type annotations**.",
+   "loc": {
+    "heading": "## GraphQL with Strawberry { #graphql-with-strawberry }",
+    "lines": [
+     36,
+     36
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S4",
+   "summary": "Starlette's old GraphQLApp (for Graphene) is deprecated; starlette-graphene3 is the migration target with an almost identical interface.",
+   "quote": "It was deprecated from Starlette, but if you have code that used it, you can easily **migrate** to [starlette-graphene3](https://github.com/ciscorn/starlette-graphene3), that covers the same use case and has an **almost identical interface**.",
+   "loc": {
+    "heading": "## Older `GraphQLApp` from Starlette { #older-graphqlapp-from-starlette }",
+    "lines": [
+     50,
+     52
+    ]
+   }
+  }
+ ],
+ "conflicts": []
+}

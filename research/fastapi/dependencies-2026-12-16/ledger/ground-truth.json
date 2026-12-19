@@ -1,0 +1,815 @@
+{
+  "profile": "ground-truth",
+  "question": "In FastAPI 0.168.1, what exactly is the mechanism and what are the rules of the dependency-injection system: graph building (Dependant), resolution order, per-request cache and use_cache, def vs async def, decorator/router/app dependency order, classes as dependencies, yield exit timing per scope, exception path through yield dependencies, SecurityScopes, dependency_overrides, max_concurrency?",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/",
+      "cache": "cache/5c0232ed0be9.txt",
+      "fetched": "2026-12-16T08:27:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://fastapi.tiangolo.com/tutorial/dependencies/sub-dependencies/",
+      "cache": "cache/7c664f58f798.txt",
+      "fetched": "2026-12-16T08:33:12Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/dependencies/utils.py",
+      "cache": "cache/2f78d8b36391.txt",
+      "fetched": "2026-12-16T08:33:12Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI source at release tag 0.168.1)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/dependencies/models.py",
+      "cache": "cache/40e5dda98c84.txt",
+      "fetched": "2026-12-16T08:33:13Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI source at release tag 0.168.1)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://fastapi.tiangolo.com/reference/dependencies/",
+      "cache": "cache/36a0f3f7549b.txt",
+      "fetched": "2026-12-16T08:26:04Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official API reference)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://fastapi.tiangolo.com/tutorial/bigger-applications/",
+      "cache": "cache/18edb09b45bf.txt",
+      "fetched": "2026-12-16T08:38:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official docs)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Any function valid for contextlib.contextmanager or asynccontextmanager is a valid yield dependency; FastAPI uses those two decorators internally.",
+      "quote": "In fact, FastAPI uses those two decorators internally.",
+      "loc": {
+        "heading": "Dependencies with yield",
+        "lines": [
+          493,
+          493
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "For a yield dependency, the code up to and including yield runs before the response is created; the code after yield runs after the response (stated without naming a scope).",
+      "quote": "Only the code prior to and including the yield statement is executed before creating a response: … The code following the yield statement is executed after the response:",
+      "loc": {
+        "heading": "A database dependency with yield",
+        "lines": [
+          499,
+          517
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Yield dependencies can be async or regular (sync) functions; FastAPI handles each as with normal dependencies.",
+      "quote": "You can use async or regular functions. FastAPI will do the right thing with each, the same as with normal dependencies.",
+      "loc": {
+        "heading": "A database dependency with yield",
+        "lines": [
+          528,
+          530
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "With scope=\"lifespan\", FastAPI calls the dependency once at startup, shares its value across requests and runs the code after yield at shutdown.",
+      "quote": "With Depends(get_http_client, scope=\"lifespan\"), FastAPI calls the dependency once at startup, shares the client across requests, and runs the cleanup after yield at shutdown.",
+      "loc": {
+        "heading": "Lifespan dependencies",
+        "lines": [
+          536,
+          536
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Trees of sub-dependencies with yield are allowed; FastAPI runs each exit code in the correct order (a dependant's exit code runs while its sub-dependency's value is still available).",
+      "quote": "FastAPI will make sure that the \"exit code\" in each dependency with yield is run in the correct order.",
+      "loc": {
+        "heading": "Sub-dependencies with yield",
+        "lines": [
+          561,
+          561
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "A yield dependency may catch the exception with except and raise a different one, such as HTTPException.",
+      "quote": "You can also use except to catch the exception that was raised and do something with it. For example, you can raise a different exception, like HTTPException.",
+      "loc": {
+        "heading": "Dependencies with yield and HTTPException",
+        "lines": [
+          699,
+          701
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "If a yield dependency catches an exception and neither re-raises it nor raises a new one, FastAPI cannot notice the exception.",
+      "quote": "If you catch an exception using except in a dependency with yield and you don't raise it again (or raise a new exception), FastAPI won't be able to notice there was an exception, the same way that would happen with regular Python",
+      "loc": {
+        "heading": "Dependencies with yield and except",
+        "lines": [
+          777,
+          777
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "In the swallowed-exception example the client still gets HTTP 500, but the server has no log or other sign of the error.",
+      "quote": "the client will see an HTTP 500 Internal Server Error response as it should, given that we are not raising an HTTPException or similar, but the server will not have any logs or any other indication of what was the error.",
+      "loc": {
+        "heading": "Dependencies with yield and except",
+        "lines": [
+          839,
+          839
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Rule: a yield dependency that catches an exception should re-raise the original unless it raises another HTTPException or similar.",
+      "quote": "If you catch an exception in a dependency with yield, unless you are raising another HTTPException or similar, you should re-raise the original exception.",
+      "loc": {
+        "heading": "Always raise in Dependencies with yield and except",
+        "lines": [
+          843,
+          843
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "The execution diagram orders: response returned to client, then background tasks, then the yield dependency's cleanup (returning the connection to the pool).",
+      "quote": "operation ->> client: Return response to client … operation -->> tasks: Send background tasks … Note over dep: Return the connection to the pool",
+      "loc": {
+        "heading": "Execution of dependencies with yield",
+        "lines": [
+          940,
+          948
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "An exception raised by the path operation function, HTTPException included, is passed back into the yield dependencies entered for that request; the page advises re-raising it or a new one.",
+      "quote": "If a path operation function raises an exception, including an HTTPException, FastAPI passes it back to the dependencies with yield that it entered for that request. In most cases you will want to re-raise that same exception or a new one from the dependency with yield to make sure it's properly handled.",
+      "loc": {
+        "heading": "Execution of dependencies with yield",
+        "lines": [
+          959,
+          959
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "Normally yield exit code runs after the response is sent; Depends(scope=\"function\") closes the dependency after the path operation returns but before the response is sent.",
+      "quote": "Normally the exit code of dependencies with yield is executed after the response is sent to the client. But if you know that you won't need to use the dependency after returning from the path operation function, you can use Depends(scope=\"function\") to tell FastAPI that it should close the dependency after the path operation function returns, but before the response is sent.",
+      "loc": {
+        "heading": "Early exit and scope",
+        "lines": [
+          963,
+          965
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "A yield dependency with no scope given defaults to scope \"request\".",
+      "quote": "If not specified and the dependency has yield, it will have a scope of \"request\" by default.",
+      "loc": {
+        "heading": "Early exit and scope",
+        "lines": [
+          1013,
+          1013
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "Scope rules for sub-dependencies: lifespan may use only lifespan (cleaned up in reverse order at shutdown); a request yield dependency may use request or lifespan; a function dependency may use all three.",
+      "quote": "A \"lifespan\" dependency can only use other \"lifespan\" dependencies. FastAPI runs their cleanup in reverse order at shutdown. A \"request\" dependency with yield can use \"request\" or \"lifespan\" dependencies. A \"function\" dependency can use all three scopes.",
+      "loc": {
+        "heading": "scope for sub-dependencies",
+        "lines": [
+          1019,
+          1023
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Sub-dependencies are solved first and their results passed to the dependant that declared them.",
+      "quote": "But FastAPI will know that it has to solve query_extractor first, to pass the results of that to query_or_cookie_extractor while calling it.",
+      "loc": {
+        "heading": "Use the dependency",
+        "lines": [
+          618,
+          618
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "A dependency declared several times for one path operation is called only once per request; its value is cached and passed to every dependant in that request.",
+      "quote": "If one of your dependencies is declared multiple times for the same path operation, for example, multiple dependencies have a common sub-dependency, FastAPI will know to call that sub-dependency only once per request. And it will save the returned value in a \"cache\" and pass it to all the \"dependants\" that need it in that specific request",
+      "loc": {
+        "heading": "Using the same dependency multiple times",
+        "lines": [
+          631,
+          633
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "use_cache=False makes FastAPI call the dependency at every place it is declared in the same request instead of using the cached value.",
+      "quote": "you can set the parameter use_cache=False when using Depends:",
+      "loc": {
+        "heading": "Using the same dependency multiple times",
+        "lines": [
+          635,
+          635
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "get_dependant builds the Dependant by reading the callable's typed signature and analysing each parameter in order.",
+      "quote": "endpoint_signature = get_typed_signature(call) signature_params = endpoint_signature.parameters for param_name, param in signature_params.items(): param_details = analyze_param(",
+      "loc": {
+        "heading": "def get_dependant(",
+        "lines": [
+          365,
+          368
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "A parameter carrying Depends becomes a sub-Dependant built recursively by get_dependant (named after the parameter) and appended to dependant.dependencies.",
+      "quote": "sub_dependant = get_dependant( path=path, call=param_details.depends.dependency, name=param_name, … dependant.dependencies.append(sub_dependant)",
+      "loc": {
+        "heading": "def get_dependant(",
+        "lines": [
+          402,
+          412
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "Security(scopes=...) on a parameter gives the sub-dependant its own OAuth scopes; the parent's accumulated scopes are passed down as parent_oauth_scopes.",
+      "quote": "if isinstance(param_details.depends, params.Security): if param_details.depends.scopes: sub_own_oauth_scopes = list(param_details.depends.scopes) … parent_oauth_scopes=current_scopes,",
+      "loc": {
+        "heading": "def get_dependant(",
+        "lines": [
+          399,
+          407
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "At graph-build time a request-scoped yield dependency that depends on a scope=\"function\" dependency raises DependencyScopeError.",
+      "quote": "has a scope of ' '\"request\", it cannot depend on dependencies with scope \"function\".'",
+      "loc": {
+        "heading": "def get_dependant(",
+        "lines": [
+          394,
+          397
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "At graph-build time a lifespan dependency whose parameter is not a scope=\"lifespan\" dependency raises DependencyScopeError.",
+      "quote": "raise DependencyScopeError( f'Lifespan dependency \"{call_name}\" requires \"{param_name}\" to be ' 'a dependency with scope=\"lifespan\".'",
+      "loc": {
+        "heading": "def get_dependant(",
+        "lines": [
+          378,
+          380
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Depends() with no dependency argument takes the type annotation as the dependency (the class shortcut).",
+      "quote": "if depends.dependency is None: return dataclasses.replace(depends, dependency=annotation)",
+      "loc": {
+        "heading": "def _resolve_depends(depends: params.Depends, annotation: Any) -> params.Depends:",
+        "lines": [
+          169,
+          170
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "Dependencies from a dependencies=[...] list become sub-dependants built without a name argument (name stays None).",
+      "quote": "return get_dependant( path=path, call=depends.dependency, use_cache=depends.use_cache, scope=depends.scope, concurrency=depends._concurrency, own_oauth_scopes=own_oauth_scopes, )",
+      "loc": {
+        "heading": "def get_parameterless_sub_dependant(",
+        "lines": [
+          191,
+          198
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "A solved value is put into the dependant's call arguments only when the sub-dependant has a name, so unnamed (decorator/router/app) dependencies' values are not passed.",
+      "quote": "if sub_dependant.name is not None: values[sub_dependant.name] = solved",
+      "loc": {
+        "heading": "async def solve_dependencies(",
+        "lines": [
+          813,
+          814
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "solve_dependencies walks dependant.dependencies in list order and computes each one's cache key first.",
+      "quote": "for sub_dependant in dependant.dependencies: sub_dependant_cache_key = _get_cache_key(",
+      "loc": {
+        "heading": "async def solve_dependencies(",
+        "lines": [
+          728,
+          729
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Overrides: FastAPI looks up the original callable as the key in dependency_overrides and uses the override if present, otherwise the original.",
+      "quote": "original_call = sub_dependant.call call = getattr( dependency_overrides_provider, \"dependency_overrides\", {} ).get(original_call, original_call)",
+      "loc": {
+        "heading": "async def solve_dependencies(",
+        "lines": [
+          754,
+          757
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "With an override, a new Dependant is built from the override callable's own signature (keeping the original's name, scopes, scope and concurrency) and that one is solved.",
+      "quote": "use_sub_dependant = get_dependant( path=use_path, call=call, name=sub_dependant.name, parent_oauth_scopes=_get_oauth_scopes(dependant=sub_dependant), scope=sub_dependant.scope, concurrency=sub_dependant.concurrency, )",
+      "loc": {
+        "heading": "async def solve_dependencies(",
+        "lines": [
+          759,
+          766
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "Each sub-dependant's own sub-dependencies are solved recursively (sharing one dependency_cache) before its cache lookup and before it is called.",
+      "quote": "solved_result = await solve_dependencies( request=request, dependant=use_sub_dependant,",
+      "loc": {
+        "heading": "async def solve_dependencies(",
+        "lines": [
+          768,
+          770
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "Cache hit: when use_cache is true and the key is already in the per-request dependency_cache, the stored value is reused instead of calling again.",
+      "quote": "if sub_dependant.use_cache and sub_dependant_cache_key in dependency_cache: solved = dependency_cache[sub_dependant_cache_key]",
+      "loc": {
+        "heading": "async def solve_dependencies(",
+        "lines": [
+          787,
+          788
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "Generator dependencies go through _solve_generator on the request exit stack, or on the function exit stack when scope is \"function\".",
+      "quote": "use_astack = request_astack if sub_dependant.scope == \"function\": use_astack = function_astack solved = await _solve_generator(",
+      "loc": {
+        "heading": "async def solve_dependencies(",
+        "lines": [
+          792,
+          795
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "Coroutine dependencies are awaited directly; with max_concurrency set, the call runs inside the dependency's semaphore.",
+      "quote": "elif _is_coroutine_callable(use_sub_dependant.call): if use_sub_dependant.concurrency is None: solved = await call(**solved_result.values) else: async with use_sub_dependant.concurrency.get_semaphore():",
+      "loc": {
+        "heading": "async def solve_dependencies(",
+        "lines": [
+          801,
+          805
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "Non-coroutine (def) dependencies run through Starlette's run_in_threadpool, inside the semaphore when max_concurrency is set.",
+      "quote": "if use_sub_dependant.concurrency is None: solved = await run_in_threadpool(call, **solved_result.values) else: async with use_sub_dependant.concurrency.get_semaphore(): solved = await run_in_threadpool(call, **solved_result.values)",
+      "loc": {
+        "heading": "async def solve_dependencies(",
+        "lines": [
+          808,
+          812
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "The cache stores a value only when its key is not there yet, so a use_cache=False call does not replace the first cached value.",
+      "quote": "if sub_dependant_cache_key not in dependency_cache: dependency_cache[sub_dependant_cache_key] = solved",
+      "loc": {
+        "heading": "async def solve_dependencies(",
+        "lines": [
+          815,
+          816
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "Sync generator dependencies are entered with contextmanager_in_threadpool; async ones are wrapped with a shielded exit.",
+      "quote": "cm = _asynccontextmanager_with_shielded_exit(manager, cleanup_scope) else: cm = contextmanager_in_threadpool(manager)",
+      "loc": {
+        "heading": "async def _solve_generator(",
+        "lines": [
+          675,
+          677
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "A SecurityScopes parameter receives SecurityScopes built from the dependant's merged OAuth scopes.",
+      "quote": "if dependant.security_scopes_param_name: values[dependant.security_scopes_param_name] = SecurityScopes( scopes=_get_oauth_scopes(dependant=dependant) )",
+      "loc": {
+        "heading": "async def solve_dependencies(",
+        "lines": [
+          864,
+          867
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "A lifespan dependency used during a request but not initialized at startup raises DependencyScopeError; in tests TestClient must be used as a context manager.",
+      "quote": "f\"Lifespan dependency {sub_dependant.call!r} was not initialized. \" \"Register it before startup and run the application's lifespan. \" \"In tests, use TestClient as a context manager.\"",
+      "loc": {
+        "heading": "async def solve_dependencies(",
+        "lines": [
+          740,
+          742
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "The Dependant dataclass holds the sub-dependencies list, use_cache (default True) and scope (one of function/request/lifespan, default None).",
+      "quote": "dependencies: list[\"Dependant\"] = field(default_factory=list) … use_cache: bool = True path: str | None = None scope: Literal[\"function\", \"request\", \"lifespan\"] | None = None",
+      "loc": {
+        "heading": "class Dependant:",
+        "lines": [
+          46,
+          59
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "The per-request cache key is a tuple of the callable, the sorted OAuth scopes (only when the dependant uses scopes, else empty) and the computed scope.",
+      "quote": "scopes_for_cache = ( tuple(sorted(set(_get_oauth_scopes(dependant=dependant)))) if _uses_scopes(dependant=dependant, cache=uses_scopes_cache) else () ) return ( dependant.call, scopes_for_cache, _get_computed_scope(dependant=dependant) or \"\", )",
+      "loc": {
+        "heading": "def _get_cache_key(",
+        "lines": [
+          96,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "Merged OAuth scopes are the parent's scopes first, then the dependant's own scopes not already present, keeping order.",
+      "quote": "dependant.parent_oauth_scopes.copy() if dependant.parent_oauth_scopes else [] ) This doesn't use a set to preserve order, just in case for scope in dependant.own_oauth_scopes or []: if scope not in scopes: scopes.append(scope)",
+      "loc": {
+        "heading": "def _get_oauth_scopes(*, dependant: Dependant) -> list[str]:",
+        "lines": [
+          82,
+          87
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "Computed scope: the explicit scope if set; otherwise \"request\" for generator or async-generator callables; otherwise None.",
+      "quote": "if dependant.scope: return dependant.scope if _is_gen_callable(dependant.call) or _is_async_gen_callable(dependant.call): return \"request\" return None",
+      "loc": {
+        "heading": "def _get_computed_scope(*, dependant: Dependant) -> str | None:",
+        "lines": [
+          245,
+          249
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "A class is never classified as a coroutine callable (so it is called in the thread pool); for other callables FastAPI inspects __call__, so an instance with async __call__ is awaited.",
+      "quote": "if inspect.isclass(_unwrapped_call(call)): return False dunder_call = getattr(_impartial(call), \"__call__\", None)",
+      "loc": {
+        "heading": "def _is_coroutine_callable_cached(call_identity: _CallIdentity) -> bool:",
+        "lines": [
+          218,
+          220
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "On Python 3.11 and 3.12 FastAPI uses asyncio.iscoroutinefunction to keep detecting the legacy _is_coroutine marker, which decides await versus thread.",
+      "quote": "Preserve legacy _is_coroutine marker detection on Python 3.11 and 3.12. inspect.iscoroutinefunction does not recognize that marker, which affects whether FastAPI awaits a dependency or runs it in a thread.",
+      "loc": {
+        "heading": "if sys.version_info >= (3, 13):  # pragma: no cover",
+        "lines": [
+          20,
+          22
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "Depends signature and defaults: dependency=None, use_cache=True, scope=None, max_concurrency=None (keyword-only after dependency).",
+      "quote": "Depends( dependency=None, … use_cache=True, scope=None, max_concurrency=None )",
+      "loc": {
+        "heading": "Depends()",
+        "lines": [
+          441,
+          447
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "The dependable is passed uncalled; FastAPI calls it.",
+      "quote": "It takes a single \"dependable\" callable (like a function). Don't call it directly, FastAPI will call it for you.",
+      "loc": {
+        "heading": "Depends()",
+        "lines": [
+          451,
+          453
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "use_cache (default True) reuses a dependency's first value for the rest of the request; False calls it again; with scope=\"lifespan\" all requests share the value and use_cache must be True.",
+      "quote": "By default, after a dependency is called the first time in a request, if the dependency is declared again for the rest of the request (for example if the dependency is needed by several dependencies), the value will be re-used for the rest of the request. Set use_cache to False to disable this behavior and ensure the dependency is called again (if declared more than once) in the same request. With scope=\"lifespan\", all requests share the value and use_cache must be True.",
+      "loc": {
+        "heading": "Depends()",
+        "lines": [
+          498,
+          506
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "scope=\"function\" ends the dependency after the path operation function but before the response is sent; scope=\"request\" ends it after the response is sent.",
+      "quote": "\"function\": start the dependency before the path operation function that handles the request, end the dependency after the path operation function ends, but before the response is sent back to the client. … \"request\": start the dependency before the path operation function that handles the request (similar to when using \"function\"), but end after the response is sent back to the client.",
+      "loc": {
+        "heading": "Depends()",
+        "lines": [
+          526,
+          534
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "scope=\"lifespan\" is called once at startup and, with yield, cleaned up at shutdown; the scope parameter's default is None.",
+      "quote": "\"lifespan\" lets requests share a resource such as a database pool. FastAPI calls the dependency once at startup. If it uses yield, FastAPI runs its cleanup at shutdown.",
+      "loc": {
+        "heading": "Depends()",
+        "lines": [
+          537,
+          539
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "max_concurrency caps simultaneous calls of the dependency; extra calls wait without using a worker thread; a yield dependency holds its slot until its exit code finishes.",
+      "quote": "The maximum number of calls to this dependency that can run at the same time. For example, with max_concurrency=5, a sixth call waits until one of the first five finishes. Waiting doesn't use a worker thread. If the dependency uses yield, it counts toward the limit until the code after yield finishes.",
+      "loc": {
+        "heading": "Depends()",
+        "lines": [
+          555,
+          562
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "The max_concurrency limit belongs to the Depends() object: reuse one object (e.g. an Annotated alias) to share it; each new Depends(), event loop and worker process has its own limit; a cached reuse in one request is not another call.",
+      "quote": "To share the limit across routes and applications, reuse the same Depends() object, for example in an Annotated alias. Each new Depends() object has its own limit, even if it uses the same dependency function. Each event loop and worker process also has its own limit. When FastAPI reuses a dependency value in the same request, it doesn't count as another call.",
+      "loc": {
+        "heading": "Depends()",
+        "lines": [
+          565,
+          573
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "APIRouter dependencies are added to every path operation of the router and run for each request to them; like decorator dependencies, their values are not passed to the function.",
+      "quote": "And we can add a list of dependencies that will be added to all the path operations in the router and will be executed/solved for each request made to them. … Note that, much like dependencies in path operation decorators, no value will be passed to your path operation function.",
+      "loc": {
+        "heading": "Another module with APIRouter",
+        "lines": [
+          729,
+          733
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "Order: router dependencies run first, then the decorator's dependencies, then the parameter dependencies.",
+      "quote": "The router dependencies are executed first, then the dependencies in the decorator, and then the normal parameter dependencies.",
+      "loc": {
+        "heading": "Another module with APIRouter",
+        "lines": [
+          753,
+          753
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "App-level (global) dependencies on FastAPI(dependencies=...) are combined with each APIRouter's dependencies.",
+      "quote": "And we can even declare global dependencies that will be combined with the dependencies for each APIRouter:",
+      "loc": {
+        "heading": "Import FastAPI",
+        "lines": [
+          929,
+          929
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "Dependencies can also be given in app.include_router() without modifying the APIRouter itself.",
+      "quote": "We can declare all that without having to modify the original APIRouter by passing those parameters to app.include_router():",
+      "loc": {
+        "heading": "Include an APIRouter with a custom prefix, tags, responses, and dependencies",
+        "lines": [
+          1125,
+          1125
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "when does the code after yield run",
+      "facts": [
+        "F2",
+        "F12",
+        "F47"
+      ],
+      "note": "F2 says exit code runs after the response with no condition; F12 and F47 make that true only for scope \"request\" (the default) and not for scope \"function\""
+    },
+    {
+      "id": "X2",
+      "topic": "is a dependency used twice in one request called only once",
+      "facts": [
+        "F16",
+        "F39",
+        "F34"
+      ],
+      "note": "the tutorial says once per request; the source keys the cache on callable plus OAuth scopes plus computed scope, so the same callable with different scopes or scope is a different cache entry"
+    },
+    {
+      "id": "X3",
+      "topic": "order of app, include_router, router and decorator dependencies",
+      "facts": [
+        "F52",
+        "F53",
+        "F26"
+      ],
+      "note": "the tutorial names router, decorator, parameter order but does not place app-level or include_router dependencies in it; the source shows only list order, the list being built in routing.py (not saved)"
+    }
+  ]
+}

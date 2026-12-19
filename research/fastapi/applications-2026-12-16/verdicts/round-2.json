@@ -1,0 +1,1203 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^bigger]",
+      "url": "https://fastapi.tiangolo.com/tutorial/bigger-applications/",
+      "cache": "cache/18edb09b45bf.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site, claims about FastAPI routers"
+    },
+    {
+      "ref": "[^subapps]",
+      "url": "https://fastapi.tiangolo.com/advanced/sub-applications/",
+      "cache": "cache/41763051475b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^fa-settings]",
+      "url": "https://fastapi.tiangolo.com/advanced/settings/",
+      "cache": "cache/bef218eee563.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site; for claims about pydantic-settings itself it is a related project's curated reference (Rank 3), still allowed in every role it is cited in"
+    },
+    {
+      "ref": "[^ps]",
+      "url": "https://docs.pydantic.dev/latest/concepts/pydantic_settings/",
+      "cache": "cache/16642a359487.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "pydantic-settings",
+      "rank_basis": "tier B rule 2: Pydantic's own docs, the settings page of pydantic-settings"
+    },
+    {
+      "ref": "[^fa-sql]",
+      "url": "https://fastapi.tiangolo.com/tutorial/sql-databases/",
+      "cache": "cache/5b40211406eb.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site, claims about its SQL tutorial"
+    },
+    {
+      "ref": "[^fa-testing]",
+      "url": "https://fastapi.tiangolo.com/tutorial/testing/",
+      "cache": "cache/459f3498ce72.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^fa-async-tests]",
+      "url": "https://fastapi.tiangolo.com/advanced/async-tests/",
+      "cache": "cache/d815ed9d062c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site; for HTTPX behaviour itself Rank 3, allowed in roles 3 and 4"
+    },
+    {
+      "ref": "[^fa-overrides]",
+      "url": "https://fastapi.tiangolo.com/advanced/testing-dependencies/",
+      "cache": "cache/2e8c824b856d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^fa-ws]",
+      "url": "https://fastapi.tiangolo.com/advanced/testing-websockets/",
+      "cache": "cache/c6053d8730ba.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^fa-lifespan-tests]",
+      "url": "https://fastapi.tiangolo.com/advanced/testing-lifespan/",
+      "cache": "cache/c3e67a7c7122.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^sqlm-tests]",
+      "url": "https://sqlmodel.tiangolo.com/tutorial/fastapi/tests/",
+      "cache": "cache/378a7426beef.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "SQLModel",
+      "rank_basis": "tier B rule 2: SQLModel's own docs site, claim about its test tutorial"
+    },
+    {
+      "ref": "[^sa-asyncio]",
+      "url": "https://docs.sqlalchemy.org/en/21/orm/extensions/asyncio.html",
+      "cache": "cache/dedbb7505bb1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "SQLAlchemy",
+      "rank_basis": "tier B rule 2: SQLAlchemy's own 2.1 docs"
+    },
+    {
+      "ref": "[^sa-session]",
+      "url": "https://docs.sqlalchemy.org/en/21/orm/session_basics.html",
+      "cache": "cache/316c69ab22c7.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "SQLAlchemy",
+      "rank_basis": "tier B rule 2: SQLAlchemy's own 2.1 docs"
+    },
+    {
+      "ref": "[^sa-errors]",
+      "url": "https://docs.sqlalchemy.org/en/21/errors.html",
+      "cache": "cache/df28ac023cc7.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "SQLAlchemy",
+      "rank_basis": "tier B rule 2: SQLAlchemy's own 2.1 docs"
+    },
+    {
+      "ref": "[^st-testclient]",
+      "url": "https://starlette.dev/testclient/",
+      "cache": "cache/2e8cce7c63cf.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Starlette",
+      "rank_basis": "tier B rule 2: Starlette's own docs site"
+    },
+    {
+      "ref": "[^st-notes]",
+      "url": "https://starlette.dev/release-notes/",
+      "cache": "cache/30b9046d2eaf.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Starlette",
+      "rank_basis": "tier B rule 2: Starlette's official release notes"
+    },
+    {
+      "ref": "[^httpx2]",
+      "url": "https://pydantic.dev/docs/httpx2/get-started/migration/",
+      "cache": "cache/f8b5cf3e598e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "httpx2",
+      "rank_basis": "tier B rule 2: httpx2's own docs (the page links the pydantic/httpx2 repository)"
+    },
+    {
+      "ref": "[^asgi-lifespan]",
+      "url": "https://github.com/florimondmanca/asgi-lifespan",
+      "cache": "cache/de3c1c944378.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "asgi-lifespan",
+      "rank_basis": "tier B rule 2: the library's own repository README, claims about that library"
+    },
+    {
+      "ref": "[^st-pr3291]",
+      "url": "https://github.com/Kludex/starlette/pull/3291",
+      "cache": "cache/a3be0f780340.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/pull/"
+    },
+    {
+      "ref": "[^fa-disc6245]",
+      "url": "https://github.com/fastapi/fastapi/discussions/6245",
+      "cache": "cache/f75d8187d0ab.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 63,
+    "checked_roles_1_5": 63,
+    "claims_role_6": 16,
+    "checked_role_6": 16,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "FastAPI offers a \"convenience tool to structure your application\", which its docs call the equivalent of Flask's Blueprints",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI provides a convenience tool to structure your application while keeping all the flexibility. ... this would be the equivalent of Flask's Blueprints.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The tutorial's layout is a package app holding main.py and dependencies.py, a subpackage routers with items.py and users.py, and a subpackage internal with admin.py",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There's a subdirectory app/routers/ with another file __init__.py, so it's a \"Python subpackage\": app.routers.",
+      "note": "File tree on the page matches."
+    },
+    {
+      "id": "C3",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "APIRouter is a \"mini FastAPI\" class: it supports the same options, parameters, responses, dependencies and tags",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can think of APIRouter as a \"mini FastAPI\" class. All the same options are supported. All the same parameters, responses, dependencies, tags, etc.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Included routers are not \"mounted\" and not isolated from the rest of the application, so that their path operations appear in the OpenAPI schema and the docs UIs",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "they are not isolated from the rest of the application. This is because we want to include their path operations in the OpenAPI schema and the user interfaces.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A sub-application is another standard FastAPI instance, mounted with app.mount(...), used for two independent applications each with its own OpenAPI and docs UI; it handles everything under its path",
+      "source": "[^subapps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Mounting\" means adding a completely \"independent\" application in a specific path, that then takes care of handling everything under that path",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A BaseSettings subclass reads every field not passed as a keyword argument from the environment, still uses the default when the variable is not set, configured through model_config = SettingsConfigDict(...) from pydantic_settings",
+      "source": "[^ps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the values of any fields not passed as keyword arguments by reading from the environment. (Default values will still be used if the matching environment variable is not set.)",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "create_async_engine() creates an AsyncEngine, which delivers an AsyncConnection through connect() and begin()",
+      "source": "[^sa-asyncio]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "AsyncEngine delivers an AsyncConnection via its AsyncEngine.connect() and AsyncEngine.begin() methods",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "AsyncSession is the asyncio version of Session, a proxy for a traditional Session; a mutable, stateful object representing a single transaction in progress; async_sessionmaker is the configurable factory, like sessionmaker",
+      "source": "[^sa-asyncio]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The AsyncSession object is a mutable, stateful object which represents a single, stateful database transaction in progress.",
+      "note": "Also: \"Asyncio version of Session\", \"A configurable AsyncSession factory\", \"works in the same way as the sessionmaker factory\"."
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "TestClient comes from Starlette: fastapi.testclient is the same starlette.testclient, re-exported for convenience",
+      "source": "[^fa-testing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI provides the same starlette.testclient as fastapi.testclient just as a convenience for you, the developer. But it comes directly from Starlette.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "app.dependency_overrides is a plain dict: key the original dependency, value the override; FastAPI then calls the override",
+      "source": "[^fa-overrides]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you put as a key the original dependency (a function), and as the value, your dependency override (another function).",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "An APIRouter with prefix, tags, responses and dependencies applies them to all its path operations; its dependencies run for each request and no value is passed to the path operation function",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a list of dependencies that will be added to all the path operations in the router and will be executed/solved for each request made to them.",
+      "note": "Tip: \"much like dependencies in path operation decorators, no value will be passed\"."
+    },
+    {
+      "id": "C12",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Router dependencies run first, then decorator dependencies, then normal parameter dependencies; app-level dependencies are combined with each router's",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The router dependencies are executed first, then the dependencies in the decorator, and then the normal parameter dependencies.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The same parameters can be passed to app.include_router() instead, leaving the router unmodified; they affect it only in this app, so other projects can use a different authentication method",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "But that will only affect that APIRouter in our app, not in any other code that uses it.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Inclusion is live: FastAPI keeps original routers active and combines metadata; a router can include another before or after being included; later path operations are visible through the earlier inclusion",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The same applies to path operations added later to the routers. They will be visible through the earlier inclusion too.",
+      "note": "Also: \"FastAPI treats router inclusion as live\"."
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "One router can be included several times with different prefixes, for example /api/v1 and /api/latest",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "to expose the same API under different prefixes, e.g. /api/v1 and /api/latest.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In app/routers/items.py, from ..dependencies import get_token_header goes to the parent app/ and finds app/dependencies.py",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "go to the parent package (the directory app/)... and in there, find the module dependencies (the file at app/dependencies.py)",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "app.mount attaches the sub-app; FastAPI passes the mount path through ASGI root_path, handles nested mounts, and /subapi/docs shows only its own path operations under /subapi",
+      "source": "[^subapps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI will take care of communicating the mount path for the sub-application using a mechanism from the ASGI specification called a root_path.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "By default an environment variable's name is the field's name, env_prefix (default empty) adds a prefix, and names are case-insensitive unless case_sensitive=True is set",
+      "source": "[^ps]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "the case_sensitive setting has no effect for environment variables on Windows — they are always matched ignoring case.",
+      "note": "The page's main text matches, but a note further down narrows it: on Windows case_sensitive=True does not make environment variables case-sensitive. The claim drops that condition (the doc states it only in section 6)."
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Values are converted and validated to the declared types, so items_per_user: int yields an int",
+      "source": "[^fa-settings]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Next it will convert and validate the data. So, when you use that settings object, you will have data of the types you declared (e.g. items_per_user will be an int).",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Priority, highest first: CLI arguments (if cli_parse_args), initialiser arguments, environment variables, dotenv file, secrets directory, field defaults",
+      "source": "[^ps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If cli_parse_args is enabled, arguments passed in at the CLI. Arguments passed to the Settings class initialiser. Environment variables ...",
+      "note": "Field value priority list, in that order, ending with default field values."
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A .env file loads through env_file or _env_file; _env_file overrides env_file; several files load in order each overriding the previous; a relative env_file is looked up only in the cwd unless env_file_depth is set",
+      "source": "[^ps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a filename is specified for env_file, Pydantic will only check the current working directory and won’t check any parent directories for the .env file.",
+      "note": "Also: \"loaded in order, with each file overriding the previous one\"."
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Each Settings() call builds a new object and rereads .env; @lru_cache creates it only once because it runs the function once per distinct combination of arguments",
+      "source": "[^fa-settings]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a new Settings object would be created, and at creation it would read the .env file again.",
+      "note": "Also: \"executed once for each combination of arguments\"."
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "One single engine, created with check_same_thread False so the same SQLite database can be used from different threads, because one request could use more than one thread",
+      "source": "[^fa-sql]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is necessary as one single request could use more than one thread (for example in dependencies).",
+      "note": "Also: \"one single engine object for all your code\"."
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A yield dependency provides a new Session per request via get_session(), and SessionDep = Annotated[Session, Depends(get_session)]",
+      "source": "[^fa-sql]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We will create a FastAPI dependency with yield that will provide a new Session for each request.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Tables are created by a lifespan-scoped dependency called once before serving requests; for production a migration script, with Alembic directly for now",
+      "source": "[^fa-sql]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Register create_db_and_tables as a lifespan dependency on the app. FastAPI calls it once at startup, before serving requests.",
+      "note": "Also: \"for now, you can use Alembic directly\"."
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A create endpoint adds the object to the session, commits, refreshes it and returns it",
+      "source": "[^fa-sql]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "add the new Hero to the Session instance, commit the changes to the database, refresh the data in the hero, and then return it.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A session used in async with async_session() as session: is closed at the end of the block, equivalent to AsyncSession.close()",
+      "source": "[^sa-asyncio]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "so that it is automatically closed at the end of the block; this is equivalent to calling the AsyncSession.close() method.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A begin() block frames the transaction: commits if all succeed, rolls back immediately before propagating an exception",
+      "source": "[^sa-session]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the Session.rollback() method will be called so that the transaction is rolled back immediately, before propagating the exception outward.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Database IO normally does not happen at begin(), because transactions begin on demand",
+      "source": "[^sa-asyncio]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that database IO will not normally occur when the session-level transaction is begun, as database transactions begin on an on-demand basis.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Implicit IO is not allowed under asyncio; lazy loading usually emits IO and fails; ways around: selectinload() (most useful), AsyncAttrs awaitable_attrs, lazy=\"raise\"",
+      "source": "[^sa-asyncio]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "will normally use lazy loading, which in order to succeed will usually emit IO to the database, which will fail under asyncio as no implicit IO is allowed.",
+      "note": "Also: \"The most useful eager loading strategy is the selectinload() eager loader\"; lazy=\"raise\" \"by default they will not attempt to emit SQL\"."
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "run_sync() runs a plain function inside a greenlet so synchronous code becomes awaits at the driver; the callable runs inline in the event loop and blocks on traditional IO",
+      "source": "[^sa-asyncio]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The provided callable is invoked inline within the asyncio event loop, and will block on traditional IO calls.",
+      "note": "Also: \"programming concepts will be translated to use await when they reach the database driver\"."
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A commit normally expires all attributes; with expire_on_commit=False an attribute stays readable after await session.commit()",
+      "source": "[^sa-asyncio]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# commit would normally expire all attributes",
+      "note": "Plus the \"access attribute subsequent to commit; this is what expire_on_commit=False allows\" comment."
+    },
+    {
+      "id": "C33",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "An engine created in a scope that goes away should be disposed with await engine.dispose(); SQLAlchemy cannot close pooled connections in __del__ since there is no chance to await",
+      "source": "[^sa-asyncio]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cannot properly dispose of these connections within methods like __del__ or weakref finalizers as there is no opportunity to invoke await.",
+      "note": "\"It's advisable\" matches \"should\"."
+    },
+    {
+      "id": "C34",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "TestClient request calls are standard function calls, not awaitables, so the tests are plain def functions run by pytest",
+      "source": "[^fa-testing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Notice that the testing functions are normal def, not async def. And the calls to the client are also normal calls, not using await.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "TestClient runs the lifespan handler only when used as a context manager, not when instantiated",
+      "source": "[^st-testclient]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you will need to use the TestClient as a context manager. It will not be triggered when the TestClient is instantiated.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In an async test function TestClient no longer works, so the test uses HTTPX AsyncClient with ASGITransport(app=app), marked @pytest.mark.anyio",
+      "source": "[^fa-async-tests]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By running our tests asynchronously, we can no longer use the TestClient inside our test functions.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "When startup and shutdown must run, FastAPI's page wraps the client in async with LifespanManager(app) as manager and passes ASGITransport(app=manager.app)",
+      "source": "[^fa-async-tests]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "use async with LifespanManager(app) as manager around the AsyncClient block. Pass ASGITransport(app=manager.app) to the client",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The library's README explains that manager.app is the app that knows the lifespan state",
+      "source": "[^asgi-lifespan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For your app to be aware of it, be sure to use manager.app instead of the app itself when inside the context manager.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "An override works wherever the dependency is used: path operation function, decorator, include_router() call",
+      "source": "[^fa-overrides]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The original dependency could be used in a path operation function, a path operation decorator (when you don't use the return value), a .include_router() call, etc.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Starlette's TestClient is built on httpx2; plain httpx is still supported but deprecated",
+      "source": "[^st-testclient]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The TestClient is built on httpx2. Plain httpx is still supported, but deprecated - install httpx2 (included in starlette[full]) instead.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "httpx2 is a fork of httpx 0.28.1 with the same public API",
+      "source": "[^httpx2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "httpx2 is a fork of httpx 0.28.1. It has the same public API.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Each admin path operation then has the prefix /admin, the tag admin, the dependency get_token_header and the response 418 (with the router and main.py code shown)",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "each of the path operations from the admin module will have: The prefix /admin. The tag admin. The dependency get_token_header. The response 418.",
+      "note": "Code matches the page, including /items/ and /items/{item_id}."
+    },
+    {
+      "id": "C43",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "With the get_settings override, a test calling GET /info receives \"admin_email\": \"testing_admin@example.com\"",
+      "source": "[^fa-settings]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"admin_email\": \"testing_admin@example.com\",",
+      "note": "In the test's expected JSON after client.get(\"/info\")."
+    },
+    {
+      "id": "C44",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "POST /heroes/ with Deadpond returns 200 with an id that is not None; sqlite:// is used from several threads, hence poolclass=StaticPool",
+      "source": "[^sqlm-tests]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we need to also tell SQLAlchemy that we want to be able to use the same in-memory database object from different threads.",
+      "note": "Fixture code and asserts (status_code == 200, id is not None) match the page."
+    },
+    {
+      "id": "C45",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The async test imports are pytest and from httpx import ASGITransport, AsyncClient",
+      "source": "[^fa-async-tests]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "import pytest from httpx import ASGITransport, AsyncClient",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "A WebSocket is tested with the same TestClient; websocket.receive_json() returns {\"msg\": \"Hello WebSocket\"}",
+      "source": "[^fa-ws]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can use the same TestClient to test WebSockets.",
+      "note": "assert data == {\"msg\": \"Hello WebSocket\"} on the page."
+    },
+    {
+      "id": "C47",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Lifespan-dependency route tested inside with TestClient(app); entering runs startup, leaving runs cleanup; override set before try, /version and /release-notes asserted, del in finally",
+      "source": "[^fa-lifespan-tests]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "make the request inside with TestClient(app) as client. Entering the block runs startup. Leaving it runs cleanup.",
+      "note": "Test code matches the description."
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A router prefix must not include a final / (MUST NOT)",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "...the prefix must not include a final /.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Avoid mutating router.routes directly after including a router; use path operation decorators and .include_router() (SHOULD NOT)",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Avoid directly mutating router.routes after including a router.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "To use SQLAlchemy 2.1's asyncio extension the sqlalchemy[asyncio] extra must be installed: greenlet is no longer installed by default (MUST)",
+      "source": "[^sa-asyncio]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Changed in version 2.1: greenlet is no longer installed by default; to use the asyncio extension, the sqlalchemy[asyncio] target must be used.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A single AsyncSession must not be used in several asyncio tasks at once: one AsyncSession per task (MUST NOT)",
+      "source": "[^sa-session]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it is not safe to use a single instance of AsyncSession in multiple asyncio tasks at once.",
+      "note": "Also: \"AsyncSession per task\"."
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "With AsyncSession in its default mode, special care must be taken to avoid lazy loading and other expired-attribute access (MUST)",
+      "source": "[^sa-asyncio]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Within the default mode of use, special care must be taken to avoid lazy loading or other expired-attribute access",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "expire_on_commit should normally be False with asyncio; expire() should be avoided in favour of refresh() (SHOULD)",
+      "source": "[^sa-asyncio]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Session.expire_on_commit should normally be set to False when using asyncio.",
+      "note": "Also: \"AsyncSession.expire() should be avoided in favor of AsyncSession.refresh()\"."
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Session.rollback() expires everything in the session and should be avoided outside error cases (SHOULD)",
+      "source": "[^sa-errors]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Session.rollback() method unconditionally expires all contents in the Session and should also be avoided in non-error scenarios.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ORM sessions should be closed explicitly when work is done; garbage collection cannot be relied on to release connections in time (SHOULD)",
+      "source": "[^sa-errors]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this behavior cannot be relied upon to release resources in a timely manner.",
+      "note": "Solution text: sessions \"explicitly closed\" via .close() or a context manager."
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "websocket_connect() must be used as a context manager; it does not support params, so query arguments go in the URL (MUST)",
+      "source": "[^st-testclient]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "websocket_connect() must be used as a context manager (in a with block).",
+      "note": "Also: \"The params argument is not supported by websocket_connect\"."
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Overrides of lifespan dependencies are set before entering with TestClient(app), because FastAPI looks lifespan dependencies up at startup",
+      "source": "[^fa-lifespan-tests]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI looks up lifespan dependencies at startup, so the test sets app.dependency_overrides[github_client] before entering with TestClient(app).",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "For a per-test override, set it at the start and reset at the end; app.dependency_overrides = {} removes all overrides (may)",
+      "source": "[^fa-overrides]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can set the override at the beginning of the test (inside the test function) and reset it at the end",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Reading a .env file needs python-dotenv added to the project",
+      "source": "[^fa-settings]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For this to work, add python-dotenv to your project with uv add python-dotenv.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "async_sessionmaker.__init__ defaults autoflush=True, expire_on_commit=True",
+      "source": "[^sa-asyncio]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "autoflush: bool = True, expire_on_commit: bool = True",
+      "note": "From the async_sessionmaker.__init__ signature."
+    },
+    {
+      "id": "C61",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Settings(_env_file=None) loads no dotenv file, even one set in model_config",
+      "source": "[^ps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "tell Pydantic not to load any file at all (even if one is set in the model_config class) by passing None",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Unknown key in .env with extra=forbid (the default) gives ValidationError at settings construction",
+      "source": "[^ps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you set the extra=forbid (default) on model_config and your dotenv file contains an entry for a field that is not defined in settings model, it will raise ValidationError",
+      "note": "The env_prefix exception further down concerns entries that match a field name, not unknown keys."
+    },
+    {
+      "id": "C63",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Starlette 1.2.0 (2026-05-28): Support httpx2 in the test client #3291; 1.3.0 (2026-06-11): httpx2 added to the full extra, testclient typing and warnings adjusted",
+      "source": "[^st-notes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "1.3.0 (June 11, 2026) ... Add httpx2 to the full extra #3323. ... Adjust testclient typing and warnings #3322.",
+      "note": "1.2.0 (May 28, 2026): \"Support httpx2 in the test client #3291.\""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "MissingGreenlet usually means IO was attempted in an unexpected place without await; with the ORM it is nearly always due to lazy loading",
+      "source": "[^sa-errors]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When using the ORM this is nearly always due to the use of lazy loading",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Sharing one Session across threads, or one AsyncSession across concurrent tasks such as asyncio.gather(), is not an appropriate use; since 2.0 the session detects it and raises IllegalStateChangeError",
+      "source": "[^sa-errors]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "a single instance of Session is shared among multiple concurrent threads without such access being synchronized",
+      "note": "The page limits the inappropriate thread case to unsynchronized concurrent access; the claim drops \"without such access being synchronized\". The harm sentence is entailed."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A commit normally expires all attributes, and with AsyncSession expired-attribute access must be avoided",
+      "source": "[^sa-asyncio]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "special care must be taken to avoid lazy loading or other expired-attribute access",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "For detached objects the most common reload reason is expiry from the last commit(), expire_on_commit should be False; a detached object asked to lazy load raises \"Parent instance is not bound to a Session\", most often because the session was closed",
+      "source": "[^sa-errors]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The most common reason that objects become detached from their Session is that the session itself was closed",
+      "note": "Also: \"set expire_on_commit to False\" for detached objects."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Failing to dispose an AsyncEngine when it falls out of scope may print warnings such as RuntimeError: Event loop is closed during garbage collection",
+      "source": "[^sa-asyncio]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Failing to explicitly dispose of the engine when it falls out of scope may result in warnings emitted to standard out resembling the form RuntimeError: Event loop is closed",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A thread pool of 30 threads, one connection each, hits the pool timeout unless the pool allows 30 checked-out connections; fix: raise pool limits or lower thread count",
+      "source": "[^sa-errors]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Solution is to raise the limits on the pool or lower the number of concurrent threads.",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Lifespan not triggered on TestClient instantiation; an event_loop fixture does not make TestClient use that loop; sync tests should create resources in lifespan and use TestClient as a context manager",
+      "source": "[^st-testclient]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Defining an event_loop fixture does not make TestClient use that loop. For synchronous tests, create and close resources in lifespan and use TestClient as a context manager.",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "@lru_cache on get_settings() avoids rereading the dotenv file per request while still allowing an override in tests",
+      "source": "[^fa-settings]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Using @lru_cache lets you avoid reading the dotenv file again and again for each request, while allowing you to override it during testing.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "FastAPI's testing page still says \"To use TestClient, first install httpx\" (disagreement with Starlette)",
+      "source": "[^fa-testing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To use TestClient, first install httpx.",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Per PR #3291, httpx-only setups keep working with a StarletteDeprecationWarning, RuntimeError pointing at httpx2 if neither is installed; the warning subclasses UserWarning, so visible by default",
+      "source": "[^st-pr3291]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Adds StarletteDeprecationWarning(UserWarning) to starlette/exceptions.py ... inherits from UserWarning so it's visible by default.",
+      "note": "Rank 6, labelled as such; role 6 only."
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A downstream project's tests failed on a Starlette bump without httpx2 with warnings as errors; its commit names #3291 (1.2.0) and #3119 (1.3.1)",
+      "source": "[^st-pr3291]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Kludex/starlette#3119 (v1.3.1) made this a more visible warning",
+      "note": "Attributed to the one report, Rank 6. Starlette's 1.3.1 release notes do not list #3119, and the PR body says the warning class came from #3119; the doc reports the commit's words, not a fact."
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "An accepted answer says sub-apps attached with app.mount() do not inherit dependency_overrides; the asker reported an override ignored until imported by absolute path",
+      "source": "[^fa-disc6245]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Mounted sub apps using e.g.: app.mount(path, subapp) won't inherit dependency_overrides and will need to have the overrides registered again manually.",
+      "note": "Marked as answer; the asker (Author) reported the absolute-import fix. Rank 6, labelled."
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The asgi-lifespan README uses @pytest.mark.asyncio with pytest-asyncio fixtures",
+      "source": "[^asgi-lifespan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@pytest_asyncio.fixture",
+      "note": "Also @pytest.mark.asyncio and pip install ... pytest-asyncio in the README."
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "FastAPI's settings page says variables are read case-insensitively, so APP_NAME fills app_name",
+      "source": "[^fa-settings]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Pydantic will read the environment variables in a case-insensitive way, so, an upper-case variable APP_NAME will still be read for the attribute app_name.",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "case_sensitive=True has no effect for environment variables on Windows, but is still respected for .env values",
+      "source": "[^ps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Values loaded from dotenv (.env) files preserve case, so case_sensitive=True is still respected for those, including on Windows.",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The asyncio page opens sessions with async with in its narrative, but its run_sync example opens one with a plain with AsyncSession(async_engine) as session:",
+      "source": "[^sa-asyncio]",
+      "verdict": "contradicted",
+      "severity": "SOFT_WARN",
+      "page_says": "with AsyncSession(async_engine) as async_session:",
+      "note": "The point (a plain with in the run_sync example) is right, but the quoted code names the variable session; the page names it async_session."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Which package TestClient needs: httpx (FastAPI testing page) or httpx2 (Starlette docs)",
+      "winner": "[^st-testclient] rank 1 (Starlette, owner of the TestClient code)",
+      "loser": "[^fa-testing] rank 1 (FastAPI scope)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Case-insensitive environment variables (FastAPI page) versus the Windows note on case_sensitive (pydantic-settings)",
+      "winner": "[^ps] rank 1 (pydantic-settings scope)",
+      "loser": "[^fa-settings] rank 1 for FastAPI, Rank 3 for pydantic-settings behaviour",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Downstream report that #3119 shipped in Starlette 1.3.1; the Rank 1 release notes for 1.3.1 do not list #3119",
+      "winner": "[^st-notes] rank 1 (not cited for this point)",
+      "loser": "[^st-pr3291] rank 6, one report",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Overrides and mounted sub-applications: only a Rank 6 discussion; no official page states it",
+      "winner": "none (no Rank 1 source on the point)",
+      "loser": "[^fa-disc6245] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C18 (3.3 step 1): \"names are case-insensitive unless case_sensitive=True is set\" drops the pydantic-settings note that case_sensitive has no effect for environment variables on Windows."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C65: drops the qualifier \"without such access being synchronized\" for a Session shared across threads."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C79: quotes the run_sync example as `with AsyncSession(async_engine) as session:`; the page has `as async_session:`."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "structure",
+      "evidence": "Role 6 is a list of misconceptions with Harm/Instead lines but no decision table; several entries (overrides on sub-apps, reset styles, with vs async with) have no Harm or Instead."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 3. How it works",
+      "action": "In 3.3 step 1, after \"names are case-insensitive unless case_sensitive=True is set\", add \"(on Windows, case_sensitive=True has no effect for environment variables, only for .env values)\" citing [^ps] (note under Case-sensitivity)."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In \"one AsyncSession can serve several concurrent tasks\", write \"Sharing one Session across concurrent threads without synchronizing access, or one AsyncSession across concurrent tasks ...\" per [^sa-errors] (IllegalStateChangeError section)."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In \"with or async with for AsyncSession\", change the quoted code to `with AsyncSession(async_engine) as async_session:` as in the run_sync example of [^sa-asyncio]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "Optional: add a short decision table (situation, choice, source), for example TestClient vs AsyncClient+LifespanManager, include_router vs mount, expire_on_commit True vs False; and note that Starlette's 1.3.1 release notes [^st-notes] do not list #3119, which the downstream commit attributes to 1.3.1."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 79,
+    "claims": 79,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "profile": "pitfall",
+  "question": "What goes wrong with FastAPI's security utilities and CORS (FastAPI 0.168.1, Starlette 1.10.0), and which false beliefs people hold, each with its harm: extraction vs validation, the 403 to 401 change for missing credentials (version, Use Old 403 docs page), CORS headers missing on 500 / unhandled exceptions, allow_origins=[\"*\"] with credentials, CORS as server-side protection, == on secrets, python-jose/passlib in older tutorials, tokens without expiry or exposed SECRET_KEY, scopes as resource authorization.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://fastapi.tiangolo.com/release-notes/",
+      "cache": "cache/ec26c750570f.txt",
+      "fetched": "2026-12-16T08:55:49Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official release notes, for facts about FastAPI)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://fastapi.tiangolo.com/how-to/authentication-error-status-code/",
+      "cache": "cache/3098b69ec647.txt",
+      "fetched": "2026-12-16T08:55:49Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official docs how-to page)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/fastapi/fastapi/discussions/13398",
+      "cache": "cache/e0cdec0167cd.txt",
+      "fetched": "2026-12-16T08:55:52Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/discussions/",
+      "rank_basis": "tier A: github.com/*/*/discussions/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/fastapi/fastapi/discussions/9587",
+      "cache": "cache/5019e071135d.txt",
+      "fetched": "2026-12-16T08:57:51Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/discussions/",
+      "rank_basis": "tier A: github.com/*/*/discussions/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "FastAPI 0.122.0 (2025-11-24) changed the security classes to return status 401 when credentials are missing, filed as a bug fix (PR #13786).",
+      "quote": "Use 401 status code in security classes when credentials are missing. PR #13786 by @YuriiMotov.",
+      "loc": {
+        "heading": "0.122.0 (2025-11-24)",
+        "lines": [
+          7375,
+          7375
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The 0.122.0 note calls the old 403 less correct and points code that relied on it to the docs page Use Old 403 Authentication Error Status Codes, which shows how to override the classes.",
+      "quote": "If your code depended on these classes raising the old (less correct) 403 status code, check the new docs about how to override the classes, to use the same old behavior: Use Old 403 Authentication Error Status Codes.",
+      "loc": {
+        "heading": "0.122.0 (2025-11-24)",
+        "lines": [
+          7377,
+          7377
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "In release 0.111.1 (2024-07-14) the JWT auth documentation was changed to use PyJWT instead of python-jose (PR #11589).",
+      "quote": "Update JWT auth documentation to use PyJWT instead of python-jose. PR #11589 by @estebanx64.",
+      "loc": {
+        "heading": "0.111.1 (2024-07-14)",
+        "lines": [
+          9828,
+          9828
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Upgrade history: in 0.59.0 (2020-07-10) the JWT docs had moved the other way, from PyJWT to python-jose, which is why tutorials from 2020 to mid-2024 use python-jose.",
+      "quote": "Update JWT docs to use Python-jose instead of PyJWT. Initial PR #1610 by @asheux.",
+      "loc": {
+        "heading": "0.59.0 (2020-07-10)",
+        "lines": [
+          14430,
+          14430
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "In release 0.118.0 (2025-09-29) the oauth2-jwt tutorial was changed to hash passwords with pwdlib and Argon2 instead of passlib (PR #13917).",
+      "quote": "Update tutorial/security/oauth2-jwt/ to use pwdlib with Argon2 instead of passlib. PR #13917 by @Neizvestnyj.",
+      "loc": {
+        "heading": "0.118.0 (2025-09-29)",
+        "lines": [
+          7677,
+          7677
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "In release 0.129.1 (2026-02-21) the JWT docs were updated to prevent timing attacks (PR #14908); the note gives no further detail.",
+      "quote": "Update docs for JWT to prevent timing attacks. PR #14908 by @tiangolo.",
+      "loc": {
+        "heading": "0.129.1 (2026-02-21)",
+        "lines": [
+          6633,
+          6633
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Security fix in 0.65.2 (2021-06-09): before it, FastAPI parsed a request body as JSON even when Content-Type was not JSON, which was a CSRF hole for cookie-authenticated endpoints taking JSON.",
+      "quote": "This change fixes a CSRF security vulnerability when using cookies for authentication in path operations with JSON payloads sent by browsers. … In versions lower than 0.65.2, FastAPI would try to read the request payload as JSON even if the content-type header sent was not set to application/json",
+      "loc": {
+        "heading": "0.65.2 (2021-06-09)",
+        "lines": [
+          13740,
+          13742
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "The same note explains that text/plain requests skip the CORS preflight as simple requests, so the browser sends them at once with cookies; CORS did not stop the request reaching the app (CVE-2021-32677).",
+      "quote": "But requests with content type text/plain are exempt from CORS preflights, for being considered Simple requests. So, the browser would execute them right away including cookies, and the text content could be a JSON string that would be parsed and accepted by the FastAPI application.",
+      "loc": {
+        "heading": "0.65.2 (2021-06-09)",
+        "lines": [
+          13746,
+          13748
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Release 0.115.13 (2025-06-17) clarified in the CORS docs that wildcards and credentials are mutually exclusive (PR #9829).",
+      "quote": "Clarify in CORS docs that wildcards and credentials are mutually exclusive. PR #9829 by @dfioravanti.",
+      "loc": {
+        "heading": "0.115.13 (2025-06-17)",
+        "lines": [
+          8005,
+          8005
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Release 0.61.2 (2020-11-05) first added a note to the CORS tutorial about allow_origins=[\"*\"] together with allow_credentials.",
+      "quote": "Add note in CORS tutorial about allow_origins with [\"*\"] and allow_credentials. PR #1895 by @dsmurrell.",
+      "loc": {
+        "heading": "0.61.2 (2020-11-05)",
+        "lines": [
+          14170,
+          14170
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "Before FastAPI 0.122.0 the built-in security utilities answered a failed authentication with 403 Forbidden.",
+      "quote": "Before FastAPI version 0.122.0, when the integrated security utilities returned an error to the client after a failed authentication, they used the HTTP status code 403 Forbidden.",
+      "loc": {
+        "heading": "Use Old 403 Authentication Error Status Codes",
+        "lines": [
+          407,
+          407
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "From 0.122.0 they return 401 Unauthorized with a WWW-Authenticate header, citing RFC 7235 and RFC 9110.",
+      "quote": "Starting with FastAPI version 0.122.0, they use the more appropriate HTTP status code 401 Unauthorized, and return a sensible WWW-Authenticate header in the response, following the HTTP specifications, RFC 7235, RFC 9110.",
+      "loc": {
+        "heading": "Use Old 403 Authentication Error Status Codes",
+        "lines": [
+          409,
+          409
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Clients that depend on the old 403 can get it back by overriding make_not_authenticated_error in the security classes.",
+      "quote": "But if for some reason your clients depend on the old behavior, you can revert to it by overriding the method make_not_authenticated_error in your security classes.",
+      "loc": {
+        "heading": "Use Old 403 Authentication Error Status Codes",
+        "lines": [
+          411,
+          411
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The page's example subclasses HTTPBearer as HTTPBearer403 and overrides make_not_authenticated_error to build a 403 HTTPException with detail Not authenticated.",
+      "quote": "For example, you can create a subclass of HTTPBearer that returns a 403 Forbidden error instead of the default 401 Unauthorized error:",
+      "loc": {
+        "heading": "Use Old 403 Authentication Error Status Codes",
+        "lines": [
+          413,
+          426
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The override must return the exception instance, not raise it; FastAPI's internal code raises it.",
+      "quote": "Notice that the function returns the exception instance, it doesn't raise it. The raising is done in the rest of the internal code.",
+      "loc": {
+        "heading": "Use Old 403 Authentication Error Status Codes",
+        "lines": [
+          436,
+          436
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "Reporter's example (FastAPI 0.115.8, CORSMiddleware with allow_origins=[\"*\"]): a route raising a plain Exception returns no access-control-allow-origin header, while one raising HTTPException with status 500 does.",
+      "quote": "# This will not show \"access-control-allow-origin: *\" header raise Exception(\"No!\") … # This will show \"access-control-allow-origin: *\" header",
+      "loc": {
+        "heading": "Example Code",
+        "lines": [
+          271,
+          285
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "The reporter's stated root cause: by default, 500 responses from exceptions extending Exception bypass CORSMiddleware and are handled by ServerErrorMiddleware, so the header is absent.",
+      "quote": "responses with a status code of 500 or exceptions that extend from Exception bypass the CORSMiddleware and are handled directly by ServerErrorMiddleware, resulting in the absence of the access-control-allow-origin header",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          295,
+          295
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "The reporter's workaround is an Exception handler whose 500 response sets the access-control-allow-origin header itself.",
+      "quote": "One potential solution is to modify the exception handler for exceptions extending Exception so that it attaches a response containing the access-control-allow-origin header, thus enabling ServerErrorMiddleware to handle the response appropriately",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          299,
+          307
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "Kludex's answer, marked as the accepted one (Feb 20, 2025): there are no plans to change or document it, and he thinks uvicorn should add a CORS option.",
+      "quote": "No plans. I think uvicorn should add a cors option at some point.",
+      "loc": {
+        "heading": "Is there any plan to document that CORS headers are not applied in ServerErrorMiddleware?",
+        "lines": [
+          376,
+          384
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "Kludex adds that a pull request documenting it in Starlette is welcome, and he cannot speak for FastAPI.",
+      "quote": "PR welcome to document in Starlette. I can't say for FastAPI tho.",
+      "loc": {
+        "heading": "Is there any plan to document that CORS headers are not applied in ServerErrorMiddleware?",
+        "lines": [
+          427,
+          431
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "The question (May 29, 2023) quotes the then-current oauth2-jwt docs: they had switched to python-jose because it offered everything in PyJWT plus extras for integrations.",
+      "quote": "But it was updated to use Python-jose instead as it provides all the features from PyJWT plus some extras that you might need later when building integrations with other tools.",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          268,
+          268
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "The asker reports that python-jose could not be used on Python 3.10 and later (ImportError on Mapping from collections) and suggests going back to the actively maintained PyJWT.",
+      "quote": "we can't even use it on python >= 3.10 because python-jose is already deprecated, see: mpdavis/python-jose#307. I suggest that we should move back to pyJWT (which is actively maintained)",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          270,
+          270
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "The accepted answer by estebanx64 (Apr 23, 2024): python-jose's last release was in 2021, it has security issues, and the docs would move to a better, actively developed library.",
+      "quote": "We are aware of the situation of python-jose having the last version in 2021 and the security issues about it. We will move forward to try to fix this as soon as possible, update the documentation to use another better library with active development.",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          301,
+          309
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "A commenter reports a security alert for ecdsa, a python-jose dependency, whose vulnerability ecdsa will not fix; the dependency is pulled in even when not used.",
+      "quote": "I got an security alert for ecdsa (which is a dependency of python-jose) and discovered that this vulnerability will not be fixed and out of scope of ecdsa",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          467,
+          471
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "Kludex replied (May 30, 2023) that the Python 3.10 problem should already be fixed upstream and that python-jose probably needed a release.",
+      "quote": "That should be fixed already on their behalf. I think they need to do a release?",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          335,
+          339
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "was python-jose unusable on Python 3.10+?",
+      "facts": [
+        "F22",
+        "F25"
+      ],
+      "note": "the asker says it cannot be used on Python >= 3.10; Kludex says the fix was already in python-jose and only a release was missing"
+    }
+  ]
+}

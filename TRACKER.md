@@ -41,4 +41,7 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-224 Re-check the partly settled React lab conflicts on a production build
 - status: open
 - next: research/nextjs/lab-conflicts-2026-12-16/README.md runs 1 and 2 used React's development build: rerun run 1 (several Transitions) with the production build and inside Next.js, and run 2 (compiler) with panicThreshold and the lint rule; update the ⚖️ rows in react/core/suspense-transitions-and-actions.md and react-compiler.md
+### T-219 FastAPI: 16 official docs pages still 'not yet' after the T-218 runs
+- status: open
+- next: knowledge/fastapi/learning-path.md map and research/fastapi/research-plan.md section 10 list them (schema-extra-example, extra-data-types, query-param-models, request-forms, request-forms-and-files, frontend, debugging, path-operation-advanced-configuration, response-change-status-code, using-request-directly, dataclasses, advanced-python-types, json-base64-bytes and index pages); ask V whether any matter before another run
 - from: 2026-12-17

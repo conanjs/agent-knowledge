@@ -1,0 +1,654 @@
+{
+ "profile": "ground-truth",
+ "question": "Exact behaviour at FastAPI 0.168.1: when the OpenAPI schema is generated and cached (app.openapi() and app.openapi_schema), what overriding app.openapi with get_openapi must do, what separate_input_output_schemas=False changes, which Swagger UI parameters are set by default (swagger_ui_default_parameters) and how swagger_ui_parameters overrides them, how self-hosted docs assets are wired (get_swagger_ui_html, docs_url=None), what callbacks= and app.webhooks add to the schema, how the default operation id and generate_unique_id_function are built, how WSGIMiddleware is imported now (a2wsgi or Starlette), and what the OpenTelemetry settings are at the tag (telemetry, FASTAPI_OTEL_AUTO_CONFIGURE).",
+ "terms": [
+  "app.openapi()",
+  "app.openapi_schema",
+  "get_openapi",
+  "openapi_version",
+  "separate_input_output_schemas",
+  "Item-Input",
+  "Item-Output",
+  "swagger_ui_default_parameters",
+  "swagger_ui_parameters",
+  "get_swagger_ui_html",
+  "get_redoc_html",
+  "swagger_js_url",
+  "swagger_css_url",
+  "openapi_url",
+  "docs_url",
+  "redoc_url",
+  "callbacks",
+  "app.webhooks",
+  "generate_unique_id_function",
+  "operation_id",
+  "WSGIMiddleware",
+  "a2wsgi",
+  "telemetry",
+  "operation_spans",
+  "FASTAPI_OTEL_AUTO_CONFIGURE"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://fastapi.tiangolo.com/how-to/extending-openapi/",
+   "cache": "cache/b7eb1bddf3c4.txt",
+   "fetched": "2026-12-16T16:58:01Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "fastapi.tiangolo.com/",
+   "rank_basis": "tier A: fastapi.tiangolo.com/",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://fastapi.tiangolo.com/how-to/separate-openapi-schemas/",
+   "cache": "cache/13687c274bff.txt",
+   "fetched": "2026-12-16T16:58:01Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "fastapi.tiangolo.com/",
+   "rank_basis": "tier A: fastapi.tiangolo.com/",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://raw.githubusercontent.com/fastapi/fastapi/0.168.1/fastapi/applications.py",
+   "cache": "cache/00321782db19.txt",
+   "fetched": "2026-12-16T16:58:01Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "raw.githubusercontent.com/fastapi/",
+   "rank_basis": "tier A: raw.githubusercontent.com/fastapi/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://raw.githubusercontent.com/fastapi/fastapi/0.168.1/fastapi/openapi/docs.py",
+   "cache": "cache/f34f48f34a7e.txt",
+   "fetched": "2026-12-16T16:58:01Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "raw.githubusercontent.com/fastapi/",
+   "rank_basis": "tier A: raw.githubusercontent.com/fastapi/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://fastapi.tiangolo.com/advanced/wsgi/",
+   "cache": "cache/c4a96e05b524.txt",
+   "fetched": "2026-12-16T16:57:53Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "fastapi.tiangolo.com/",
+   "rank_basis": "tier A: fastapi.tiangolo.com/",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "A FastAPI app has an .openapi() method that returns the schema; a path operation at /openapi.json (or the configured openapi_url) is registered at app creation and returns the JSON of .openapi().",
+   "quote": "A FastAPI application (instance) has an .openapi() method that is expected to return the OpenAPI schema. … As part of the application object creation, a path operation for /openapi.json (or for whatever you set your openapi_url) is registered. … It just returns a JSON response with the result of the application's .openapi() method.",
+   "loc": {
+    "heading": "The normal process",
+    "lines": [
+     453,
+     457
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "The docs say the default .openapi() returns .openapi_schema when it has contents, and otherwise generates the schema with fastapi.openapi.utils.get_openapi.",
+   "quote": "By default, what the method .openapi() does is check the property .openapi_schema to see if it has contents and return them. … If it doesn't, it generates them using the utility function at fastapi.openapi.utils.get_openapi.",
+   "loc": {
+    "heading": "The normal process",
+    "lines": [
+     459,
+     461
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "get_openapi() takes openapi_version, whose default is the latest version, 3.1.0.",
+   "quote": "openapi_version: The version of the OpenAPI specification used. By default, the latest: 3.1.0.",
+   "loc": {
+    "heading": "The normal process",
+    "lines": [
+     469,
+     469
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "app.routes may be passed to get_openapi(); it is a lower-level route tree that FastAPI traverses to collect the effective path operations, including those of included routers.",
+   "quote": "routes: The routes from the application, taken from app.routes. FastAPI uses them to collect the registered path operations, including those from included routers. … You can still pass app.routes to get_openapi(). FastAPI will traverse that route tree to collect the effective path operations.",
+   "loc": {
+    "heading": "The normal process",
+    "lines": [
+     475,
+     481
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "The summary parameter needs OpenAPI 3.1.0 or later and FastAPI 0.99.0 or later.",
+   "quote": "The parameter summary is available in OpenAPI 3.1.0 and above, supported by FastAPI 0.99.0 and above.",
+   "loc": {
+    "heading": "The normal process",
+    "lines": [
+     485,
+     485
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "The documented override: a custom_openapi() function returns app.openapi_schema if it is set, otherwise calls get_openapi(... routes=app.routes), edits the result, stores it in app.openapi_schema, returns it, and is assigned to app.openapi.",
+   "quote": "def custom_openapi(): if app.openapi_schema: return app.openapi_schema openapi_schema = get_openapi( … routes=app.routes, ) … app.openapi_schema = openapi_schema return app.openapi_schema app.openapi = custom_openapi",
+   "loc": {
+    "heading": "Normal FastAPI",
+    "lines": [
+     506,
+     522
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "The docs present .openapi_schema as a cache so the schema is generated once and reused for later requests to the docs.",
+   "quote": "You can use the property .openapi_schema as a \"cache\", to store your generated schema. … That way, your application won't have to generate the schema every time a user opens your API docs. … It will be generated only once, and then the same cached schema will be used for the next requests.",
+   "loc": {
+    "heading": "Cache the OpenAPI schema",
+    "lines": [
+     588,
+     592
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "The final step of the recipe replaces the app's .openapi() method with the custom function.",
+   "quote": "Now you can replace the .openapi() method with your new function.",
+   "loc": {
+    "heading": "Override the method",
+    "lines": [
+     623,
+     623
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S2",
+   "summary": "With Pydantic v2, the generated OpenAPI can contain two JSON Schemas for one model, one for input and one for output, depending on default values.",
+   "quote": "In fact, in some cases, it will even have two JSON Schemas in OpenAPI for the same Pydantic model, for input and output, depending on if they have default values.",
+   "loc": {
+    "heading": "Separate OpenAPI Schemas for Input and Output or Not",
+    "lines": [
+     451,
+     451
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S2",
+   "summary": "A field with a default is marked required in the output schema (it is always present) and not required in the input schema.",
+   "quote": "The way to describe this in OpenAPI, is to mark that field as required, because it will always be there. … for input the description will not be required … for output it will be required (and possibly None, or in JSON terms, null)",
+   "loc": {
+    "heading": "Model for Output Response Data",
+    "lines": [
+     580,
+     586
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S2",
+   "summary": "The separate schemas are named Item-Input and Item-Output in the OpenAPI components.",
+   "quote": "And if you check all the available Schemas (JSON Schemas) in OpenAPI, you will see that there are two, one Item-Input and one Item-Output.",
+   "loc": {
+    "heading": "Model for Input and Output in Docs",
+    "lines": [
+     594,
+     594
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S2",
+   "summary": "The docs name the main reason to disable separation: existing autogenerated client code or SDKs that you do not want to update yet.",
+   "quote": "Probably the main use case for this is if you already have some autogenerated client code/SDKs and you don't want to update all the autogenerated client code/SDKs yet",
+   "loc": {
+    "heading": "Do not Separate Schemas",
+    "lines": [
+     606,
+     606
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "Separation is disabled with separate_input_output_schemas=False; the parameter exists since FastAPI 0.102.0.",
+   "quote": "In that case, you can disable this feature in FastAPI, with the parameter separate_input_output_schemas=False. … Support for separate_input_output_schemas was added in FastAPI 0.102.0.",
+   "loc": {
+    "heading": "Do not Separate Schemas",
+    "lines": [
+     608,
+     612
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "With separation off there is one schema named Item, and the defaulted field is not required in it.",
+   "quote": "And now there will be one single schema for input and output for the model, only Item, and it will have description as not required:",
+   "loc": {
+    "heading": "Same Schema for Input and Output Models in Docs",
+    "lines": [
+     639,
+     639
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S3",
+   "summary": "At 0.168.1 the FastAPI() constructor takes a telemetry dict, the native OpenTelemetry configuration; it uses global providers by default and omitted options keep their defaults.",
+   "quote": "Native OpenTelemetry configuration as a dictionary. Uses global providers by default. Omitted options keep their defaults. ```python app = FastAPI(telemetry={\"tracing\": False})",
+   "loc": {
+    "heading": "def __init__(",
+    "lines": [
+     81,
+     85
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S3",
+   "summary": "Telemetry defaults at the tag: tracer, meter and logger providers None; tracing, metrics, logs and operation_spans True; auto_configure True only when FASTAPI_OTEL_AUTO_CONFIGURE is 'true' (case-insensitive); exclude None. The next line merges the user's telemetry dict over these.",
+   "quote": "\"tracer_provider\": None, \"meter_provider\": None, \"logger_provider\": None, \"tracing\": True, \"metrics\": True, \"logs\": True, \"operation_spans\": True, \"auto_configure\": os.getenv(\"FASTAPI_OTEL_AUTO_CONFIGURE\", \"\").lower() == \"true\", \"exclude\": None,",
+   "loc": {
+    "heading": "def __init__(",
+    "lines": [
+     1043,
+     1052
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S3",
+   "summary": "openapi_url defaults to /openapi.json; setting it to None stops serving the schema and also disables /docs and /redoc.",
+   "quote": "If you set it to `None`, no OpenAPI schema will be served publicly, and the default automatic endpoints `/docs` and `/redoc` will also be disabled.",
+   "loc": {
+    "heading": "openapi_url: Annotated[",
+    "lines": [
+     234,
+     236
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S3",
+   "summary": "docs_url (Swagger UI) defaults to /docs and is disabled by None; it is also disabled automatically when openapi_url is None. redoc_url behaves the same with default /redoc.",
+   "quote": "The default URL is `/docs`. You can disable it by setting it to `None`. If `openapi_url` is set to `None`, this will be automatically disabled.",
+   "loc": {
+    "heading": "docs_url: Annotated[",
+    "lines": [
+     435,
+     437
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S3",
+   "summary": "The app-level callbacks parameter holds OpenAPI callbacks that apply to all path operations and are added to the generated OpenAPI.",
+   "quote": "OpenAPI callbacks that should apply to all *path operations*. It will be added to the generated OpenAPI (e.g. visible at `/docs`).",
+   "loc": {
+    "heading": "callbacks: Annotated[",
+    "lines": [
+     708,
+     710
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S3",
+   "summary": "For include_router, callbacks are path operations used only for OpenAPI documentation; they are not used directly.",
+   "quote": "List of *path operations* that will be used as OpenAPI callbacks. This is only for OpenAPI documentation, the callbacks won't be used directly.",
+   "loc": {
+    "heading": "def include_router(",
+    "lines": [
+     1712,
+     1715
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S3",
+   "summary": "webhooks are like callbacks but not tied to a specific path operation; they are added to the generated OpenAPI and need OpenAPI 3.1.0 and FastAPI 0.99.0.",
+   "quote": "Add OpenAPI webhooks. This is similar to `callbacks` but it doesn't depend on specific *path operations*. It will be added to the generated OpenAPI (e.g. visible at `/docs`). … This is available since OpenAPI 3.1.0, FastAPI 0.99.0.",
+   "loc": {
+    "heading": "webhooks: Annotated[",
+    "lines": [
+     721,
+     726
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S3",
+   "summary": "app.webhooks is an APIRouter whose path operations are used only to document webhooks; it defaults to a new empty APIRouter.",
+   "quote": "The `app.webhooks` attribute is an `APIRouter` with the *path operations* that will be used just for documentation of webhooks. … ] = webhooks or routing.APIRouter()",
+   "loc": {
+    "heading": "self.webhooks: Annotated[",
+    "lines": [
+     956,
+     963
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S3",
+   "summary": "generate_unique_id_function customizes the unique IDs of path operations in the OpenAPI, useful for generated clients; its default is fastapi.utils.generate_unique_id.",
+   "quote": "Customize the function used to generate unique IDs for the *path operations* shown in the generated OpenAPI. This is particularly useful when automatically generating clients or SDKs for your API. … ] = Default(generate_unique_id),",
+   "loc": {
+    "heading": "generate_unique_id_function: Annotated[",
+    "lines": [
+     777,
+     787
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S3",
+   "summary": "A path operation's operation_id is generated automatically by default; a custom one must be unique across the API, and generation is customized with generate_unique_id_function on FastAPI.",
+   "quote": "By default, it is generated automatically. If you provide a custom operation ID, you need to make sure it is unique for the whole API. You can customize the operation ID generation with the parameter `generate_unique_id_function` in the `FastAPI` class.",
+   "loc": {
+    "heading": "operation_id: Annotated[",
+    "lines": [
+     1950,
+     1957
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S3",
+   "summary": "separate_input_output_schemas controls whether separate request-body and response-body schemas are generated when that is more precise.",
+   "quote": "Whether to generate separate OpenAPI schemas for request body and response body when the results would be more precise.",
+   "loc": {
+    "heading": "separate_input_output_schemas: Annotated[",
+    "lines": [
+     792,
+     793
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S3",
+   "summary": "The docstring example: a model field with a default is optional as input but always present as output, so two schemas result; the parameter default is True.",
+   "quote": "When `Item` is used for input, a request body, `tags` is not required, the client doesn't have to provide it. … In this case, there would be two different schemas, one for input and another one for output. … ] = True,",
+   "loc": {
+    "heading": "separate_input_output_schemas: Annotated[",
+    "lines": [
+     807,
+     821
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S3",
+   "summary": "The docstring of FastAPI.openapi() says the first call stores the result in app.openapi_schema and later calls return that same result.",
+   "quote": "The first time it is called it stores the result in the attribute `app.openapi_schema`, and next times it is called, it just returns that same result. To avoid the cost of generating the schema every time.",
+   "loc": {
+    "heading": "def openapi(self) -> dict[str, Any]:",
+    "lines": [
+     1122,
+     1124
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S3",
+   "summary": "The code of openapi() at the tag regenerates the schema when openapi_schema is empty or when the router's routes version has changed since the last generation, then records that version.",
+   "quote": "routes_version = self.router._get_routes_version() if not self.openapi_schema or self._openapi_routes_version != routes_version: self.openapi_schema = get_openapi(",
+   "loc": {
+    "heading": "def openapi(self) -> dict[str, Any]:",
+    "lines": [
+     1131,
+     1133
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S3",
+   "summary": "The built-in openapi() passes the app's webhooks router routes, openapi_tags, servers, separate_input_output_schemas and openapi_external_docs to get_openapi().",
+   "quote": "webhooks=self.webhooks.routes, tags=self.openapi_tags, servers=self.servers, separate_input_output_schemas=self.separate_input_output_schemas, external_docs=self.openapi_external_docs,",
+   "loc": {
+    "heading": "def openapi(self) -> dict[str, Any]:",
+    "lines": [
+     1143,
+     1147
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S3",
+   "summary": "The /openapi.json handler calls self.openapi() and, when a root_path is present and root_path_in_servers is on, prepends that root_path to servers unless it is already listed.",
+   "quote": "schema = self.openapi() if root_path and self.root_path_in_servers: server_urls = {s.get(\"url\") for s in schema.get(\"servers\", [])} if root_path not in server_urls: schema = dict(schema) schema[\"servers\"] = [{\"url\": root_path}] + schema.get(",
+   "loc": {
+    "heading": "def setup(self) -> None:",
+    "lines": [
+     1157,
+     1162
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S3",
+   "summary": "The Swagger UI route is added only when both openapi_url and docs_url are set; it calls get_swagger_ui_html with the app's swagger_ui_parameters and a title of '<title> - Swagger UI'.",
+   "quote": "if self.openapi_url and self.docs_url: … return get_swagger_ui_html( openapi_url=openapi_url, title=f\"{self.title} - Swagger UI\", oauth2_redirect_url=oauth2_redirect_url, init_oauth=self.swagger_ui_init_oauth, swagger_ui_parameters=self.swagger_ui_parameters, )",
+   "loc": {
+    "heading": "def setup(self) -> None:",
+    "lines": [
+     1168,
+     1182
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S3",
+   "summary": "When openapi_url is set, the constructor asserts that title and version are non-empty.",
+   "quote": "assert self.title, \"A title must be provided for OpenAPI, e.g.: 'My API'\" assert self.version, \"A version must be provided for OpenAPI, e.g.: '2.1.0'\"",
+   "loc": {
+    "heading": "def __init__(",
+    "lines": [
+     950,
+     951
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S4",
+   "summary": "swagger_ui_default_parameters at the tag: dom_id '#swagger-ui', layout 'BaseLayout', deepLinking, showExtensions and showCommonExtensions all True.",
+   "quote": "\"dom_id\": \"#swagger-ui\", \"layout\": \"BaseLayout\", \"deepLinking\": True, \"showExtensions\": True, \"showCommonExtensions\": True,",
+   "loc": {
+    "heading": "swagger_ui_default_parameters: Annotated[",
+    "lines": [
+     36,
+     40
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S4",
+   "summary": "get_swagger_ui_html copies the defaults and updates them with the given swagger_ui_parameters, so a given key replaces the default and the other defaults stay.",
+   "quote": "current_swagger_ui_parameters = swagger_ui_default_parameters.copy() if swagger_ui_parameters: current_swagger_ui_parameters.update(swagger_ui_parameters)",
+   "loc": {
+    "heading": "def get_swagger_ui_html(",
+    "lines": [
+     152,
+     154
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S4",
+   "summary": "Default Swagger UI assets come from the jsDelivr CDN, swagger-ui-dist major version 5: the JS bundle (swagger_js_url) and the CSS (swagger_css_url).",
+   "quote": "] = \"https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js\", … ] = \"https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css\",",
+   "loc": {
+    "heading": "def get_swagger_ui_html(",
+    "lines": [
+     83,
+     96
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S4",
+   "summary": "get_swagger_ui_html is meant to be called directly only to override parts such as the URLs of Swagger UI's JavaScript and CSS (the self-hosting recipe).",
+   "quote": "You would only call this function yourself if you needed to override some parts, for example the URLs to use to load Swagger UI's JavaScript and CSS.",
+   "loc": {
+    "heading": "def get_swagger_ui_html(",
+    "lines": [
+     145,
+     146
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S4",
+   "summary": "Every merged parameter is written as a key of the SwaggerUIBundle config; oauth2RedirectUrl is added only when an oauth2_redirect_url is given, and init_oauth produces a ui.initOAuth call.",
+   "quote": "for key, value in current_swagger_ui_parameters.items(): html += f\"{_html_safe_json(key)}: {_html_safe_json(jsonable_encoder(value))},\\n\" if oauth2_redirect_url: html += f\"oauth2RedirectUrl: window.location.origin + '{oauth2_redirect_url}',\"",
+   "loc": {
+    "heading": "def get_swagger_ui_html(",
+    "lines": [
+     175,
+     179
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S4",
+   "summary": "get_redoc_html loads ReDoc from the jsDelivr CDN, redoc major version 2 standalone bundle, by default.",
+   "quote": "] = \"https://cdn.jsdelivr.net/npm/redoc@2/bundles/redoc.standalone.js\",",
+   "loc": {
+    "heading": "def get_redoc_html(",
+    "lines": [
+     240,
+     240
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S5",
+   "summary": "Mounting a WSGI app (Flask, Django) requires the a2wsgi package, and WSGIMiddleware is imported from a2wsgi.",
+   "quote": "This requires adding a2wsgi to your project, for example with uv add a2wsgi. … You need to import WSGIMiddleware from a2wsgi.",
+   "loc": {
+    "heading": "Using WSGIMiddleware",
+    "lines": [
+     429,
+     431
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S5",
+   "summary": "The example wraps a Flask app in WSGIMiddleware and mounts it at /v1 on the FastAPI app.",
+   "quote": "from a2wsgi import WSGIMiddleware … app.mount(\"/v1\", WSGIMiddleware(flask_app))",
+   "loc": {
+    "heading": "Using WSGIMiddleware",
+    "lines": [
+     437,
+     455
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S5",
+   "summary": "WSGIMiddleware from fastapi.middleware.wsgi is deprecated; the docs advise a2wsgi with the same usage.",
+   "quote": "Previously, it was recommended to use WSGIMiddleware from fastapi.middleware.wsgi, but it is now deprecated. … It's advised to use the a2wsgi package instead. The usage remains the same.",
+   "loc": {
+    "heading": "Using WSGIMiddleware",
+    "lines": [
+     459,
+     461
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S5",
+   "summary": "Requests under the mount path /v1/ go to the Flask app and all other requests to FastAPI.",
+   "quote": "Now, every request under the path /v1/ will be handled by the Flask application. … And the rest will be handled by FastAPI.",
+   "loc": {
+    "heading": "Check it",
+    "lines": [
+     467,
+     469
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "is the OpenAPI schema generated only once and then cached in app.openapi_schema?",
+   "facts": [
+    "F2",
+    "F7",
+    "F27",
+    "F28"
+   ],
+   "note": "the how-to page and the openapi() docstring say generated once and reused; the code at 0.168.1 also regenerates when the router's routes version changes, which the documented custom_openapi override (F6) does not do"
+  }
+ ]
+}
