@@ -1,0 +1,10 @@
+# E2 per-host connection limit over HTTP/1.1, Chrome 156.0.8078.129 (built-in browser), 2026-12-16
+# Seven EventSources to http://localhost:8790/sse/hold (held open forever)
+after 2500 ms: #1..#6 readyState 1 (OPEN), #7 readyState 0 (CONNECTING)
+fetch('/page') on the same origin while 6 streams open: AbortError after 3008 ms (aborted by the page's 3 s timer, never answered)
+server log: n=1..6 opened at t=0..42 ms; n=7 reached the server at t=5508 ms, 1 ms after #1 was closed at t=5507 ms
+after #1 closed: #7 readyState 1
+# Six streams open on localhost:8790, then requests to http://127.0.0.1:8790 (another host name, same server)
+fetch no-cors to 127.0.0.1:8790/page: opaque response after 8 ms (not blocked by the localhost streams)
+EventSource to 127.0.0.1:8790/sse/hold: the server logged the request (7th open stream on the server), and the browser set readyState 2 (CLOSED):
+  the response had no Access-Control-Allow-Origin, so the cross-origin EventSource failed for good.

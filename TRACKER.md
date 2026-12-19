@@ -45,3 +45,12 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: knowledge/fastapi/learning-path.md map and research/fastapi/research-plan.md section 10 list them (schema-extra-example, extra-data-types, query-param-models, request-forms, request-forms-and-files, frontend, debugging, path-operation-advanced-configuration, response-change-status-code, using-request-directly, dataclasses, advanced-python-types, json-base64-bytes and index pages); ask V whether any matter before another run
 - from: 2026-12-17
+### T-217 Close SSE knowledge gaps left open on 2026-12-16
+- status: open
+- next: Research or lab: the HTTP/2 case of the 6-connection cap (needs a TLS lab), Cloudflare buffering and 125 s between bytes, Google Cloud LB idle timeout, ASP.NET Core keep-alive default, NATS JetStream replay, and the example server's 64 KiB slow-client branch (research/web-apis/sse-lab-2026-12-16/resumable-server.mjs)
+- from: 2026-12-16
+
+### T-218 Point nestjs/learning-path.md SSE row at the new SSE docs
+- status: open
+- next: In knowledge/nestjs/learning-path.md, link the Server-Sent Events row to web-apis/server-sent-events/sse-server-frameworks.md (outside the SSE session's folder, so left for a NestJS-owned change)
+- from: 2026-12-16

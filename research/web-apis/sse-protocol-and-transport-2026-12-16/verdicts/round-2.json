@@ -1,0 +1,1202 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3,
+      "note": "envelope; its one ✅ claim summarizes §3 (response classification, reconnection) and is judged as role 3"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works (### 3.1 to ### 3.6)",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples (### 4.1 to ### 4.3)",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants (### 5.1 to ### 5.3)",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions (### 6.1 to ### 6.7)",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": null
+    },
+    {
+      "heading": "## Related",
+      "role": null
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^html-sse]",
+      "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
+      "cache": "cache/f47a21cc6a1c.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: *.spec.whatwg.org/"
+    },
+    {
+      "ref": "[^html-fetch]",
+      "url": "https://html.spec.whatwg.org/multipage/urls-and-fetching.html",
+      "cache": "cache/ea38635fc96f.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: *.spec.whatwg.org/"
+    },
+    {
+      "ref": "[^rfc9112]",
+      "url": "https://www.rfc-editor.org/rfc/rfc9112",
+      "cache": "cache/5fb81ccf2887.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: rfc-editor.org/rfc/"
+    },
+    {
+      "ref": "[^rfc9113]",
+      "url": "https://www.rfc-editor.org/rfc/rfc9113",
+      "cache": "cache/19b1c63f6292.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: rfc-editor.org/rfc/"
+    },
+    {
+      "ref": "[^rfc9114]",
+      "url": "https://www.rfc-editor.org/rfc/rfc9114",
+      "cache": "cache/779be9a2aed0.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: rfc-editor.org/rfc/"
+    },
+    {
+      "ref": "[^rfc9000]",
+      "url": "https://www.rfc-editor.org/rfc/rfc9000",
+      "cache": "cache/ce83b627260c.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: rfc-editor.org/rfc/"
+    },
+    {
+      "ref": "[^nginx]",
+      "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
+      "cache": "cache/f3430c5a0b22.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nginx.org/en/docs/"
+    },
+    {
+      "ref": "[^aws-alb]",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html",
+      "cache": "cache/b4ff7b3480ad.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: docs.aws.amazon.com/"
+    },
+    {
+      "ref": "[^cf-524]",
+      "url": "https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-524/",
+      "cache": "cache/bece450bbfaa.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Cloudflare's own proxy (Error 524, Proxy Read/Write Timeout)",
+      "rank_basis": "step 2 rule 2: Cloudflare's own documentation site describing Cloudflare's own product; every claim citing it is about Cloudflare, so all are in scope"
+    },
+    {
+      "ref": "[^node-globals]",
+      "url": "https://nodejs.org/docs/latest-v26.x/api/globals.html",
+      "cache": "cache/514c6a9991ae.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nodejs.org/docs/"
+    },
+    {
+      "ref": "[^bun-es]",
+      "url": "https://bun.com/reference/bun/EventSource",
+      "cache": "cache/d75f6ea3a8b5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Bun",
+      "rank_basis": "step 2 rule 2: the page is Bun's own API reference on bun.com (page shows 'Install Bun v1.4.5'); the claim is about Bun's EventSource"
+    },
+    {
+      "ref": "[^bun-sse]",
+      "url": "https://bun.com/guides/http/sse",
+      "cache": "cache/bfdb766dc2d5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Bun",
+      "rank_basis": "step 2 rule 2: Bun's own guide on bun.com; the claims are about Bun.serve and Bun's Response"
+    },
+    {
+      "ref": "[^mdn-using]",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events",
+      "cache": "cache/cc66a82750c7.txt",
+      "tier": "A",
+      "rank": 3,
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/"
+    },
+    {
+      "ref": "[^mdn-es]",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventSource",
+      "cache": "cache/63c188439029.txt",
+      "tier": "A",
+      "rank": 3,
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "probes/probe-01.js",
+      "cache": "harness.json (stdout)",
+      "tier": "local",
+      "rank": "local",
+      "rank_basis": "probe run by the harness in node:24.22.1-alpine; status pass"
+    },
+    {
+      "ref": "[^bz-906896]",
+      "url": "https://bugzilla.mozilla.org/show_bug.cgi?id=906896",
+      "cache": "cache/0a8bbf8e5a88.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "step 2 rule 4 (class): a bug-tracker thread, the same class as github issues; rules 1-3 do not apply (a tracker is not the project's docs, repository or release notes)"
+    },
+    {
+      "ref": "[^whatwg-2177]",
+      "url": "https://github.com/whatwg/html/issues/2177",
+      "cache": "cache/85f5ea311e5b.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^devto]",
+      "url": "https://dev.to/miketalbot/server-sent-events-are-still-not-production-ready-after-a-decade-a-lesson-for-me-a-warning-for-you-2gie",
+      "cache": "cache/16d2ce46a5ad.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: dev.to/ (comments from line 184 also Rank 6)"
+    },
+    {
+      "ref": "[^devto-comments]",
+      "url": "https://dev.to/miketalbot/server-sent-events-are-still-not-production-ready-after-a-decade-a-lesson-for-me-a-warning-for-you-2gie#comments",
+      "cache": "cache/16d2ce46a5ad.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: reader comments (#comments), lines 184 on"
+    },
+    {
+      "ref": "[^nuts-105]",
+      "url": "https://github.com/ideaconnect/nuts/issues/105",
+      "cache": "cache/2a57697fedc4.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 55,
+    "checked_roles_1_5": 55,
+    "claims_role_6": 25,
+    "checked_role_6": 25,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Server-Sent Events (SSE) is one long HTTP response of type text/event-stream ... The browser's EventSource reconnects by itself when the body ends, sending Last-Event-ID when the server has set an event ID, but stops for good on a status other than 200 or a Content-Type other than text/event-stream",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Otherwise, if res's status is not 200, or if res's `Content-Type` is not `text/event-stream`, then fail the connection.",
+      "note": "End of body -> reestablish (processEventSourceEndOfBody); Last-Event-ID set when the last event ID string is not empty; failed connection is never retried."
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "An EventSource instance opens a persistent connection to an HTTP server, which sends events in text/event-stream format, and unlike WebSockets the data goes one way only",
+      "source": "[^mdn-es]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An EventSource instance opens a persistent connection to an HTTP server, which sends events in text/event-stream format.",
+      "note": "Also: 'Unlike WebSockets, server-sent events are unidirectional'."
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Per the standard, the connection ends for good only when close() is called or the connection fails; when the body ends, EventSource reconnects; event streams are always decoded as UTF-8, with no way to choose another encoding",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The connection is not open, and the user agent is not trying to reconnect. Either there was a fatal error or the close() method was invoked.",
+      "note": "Plus 'Event streams are always decoded as UTF-8. There is no way to specify another character encoding.'"
+    },
+    {
+      "id": "C4",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The format's grammar: optional BOM then events; event = comment and field lines then end of line; comment = colon then any characters; field = name, optional colon, optional space and value; line ends CRLF, CR or LF",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "field = 1*name-char [ colon [ space ] *any-char ] end-of-line",
+      "note": "ABNF at §9.2.5 matches each part."
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The parser keeps data, event type and last event ID buffers, each starting empty; each EventSource keeps a reconnection time in ms and a last event ID string, not exposed apart from url",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Apart from url these are not currently exposed on the EventSource object.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "readyState is CONNECTING (0) when not yet established or reconnecting, OPEN (1) while dispatching, CLOSED (2) when not trying to reconnect, after a fatal error or close()",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The connection has not yet been established, or it was closed and the user agent is reconnecting.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "### 3.1 Opening the connection",
+      "role": 3,
+      "claim": "the options dictionary has one member, withCredentials, which defaults to false, and the new object's readyState is CONNECTING (0)",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When the object is created, its readyState must be set to CONNECTING (0).",
+      "note": "IDL: dictionary EventSourceInit { boolean withCredentials = false; }"
+    },
+    {
+      "id": "C8",
+      "section": "### 3.1 Opening the connection",
+      "role": 3,
+      "claim": "The constructor creates a potential-CORS request with the CORS state Anonymous, or Use Credentials when withCredentials is true",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the value of eventSourceInitDict's withCredentials member is true, then set corsAttributeState to Use Credentials",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "### 3.1 Opening the connection",
+      "role": 3,
+      "claim": "Such a request has mode cors, and credentials mode same-origin for Anonymous or include otherwise",
+      "source": "[^html-fetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Let credentialsMode be \"include\". If corsAttributeState is Anonymous, set credentialsMode to \"same-origin\".",
+      "note": "Mode is cors for any state other than No CORS."
+    },
+    {
+      "id": "C10",
+      "section": "### 3.1 Opening the connection",
+      "role": 3,
+      "claim": "User agents may set Accept: text/event-stream (a may, not a must), and the request's cache mode is no-store",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "User agents may set (`Accept`, `text/event-stream`) in request's header list. Set request's cache mode to \"no-store\".",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "### 3.2 Classifying the response",
+      "role": 3,
+      "claim": "The user agent checks the response in this order: aborted network error fail; other network error reestablish unless futile (may fail); non-200 or other Content-Type fail; otherwise announce",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Otherwise, if res is a network error, then reestablish the connection, unless the user agent knows that to be futile, in which case the user agent may fail the connection.",
+      "note": "Order and modals match."
+    },
+    {
+      "id": "C12",
+      "section": "### 3.2 Classifying the response",
+      "role": 3,
+      "claim": "When the body ends and the response is not a network error, the user agent reestablishes the connection. Requests follow HTTP 301 and 307 redirects, and a client can be told to stop reconnecting with HTTP 204",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Event stream requests can be redirected using HTTP 301 and 307 redirects as with normal HTTP requests.",
+      "note": "204 sentence and processEventSourceEndOfBody also found."
+    },
+    {
+      "id": "C13",
+      "section": "### 3.3 Parsing the stream",
+      "role": 3,
+      "claim": "Decode the bytes with UTF-8 decode, which strips one leading BOM, if any",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The UTF-8 decode algorithm strips one leading UTF-8 Byte Order Mark (BOM), if any.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "### 3.3 Parsing the stream",
+      "role": 3,
+      "claim": "a line ends with CRLF, with an LF not preceded by CR, or with a CR not followed by LF",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a single U+000D CARRIAGE RETURN (CR) character not followed by a U+000A LINE FEED (LF) character being the ways in which a line can end.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "### 3.3 Parsing the stream",
+      "role": 3,
+      "claim": "Process each line: blank dispatches; leading colon ignored; with colon split at first colon, one leading space removed; no colon: whole line is the name, value empty",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Collect the characters on the line after the first U+003A COLON character (:), and let value be that string. If value starts with a U+0020 SPACE character, remove it from value.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "### 3.3 Parsing the stream",
+      "role": 3,
+      "claim": "Field names compared literally; event sets type buffer; data appends value and LF; id ignored if it contains NULL; retry only if ASCII digits; other names ignored",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the field value consists of only ASCII digits, then interpret the field value as an integer in base ten, and set the event stream's reconnection time to that integer.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "### 3.3 Parsing the stream",
+      "role": 3,
+      "claim": "Dispatch (in a browser): copy last event ID buffer into the string, buffer not reset; empty data fires nothing; drop one trailing LF; type is event type buffer if not empty, default message",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The buffer does not get reset, so the last event ID string of the event source remains set to this value until the next time it is set by the server.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "### 3.3 Parsing the stream",
+      "role": 3,
+      "claim": "At the end of the file, pending data is discarded: an event that has no final blank line is not dispatched",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the file ends in the middle of an event, before the final empty line, the incomplete event is not dispatched.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "### 3.4 Reconnecting and closing",
+      "role": 3,
+      "claim": "Announce: unless readyState is CLOSED, set it to OPEN and fire open",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if the readyState attribute is set to a value other than CLOSED, sets the readyState attribute to OPEN and fires an event named open",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "### 3.4 Reconnecting and closing",
+      "role": 3,
+      "claim": "Reestablish: unless CLOSED, set CONNECTING, fire error, wait the reconnection time; UA may wait longer (backoff, network back); initial value implementation-defined; Last-Event-ID sent when string not empty, else removed",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if the previous attempt failed, then user agents might introduce an exponential backoff delay to avoid overloading a potentially already overloaded server.",
+      "note": "Modal 'may' matches 'Optionally, wait some more'."
+    },
+    {
+      "id": "C21",
+      "section": "### 3.4 Reconnecting and closing",
+      "role": 3,
+      "claim": "Fail: unless already CLOSED, set CLOSED and fire error; the user agent does not try to reconnect afterwards",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Once the user agent has failed the connection, it does not attempt to reconnect.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "### 3.4 Reconnecting and closing",
+      "role": 3,
+      "claim": "close() aborts the fetch and sets readyState to CLOSED",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The close() method must abort any instances of the fetch algorithm started for this EventSource object, and must set the readyState attribute to CLOSED.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "### 3.5 The HTTP version underneath",
+      "role": 3,
+      "claim": "HTTP/1.1 connections are persistent by default. A client ought to limit simultaneous connections to one server; RFC 9112 no longer sets a number, though earlier revisions did",
+      "source": "[^rfc9112]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this specification does not mandate a particular maximum number of connections but, instead, encourages clients to be conservative when opening multiple connections.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "### 3.5 The HTTP version underneath",
+      "role": 3,
+      "claim": "When not used over HTTP/2, browsers cap SSE connections at 6 per browser and domain, across all tabs, per MDN",
+      "source": "[^mdn-using]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This limit is per browser + domain, which means that you can open 6 SSE connections across all of the tabs to www.example1.com",
+      "note": "Rank 3 in role 3 is allowed."
+    },
+    {
+      "id": "C25",
+      "section": "### 3.5 The HTTP version underneath",
+      "role": 3,
+      "claim": "SETTINGS_MAX_CONCURRENT_STREAMS limits streams; initially no limit, no smaller than 100 recommended; open and half-closed count; over limit MUST be stream error PROTOCOL_ERROR or REFUSED_STREAM; clients SHOULD NOT open more than one connection per host and port",
+      "source": "[^rfc9113]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Initially, there is no limit to this value. It is recommended that this value be no smaller than 100, so as to not unnecessarily limit parallelism.",
+      "note": "Other parts at §5.1.2 and §9.1."
+    },
+    {
+      "id": "C26",
+      "section": "### 3.5 The HTTP version underneath",
+      "role": 3,
+      "claim": "HTTP/3: stream concurrency managed by QUIC; setting 0x03 in an HTTP/3 SETTINGS frame is an error; a server SHOULD permit at least 100 request streams",
+      "source": "[^rfc9114]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "So as to not unnecessarily limit parallelism, at least 100 request streams SHOULD be permitted at a time.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "### 3.5 The HTTP version underneath",
+      "role": 3,
+      "claim": "QUIC sets the initial limit in transport parameters and raises it with MAX_STREAMS frames, separately for unidirectional and bidirectional streams",
+      "source": "[^rfc9000]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Initial limits are set in the transport parameters; see Section 18.2. Subsequent limits are advertised using MAX_STREAMS frames; see Section 19.11. Separate limits apply to unidirectional and bidirectional streams.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "### 3.6 Idle timeouts and buffering on the path",
+      "role": 3,
+      "claim": "Servers usually time out inactive connections; no requirement on that timeout's length or existence; a client, server or proxy MAY close the transport connection at any time",
+      "source": "[^rfc9112]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A client, server, or proxy MAY close the transport connection at any time.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "### 3.6 Idle timeouts and buffering on the path",
+      "role": 3,
+      "claim": "HTTP/2 servers may terminate idle connections and SHOULD first send GOAWAY",
+      "source": "[^rfc9113]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the terminating endpoint SHOULD first send a GOAWAY (Section 6.8) frame",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "### 3.6 Idle timeouts and buffering on the path",
+      "role": 3,
+      "claim": "In QUIC, if either endpoint sets max_idle_timeout, a connection idle longer than the effective value is closed silently; an endpoint can defer that by sending PING frames",
+      "source": "[^rfc9000]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the connection is silently closed and its state is discarded when it remains idle for longer than the minimum of the max_idle_timeout value advertised by both endpoints.",
+      "note": "§10.1.2: an endpoint could send a PING frame periodically; 'can' is not raised."
+    },
+    {
+      "id": "C31",
+      "section": "### 3.6 Idle timeouts and buffering on the path",
+      "role": 3,
+      "claim": "nginx proxy_read_timeout (default 60s) runs between two successive reads; buffering on by default, may spill to temp file; off passes synchronously; X-Accel-Buffering yes/no unless proxy_ignore_headers",
+      "source": "[^nginx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The timeout is set only between two successive read operations, not for the transmission of the whole response.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "### 3.6 Idle timeouts and buffering on the path",
+      "role": 3,
+      "claim": "UAs should ensure appropriate buffering; block buffering or other line endings can delay dispatch; chunking by an unaware layer can hurt reliability and can be disabled",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "block buffering or line buffering with different expected line endings can cause delays in event dispatch.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "### 4.1 The standard's own streams",
+      "role": 4,
+      "claim": "The block data: YHOO, data: +2, data: 10, followed by a blank line, dispatches one message event whose data is YHOO\\n+2\\n10",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The event's data attribute would contain the string \"YHOO\\n+2\\n10\" (where \"\\n\" represents a newline).",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "### 4.1 The standard's own streams",
+      "role": 4,
+      "claim": "The comment block fires nothing; second fires first event and sets ID 1; third fires second event and its empty id resets the ID; data:test and data: test identical",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "which resets the last event ID to the empty string (meaning no `Last-Event-ID` header will now be sent in the event of a reconnection being attempted)",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "### 4.2 Parsing and reconnection, observed in Node.js 24.22.1",
+      "role": 4,
+      "claim": "In Node.js 24.22.1: no global EventSource without the flag; /parse results; 204, 503 and text/html each left readyState 2 after one request, with no retry; /drop retried once and the retry carried Last-Event-ID: 7",
+      "source": "[^probe-01]",
+      "probe": "probe-01",
+      "verdict": "observed",
+      "severity": "none",
+      "page_says": "drop: readyState 0>2, requests 2, Last-Event-ID ->7",
+      "note": "harness status pass in node:24.22.1-alpine; stdout equals expect. Code cannot pass silently: no try/catch, output built from observed events and request log. Worded as an observation with version. Weak point (not a failure): 'with no retry' rests on readyState 2 at the error; the 100 ms wait before close() is shorter than a default reconnection time, so the request count alone would not show a later retry."
+    },
+    {
+      "id": "C36",
+      "section": "### 4.3 Configuration on the path",
+      "role": 4,
+      "claim": "MDN's PHP example sends X-Accel-Buffering: no, Content-Type: text/event-stream and Cache-Control: no-cache before the stream",
+      "source": "[^mdn-using]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "header(\"X-Accel-Buffering: no\"); header(\"Content-Type: text/event-stream\"); header(\"Cache-Control: no-cache\");",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "### 4.3 Configuration on the path",
+      "role": 4,
+      "claim": "Bun's guide returns a Response with Content-Type text/event-stream and Cache-Control no-cache whose async generator yields data: tick <time> every 5 seconds; each yield flushes a chunk",
+      "source": "[^bun-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each yield flushes a chunk to the client.",
+      "note": "Code shows Bun.sleep(5000) and yield `data: tick ${Date.now()}\\n\\n`."
+    },
+    {
+      "id": "C38",
+      "section": "### 4.3 Configuration on the path",
+      "role": 4,
+      "claim": "AWS raises an ALB's idle timeout with aws elbv2 modify-load-balancer-attributes ... Key=idle_timeout.timeout_seconds,Value=120",
+      "source": "[^aws-alb]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "--attributes \"Key=idle_timeout.timeout_seconds,Value=120\"",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "### 5.1 Rules of the format and the client (HTML Standard)",
+      "role": 5,
+      "claim": "Event streams in this format must always be encoded as UTF-8 (must)",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Event streams in this format must always be encoded as UTF-8.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "### 5.1 Rules of the format and the client (HTML Standard)",
+      "role": 5,
+      "claim": "Lines must be separated by CRLF, a single LF or a single CR (must)",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Lines must be separated by either a U+000D CARRIAGE RETURN U+000A LINE FEED (CRLF) character pair, a single U+000A LINE FEED (LF) character, or a single U+000D CARRIAGE RETURN (CR) character.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "### 5.1 Rules of the format and the client (HTML Standard)",
+      "role": 5,
+      "claim": "The last event still has to end with a blank line: the end of the stream is not enough to dispatch it (note)",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that the last still has to end with a blank line, the end of the stream is not enough to trigger the dispatch of the last event.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "### 5.1 Rules of the format and the client (HTML Standard)",
+      "role": 5,
+      "claim": "The Last-Event-ID value is essentially any UTF-8 string without U+0000 NULL, LF or CR (whatwg/html issue 7363 is to define it better)",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is essentially any UTF-8 encoded string, that does not contain U+0000 NULL, U+000A LF, or U+000D CR.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "### 5.1 Rules of the format and the client (HTML Standard)",
+      "role": 5,
+      "claim": "To protect against legacy proxy servers that drop connections after a short timeout, authors can send a comment line every 15 seconds or so (can)",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To protect against such proxy servers, authors can include a comment line (one starting with a ':' character) every 15 seconds or so.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "### 5.2 Limits and defaults on the transport",
+      "role": 5,
+      "claim": "HTTP/2 SETTINGS_MAX_CONCURRENT_STREAMS: no initial limit; recommended no smaller than 100; 0 SHOULD NOT be treated as special; servers SHOULD set 0 only for short durations",
+      "source": "[^rfc9113]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A value of 0 for SETTINGS_MAX_CONCURRENT_STREAMS SHOULD NOT be treated as special by endpoints.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "### 5.2 Limits and defaults on the transport",
+      "role": 5,
+      "claim": "initial_max_streams_bidi absent or zero: peer cannot open bidi streams until MAX_STREAMS; max_idle_timeout in ms, disabled when both omit it or send 0",
+      "source": "[^rfc9000]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Idle timeout is disabled when both endpoints omit this transport parameter or specify a value of 0.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "### 5.2 Limits and defaults on the transport",
+      "role": 5,
+      "claim": "nginx X-Accel-Buffering yes / no; can be ignored with proxy_ignore_headers (listed there since 1.1.6)",
+      "source": "[^nginx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "“X-Accel-Buffering” (1.1.6),",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "### 5.2 Limits and defaults on the transport",
+      "role": 5,
+      "claim": "nginx proxy_http_version default 1.1 since 1.29.7, 1.0 before",
+      "source": "[^nginx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Since 1.29.7, version 1.1 is used by default. Before 1.29.7, version 1.0 was used by default.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "### 5.2 Limits and defaults on the transport",
+      "role": 5,
+      "claim": "AWS ALB connection idle timeout default 60 s; valid range 1 to 4000 s",
+      "source": "[^aws-alb]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, Elastic Load Balancing sets the idle timeout value for your load balancer to 60 seconds.",
+      "note": "Range 1 to 4000 seconds stated three times."
+    },
+    {
+      "id": "C49",
+      "section": "### 5.2 Limits and defaults on the transport",
+      "role": 5,
+      "claim": "AWS ALB and HTTP/2 PING: not supported; PING frames do not reset the idle timeout",
+      "source": "[^aws-alb]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Application Load Balancers do not support HTTP/2 PING frames. These do not reset the connection idle timeout.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "### 5.2 Limits and defaults on the transport",
+      "role": 5,
+      "claim": "AWS ALB HTTP client keepalive duration default 3600 s; minimum 60 s; maximum 604800 s (7 days); the period runs on when there is no traffic",
+      "source": "[^aws-alb]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The duration period continues when there's no traffic, and does not reset until a new connection is established.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "### 5.2 Limits and defaults on the transport",
+      "role": 5,
+      "claim": "Cloudflare read: default 125 s, Enterprise up to 6,000 s; write: 30 s (6.5 s for Cloudflare Images), cannot be adjusted",
+      "source": "[^cf-524]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Enterprise customers can increase the 524 timeout up to 6,000 seconds:",
+      "note": "Write timeout sentence ends 'This timeout cannot be adjusted.'"
+    },
+    {
+      "id": "C52",
+      "section": "### 5.2 Limits and defaults on the transport",
+      "role": 5,
+      "claim": "Bun.serve closes idle connections after 10 s by default; a quiet SSE stream counts as idle; server.timeout(req, 0) disables it for one request",
+      "source": "[^bun-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Bun.serve closes idle connections after 10 seconds by default. A quiet SSE stream counts as idle",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "### 5.3 Client support",
+      "role": 5,
+      "claim": "MDN: Baseline Widely available, across browsers since January 2020, some parts with varying support; also available in Web Workers",
+      "source": "[^mdn-es]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It’s been available across browsers since January 2020.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "### 5.3 Client support",
+      "role": 5,
+      "claim": "Node.js global EventSource added in v22.3.0 and v20.18.0; Stability 1 (Experimental); enabled with --experimental-eventsource (v26.15.0 docs)",
+      "source": "[^node-globals]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Added in: v22.3.0, v20.18.0 Stability: 1 - Experimental. Enable this API with the --experimental-eventsource CLI flag.",
+      "note": "Page header: Node.js v26.15.0."
+    },
+    {
+      "id": "C55",
+      "section": "### 5.3 Client support",
+      "role": 5,
+      "claim": "Bun documents an EventSource class; withCredentials is marked Not supported in Bun; adds ref() / unref(), which browsers do not have",
+      "source": "[^bun-es]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Keep the event loop alive while the connection is open or reconnecting Not available in browsers",
+      "note": "'Not supported in Bun' under withCredentials."
+    },
+    {
+      "id": "C56",
+      "section": "### 6.1 Events arrive late, all at once, or never",
+      "role": 6,
+      "claim": "In one reported incident, events were never delivered to a small number of clients; something held them, and they arrived only because the client reconnected every few minutes",
+      "source": "[^devto]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Except our events were never ever getting delivered for a small number of clients.",
+      "note": "Article text, above the comments line 184."
+    },
+    {
+      "id": "C57",
+      "section": "### 6.1 Events arrive late, all at once, or never",
+      "role": 6,
+      "claim": "The incident's author states that no header disables buffering at an intermediate hop you do not control",
+      "source": "[^devto]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Yep, this is all spec and legal and there is no header you can send to disable it.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "### 6.1 Events arrive late, all at once, or never",
+      "role": 6,
+      "claim": "open conflict, side 1: author concluded in 2020 you cannot rely on SSE without controlling the network and moved to long polling; 2025 update uses SSE with a client acknowledgement and closes after a debounced timeout",
+      "source": "[^devto]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I now use SSE but wait for an acknowledgement from the client; this happens only at the start of a connection",
+      "note": "Rank 6 vs Rank 6, marked ⚖️ open conflict in role 6."
+    },
+    {
+      "id": "C59",
+      "section": "### 6.1 Events arrive late, all at once, or never",
+      "role": 6,
+      "claim": "open conflict, side 2: reader comments propose closing the SSE response after every push on HTTP/1; one reader reports data arrived at once through old proxies",
+      "source": "[^devto-comments]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If it is using HTTP/1, you can close the connection after every event for compatibility with old proxies",
+      "note": "Line 216 and 244, below comments_from_line 184; cited through the #comments entry (Rank 6), allowed in role 6."
+    },
+    {
+      "id": "C60",
+      "section": "### 6.2 The stream closes after a fixed silence",
+      "role": 6,
+      "claim": "AWS's advice: send at least 1 byte before each idle timeout elapses, set the application's idle timeout higher than the load balancer's, or an ungraceful close can yield 502",
+      "source": "[^aws-alb]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "send at least 1 byte of data before each idle timeout period elapses and increase the length of the idle timeout period as needed.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "### 6.2 The stream closes after a fixed silence",
+      "role": 6,
+      "claim": "In SSE that byte is a comment line, which the parser ignores; the standard suggests one every 15 seconds or so",
+      "source": "[^html-sse]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Legacy proxy servers are known to, in certain cases, drop HTTP connections after a short timeout. To protect against such proxy servers, authors can include a comment line",
+      "note": "Placed as the remedy for all idle timeouts (nginx, ALB, Bun), the claim drops the page's condition: the 15-second advice is given for legacy proxy servers. §6.7 acknowledges this, but this sentence does not."
+    },
+    {
+      "id": "C62",
+      "section": "### 6.2 The stream closes after a fixed silence",
+      "role": 6,
+      "claim": "Cloudflare's 524 means the origin did not provide an HTTP response before the Proxy Read Timeout (125 s); for longer requests Cloudflare suggests a DNS-only subdomain",
+      "source": "[^cf-524]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "move those processes behind a subdomain not proxied (DNS-only, grey clouded) in the Cloudflare DNS app.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "### 6.4 Misconception: EventSource always reconnects",
+      "role": 6,
+      "claim": "A project README told users that EventSource will auto-reconnect and send Last-Event-ID automatically",
+      "source": "[^nuts-105]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The README tells users \"EventSource will auto-reconnect and send Last-Event-ID automatically\" (README.md:903).",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "### 6.4 Misconception: EventSource always reconnects",
+      "role": 6,
+      "claim": "During an outage or cap spike every reconnecting browser gets a terminal 503 or 429 and stops; the demo client recreates EventSource without the cursor; apps lose messages silently",
+      "source": "[^nuts-105]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The demo client (example/index.html:207-218) handles this by creating a new EventSource without the previous cursor. Apps copying it lose everything published since their last id.",
+      "note": "'the loss is silent' also on the page."
+    },
+    {
+      "id": "C65",
+      "section": "### 6.4 Misconception: EventSource always reconnects",
+      "role": 6,
+      "claim": "For a transient failure, answer 200 text/event-stream with a retry: field and close, so EventSource retries and keeps its Last-Event-ID; keep real HTTP errors for 400, 401, 403",
+      "source": "[^nuts-105]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "respond 200 text/event-stream with a retry: <ms> field, optionally with jitter and a comment explaining why, then close. EventSource then retries and keeps its Last-Event-ID.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "### 6.5 Misconception: SSE is limited to 6 connections",
+      "role": 6,
+      "claim": "MDN warns that, when not used over HTTP/2, SSE connections are capped at 6 per browser and domain, across all tabs, and Chrome and Firefox marked it Won't fix",
+      "source": "[^mdn-using]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The issue has been marked as \"Won't fix\" in Chrome and Firefox.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "### 6.5 Misconception: SSE is limited to 6 connections",
+      "role": 6,
+      "claim": "In the Firefox bug, the developer who closed the matching Chromium bug as WontFix pointed to SPDY, then being standardized as HTTP/2, as the new protocol to use",
+      "source": "[^bz-906896]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Here's your new protocol: SPDY (http://www.chromium.org/spdy/spdy-whitepaper), which is getting standardized as HTTP/2",
+      "note": "Comment 16 ('I WontFix'd the Chromium bug') and comment 19 are both by William Chan."
+    },
+    {
+      "id": "C68",
+      "section": "### 6.5 Misconception: SSE is limited to 6 connections",
+      "role": 6,
+      "claim": "Once 6 connections are open no more can be made; users with several tabs cannot tell why; later comment: following connections look put on hold without error; Firefox closed as WONTFIX on compat grounds after Chromium",
+      "source": "[^bz-906896]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "everything looks like all following connections to the same host are just put \"on hold\", without any error message.",
+      "note": "Also 'wontfix based on compat - comment 16'."
+    },
+    {
+      "id": "C69",
+      "section": "### 6.5 Misconception: SSE is limited to 6 connections",
+      "role": 6,
+      "claim": "For clients with a per-server connection limit (in practice HTTP/1.x), the standard's workarounds are a unique domain per connection, a per-page switch, or one EventSource shared through a shared worker",
+      "source": "[^html-sse]",
+      "verdict": "unsupported",
+      "severity": "SOFT_WARN",
+      "page_says": "Clients that support HTTP's per-server connection limitation might run into trouble when opening multiple pages from a site if each page has an EventSource to the same domain.",
+      "note": "The three workarounds are on the page. The parenthetical 'in practice HTTP/1.x' is not: searched html-sse for 'HTTP/1' and 'HTTP/2', not found. It is supported by mdn-using, which this sentence does not cite."
+    },
+    {
+      "id": "C70",
+      "section": "### 6.5 Misconception: SSE is limited to 6 connections",
+      "role": 6,
+      "claim": "A comment by Patrick McManus gives the HTTP specification's low connection limits as the cause, and says a server upgraded to SPDY would solve it",
+      "source": "[^bz-906896]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the http specfication requires low parallel connection limits to the same origin",
+      "note": "Comment 14 continues: 'if the server was upgraded to spdy/3 that would also solve the issue'."
+    },
+    {
+      "id": "C71",
+      "section": "### 6.5 Misconception: SSE is limited to 6 connections",
+      "role": 6,
+      "claim": "MDN says the HTTP/2 limit is negotiated and defaults to 100",
+      "source": "[^mdn-using]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the maximum number of simultaneous HTTP streams is negotiated between the server and the client (defaults to 100).",
+      "note": "Records MDN vs RFC 9113; the doc lets RFC 9113 govern."
+    },
+    {
+      "id": "C72",
+      "section": "### 6.6 Misconception: EventSource can send an Authorization header",
+      "role": 6,
+      "claim": "the WHATWG issue that asks for headers opens with 'Seems like there is no way to add Authorization header or any other headers for EventSource'",
+      "source": "[^whatwg-2177]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Seems like there is no way to add Authorization header or any other headers for EventSource.",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "### 6.6 Misconception: EventSource can send an Authorization header",
+      "role": 6,
+      "claim": "A commenter calls EventSource useless for most practical use cases that need request headers; another puts the token in the query string as the workaround",
+      "source": "[^whatwg-2177]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "EventSouce is available in baseline but it is useless for most practical use-cases that require request headers.",
+      "note": "Query-string workaround at line 375."
+    },
+    {
+      "id": "C74",
+      "section": "### 6.6 Misconception: EventSource can send an Authorization header",
+      "role": 6,
+      "claim": "Write the client with fetch() when more headers are needed, as annevk (Member) advises; fromReadableStream() has WPT tests and PR #12272 drafted, no browser engine implementation yet",
+      "source": "[^whatwg-2177]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you would just need to implement the client-side bits using fetch() if you want to transmit more headers.",
+      "note": "'2 of the 3 steps ... are drafted'; engine implementations marked ⌛. 'Member' badge on the whatwg/html repo."
+    },
+    {
+      "id": "C75",
+      "section": "### 6.7 Where MDN's wording differs from the standard",
+      "role": 6,
+      "claim": "MDN says the retry value must be an integer and a non-integer is ignored",
+      "source": "[^mdn-using]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This must be an integer, specifying the reconnection time in milliseconds. If a non-integer value is specified, the field is ignored.",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "### 6.7 Where MDN's wording differs from the standard",
+      "role": 6,
+      "claim": "MDN says messages are separated by a pair of newline characters",
+      "source": "[^mdn-using]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Messages in the event stream are separated by a pair of newline characters.",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "### 6.7 Where MDN's wording differs from the standard",
+      "role": 6,
+      "claim": "MDN's reference says the connection remains open until EventSource.close() is called",
+      "source": "[^mdn-es]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The connection remains open until closed by calling EventSource.close().",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "### 6.7 Where MDN's wording differs from the standard",
+      "role": 6,
+      "claim": "MDN's reference says the error event fires when a connection failed to open",
+      "source": "[^mdn-es]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Fired when a connection to an event source failed to open.",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "### 6.7 Where MDN's wording differs from the standard",
+      "role": 6,
+      "claim": "MDN says the id field sets the last event ID value, with no condition",
+      "source": "[^mdn-using]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The event ID to set the EventSource object's last event ID value.",
+      "note": ""
+    },
+    {
+      "id": "C80",
+      "section": "### 6.7 Where MDN's wording differs from the standard",
+      "role": 6,
+      "claim": "MDN says a comment sent periodically keeps the connection alive, in general terms",
+      "source": "[^mdn-using]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a server can send a comment periodically to keep the connection alive.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "HTTP/2 concurrent stream limit: 'defaults to 100' vs no initial limit, 100 recommended minimum",
+      "winner": "[^rfc9113] rank 1",
+      "loser": "[^mdn-using] rank 3",
+      "where_loser_is": "### 6.5 Misconception: SSE is limited to 6 connections",
+      "ok": true
+    },
+    {
+      "topic": "Whether the connection stays open until close() only",
+      "winner": "[^html-sse] rank 1",
+      "loser": "[^mdn-es] rank 3",
+      "where_loser_is": "### 6.7 Where MDN's wording differs from the standard",
+      "ok": true
+    },
+    {
+      "topic": "When the error event fires",
+      "winner": "[^html-sse] rank 1",
+      "loser": "[^mdn-es] rank 3",
+      "where_loser_is": "### 6.7 Where MDN's wording differs from the standard",
+      "ok": true
+    },
+    {
+      "topic": "retry value rule, event separator, unconditional id",
+      "winner": "[^html-sse] rank 1",
+      "loser": "[^mdn-using] rank 3",
+      "where_loser_is": "### 6.7 Where MDN's wording differs from the standard",
+      "ok": true
+    },
+    {
+      "topic": "'The HTTP specification requires low connection limits'",
+      "winner": "[^rfc9112] rank 1",
+      "loser": "[^bz-906896] rank 6",
+      "where_loser_is": "### 6.5 Misconception: SSE is limited to 6 connections",
+      "ok": true
+    },
+    {
+      "topic": "'EventSource will auto-reconnect' (project README)",
+      "winner": "[^html-sse] rank 1",
+      "loser": "[^nuts-105] rank 6",
+      "where_loser_is": "### 6.4 Misconception: EventSource always reconnects",
+      "ok": true
+    },
+    {
+      "topic": "Remedy for buffering intermediaries: abandon SSE / ack-then-close vs close after every push on HTTP/1",
+      "winner": "none (same rank, no Rank 1 arbiter)",
+      "loser": "[^devto] rank 6 vs [^devto-comments] rank 6",
+      "where_loser_is": "### 6.1 Events arrive late, all at once, or never (marked ⚖️ open conflict, each side with its source and rank)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "### 6.2 The stream closes after a fixed silence: idle timeouts",
+      "rule": "grounding",
+      "evidence": "C61: 'the standard suggests one every 15 seconds or so' drops the page's condition; html-sse gives the 15-second comment advice 'To protect against such [legacy] proxy servers'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "### 6.5 Misconception: \"SSE is limited to 6 connections\"",
+      "rule": "grounding",
+      "evidence": "C69: '(in practice HTTP/1.x)' is attributed to the cited html-sse passage, which does not mention any HTTP version; the support is in mdn-using, which the sentence does not cite."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "### 6.2 The stream closes after a fixed silence: idle timeouts",
+      "action": "Change 'the standard suggests one every 15 seconds or so ✅[^html-sse]' to 'the standard suggests one every 15 seconds or so to protect against legacy proxy servers that drop connections after a short timeout ✅[^html-sse]; shorter idle timeouts on the path (Bun's 10 s) need a shorter interval (§5.2)'."
+    },
+    {
+      "section": "### 6.5 Misconception: \"SSE is limited to 6 connections\"",
+      "action": "Either drop '(in practice HTTP/1.x)' from the workarounds sentence, or keep it and add the source that supports it: '(in practice HTTP/1.x ✅[^mdn-using])', since MDN ties the 6-connection cap to use without HTTP/2."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}
