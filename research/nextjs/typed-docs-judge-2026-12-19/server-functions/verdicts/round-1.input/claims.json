@@ -1,0 +1,88 @@
+{
+ "doc_claims": 74,
+ "pool": 32,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 7,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   0
+  ],
+  "## Problem": [
+   1,
+   0
+  ],
+  "## Mental model": [
+   1,
+   0
+  ],
+  "## How it works": [
+   14,
+   3
+  ],
+  "## Worked example": [
+   1,
+   1
+  ],
+  "## Edge cases": [
+   10,
+   2
+  ],
+  "## Trade-offs": [
+   4,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 54,
+   "heading": "## How it works",
+   "claim": "**Marking.** Place `use server` at the top of an asynchronous function to mark that function, or at the top of a separate file to mark all exports of that file ✅[^mutating]",
+   "context": "1. **Marking.** Place `use server` at the top of an asynchronous function to mark that function, or at the top of a separate file to mark all exports of that file ✅[^mutating]. A Server Function can be inlined in a Server Component; it is not possible to define one in a Client Component, which instead imports it from a file that has `\"use server\"` at the top, or receives it as a prop ✅[^mutating]."
+  },
+  {
+   "id": "S2",
+   "line": 60,
+   "heading": "## How it works",
+   "claim": "Called with a Server Function, the function receives the previous state as its first argument and the submitted `FormData` as its second, and its return value becomes the next state ✅[^react-sf]",
+   "context": "7. **`useActionState`.** The hook returns the current state, a dispatch function and a pending flag: `const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState, permalink?)` ✅[^use-action-state]. Called with a Server Function, the function receives the previous state as its first argument and the submitted `FormData` as its second, and its return value becomes the next state ✅[^react-sf]. When the function passed to it is a Server Function, users can submit the form before hydration finishes, and with a `permalink` the browser navigates to that URL when the form is submitted before the JavaScript bundle loads ✅[^react-sf]. With Server Functions, `initialState` needs to be serializable ✅[^use-action-state]."
+  },
+  {
+   "id": "S3",
+   "line": 60,
+   "heading": "## How it works",
+   "claim": "When the function passed to it is a Server Function, users can submit the form before hydration finishes, and with a `permalink` the browser navigates to that URL when the form is submitted before the JavaScript bundle loads ✅[^react-sf]",
+   "context": "7. **`useActionState`.** The hook returns the current state, a dispatch function and a pending flag: `const [state, dispatchAction, isPending] = useActionState(reducerAction, initialState, permalink?)` ✅[^use-action-state]. Called with a Server Function, the function receives the previous state as its first argument and the submitted `FormData` as its second, and its return value becomes the next state ✅[^react-sf]. When the function passed to it is a Server Function, users can submit the form before hydration finishes, and with a `permalink` the browser navigates to that URL when the form is submitted before the JavaScript bundle loads ✅[^react-sf]. With Server Functions, `initialState` needs to be serializable ✅[^use-action-state]."
+  },
+  {
+   "id": "S4",
+   "line": 94,
+   "heading": "## Worked example",
+   "claim": "`i7` is marked complete: anyone who can POST here can mark any item complete ✅[^server-actions]",
+   "context": "| 4. Result | `i7` is marked complete: anyone who can POST here can mark any item complete ✅[^server-actions] | Nothing is written |"
+  },
+  {
+   "id": "S5",
+   "line": 106,
+   "heading": "## Edge cases",
+   "claim": "An ID that is in use can be called again with different data ✅[^arcjet]",
+   "context": "| The action ID treated as a secret | In-use IDs ship to the client and appear in the `Next-Action` request header; \"Obscurity is not a control\" ✅[^arcjet] (Rank 4) | An ID that is in use can be called again with different data ✅[^arcjet] |"
+  },
+  {
+   "id": "S6",
+   "line": 116,
+   "heading": "## Edge cases",
+   "claim": "Not enough on its own: middleware has been bypassable ✅[^arcjet]",
+   "context": "| A check in middleware or Proxy only | Not enough on its own: middleware has been bypassable ✅[^arcjet] (Rank 4) | Put validation and authorization inside the action; `nextjs/build-and-deployment/proxy.md` explains the Proxy side |"
+  },
+  {
+   "id": "S7",
+   "line": 121,
+   "heading": "## Trade-offs",
+   "claim": "Works before JavaScript loads; `FormData` arrives automatically ✅[^mutating]",
+   "context": "| Server Function from a `<form action>` in a Server Component | Works before JavaScript loads; `FormData` arrives automatically ✅[^mutating] | One at a time per client ✅[^server-actions] |"
+  }
+ ]
+}

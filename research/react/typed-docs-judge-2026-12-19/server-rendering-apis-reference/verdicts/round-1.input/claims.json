@@ -1,0 +1,61 @@
+{
+ "doc_claims": 49,
+ "pool": 18,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Catalog": [
+   16,
+   5
+  ],
+  "## Lookup notes": [
+   2,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 29,
+   "heading": "## Catalog",
+   "claim": "`{ pipe, abort }`: `pipe` writes the HTML into a Writable Node.js Stream, `abort` stops server rendering and leaves the rest to the client ✅[^rps]",
+   "context": "| `renderToPipeableStream(reactNode, options?)` | `react-dom/server` | Node.js only; environments with Web Streams should use `renderToReadableStream` ✅[^rps] | `{ pipe, abort }`: `pipe` writes the HTML into a Writable Node.js Stream, `abort` stops server rendering and leaves the rest to the client ✅[^rps] | — |"
+  },
+  {
+   "id": "S2",
+   "line": 29,
+   "heading": "## Catalog",
+   "claim": "Node.js only; environments with Web Streams should use `renderToReadableStream` ✅[^rps]",
+   "context": "| `renderToPipeableStream(reactNode, options?)` | `react-dom/server` | Node.js only; environments with Web Streams should use `renderToReadableStream` ✅[^rps] | `{ pipe, abort }`: `pipe` writes the HTML into a Writable Node.js Stream, `abort` stops server rendering and leaves the rest to the client ✅[^rps] | — |"
+  },
+  {
+   "id": "S3",
+   "line": 45,
+   "heading": "## Catalog",
+   "claim": "A string placed in an inline `<script>` tag ✅[^rrs]",
+   "context": "| `bootstrapScriptContent` | the same; not `resume` | A string placed in an inline `<script>` tag ✅[^rrs] |"
+  },
+  {
+   "id": "S4",
+   "line": 51,
+   "heading": "## Catalog",
+   "claim": "✅[^prerender]",
+   "context": "| `signal` | `renderToReadableStream`, `prerender`, `resume` | An abort signal: aborting stops server rendering (or prerendering) and leaves the rest to the client ✅[^rrs] ✅[^prerender] |"
+  },
+  {
+   "id": "S5",
+   "line": 57,
+   "heading": "## Catalog",
+   "claim": "A Promise that resolves when all rendering is complete; awaiting it before responding gives up progressive loading, and the stream then holds the final HTML ✅[^rrs]",
+   "context": "| `allReady` | the stream of `renderToReadableStream` or `resume` | A Promise that resolves when all rendering is complete; awaiting it before responding gives up progressive loading, and the stream then holds the final HTML ✅[^rrs] |"
+  },
+  {
+   "id": "S6",
+   "line": 74,
+   "heading": "## Lookup notes",
+   "claim": "The React 19 post says the same of both prerender APIs: they do not support streaming content as it loads ✅[^r19]",
+   "context": "- **`prerender` is not a streaming render.** It waits for all data to load before resolving, unlike `renderToString`; to stream content as it loads, the page points to a streaming SSR API such as `renderToReadableStream` ✅[^prerender]. The React 19 post says the same of both prerender APIs: they do not support streaming content as it loads ✅[^r19]."
+  }
+ ]
+}

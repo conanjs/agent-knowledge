@@ -5,7 +5,7 @@ topic: nextjs/rendering-and-routing
 status: verified
 applies-to: ["Next.js 16.x App Router (docs at v16.5.2)", "React 19.3"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [nextjs, app-router, link, prefetching, partial-prefetching, app-shell, client-cache, soft-navigation, hard-navigation, layouts, template]
 derived-from: [nextjs/rendering-and-routing/rendering-and-routing-deep-dive.md]
 ranked-sources: true
@@ -97,7 +97,7 @@ A second run, for slots. `app/layout.js` renders two slots, `@team` and `@analyt
 | `next dev` | No prefetching ✅[^link] | Prefetching is only enabled in production ✅[^link] |
 | Dynamic route with no `loading.tsx`, default `prefetch`, no Partial Prefetching | Prefetching is skipped ✅[^linking]; the user waits for a server response before navigation, which can give the impression that the app is not responding ✅[^linking] | There is no loading state to prefetch; the docs' answer is streaming with `loading.tsx` ✅[^linking] |
 | `prefetch={false}` | Static routes are only fetched when the user clicks the link, and dynamic routes need to be rendered on the server first before the client can navigate to them ✅[^linking] | The docs present it for large lists of links, such as an infinite scroll table, and offer prefetching only on hover as a way to reduce resource usage without fully disabling prefetch ✅[^linking] |
-| `prefetch="navigation"` on content that reads request data such as cookies | Each of these prefetches is a server render for one user and one link ✅[^link] | The deferred content is rendered at prefetch time ✅[^link] |
+| `prefetch="navigation"` with Partial Prefetching enabled, on content that reads request data such as cookies | Each of these prefetches is a server render for one user and one link ✅[^link] | Content deferred with `navigation()` is rendered at prefetch time; without Partial Prefetching, `"navigation"` behaves like `true` ✅[^link] |
 | "Layouts re-render on navigation" | Wrong ✅[^layouts]. A `<Suspense>` boundary inside a layout only shows its fallback on first load, while a template shows it on every navigation ✅[^template] | Use `template.js` to resynchronize `useEffect` or to reset the state of child Client Components on navigation ✅[^template] |
 | Navigation that changes only search params, under a `template.js` | The template does not remount ✅[^template] | Its key is tied to its own segment and that segment's dynamic params ✅[^template] |
 | A fallback in a shared layout | It may cover a page load without covering a client navigation within that layout ✅[^shell] | A route may already have instant UI for one entry point but show an insight for another ✅[^shell] |

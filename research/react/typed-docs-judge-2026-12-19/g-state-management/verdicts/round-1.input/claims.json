@@ -1,0 +1,253 @@
+{
+ "sampled": true,
+ "note": "Each claim names its doc (doc, doc_line: the line in that doc; line: the line in the joined doc.md). The sample of each doc was drawn from the claims that doc adds beyond its deep dive, by stage1 --sample's algorithm; docs lists each doc's pool and sample.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_claims": 78,
+   "pool": 25,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Scope": [
+     3,
+     1
+    ],
+    "## Catalog": [
+     19,
+     4
+    ],
+    "## Lookup notes": [
+     3,
+     1
+    ]
+   },
+   "judged_now": 6
+  },
+  "D2": {
+   "doc": "knowledge/react/state-management/stores-with-server-components.md",
+   "doc_claims": 39,
+   "pool": 12,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## How it works": [
+     7,
+     3
+    ],
+    "## Worked example": [
+     1,
+     1
+    ],
+    "## Edge cases": [
+     3,
+     1
+    ],
+    "## Trade-offs": [
+     1,
+     1
+    ]
+   },
+   "judged_now": 6
+  },
+  "D3": {
+   "doc": "knowledge/react/state-management/where-state-belongs.md",
+   "doc_claims": 46,
+   "pool": 8,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     2,
+     1
+    ],
+    "## Problem": [
+     1,
+     1
+    ],
+    "## Mental model": [
+     1,
+     1
+    ],
+    "## Worked example": [
+     1,
+     1
+    ],
+    "## Edge cases": [
+     2,
+     1
+    ],
+    "## Trade-offs": [
+     1,
+     1
+    ]
+   },
+   "judged_now": 6
+  }
+ },
+ "sample_size": 18,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 22,
+   "line": 15,
+   "heading": "## [D1] Scope",
+   "claim": "; the MobX site links \"Migrating to MobX 7\", and `observer` for function components comes from the `mobx-react-lite` package (`mobx-react` adds class component support) ✅[^D1-mobx-readme][^D1-mobx-react]",
+   "context": "Five stores as their own docs described them on 2026-12-16, used from React 19 function components. Versions the pages name: the React reference shows react@19.3 ✅[^D1-rd-uses]; the Jotai pages are the Jotai v3 documentation ✅[^D1-jotai-docs]; the MobX site links \"Migrating to MobX 7\", and `observer` for function components comes from the `mobx-react-lite` package (`mobx-react` adds class component support) ✅[^D1-mobx-readme][^D1-mobx-react]; the `@xstate/react` and actors pages are marked \"XState v5 stable\" ✅[^D1-xstate-react][^D1-xstate-actors]; the Zustand pages describe behaviour \"since v5\" ✅[^D1-z-shallow]. The Redux pages name no version. Not covered: Valtio, Recoil, signals, data-fetching libraries (RTK Query, TanStack Query, SWR), and exact package versions."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 39,
+   "line": 32,
+   "heading": "## [D1] Catalog",
+   "claim": "Not needed ✅[^D1-z-compare]",
+   "context": "| Zustand | One immutable store ✅[^D1-z-compare] | The hook that `create` returns, which should take a selector function as its only argument ✅[^D1-z-create] | A value it selects changes ✅[^D1-z-compare]; the default equality check on a selector's result is `Object.is` ✅[^D1-z-shallow] | Not needed ✅[^D1-z-compare] |"
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 73,
+   "line": 66,
+   "heading": "## [D1] Catalog",
+   "claim": "Call `useSelector` many times, each retrieving a smaller amount of data, instead of one larger call that returns several results in an object ✅[^D1-redux-style]",
+   "context": "| Redux | Call `useSelector` many times, each retrieving a smaller amount of data, instead of one larger call that returns several results in an object ✅[^D1-redux-style] | \"prefer\" |"
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 81,
+   "line": 74,
+   "heading": "## [D1] Catalog",
+   "claim": "Do not replace the value of a context `Provider` with a different one; update the shared observable itself ✅[^D1-mobx-react]",
+   "context": "| MobX | Do not replace the value of a context `Provider` with a different one; update the shared observable itself ✅[^D1-mobx-react] | \"we don't recommend ever\" |"
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 90,
+   "line": 83,
+   "heading": "## [D1] Catalog",
+   "claim": "Designed \"context first, and module second\" ✅[^D1-jotai-compare]",
+   "context": "| Jotai | You need a replacement for `useState` plus `useContext`, code splitting is important, or you want to use Suspense ✅[^D1-jotai-compare] | Designed \"context first, and module second\" ✅[^D1-jotai-compare] |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 95,
+   "line": 88,
+   "heading": "## [D1] Lookup notes",
+   "claim": "The same page says the Recoil repository was archived in January 2025 and the library is no longer maintained ✅[^D1-z-compare]",
+   "context": "- **Where the first table's classification comes from.** \"One immutable store\", \"composable atoms\", the render-optimization column and \"provider needed\" are from Zustand's comparison page, which describes Redux and Jotai as well as itself ✅[^D1-z-compare]. The same page says the Recoil repository was archived in January 2025 and the library is no longer maintained ✅[^D1-z-compare], which is why Recoil is out of scope."
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/react/state-management/stores-with-server-components.md",
+   "doc_line": 40,
+   "line": 134,
+   "heading": "## [D2] How it works",
+   "claim": "- **Client Components** — their job: hold state and handle events; they render on the server for the first HTML and again in the browser ✅[^D2-z-next]",
+   "context": "- **Client Components** — their job: hold state and handle events; they render on the server for the first HTML and again in the browser ✅[^D2-z-next]."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/react/state-management/stores-with-server-components.md",
+   "doc_line": 44,
+   "line": 138,
+   "heading": "## [D2] How it works",
+   "claim": "The Redux guide says the same of its `StoreProvider`: it is rendered once per request on the server but might be re-rendered several times on the client, and the lazy initializer keeps the store created exactly once ✅[^D2-redux-next]",
+   "context": "2. **A provider Client Component creates the store.** It calls the factory in a `useState` initializer, which runs only on the first render, so the store is created once per mount: once per request on the server and once in the browser ✅[^D2-z-next]. The Redux guide says the same of its `StoreProvider`: it is rendered once per request on the server but might be re-rendered several times on the client, and the lazy initializer keeps the store created exactly once ✅[^D2-redux-next]."
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/react/state-management/stores-with-server-components.md",
+   "doc_line": 46,
+   "line": 140,
+   "heading": "## [D2] How it works",
+   "claim": "Rendered in a page, the provider scopes the store to that route: it is created when the page mounts and discarded on navigating away ✅[^D2-z-next]",
+   "context": "4. **Where the provider sits decides the store's lifetime.** In the root layout, one store is shared across the whole app; the layout is a Server Component, which can render the provider but not read the store ✅[^D2-z-next]. Rendered in a page, the provider scopes the store to that route: it is created when the page mounts and discarded on navigating away ✅[^D2-z-next]."
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/react/state-management/stores-with-server-components.md",
+   "doc_line": 53,
+   "line": 147,
+   "heading": "## [D2] Worked example",
+   "claim": "**The setup that avoids it,** with the values from Zustand's guide ✅[^D2-z-next]",
+   "context": "**The setup that avoids it,** with the values from Zustand's guide ✅[^D2-z-next]:"
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/react/state-management/stores-with-server-components.md",
+   "doc_line": 69,
+   "line": 163,
+   "heading": "## [D2] Edge cases",
+   "claim": "A store created and provided in a layout is kept for all its routes; this is not a problem if the store is only used for global, mutable data ✅[^D2-redux-next]",
+   "context": "| The Redux store is provided in a layout and holds per-route data | The store is preserved across route changes, so the route-specific data has to be reset when the route changes ✅[^D2-redux-next] | A store created and provided in a layout is kept for all its routes; this is not a problem if the store is only used for global, mutable data ✅[^D2-redux-next] |"
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/react/state-management/stores-with-server-components.md",
+   "doc_line": 78,
+   "line": 172,
+   "heading": "## [D2] Trade-offs",
+   "claim": "Fits when the initial state comes from the server (cookies, the user, route params, fetched data) or a store should belong to one route ✅[^D2-z-next]",
+   "context": "| A store per request, provided with context (Zustand's guide marks it \"recommended\") | Fits when the initial state comes from the server (cookies, the user, route params, fetched data) or a store should belong to one route ✅[^D2-z-next] | A factory, a provider and a context hook to write; every reader is a Client Component |"
+  },
+  {
+   "id": "D3-S1",
+   "doc": "knowledge/react/state-management/where-state-belongs.md",
+   "doc_line": 17,
+   "line": 192,
+   "heading": "## [D3] Summary",
+   "claim": ", and a value that can be calculated from other state is calculated while rendering, not stored ✅[^D3-rd-managing]",
+   "context": "**TL;DR:** Every piece of state gets one owning component, which React calls a \"single source of truth\" ✅[^D3-rd-sharing], and a value that can be calculated from other state is calculated while rendering, not stored ✅[^D3-rd-managing]. Start with React's own tools (local state, lifting, a reducer, context): React recommends `useState` and `useReducer` over `useSyncExternalStore` when possible ✅[^D3-rd-uses]. Data that a backend owns is server state: TanStack Query's docs say client-state libraries can store it, \"albeit inefficiently\" compared with a server-state library ✅[^D3-tanstack]."
+  },
+  {
+   "id": "D3-S2",
+   "doc": "knowledge/react/state-management/where-state-belongs.md",
+   "doc_line": 22,
+   "line": 197,
+   "heading": "## [D3] Problem",
+   "claim": "Context is easy to overuse: needing to pass props several levels deep does not by itself mean the information should go into context ✅[^D3-rd-context]",
+   "context": "React's docs name redundant or duplicate state as a common source of bugs: if there is unnecessary state, it is easy to forget to update it ✅[^D3-rd-managing]. Two more habits make it worse. Context is easy to overuse: needing to pass props several levels deep does not by itself mean the information should go into context ✅[^D3-rd-context]. And fetched data ends up in client stores, where libraries such as Redux, MobX and Zustand can hold it but less efficiently than a tool built for it ✅[^D3-tanstack]. Without a rule for where each value lives, the same value is kept in two places and the copies drift apart."
+  },
+  {
+   "id": "D3-S3",
+   "doc": "knowledge/react/state-management/where-state-belongs.md",
+   "doc_line": 27,
+   "line": 202,
+   "heading": "## [D3] Mental model",
+   "claim": "**Artifact:** React's own example keeps two state variables and calculates the third value during rendering ✅[^D3-rd-managing]",
+   "context": "**Artifact:** React's own example keeps two state variables and calculates the third value during rendering ✅[^D3-rd-managing]:"
+  },
+  {
+   "id": "D3-S4",
+   "doc": "knowledge/react/state-management/where-state-belongs.md",
+   "doc_line": 45,
+   "line": 220,
+   "heading": "## [D3] Worked example",
+   "claim": "React's tasks example, one click from start to finish ✅[^D3-rd-scaling]",
+   "context": "React's tasks example, one click from start to finish ✅[^D3-rd-scaling]:"
+  },
+  {
+   "id": "D3-S5",
+   "doc": "knowledge/react/state-management/where-state-belongs.md",
+   "doc_line": 61,
+   "line": 236,
+   "heading": "## [D3] Edge cases",
+   "claim": "The default value is used only when there is no matching provider above at all ✅[^D3-rd-usecontext]",
+   "context": "| A provider above the component passes `value={undefined}` | The component receives `undefined`, not the default ✅[^D3-rd-usecontext] | The default value is used only when there is no matching provider above at all ✅[^D3-rd-usecontext] |"
+  },
+  {
+   "id": "D3-S6",
+   "doc": "knowledge/react/state-management/where-state-belongs.md",
+   "doc_line": 74,
+   "line": 249,
+   "heading": "## [D3] Trade-offs",
+   "claim": "It is very clear which components use which data ✅[^D3-rd-context]",
+   "context": "| Props and lifted state | It is very clear which components use which data ✅[^D3-rd-context] | Passing a dozen props down through a dozen components may feel like a slog ✅[^D3-rd-context] |"
+  }
+ ]
+}

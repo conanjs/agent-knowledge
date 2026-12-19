@@ -1,0 +1,77 @@
+{
+ "doc_claims": 46,
+ "pool": 8,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   2,
+   1
+  ],
+  "## Problem": [
+   1,
+   1
+  ],
+  "## Mental model": [
+   1,
+   1
+  ],
+  "## Worked example": [
+   1,
+   1
+  ],
+  "## Edge cases": [
+   2,
+   1
+  ],
+  "## Trade-offs": [
+   1,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": ", and a value that can be calculated from other state is calculated while rendering, not stored ✅[^rd-managing]",
+   "context": "**TL;DR:** Every piece of state gets one owning component, which React calls a \"single source of truth\" ✅[^rd-sharing], and a value that can be calculated from other state is calculated while rendering, not stored ✅[^rd-managing]. Start with React's own tools (local state, lifting, a reducer, context): React recommends `useState` and `useReducer` over `useSyncExternalStore` when possible ✅[^rd-uses]. Data that a backend owns is server state: TanStack Query's docs say client-state libraries can store it, \"albeit inefficiently\" compared with a server-state library ✅[^tanstack]."
+  },
+  {
+   "id": "S2",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "Context is easy to overuse: needing to pass props several levels deep does not by itself mean the information should go into context ✅[^rd-context]",
+   "context": "React's docs name redundant or duplicate state as a common source of bugs: if there is unnecessary state, it is easy to forget to update it ✅[^rd-managing]. Two more habits make it worse. Context is easy to overuse: needing to pass props several levels deep does not by itself mean the information should go into context ✅[^rd-context]. And fetched data ends up in client stores, where libraries such as Redux, MobX and Zustand can hold it but less efficiently than a tool built for it ✅[^tanstack]. Without a rule for where each value lives, the same value is kept in two places and the copies drift apart."
+  },
+  {
+   "id": "S3",
+   "line": 27,
+   "heading": "## Mental model",
+   "claim": "**Artifact:** React's own example keeps two state variables and calculates the third value during rendering ✅[^rd-managing]",
+   "context": "**Artifact:** React's own example keeps two state variables and calculates the third value during rendering ✅[^rd-managing]:"
+  },
+  {
+   "id": "S4",
+   "line": 45,
+   "heading": "## Worked example",
+   "claim": "React's tasks example, one click from start to finish ✅[^rd-scaling]",
+   "context": "React's tasks example, one click from start to finish ✅[^rd-scaling]:"
+  },
+  {
+   "id": "S5",
+   "line": 61,
+   "heading": "## Edge cases",
+   "claim": "The default value is used only when there is no matching provider above at all ✅[^rd-usecontext]",
+   "context": "| A provider above the component passes `value={undefined}` | The component receives `undefined`, not the default ✅[^rd-usecontext] | The default value is used only when there is no matching provider above at all ✅[^rd-usecontext] |"
+  },
+  {
+   "id": "S6",
+   "line": 74,
+   "heading": "## Trade-offs",
+   "claim": "It is very clear which components use which data ✅[^rd-context]",
+   "context": "| Props and lifted state | It is very clear which components use which data ✅[^rd-context] | Passing a dozen props down through a dozen components may feel like a slog ✅[^rd-context] |"
+  }
+ ]
+}

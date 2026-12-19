@@ -1,0 +1,65 @@
+{
+ "doc_claims": 48,
+ "pool": 18,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## How it works": [
+   5,
+   2
+  ],
+  "## Edge cases": [
+   6,
+   2
+  ],
+  "## Trade-offs": [
+   7,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 62,
+   "heading": "## How it works",
+   "claim": "**DOM refs.** When a ref object is passed as the `ref` attribute of a JSX node, React sets `ref.current` to that DOM node after it creates the node and puts it on the screen, and sets it back to `null` when the node is removed from the screen ✅[^useref]",
+   "context": "4. **DOM refs.** When a ref object is passed as the `ref` attribute of a JSX node, React sets `ref.current` to that DOM node after it creates the node and puts it on the screen, and sets it back to `null` when the node is removed from the screen ✅[^useref]. During the first render the node does not exist yet, so `ref.current` is `null`; during the render of an update the DOM is not updated yet; React sets `ref.current` during the commit, first to `null` for the affected refs before it updates the DOM and to the matching nodes right after ✅[^domrefs]."
+  },
+  {
+   "id": "S2",
+   "line": 64,
+   "heading": "## How it works",
+   "claim": "Your own components do not expose their inner DOM nodes by default: the component adds `ref` to the props it accepts and passes it to a built-in child such as `<input>` ✅[^useref]",
+   "context": "6. **`ref` as a prop.** Starting in React 19, a function component can access `ref` as a prop; refs passed to class components are not passed as props, since they reference the component instance ✅[^r19]. Your own components do not expose their inner DOM nodes by default: the component adds `ref` to the props it accepts and passes it to a built-in child such as `<input>` ✅[^useref]."
+  },
+  {
+   "id": "S3",
+   "line": 115,
+   "heading": "## Edge cases",
+   "claim": "It can call `focus()`, but it can also do something else, such as change the node's CSS (Cascading Style Sheets) styles ✅[^domrefs]",
+   "context": "| A parent receives the raw `<input>` node | It can call `focus()`, but it can also do something else, such as change the node's CSS (Cascading Style Sheets) styles ✅[^domrefs] | Expose a narrower handle with `useImperativeHandle` when that matters (Trade-offs) |"
+  },
+  {
+   "id": "S4",
+   "line": 116,
+   "heading": "## Edge cases",
+   "claim": "Overuse of refs ✅[^imph]",
+   "context": "| A `Modal` exposes `{ open, close }` through a handle | Overuse of refs ✅[^imph] | Refs are for imperative behaviours that props cannot express, such as scrolling, focusing, triggering an animation or selecting text; take `isOpen` as a prop instead ✅[^imph] |"
+  },
+  {
+   "id": "S5",
+   "line": 125,
+   "heading": "## Trade-offs",
+   "claim": "It should not be read or written during rendering ✅[^refvalues]",
+   "context": "| A ref for a value the screen does not show | Changing it does not re-render; it can be changed outside rendering ✅[^refvalues] | It should not be read or written during rendering ✅[^refvalues]; if much of the logic relies on refs, react.dev suggests rethinking the approach ✅[^refvalues] |"
+  },
+  {
+   "id": "S6",
+   "line": 127,
+   "heading": "## Trade-offs",
+   "claim": "The parent can call `focus()` on the node ✅[^domrefs]",
+   "context": "| Pass the `ref` straight to the inner DOM node | The parent can call `focus()` on the node ✅[^domrefs] | The parent can also do anything else to the node ✅[^domrefs] |"
+  }
+ ]
+}

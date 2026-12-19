@@ -1,0 +1,80 @@
+{
+ "doc_claims": 50,
+ "pool": 34,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 7,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   0
+  ],
+  "## Goal & prerequisites": [
+   2,
+   1
+  ],
+  "## Steps": [
+   11,
+   2
+  ],
+  "## Verify": [
+   5,
+   1
+  ],
+  "## Troubleshooting": [
+   15,
+   3
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 25,
+   "heading": "## Goal & prerequisites",
+   "claim": "Cache Components requires it; an app on 15 or earlier upgrades first ✅[^migrating]",
+   "context": "- Next.js 16. Cache Components requires it; an app on 15 or earlier upgrades first ✅[^migrating]."
+  },
+  {
+   "id": "S2",
+   "line": 32,
+   "heading": "## Steps",
+   "claim": "The order is the one the migration guide gives for migrating by hand ✅[^migrating]",
+   "context": "The order is the one the migration guide gives for migrating by hand ✅[^migrating]."
+  },
+  {
+   "id": "S3",
+   "line": 85,
+   "heading": "## Steps",
+   "claim": "Pass the `params` or `searchParams` promise to that component as a prop and `await` it there, not at the top of the page ✅[^migrating]",
+   "context": "6. **Move every read of `cookies()`, `headers()` or `searchParams` into a component wrapped in `<Suspense>`.** The rest of the page then prerenders as a static shell and the dynamic part streams in at request time ✅[^migrating]. Pass the `params` or `searchParams` promise to that component as a prop and `await` it there, not at the top of the page ✅[^migrating]."
+  },
+  {
+   "id": "S4",
+   "line": 100,
+   "heading": "## Verify",
+   "claim": "In development, console logs from cached functions appear with a `Cache` prefix ✅[^use-cache]",
+   "context": "Expected: verbose cache log output in the server's terminal. In development, console logs from cached functions appear with a `Cache` prefix ✅[^use-cache]."
+  },
+  {
+   "id": "S5",
+   "line": 108,
+   "heading": "## Troubleshooting",
+   "claim": "For a fresh value in a Server Component, wrap the component in `<Suspense>` and await `io()` before the read; cache the value instead if it can be shared ✅[^migrating]",
+   "context": "| Prerender still fails on `new Date()`, `Math.random()` or `crypto.randomUUID()` in a route with `instant = false` | `instant = false` marks a segment as allowed to block; it does not clear synchronous IO build errors ✅[^migrating] | For a fresh value in a Server Component, wrap the component in `<Suspense>` and await `io()` before the read; cache the value instead if it can be shared ✅[^migrating] |"
+  },
+  {
+   "id": "S6",
+   "line": 114,
+   "heading": "## Troubleshooting",
+   "claim": "Without the directive, Cache Components generates it per request ✅[^migrating]",
+   "context": "| A sitemap that sets `lastModified` with `new Date()` is generated on every request, with no build error | Without the directive, Cache Components generates it per request ✅[^migrating] | Make the `sitemap` function `async` and add `use cache` and `cacheLife` to it ✅[^migrating] |"
+  },
+  {
+   "id": "S7",
+   "line": 115,
+   "heading": "## Troubleshooting",
+   "claim": "With Cache Components, component state persists across navigations instead of being reset by unmounting ✅[^migrating]",
+   "context": "| A dropdown stays open, or a form keeps its values, after navigating away and back | With Cache Components, component state persists across navigations instead of being reset by unmounting ✅[^migrating] | Add explicit reset logic, for example in a cleanup function or the submit handler ✅[^migrating] |"
+  }
+ ]
+}

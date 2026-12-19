@@ -1,0 +1,315 @@
+{
+ "sampled": true,
+ "note": "Each claim names its doc (doc, doc_line: the line in that doc; line: the line in the joined doc.md). The sample of each doc was drawn from the claims that doc adds beyond its deep dive, by stage1 --sample's algorithm; docs lists each doc's pool and sample.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_claims": 104,
+   "pool": 51,
+   "round_1_sample": 11,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     1,
+     1
+    ],
+    "## Catalog": [
+     44,
+     9
+    ],
+    "## Lookup notes": [
+     6,
+     1
+    ]
+   },
+   "judged_now": 11
+  },
+  "D2": {
+   "doc": "knowledge/nextjs/data-and-caching/caching-layers.md",
+   "doc_claims": 72,
+   "pool": 30,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Mental model": [
+     1,
+     0
+    ],
+    "## How it works": [
+     6,
+     1
+    ],
+    "## Worked example": [
+     5,
+     1
+    ],
+    "## Edge cases": [
+     15,
+     3
+    ],
+    "## Trade-offs": [
+     3,
+     1
+    ]
+   },
+   "judged_now": 6
+  },
+  "D3": {
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_claims": 51,
+   "pool": 33,
+   "round_1_sample": 7,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     1,
+     0
+    ],
+    "## Problem": [
+     3,
+     1
+    ],
+    "## Mental model": [
+     1,
+     1
+    ],
+    "## How it works": [
+     11,
+     2
+    ],
+    "## Worked example": [
+     5,
+     1
+    ],
+    "## Edge cases": [
+     9,
+     1
+    ],
+    "## Trade-offs": [
+     3,
+     1
+    ]
+   },
+   "judged_now": 7
+  }
+ },
+ "sample_size": 24,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 17,
+   "line": 10,
+   "heading": "## [D1] Summary",
+   "claim": "**TL;DR:** The lookup tables for data and caching in Next.js 16: what is cached by default in each version and model, the seven preset `cacheLife` profiles (with no profile, `default` applies: `stale` 5 minutes, `revalidate` 15 minutes, `expire` never ✅[^D1-cachelife]",
+   "context": "**TL;DR:** The lookup tables for data and caching in Next.js 16: what is cached by default in each version and model, the seven preset `cacheLife` profiles (with no profile, `default` applies: `stale` 5 minutes, `revalidate` 15 minutes, `expire` never ✅[^D1-cachelife]), where each revalidation API may be called and what it does, the rules of `use cache`, and the limits of tags, paths and Server Function requests."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 39,
+   "line": 32,
+   "heading": "## [D1] Catalog",
+   "claim": "In 16, either model: pages are not cached by default but are reused during browser back/forward navigation; the duration is set per route with the `stale` property of `cacheLife` (recommended), or globally with `staleTimes` ✅[^D1-glossary]",
+   "context": "| Page segments in the Client Cache | The guide to 15 words the change as \"no longer reused\" ✅[^D1-upgrade-15] | Not reused on `<Link>` or `useRouter` navigation; still reused on browser back/forward navigation and for shared layouts; `staleTimes` opts pages back in (the guide's example sets `experimental.staleTimes` to `dynamic: 30`, `static: 180`) ✅[^D1-upgrade-15] | In 16, either model: pages are not cached by default but are reused during browser back/forward navigation; the duration is set per route with the `stale` property of `cacheLife` (recommended), or globally with `staleTimes` ✅[^D1-glossary] |"
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 49,
+   "line": 42,
+   "heading": "## [D1] Catalog",
+   "claim": "Always rendered on demand and never cached ✅[^D1-prev-model]",
+   "context": "| Pages in development | — | Always rendered on demand and never cached ✅[^D1-prev-model] | — |"
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 67,
+   "line": 60,
+   "heading": "## [D1] Catalog",
+   "claim": "All rows ✅[^D1-cachelife]",
+   "context": "All rows ✅[^D1-cachelife]."
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 106,
+   "line": 99,
+   "heading": "## [D1] Catalog",
+   "claim": "Server Actions only ✅[^D1-next16]",
+   "context": "| `refresh` | Used as `refresh()`, imported from `next/cache` ✅[^D1-mutating] | Server Actions only ✅[^D1-next16] | None: it refreshes uncached data only and does not touch the cache ✅[^D1-next16] |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 132,
+   "line": 125,
+   "heading": "## [D1] Catalog",
+   "claim": "Clears prefetched routes and the pages kept for back/forward navigation ✅[^D1-cachelife]",
+   "context": "| `revalidatePath` | Yes ✅[^D1-server-actions] | Clears prefetched routes and the pages kept for back/forward navigation ✅[^D1-cachelife] |"
+  },
+  {
+   "id": "D1-S7",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 133,
+   "line": 126,
+   "heading": "## [D1] Catalog",
+   "claim": "Clears prefetched routes and the pages kept for back/forward navigation ✅[^D1-cachelife]",
+   "context": "| `revalidateTag` with a profile that resolves to `expire: 0` | Yes ✅[^D1-server-actions] | Clears prefetched routes and the pages kept for back/forward navigation ✅[^D1-cachelife] |"
+  },
+  {
+   "id": "D1-S8",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 135,
+   "line": 128,
+   "heading": "## [D1] Catalog",
+   "claim": "Yes ✅[^D1-server-actions]",
+   "context": "| `refresh` | Yes ✅[^D1-server-actions] | Clears the pages kept for back/forward navigation and keeps other prefetched routes ✅[^D1-cachelife] |"
+  },
+  {
+   "id": "D1-S9",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 145,
+   "line": 138,
+   "heading": "## [D1] Catalog",
+   "claim": "At most 256 characters; a longer tag is skipped, with a console warning ✅[^D1-cache-tag]",
+   "context": "| Tag length | At most 256 characters; a longer tag is skipped, with a console warning ✅[^D1-cache-tag] |"
+  },
+  {
+   "id": "D1-S10",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 192,
+   "line": 185,
+   "heading": "## [D1] Catalog",
+   "claim": "Encrypted and non-deterministic; created during compilation and cached for a maximum of 14 days; regenerated when a new build is initiated or the build cache is invalidated ✅[^D1-data-security]",
+   "context": "| Action IDs | Encrypted and non-deterministic; created during compilation and cached for a maximum of 14 days; regenerated when a new build is initiated or the build cache is invalidated ✅[^D1-data-security] |"
+  },
+  {
+   "id": "D1-S11",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 203,
+   "line": 196,
+   "heading": "## [D1] Lookup notes",
+   "claim": "- **A tag over 256 characters fails silently for the data.** It is never assigned to cached data, so revalidating it does nothing ✅[^D1-revalidate-tag]",
+   "context": "- **A tag over 256 characters fails silently for the data.** It is never assigned to cached data, so revalidating it does nothing ✅[^D1-revalidate-tag]."
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/nextjs/data-and-caching/caching-layers.md",
+   "doc_line": 56,
+   "line": 260,
+   "heading": "## [D2] How it works",
+   "claim": "**One output, three copies.** A cached function's output is serialized into an RSC payload; Next.js renders it into HTML, keeps it in a server or remote store, or sends it to the browser, and `cacheLife` sets how long each copy stays fresh ✅[^D2-caching]",
+   "context": "6. **One output, three copies.** A cached function's output is serialized into an RSC payload; Next.js renders it into HTML, keeps it in a server or remote store, or sends it to the browser, and `cacheLife` sets how long each copy stays fresh ✅[^D2-caching]. So layers 2, 4 and 5 are often the same value at three addresses."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/nextjs/data-and-caching/caching-layers.md",
+   "doc_line": 73,
+   "line": 277,
+   "heading": "## [D2] Worked example",
+   "claim": "**10:05, another visit (past `revalidate`).** The server serves the cached version immediately, regenerates the content in the background and updates the cache ✅[^D2-cachelife]",
+   "context": "4. **10:05, another visit (past `revalidate`).** The server serves the cached version immediately, regenerates the content in the background and updates the cache ✅[^D2-cachelife]."
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/nextjs/data-and-caching/caching-layers.md",
+   "doc_line": 88,
+   "line": 292,
+   "heading": "## [D2] Edge cases",
+   "claim": "The handler is the provider's choice; the docs say to check its documentation ✅[^D2-use-cache]",
+   "context": "| A hosting provider replaced the default handler | Some providers do not store `use cache` output at runtime: values computed during prerendering are reused, values computed at request time are not ✅[^D2-use-cache] | The handler is the provider's choice; the docs say to check its documentation ✅[^D2-use-cache] |"
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/nextjs/data-and-caching/caching-layers.md",
+   "doc_line": 88,
+   "line": 292,
+   "heading": "## [D2] Edge cases",
+   "claim": "Some providers do not store `use cache` output at runtime: values computed during prerendering are reused, values computed at request time are not ✅[^D2-use-cache]",
+   "context": "| A hosting provider replaced the default handler | Some providers do not store `use cache` output at runtime: values computed during prerendering are reused, values computed at request time are not ✅[^D2-use-cache] | The handler is the provider's choice; the docs say to check its documentation ✅[^D2-use-cache] |"
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/nextjs/data-and-caching/caching-layers.md",
+   "doc_line": 89,
+   "line": 293,
+   "heading": "## [D2] Edge cases",
+   "claim": "Entries in a durable cache handler can carry over while the cached function's code is unchanged, in production builds with Turbopack; with webpack they are scoped to a single deployment ✅[^D2-caching]",
+   "context": "| A new deploy | Prerendered output and the in-memory store start again: both are scoped to a single deployment ✅[^D2-caching] | Entries in a durable cache handler can carry over while the cached function's code is unchanged, in production builds with Turbopack; with webpack they are scoped to a single deployment ✅[^D2-caching] |"
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/nextjs/data-and-caching/caching-layers.md",
+   "doc_line": 104,
+   "line": 308,
+   "heading": "## [D2] Trade-offs",
+   "claim": "Per instance, ephemeral on serverless, empty after a deploy ✅[^D2-caching]",
+   "context": "| `use cache` with the default in-memory handler | Included in the static shell, as long as its lifetime is not too short ✅[^D2-caching] | Per instance, ephemeral on serverless, empty after a deploy ✅[^D2-caching] |"
+  },
+  {
+   "id": "D3-S1",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 22,
+   "line": 334,
+   "heading": "## [D3] Problem",
+   "claim": "Two habits make this worse: writing `await` after `await` for requests that do not depend on each other, which makes them sequential ✅[^D3-fetching]",
+   "context": "When data is fetched in Server Components, it is fetched and rendered on the server for each request, and with any slow data request the whole route is blocked from rendering until all the data is fetched ✅[^D3-fetching]. Two habits make this worse: writing `await` after `await` for requests that do not depend on each other, which makes them sequential ✅[^D3-fetching], and passing one fetched object down through props because fetching it again \"would cost a second request\", which memoization makes unnecessary ✅[^D3-fetching]."
+  },
+  {
+   "id": "D3-S2",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 27,
+   "line": 339,
+   "heading": "## [D3] Mental model",
+   "claim": "**Artifact:** two independent requests, started before either is awaited, as the Fetching Data page shows ✅[^D3-fetching]",
+   "context": "**Artifact:** two independent requests, started before either is awaited, as the Fetching Data page shows ✅[^D3-fetching]:"
+  },
+  {
+   "id": "D3-S3",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 46,
+   "line": 358,
+   "heading": "## [D3] How it works",
+   "claim": "A database client or ORM can be called directly, because Server Components are rendered on the server and credentials and query logic are not included in the client bundle; the page adds that requests should still be properly authenticated and authorized ✅[^D3-fetching]",
+   "context": "1. **Any async I/O works.** To use `fetch`, turn the component into an asynchronous function and await the call. A database client or ORM can be called directly, because Server Components are rendered on the server and credentials and query logic are not included in the client bundle; the page adds that requests should still be properly authenticated and authorized ✅[^D3-fetching]."
+  },
+  {
+   "id": "D3-S4",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 53,
+   "line": 365,
+   "heading": "## [D3] How it works",
+   "claim": "`<Suspense>` is more granular: content outside the boundary is shown immediately and the content inside streams in ✅[^D3-fetching]",
+   "context": "8. **Streaming.** Breaking the page into smaller chunks and progressively sending them from the server to the client is called streaming; there are two ways to use it, a `loading.js` file that wraps a page, and a `<Suspense>` boundary that wraps a component ✅[^D3-fetching]. `loading.js` is nested inside `layout.js` and automatically wraps `page.js` and any children below in a `<Suspense>` boundary ✅[^D3-fetching]. `<Suspense>` is more granular: content outside the boundary is shown immediately and the content inside streams in ✅[^D3-fetching]."
+  },
+  {
+   "id": "D3-S5",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 83,
+   "line": 395,
+   "heading": "## [D3] Worked example",
+   "claim": "The page keeps `preload` next to the component that consumes the data, which makes the dependency easier to find if the component is moved or removed ✅[^D3-fetching]",
+   "context": "The page keeps `preload` next to the component that consumes the data, which makes the dependency easier to find if the component is moved or removed ✅[^D3-fetching]."
+  },
+  {
+   "id": "D3-S6",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 89,
+   "line": 401,
+   "heading": "## [D3] Edge cases",
+   "claim": "The layout does not fall back to the same segment's `loading.js`: it blocks navigation until it finishes rendering ✅[^D3-fetching]",
+   "context": "| A layout reads uncached or runtime data (`cookies()`, `headers()`, an uncached fetch) and the segment has a `loading.js` | The layout does not fall back to the same segment's `loading.js`: it blocks navigation until it finishes rendering ✅[^D3-fetching] | `loading.js` sits inside `layout.js`; wrap the access in its own `<Suspense>` boundary or move the fetching into `page.js`. Cache Components reports this with a build-time error ✅[^D3-fetching] |"
+  },
+  {
+   "id": "D3-S7",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 101,
+   "line": 413,
+   "heading": "## [D3] Trade-offs",
+   "claim": "Streams the entire page: on navigation the user immediately sees the layout and a loading state ✅[^D3-fetching]",
+   "context": "| `loading.js` | Streams the entire page: on navigation the user immediately sees the layout and a loading state ✅[^D3-fetching] | Does not cover the layout of its own segment ✅[^D3-fetching] |"
+  }
+ ]
+}

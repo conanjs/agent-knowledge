@@ -1,0 +1,427 @@
+{
+ "sampled": true,
+ "note": "Each claim names its doc (doc, doc_line: the line in that doc; line: the line in the joined doc.md). The sample of each doc was drawn from the claims that doc adds beyond its deep dive, by stage1 --sample's algorithm; docs lists each doc's pool and sample.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_claims": 36,
+   "pool": 16,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Mental model": [
+     1,
+     0
+    ],
+    "## How it works": [
+     4,
+     1
+    ],
+    "## Worked example": [
+     1,
+     1
+    ],
+    "## Edge cases": [
+     8,
+     3
+    ],
+    "## Trade-offs": [
+     2,
+     1
+    ]
+   },
+   "judged_now": 6
+  },
+  "D2": {
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_claims": 51,
+   "pool": 25,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## How it works": [
+     4,
+     1
+    ],
+    "## Worked example": [
+     1,
+     1
+    ],
+    "## Edge cases": [
+     16,
+     3
+    ],
+    "## Trade-offs": [
+     4,
+     1
+    ]
+   },
+   "judged_now": 6
+  },
+  "D3": {
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_claims": 36,
+   "pool": 22,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Problem": [
+     1,
+     1
+    ],
+    "## Mental model": [
+     1,
+     1
+    ],
+    "## How it works": [
+     6,
+     1
+    ],
+    "## Worked example": [
+     2,
+     1
+    ],
+    "## Edge cases": [
+     5,
+     1
+    ],
+    "## Trade-offs": [
+     7,
+     1
+    ]
+   },
+   "judged_now": 6
+  },
+  "D4": {
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_claims": 32,
+   "pool": 21,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Scope": [
+     1,
+     1
+    ],
+    "## Catalog": [
+     15,
+     4
+    ],
+    "## Lookup notes": [
+     5,
+     1
+    ]
+   },
+   "judged_now": 6
+  },
+  "D5": {
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_claims": 45,
+   "pool": 38,
+   "round_1_sample": 8,
+   "seed": 20261219,
+   "strata": {
+    "## Catalog": [
+     31,
+     7
+    ],
+    "## Lookup notes": [
+     7,
+     1
+    ]
+   },
+   "judged_now": 8
+  }
+ },
+ "sample_size": 32,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 60,
+   "line": 53,
+   "heading": "## [D1] How it works",
+   "claim": "**Strict Mode doubles the pure parts in development.** Inside `<StrictMode>`, React calls some functions twice in development, only the ones that should be pure: the component function body (top-level logic, not the code inside event handlers) and the functions passed to `useState`, set functions, `useMemo` or `useReducer` ✅[^D1-strictmode]",
+   "context": "9. **Strict Mode doubles the pure parts in development.** Inside `<StrictMode>`, React calls some functions twice in development, only the ones that should be pure: the component function body (top-level logic, not the code inside event handlers) and the functions passed to `useState`, set functions, `useMemo` or `useReducer` ✅[^D1-strictmode]. For an updater function React discards the second result ✅[^D1-queueing]. In React 19 the second render reuses the `useMemo` and `useCallback` results of the first, and ref callback functions are double-invoked on initial mount, to simulate a mounted component being replaced by a Suspense fallback ✅[^D1-upgrade]. Strict Mode also runs one extra setup and cleanup cycle for every Effect in development ✅[^D1-strictmode]; `react/core/effects.md` explains what that tests. The checks run only in development ✅[^D1-strictmode]."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 63,
+   "line": 56,
+   "heading": "## [D1] Worked example",
+   "claim": "One click on \"+3\", four variants of the handler ✅[^D1-queueing]",
+   "context": "The counter of the Mental model starts at 0. One click on \"+3\", four variants of the handler ✅[^D1-queueing]:"
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 77,
+   "line": 70,
+   "heading": "## [D1] Edge cases",
+   "claim": "React sees the `<input>` in the same place in the JSX as last time and does not touch it or its value ✅[^D1-render-commit]",
+   "context": "| A parent re-renders every second and its child holds an `<input>` the user typed into | The typed text stays ✅[^D1-render-commit] | React sees the `<input>` in the same place in the JSX as last time and does not touch it or its value ✅[^D1-render-commit] |"
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 81,
+   "line": 74,
+   "heading": "## [D1] Edge cases",
+   "claim": "Recursion is the default; react.dev points to opt-in fixes and says not to optimize prematurely ✅[^D1-render-commit]",
+   "context": "| The updated component is very high in the tree | Every component nested inside it renders too, which is not optimal for performance ✅[^D1-render-commit] | Recursion is the default; react.dev points to opt-in fixes and says not to optimize prematurely ✅[^D1-render-commit] |"
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 82,
+   "line": 75,
+   "heading": "## [D1] Edge cases",
+   "claim": "Checks run only for the components inside it, and React does not re-run Effects an extra time on initial mount ✅[^D1-strictmode]",
+   "context": "| `<StrictMode>` wraps only part of the app | Checks run only for the components inside it, and React does not re-run Effects an extra time on initial mount ✅[^D1-strictmode] | React only enables behaviours that are possible in production: child Effects firing twice without the parent's cannot happen there ✅[^D1-strictmode] |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/core/render-commit-and-state.md",
+   "doc_line": 88,
+   "line": 81,
+   "heading": "## [D1] Trade-offs",
+   "claim": "The app runs much faster, and there are no \"half-finished\" renders where only some variables are updated ✅[^D1-queueing]",
+   "context": "| Batching (what React does) | The app runs much faster, and there are no \"half-finished\" renders where only some variables are updated ✅[^D1-queueing] | The UI is not updated until the event handler, and any code in it, completes ✅[^D1-queueing] |"
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 62,
+   "line": 146,
+   "heading": "## [D2] How it works",
+   "claim": "React 19.0.0 is the release in which `startTransition` began to accept async functions, and its changelog also calls the functions passed to `startTransition` Actions ✅[^D2-changelog]",
+   "context": "7. **An Action.** The function passed to `startTransition` is called an \"Action\", and it can be synchronous or asynchronous ✅[^D2-usetransition]. React 19.0.0 is the release in which `startTransition` began to accept async functions, and its changelog also calls the functions passed to `startTransition` Actions ✅[^D2-changelog]. With `useTransition`, `isPending` switches to `true` at the first call to `startTransition` and stays `true` until all Actions complete and the final state is shown to the user. If the function passed to `startTransition` throws an error or returns a rejected Promise, the closest error boundary around the component that calls `useTransition` shows its fallback ✅[^D2-usetransition]."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 80,
+   "line": 164,
+   "heading": "## [D2] Worked example",
+   "claim": "The text input is disabled while `name !== optimisticName`, which is the pending signal in this example ✅[^D2-useoptimistic]",
+   "context": "The reference describes the same flow in general terms: the optimistic value renders immediately, stays through an `await` and through suspension, and the new value then commits for both in a single render; if the save returned 'c' after an optimistic 'b', both would be 'c', not 'b' ✅[^D2-useoptimistic]. The text input is disabled while `name !== optimisticName`, which is the pending signal in this example ✅[^D2-useoptimistic]."
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 86,
+   "line": 170,
+   "heading": "## [D2] Edge cases",
+   "claim": "That nested boundary shows its fallback; the Transition does not wait for it ✅[^D2-suspense]",
+   "context": "| A Transition renders a page that contains a new, nested boundary | That nested boundary shows its fallback; the Transition does not wait for it ✅[^D2-suspense] | A Transition only waits long enough to avoid hiding already revealed content ✅[^D2-suspense] |"
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 93,
+   "line": 177,
+   "heading": "## [D2] Edge cases",
+   "claim": "No Transition holds the optimistic state while the work runs ✅[^D2-useoptimistic]",
+   "context": "| The `useOptimistic` set function is called outside an Action | React warns \"An optimistic state update occurred outside a Transition or Action\", and the optimistic state appears briefly and then reverts ✅[^D2-useoptimistic] | No Transition holds the optimistic state while the work runs ✅[^D2-useoptimistic] |"
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 97,
+   "line": 181,
+   "heading": "## [D2] Edge cases",
+   "claim": "Too many separate loading states: react.dev says boundaries should not be more granular than the loading sequence you want the user to experience ✅[^D2-suspense]",
+   "context": "| A boundary around every component | Too many separate loading states: react.dev says boundaries should not be more granular than the loading sequence you want the user to experience ✅[^D2-suspense] | Each boundary reveals on its own |"
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/react/core/suspense-transitions-and-actions.md",
+   "doc_line": 105,
+   "line": 189,
+   "heading": "## [D2] Trade-offs",
+   "claim": "Needs access to the set function; cannot drive a text input ✅[^D2-usetransition]",
+   "context": "| `startTransition` / `useTransition` | Keeps revealed content; marks the whole update as non-urgent, which is why frameworks and routers typically use it for navigation ✅[^D2-suspense] | Needs access to the set function; cannot drive a text input ✅[^D2-usetransition] |"
+  },
+  {
+   "id": "D3-S1",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 22,
+   "line": 213,
+   "heading": "## [D3] Problem",
+   "claim": "When a component high in the tree updates, React by default renders every component nested inside it, which is not optimal for performance ✅[^D3-render-commit]",
+   "context": "When a component high in the tree updates, React by default renders every component nested inside it, which is not optimal for performance ✅[^D3-render-commit]. The manual answer is to wrap calculations in `useMemo`, and react.dev's guidance for that is to measure first: memoizing a calculation might make sense when its logged time adds up to a significant amount, say 1 ms or more ✅[^D3-no-effect]. Done by hand across a codebase, this is easy to get wrong and easy to overdo. The compiler does the wrapping at build time, but only for code that follows the Rules of React, so a team needs to know how to turn it on, how to see what it skipped, and how to limit it to part of the code."
+  },
+  {
+   "id": "D3-S2",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 27,
+   "line": 218,
+   "heading": "## [D3] Mental model",
+   "claim": "**Artifact:** react.dev shows what the build output of a small component looks like after compilation; the import from `react/compiler-runtime` and the cache array `$` are what the compiler added ✅[^D3-compiler-install]",
+   "context": "**Artifact:** react.dev shows what the build output of a small component looks like after compilation; the import from `react/compiler-runtime` and the cache array `$` are what the compiler added ✅[^D3-compiler-install]:"
+  },
+  {
+   "id": "D3-S3",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 55,
+   "line": 246,
+   "heading": "## [D3] How it works",
+   "claim": "For a gradual rollout there are three main approaches: Babel overrides (apply the compiler to specific directories), opt-in with `\"use memo\"` (only compile components that explicitly opt in), and runtime gating (control compilation with feature flags) ✅[^D3-compiler-incr]",
+   "context": "6. **How to hold it back.** A component that causes issues after compilation can be opted out temporarily with the `\"use no memo\"` directive, which tells the compiler to skip that component; the underlying issue should be fixed and the directive removed ✅[^D3-compiler-install]. For a gradual rollout there are three main approaches: Babel overrides (apply the compiler to specific directories), opt-in with `\"use memo\"` (only compile components that explicitly opt in), and runtime gating (control compilation with feature flags) ✅[^D3-compiler-incr]."
+  },
+  {
+   "id": "D3-S4",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 58,
+   "line": 249,
+   "heading": "## [D3] Worked example",
+   "claim": "Adding the compiler to a Babel-based build, with the values the installation page gives ✅[^D3-compiler-install]",
+   "context": "Adding the compiler to a Babel-based build, with the values the installation page gives ✅[^D3-compiler-install]:"
+  },
+  {
+   "id": "D3-S5",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 84,
+   "line": 275,
+   "heading": "## [D3] Edge cases",
+   "claim": "Meant for A/B tests (comparing two variants on real users) and rollouts by user segment ✅[^D3-compiler-incr]",
+   "context": "| The `gating` option | The compiler wraps optimized code in a runtime check: if the gate returns true the optimized version runs, otherwise the original code runs ✅[^D3-compiler-incr] | Meant for A/B tests (comparing two variants on real users) and rollouts by user segment ✅[^D3-compiler-incr] |"
+  },
+  {
+   "id": "D3-S6",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 93,
+   "line": 284,
+   "heading": "## [D3] Trade-offs",
+   "claim": "The optimized code sits behind a runtime check, and you write and maintain the gating function ✅[^D3-compiler-incr]",
+   "context": "| Runtime gating | Measures real-world impact with feature flags ✅[^D3-compiler-incr] | The optimized code sits behind a runtime check, and you write and maintain the gating function ✅[^D3-compiler-incr] |"
+  },
+  {
+   "id": "D4-S1",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 22,
+   "line": 307,
+   "heading": "## [D4] Scope",
+   "claim": "A Hook is a function such as `useState` whose calls React tracks per component: the reference describes Hooks as JavaScript functions that represent a special type of reusable UI (user interface) logic, with restrictions on where they can be called ✅[^D4-ref-index]",
+   "context": "The exports of the `react` package and the entry points of `react-dom` as the react.dev reference labelled react@19.3 lists them; the features each of the four 19.x minor releases (19.0.0 to 19.3.0) added; and the Rules of React, including the Rules of Hooks, with the modal verb each one uses. A Hook is a function such as `useState` whose calls React tracks per component: the reference describes Hooks as JavaScript functions that represent a special type of reusable UI (user interface) logic, with restrictions on where they can be called ✅[^D4-ref-index]. Patch releases, Server Components internals and the options of the React Compiler are outside this catalog."
+  },
+  {
+   "id": "D4-S2",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 27,
+   "line": 312,
+   "heading": "## [D4] Catalog",
+   "claim": "Members ✅[^D4-ref-index]",
+   "context": "| Group | Count | Members ✅[^D4-ref-index] |"
+  },
+  {
+   "id": "D4-S3",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 36,
+   "line": 321,
+   "heading": "## [D4] Catalog",
+   "claim": "Members ✅[^D4-ref-index]",
+   "context": "| Section | Members ✅[^D4-ref-index] |"
+  },
+  {
+   "id": "D4-S4",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 76,
+   "line": 361,
+   "heading": "## [D4] Catalog",
+   "claim": "✅[^D4-usetransition]",
+   "context": "| `startTransition` | Has a stable identity: often omitted from Effect dependencies, and including it does not cause the Effect to fire | ✅[^D4-usetransition] |"
+  },
+  {
+   "id": "D4-S5",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 80,
+   "line": 365,
+   "heading": "## [D4] Catalog",
+   "claim": "✅[^D4-useoptimistic]",
+   "context": "| `useOptimistic` reducer and updater | **Must** be pure | ✅[^D4-useoptimistic] |"
+  },
+  {
+   "id": "D4-S6",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 91,
+   "line": 376,
+   "heading": "## [D4] Lookup notes",
+   "claim": "; the 19.0.0 changelog entry says directives, server components and server functions are now stable ✅[^D4-changelog]",
+   "context": "- **Two names for one feature.** The React 19 release post calls functions marked with `\"use server\"` Server Actions ✅[^D4-blog-19]; the 19.0.0 changelog entry says directives, server components and server functions are now stable ✅[^D4-changelog], and the 19.3 reference sidebar lists Server Functions ✅[^D4-ref-index]. This knowledge base says Server Functions; they are explained under `nextjs/rendering-and-routing/` and `nextjs/data-and-caching/`."
+  },
+  {
+   "id": "D5-S1",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 43,
+   "line": 422,
+   "heading": "## [D5] Catalog",
+   "claim": "String refs ✅[^D5-upgrade]",
+   "context": "| String refs ✅[^D5-upgrade] | March 2018 (v16.3.0) | Ref callbacks | `react/19/replace-string-ref` |"
+  },
+  {
+   "id": "D5-S2",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 47,
+   "line": 426,
+   "heading": "## [D5] Catalog",
+   "claim": "`act` from `react-dom/test-utils` ✅[^D5-upgrade]",
+   "context": "| `act` from `react-dom/test-utils` ✅[^D5-upgrade] | — | `act` from `react`; all other test-utils functions error when called | `react/19/replace-act-import` |"
+  },
+  {
+   "id": "D5-S3",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 58,
+   "line": 437,
+   "heading": "## [D5] Catalog",
+   "claim": "✅[^D5-upgrade]",
+   "context": "| `element.ref` | `element.props.ref`, because `ref` is now a regular prop | ✅[^D5-upgrade] |"
+  },
+  {
+   "id": "D5-S4",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 60,
+   "line": 439,
+   "heading": "## [D5] Catalog",
+   "claim": "✅[^D5-blog-19]",
+   "context": "| `ReactDOM.useFormState`, the Canary-release name | `React.useActionState` | ✅[^D5-blog-19] |"
+  },
+  {
+   "id": "D5-S5",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 62,
+   "line": 441,
+   "heading": "## [D5] Catalog",
+   "claim": "✅[^D5-blog-19]",
+   "context": "| `<Context.Provider>` (not yet deprecated: the post says future versions will deprecate it) | Render `<Context>` itself as the provider | ✅[^D5-blog-19] |"
+  },
+  {
+   "id": "D5-S6",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 70,
+   "line": 449,
+   "heading": "## [D5] Catalog",
+   "claim": "The fallback is committed, and then the suspended siblings are rendered, so fallbacks display faster ✅[^D5-upgrade]",
+   "context": "| A component suspends | The suspended siblings were rendered, and then the fallback was committed ✅[^D5-upgrade] | The fallback is committed, and then the suspended siblings are rendered, so fallbacks display faster ✅[^D5-upgrade] |"
+  },
+  {
+   "id": "D5-S7",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 81,
+   "line": 460,
+   "heading": "## [D5] Catalog",
+   "claim": "The global `JSX` namespace is removed in favour of `React.JSX` ✅[^D5-upgrade]",
+   "context": "| The global `JSX` namespace is removed in favour of `React.JSX` ✅[^D5-upgrade] | Wrap module augmentation of the JSX namespace in `declare module \"…\"`, with the specifier of your JSX runtime | `scoped-jsx` (in `preset-19`) |"
+  },
+  {
+   "id": "D5-S8",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 87,
+   "line": 466,
+   "heading": "## [D5] Lookup notes",
+   "claim": "- **`codemod`, not `react-codemod`.** The codemods live in the `react-codemod` repository, but the guide recommends running them with the `codemod` command because it runs faster, handles more complex migrations and supports TypeScript better ✅[^D5-upgrade]",
+   "context": "- **`codemod`, not `react-codemod`.** The codemods live in the `react-codemod` repository, but the guide recommends running them with the `codemod` command because it runs faster, handles more complex migrations and supports TypeScript better ✅[^D5-upgrade]."
+  }
+ ]
+}

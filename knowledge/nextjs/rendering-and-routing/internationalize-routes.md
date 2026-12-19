@@ -5,7 +5,7 @@ topic: nextjs/rendering-and-routing
 status: verified
 applies-to: ["Next.js 16.x App Router (docs at v16.5.2)"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [nextjs, app-router, i18n, internationalization, locale, proxy, accept-language, dictionaries, root-params, generatestaticparams]
 derived-from: [nextjs/rendering-and-routing/client-cache-connection-and-i18n-deep-dive.md]
 ranked-sources: true
@@ -131,7 +131,7 @@ The first two checks were run by the research run of 2026-12-16, each once, on N
 | Symptom | Cause | Fix |
 |---|---|---|
 | `hasLocale('toString')` and `hasLocale('constructor')` return `true` ✅[^probe-02] | The guide's `hasLocale` uses `locale in dictionaries` ✅[^i18n]; `in` also finds names the object inherits ✅[^probe-02] | Check own keys, for example `Object.hasOwn(dictionaries, locale)`, which returned `false` for `toString` in the same run ✅[^probe-02] |
-| A locale that Proxy accepts renders the not-found UI | The guide's snippets use three locale lists ✅[^i18n]; a name that is not a dictionary key fails `hasLocale` (the probe returned `false` for `de`) ✅[^probe-02], and the page then calls `notFound()` ✅[^i18n] | Use the same list in `proxy.js`, the dictionary keys and `generateStaticParams` |
+| A locale that Proxy accepts renders the not-found UI | The guide's snippets use three locale lists ✅[^i18n]; on Node.js 24.22.1 the probe's copy of the guide's `hasLocale` returned `false` for `de`, a code that is not a dictionary key, and `true` for inherited names such as `toString` (row above) ✅[^probe-02], and the page then calls `notFound()` ✅[^i18n] | Use the same list in `proxy.js`, the dictionary keys and `generateStaticParams` |
 | CSS, JavaScript or images stop loading once Proxy redirects | Proxy runs on every request its matcher does not exclude, including `_next/static`, `_next/image` and `public/` assets, and redirects there can block those files ✅[^proxy]; the guide's matcher skips `_next` paths only ✅[^i18n] | Exclude those paths with a negative matcher, as the Proxy reference page advises; its documented matcher excludes `api`, `_next/static`, `_next/image`, `favicon.ico`, `sitemap.xml` and `robots.txt` ✅[^proxy], and another of its examples also excludes files ending in `.png` ✅[^proxy]. Add your own `public/` files the same way |
 | After a matcher change, some paths, and the Server Function calls on them, no longer pass through Proxy | A matcher that excludes a path also skips Server Function calls on that path, so a matcher change can silently remove Proxy coverage ✅[^proxy] | After every matcher change, re-check which routes and Server Functions it still covers |
 | `next build` fails with "The provided export path '/' doesn't match the '/[lang]/page' page." | One report (a GitHub issue, Rank 6): an `i18n` key in `next.config.js` together with `generateStaticParams` in an App Router page; a contributor still reproduced it on 16.4.0-canary.8 and closed it as a duplicate of #46622, with no fix version stated ✅[^iss] | Remove the `i18n` key: the reporter's build worked once that section was commented out ✅[^iss], and the App Router does not need built-in i18n ✅[^arm] |

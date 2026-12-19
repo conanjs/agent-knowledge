@@ -1,0 +1,77 @@
+{
+ "doc_claims": 67,
+ "pool": 21,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   4,
+   1
+  ],
+  "## Problem": [
+   2,
+   1
+  ],
+  "## How it works": [
+   3,
+   1
+  ],
+  "## Worked example": [
+   1,
+   0
+  ],
+  "## Edge cases": [
+   7,
+   2
+  ],
+  "## Trade-offs": [
+   4,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": ") or has it ready before the application runs (a CSS file, CSS Modules, Tailwind's compiled utilities, or build-time CSS-in-JS such as Pigment CSS ✅[^mui-pigment]",
+   "context": "**TL;DR:** A UI library either generates its CSS while the application runs (runtime CSS-in-JS, for example Emotion, which Material UI uses by default ✅[^mui-sc]) or has it ready before the application runs (a CSS file, CSS Modules, Tailwind's compiled utilities, or build-time CSS-in-JS such as Pigment CSS ✅[^mui-pigment]). Runtime engines lean on React context, which Server Components do not have ✅[^mui-pigment], so in the Next.js App Router their components run as Client Components and a style registry collects the CSS of each server render and puts it into the HTML ✅[^next-cssinjs]. Static CSS needs no registry, but a library can still need Client Components for another reason: Mantine ships CSS files and still cannot be used as Server Components, because its components need context ✅[^mantine-next]."
+  },
+  {
+   "id": "S2",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "Their styling engine reads a theme from React context, and MUI's own account is that the \"traditional\" CSS-in-JS solutions cannot come along to Server Components because the React context API only works with client-side components ✅[^mui-pigment]",
+   "context": "React Server Components (RSC) are components rendered on the server; Client Components are rendered on the client, and event handlers such as `onClick` can only be defined in Client Components ✅[^react-use-client]. Many UI libraries were designed before that split. Their styling engine reads a theme from React context, and MUI's own account is that the \"traditional\" CSS-in-JS solutions cannot come along to Server Components because the React context API only works with client-side components ✅[^mui-pigment]."
+  },
+  {
+   "id": "S3",
+   "line": 63,
+   "heading": "## How it works",
+   "claim": "- *At build time, from class names.* Tailwind generates the CSS needed based on the classes you are actually using when you compile your CSS, by scanning the project's files for any symbol that looks like a class name, and compiles the result into one stylesheet ✅[^tw-utility]",
+   "context": "- *At build time, from class names.* Tailwind generates the CSS needed based on the classes you are actually using when you compile your CSS, by scanning the project's files for any symbol that looks like a class name, and compiles the result into one stylesheet ✅[^tw-utility]. Tailwind CSS v4.0 finds those files by automatic content detection, ignoring anything in `.gitignore`, and makes all design tokens available as CSS variables by default ✅[^tw-v4]."
+  },
+  {
+   "id": "S4",
+   "line": 111,
+   "heading": "## Edge cases",
+   "claim": "Mantine's example of it is marked \"This will throw an error\"; the `PopoverTarget` form and the same file with `'use client'` are both marked \"No error\" ✅[^mantine-next]",
+   "context": "| `<Popover.Target>` in a file without `'use client'` | Mantine's example of it is marked \"This will throw an error\"; the `PopoverTarget` form and the same file with `'use client'` are both marked \"No error\" ✅[^mantine-next]. The guide's flat-form example passes bare text, `<PopoverTarget>Trigger</PopoverTarget>`; a lab run on `@mantine/core` 9.9.1 with next 16.5.2 got HTTP 500 for that exact code and a rendered page once the child was an element, recorded in `react/ui-libraries/set-up-mantine-in-the-app-router.md` (Verify) | Compound components cannot be used in Server Components ✅[^mantine-next] |"
+  },
+  {
+   "id": "S5",
+   "line": 118,
+   "heading": "## Edge cases",
+   "claim": "Tailwind generates CSS for the class names it finds by scanning files ✅[^tw-utility]",
+   "context": "| A Tailwind class name assembled at run time (`` `bg-${skill.bgColor}` ``) | One developer's report (2024, Rank 6): the production build kept only the classes it found in use, the interpolated ones were removed, and the deployed site showed a transparent background ✅[^devto-tw] | Tailwind generates CSS for the class names it finds by scanning files ✅[^tw-utility]. The report describes a purge step; no saved source says how v4's detection treats the same pattern |"
+  },
+  {
+   "id": "S6",
+   "line": 134,
+   "heading": "## Trade-offs",
+   "claim": "Only the styles actually needed end up in the stylesheet ✅[^tw-utility]",
+   "context": "| Utility classes compiled ahead of time (Tailwind CSS) | Only the styles actually needed end up in the stylesheet ✅[^tw-utility] | MUI ruled out atomic-class tools (Tailwind CSS, StyleX, Panda CSS) for its own engine, because it wants colocated styles and nested selectors at scale ✅[^mui-pigment] |"
+  }
+ ]
+}

@@ -5,7 +5,7 @@ topic: nextjs/data-and-caching
 status: verified
 applies-to: ["Next.js 16.x (docs at v16.5.2)", "React 19.3"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [nextjs, app-router, caching, defaults, cachelife, cachetag, revalidatetag, updatetag, revalidatepath, refresh, use-cache, server-functions, limits]
 derived-from: [nextjs/data-and-caching/data-and-caching-deep-dive.md]
 ranked-sources: true
@@ -34,19 +34,19 @@ Terms used in the tables:
 |---|---|---|---|
 | `fetch` requests | The upgrade guide to 15 words the change as "no longer cached by default" ✅[^upgrade-15] | Not cached by default; one request opts in with `cache: 'force-cache'` ✅[^upgrade-15] ✅[^prev-model] | Uncached unless they run inside a `use cache` scope ✅[^migrating] |
 | All `fetch` requests of a layout or page | — | `export const fetchCache = 'default-cache'` opts them in; a request's own `cache` option is used instead ✅[^upgrade-15] | Exporting `fetchCache` errors ✅[^migrating] |
-| A `fetch` with no `cache` option | — | Fetched once during `next build` if it is reachable before any Request-time API is used; discovered after one, it runs on every request ✅[^prev-model] | For a component that requires fresh data on every request: no `use cache`, and a `<Suspense>` boundary with a fallback around it ✅[^caching] |
+| A `fetch` with no `cache` option | — | In 16 without Cache Components: fetched once during `next build` if it is reachable before any Request-time API is used; discovered after one, it runs on every request ✅[^prev-model] | For a component that requires fresh data on every request: no `use cache`, and a `<Suspense>` boundary with a fallback around it ✅[^caching] |
 | `GET` Route Handlers | Cached by default when using the `GET` method ✅[^mistakes] | Not cached by default; opt in with a route config option such as `export const dynamic = 'force-static'` ✅[^upgrade-15] | Follow the same prerendering model as pages ✅[^caching] |
-| Page segments in the Client Cache | The guide to 15 words the change as "no longer reused" ✅[^upgrade-15] | Not reused on `<Link>` or `useRouter` navigation; still reused on browser back/forward navigation and for shared layouts; `staleTimes` opts pages back in (the guide's example sets `experimental.staleTimes` to `dynamic: 30`, `static: 180`) ✅[^upgrade-15] | In 16, either model: pages are not cached by default but are reused during browser back/forward navigation; the duration is set per route with the `stale` property of `cacheLife` (recommended), or globally with `staleTimes` ✅[^glossary] |
-| Layouts and loading states in the Client Cache | — | Still cached and reused on navigation ✅[^upgrade-15] | In 16, either model: served without a server request during client-side navigation ✅[^glossary] |
-| Reading `cookies()`, `headers()` or `searchParams` | — | Opts the whole route into dynamic rendering ✅[^migrating] | Outside a `<Suspense>` boundary it surfaces the blocking-prerender-runtime insight; inside one, the rest of the page prerenders as a static shell ✅[^migrating] |
-| Route segment config `dynamic`, `revalidate`, `fetchCache` | — | Available on a Page, Layout or Route Handler ✅[^prev-model] | A segment that still exports one of them errors ✅[^migrating] |
-| Route `revalidate` default | — | `false`: a heuristic caches the `fetch` requests that set `'force-cache'` or are discovered before a Request-time API is used ✅[^prev-model] | Replaced by `cacheLife` inside a `use cache` scope ✅[^migrating] |
+| Page segments in the Client Cache | The guide to 15 words the change as "no longer reused" ✅[^upgrade-15] | Not reused on `<Link>` or `useRouter` navigation; still reused on browser back/forward navigation and for shared layouts; `staleTimes` opts pages back in (the guide's example sets `experimental.staleTimes` to `dynamic: 30`, `static: 180`) ✅[^upgrade-15] | In 16: pages are not cached by default but are reused during browser back/forward navigation; the duration is set globally with `staleTimes`, or per route with the `stale` property of `cacheLife` (recommended), which requires `cacheComponents` ✅[^glossary] ✅[^cachelife] |
+| Layouts and loading states in the Client Cache | — | Still cached and reused on navigation ✅[^upgrade-15] | In 16: served without a server request during client-side navigation ✅[^glossary] |
+| Reading `cookies()`, `headers()` or `searchParams` | — | In 16 without Cache Components: opts the whole route into dynamic rendering ✅[^migrating] | Outside a `<Suspense>` boundary the migration guide calls it the blocking-prerender-runtime insight ✅[^migrating]; for the pages that call it an error, see Lookup notes. Inside one, the rest of the page prerenders as a static shell ✅[^migrating] |
+| Route segment config `dynamic`, `revalidate`, `fetchCache` | — | In 16 without Cache Components: available on a Page, Layout or Route Handler ✅[^prev-model] | A segment that still exports one of them errors ✅[^migrating] |
+| Route `revalidate` default | — | In 16 without Cache Components: `false`; a heuristic caches the `fetch` requests that set `'force-cache'` or are discovered before a Request-time API is used ✅[^prev-model] | Replaced by `cacheLife` inside a `use cache` scope ✅[^migrating] |
 | Partial Prerendering | — | 16 removes the experimental PPR flag and the `experimental_ppr` segment config; PPR is opted into with `cacheComponents` ✅[^upgrade-16] | The default behaviour ✅[^caching] |
 | `use cache` | — | `v15.0.0`: introduced as an experimental feature ✅[^use-cache] | `v16.0.0`: stabilized, enabled with the Cache Components feature ✅[^use-cache] |
 | `cacheLife`, `cacheTag` | — | Stable in 16, without the `unstable_` prefix ✅[^upgrade-16] | Same |
 | `revalidateTag` | — | In 16, requires a second argument, a `cacheLife` profile; the single-argument form is deprecated and produces a TypeScript error ✅[^upgrade-16] | Same |
 | `cacheComponents` in a new app | — | — | Apps created with the recommended `create-next-app` defaults already have Cache Components and Partial Prefetching enabled ✅[^caching] |
-| Pages in development | — | Always rendered on demand and never cached ✅[^prev-model] | — |
+| Pages in development | — | In 16 without Cache Components: always rendered on demand and never cached ✅[^prev-model] | — |
 
 ### `cacheLife` preset profiles
 
@@ -69,7 +69,7 @@ All rows ✅[^cachelife].
 | Item | Rule |
 |---|---|
 | `stale` | How long the client can use cached data without checking the server; if omitted, the `default` profile's value (5 minutes) |
-| `revalidate` | After this time, the next request triggers a background refresh: the server serves the cached version immediately and regenerates in the background; if omitted, 15 minutes |
+| `revalidate` | After this time, the next request triggers a background refresh: the server serves the cached version immediately, if one is available, and regenerates in the background; if omitted, 15 minutes |
 | `expire` | After this time with no requests, the next one waits for fresh content; if omitted, never expires |
 | Where it may be called | Only within a cache directive scope; calling it at the top level of a file throws an error |
 | `revalidate` and `expire` together | `expire` must be longer than `revalidate`; Next.js validates this and raises an error |
@@ -101,7 +101,7 @@ All rows ✅[^cachelife].
 | API | Form | May be called in | Effect on cached data |
 |---|---|---|---|
 | `revalidateTag` | `revalidateTag(tag: string, profile: string \| { expire?: number }): void` ✅[^revalidate-tag] | Server Functions and Route Handlers; not Client Components or Proxy ✅[^revalidate-tag] | Marks the tagged data as stale; the next request starts a revalidation and is served stale content while it runs ✅[^revalidate-tag] |
-| `updateTag` | Used as `updateTag('posts')` ✅[^migrating] | Only a Server Action; calling it elsewhere throws ✅[^migrating] | Expires the tag, so the next request waits for fresh data instead of serving stale content ✅[^migrating] |
+| `updateTag` | Used as `updateTag('posts')` ✅[^migrating] | Not available in a Route Handler; use `revalidateTag` there ✅[^migrating] ✅[^revalidate-tag]. Which Server Functions may call it: the pages differ (Lookup notes) | Expires the tag, so the next request waits for fresh data instead of serving stale content ✅[^migrating] |
 | `revalidatePath` | `revalidatePath(path: string, type?: 'page' \| 'layout'): void` ✅[^revalidate-path] | Server Functions and Route Handlers; not Client Components or Proxy ✅[^revalidate-path] | Invalidates a specific page or layout path ✅[^revalidate-path] |
 | `refresh` | Used as `refresh()`, imported from `next/cache` ✅[^mutating] | Server Actions only ✅[^next16] | None: it refreshes uncached data only and does not touch the cache ✅[^next16] |
 
@@ -194,20 +194,21 @@ All rows ✅[^use-cache] unless another source is marked.
 | Closed-over variables | Encrypted, with a new private key for each action at every build, so an action can only be invoked for a specific build ✅[^data-security] |
 | Dispatch | One at a time per client ✅[^server-actions] |
 | Return values | Serialized and sent to the client ✅[^data-security] |
-| APIs available only inside a Server Action | `updateTag` ✅[^migrating]; `refresh` ✅[^next16] |
+| APIs restricted to Server Actions | `refresh` ✅[^next16]; for `updateTag` the pages differ on whether any Server Function may call it (Lookup notes) |
 | Encryption key variable, static export | See `nextjs/build-and-deployment/build-and-config-reference.md` |
 
 ## Lookup notes
 - **Two models, one set of names.** Check `cacheComponents` in `next.config.ts` before reading a row: the `fetch` options, `unstable_cache` and the route segment config belong to the previous model ✅[^prev-model], while `use cache` requires Cache Components ✅[^use-cache]. Existing `fetch` and `unstable_cache` caching keeps working after the flag is enabled ✅[^migrating].
 - **`max` means two things.** As a `cacheLife` profile it is `revalidate` 30 days and `expire` 1 year ✅[^cachelife]. As the second argument of `revalidateTag` only its `expire` is read, which gives the one-year window for serving stale content ✅[^revalidate-tag].
-- **A tag over 256 characters fails silently for the data.** It is never assigned to cached data, so revalidating it does nothing ✅[^revalidate-tag].
+- **A tag over 256 characters is skipped with only a console warning** ✅[^cache-tag]: it is never assigned to cached data, so revalidating it does nothing ✅[^revalidate-tag].
 - **The single-argument `revalidateTag(tag)`** currently works if TypeScript errors are suppressed, and may be removed in a future version ✅[^revalidate-tag].
 - **`revalidatePath` in a Server Function** currently also causes all previously visited pages to refresh when navigated to again; the reference calls this temporary ✅[^revalidate-path].
 - **A Route Handler call** invalidates server-side cached data without immediately refreshing an open page's Client Cache ✅[^revalidate-tag].
+- **Error or insight.** With Cache Components, a `cookies()`, `headers()` or `searchParams` read outside `<Suspense>` is the `blocking-prerender-runtime` insight in the migration guide ✅[^migrating] (Rank 1), while other Rank 1 pages call it an error: `nextjs/rendering-and-routing/client-cache-and-request-time-data.md` (Edge cases) cites them and records the two sides as an open conflict, with a lab observation on next 16.5.2.
 - **`use cache` storage is not the Data Cache.** The `fetch` Data Cache and `unstable_cache` persist values across deployments and serverless instances; `use cache` defaults to in-memory storage and needs `use cache: remote` or a cache handler for storage that survives instance teardown ✅[^migrating].
 - **`next-request-in-use-cache` can appear late.** On a dynamically rendered route it surfaces when the route runs, so it can pass `next build` and fail under `next start` ✅[^use-cache].
 - **"Next 16.3+".** A Vercel audit checklist names `revalidateTag(tag, 'max')` for webhooks "on Next 16.3+" ✅[^antipatterns] (Rank 1); the upgrade guide makes the profile argument part of 16 itself ✅[^upgrade-16], so "16.3+" is narrower than the version that added it.
-- **Where `updateTag` may be called: settled for five call sites on next 16.5.2 by the lab run (below); ⚖️ open conflict for the call sites the lab did not run.** The migration guide: only from a Server Action, and calling it elsewhere throws ✅[^migrating] (Rank 1). The `cacheTag` reference: only available inside Server Functions ✅[^cache-tag] (Rank 1). The two terms are not defined as the same thing (see the naming conflict in `nextjs/data-and-caching/server-functions.md`), and no page read for this doc settles which wording is exact. In the lab run (`cacheComponents: true`, `next build` and `next start`, a `'use cache'` function tagged with `cacheTag`), `updateTag` did not throw and the tagged data was refreshed, both in the page that made the call and on the next requests, when the Server Function was bound to `<form action>`, called directly from a client `onClick` handler, or called inside `startTransition` ✅[^lab]. It threw in a Route Handler, with `updateTag can only be called from within a Server Action. To invalidate cache tags in Route Handlers or other contexts, use revalidateTag instead.`, and during a Server Component render, with ``Route "/render-call": `updateTag("stamp")` can't be called during render. Call it from a Server Action or Route Handler instead.``; in both cases the data was not refreshed ✅[^lab]. The render-time message names Route Handlers, where the call threw. Not run: inside a `'use cache'` function, in Proxy, inside `after()`, and in `next dev`.
+- **Where `updateTag` may be called: ⚖️ open conflict between two Rank 1 pages; a lab run on next 16.5.2 observed five call sites (below), which is an observation, not a Rank 1 settlement.** The migration guide: only from a Server Action, and calling it elsewhere throws ✅[^migrating] (Rank 1). The `cacheTag` reference: only available inside Server Functions ✅[^cache-tag] (Rank 1). The two terms are not defined as the same thing (see the naming conflict in `nextjs/data-and-caching/server-functions.md`), and no page read for this doc settles which wording is exact. In the lab run (`cacheComponents: true`, `next build` and `next start`, a `'use cache'` function tagged with `cacheTag`), `updateTag` did not throw and the tagged data was refreshed, both in the page that made the call and on the next requests, when the Server Function was bound to `<form action>`, called directly from a client `onClick` handler, or called inside `startTransition` ✅[^lab]. It threw in a Route Handler, with `updateTag can only be called from within a Server Action. To invalidate cache tags in Route Handlers or other contexts, use revalidateTag instead.`, and during a Server Component render, with ``Route "/render-call": `updateTag("stamp")` can't be called during render. Call it from a Server Action or Route Handler instead.``; in both cases the data was not refreshed ✅[^lab]. The render-time message names Route Handlers, where the call threw. Not run: inside a `'use cache'` function, in Proxy, inside `after()`, and in `next dev`.
 
 ## Takeaways
 - Before quoting a default, name the version and whether `cacheComponents` is on. [rule-candidate]
@@ -217,7 +218,7 @@ All rows ✅[^use-cache] unless another source is marked.
 - Do not expect a `seconds`-profile entry in the prerendered output.
 
 ## Verification status
-- Verified: 104 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 108 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/data-and-caching/data-and-caching-deep-dive.md` — the deep dive this doc was synthesized from.

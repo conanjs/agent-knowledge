@@ -1,0 +1,313 @@
+{
+ "sampled": true,
+ "note": "Each claim names its doc (doc, doc_line: the line in that doc; line: the line in the joined doc.md). The sample of each doc was drawn from the claims that doc adds beyond its deep dive, by stage1 --sample's algorithm; docs lists each doc's pool and sample.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_claims": 30,
+   "pool": 20,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## How it works": [
+     5,
+     1
+    ],
+    "## Worked example": [
+     1,
+     1
+    ],
+    "## Edge cases": [
+     10,
+     3
+    ],
+    "## Trade-offs": [
+     4,
+     1
+    ]
+   },
+   "judged_now": 6
+  },
+  "D2": {
+   "doc": "knowledge/react/core/hydration-and-streaming-ssr.md",
+   "doc_claims": 48,
+   "pool": 9,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## How it works": [
+     2,
+     1
+    ],
+    "## Worked example": [
+     4,
+     3
+    ],
+    "## Trade-offs": [
+     3,
+     2
+    ]
+   },
+   "judged_now": 6
+  },
+  "D3": {
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_claims": 48,
+   "pool": 18,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## How it works": [
+     5,
+     2
+    ],
+    "## Edge cases": [
+     6,
+     2
+    ],
+    "## Trade-offs": [
+     7,
+     2
+    ]
+   },
+   "judged_now": 6
+  },
+  "D4": {
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_claims": 49,
+   "pool": 18,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Catalog": [
+     16,
+     5
+    ],
+    "## Lookup notes": [
+     2,
+     1
+    ]
+   },
+   "judged_now": 6
+  }
+ },
+ "sample_size": 24,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 51,
+   "line": 44,
+   "heading": "## [D1] How it works",
+   "claim": "Because they re-render together with the component, they always receive the latest props and state ✅[^D1-hooks]",
+   "context": "4. **When the code runs.** The code inside a custom Hook re-runs during every re-render of its component, so, like components, custom Hooks need to be pure ✅[^D1-hooks]. Because they re-render together with the component, they always receive the latest props and state ✅[^D1-hooks]."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 75,
+   "line": 68,
+   "heading": "## [D1] Worked example",
+   "claim": "This version assumes the browser is online when the component mounts, which may be wrong if the network already went offline, and reading `navigator.onLine` directly would not work on the server when it generates the initial HTML; react.dev rewrites `useOnlineStatus` with `useSyncExternalStore`, and neither `StatusBar` nor `SaveButton` has to change ✅[^D1-hooks]",
+   "context": "The payoff comes later. This version assumes the browser is online when the component mounts, which may be wrong if the network already went offline, and reading `navigator.onLine` directly would not work on the server when it generates the initial HTML; react.dev rewrites `useOnlineStatus` with `useSyncExternalStore`, and neither `StatusBar` nor `SaveButton` has to change ✅[^D1-hooks]."
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 81,
+   "line": 74,
+   "heading": "## [D1] Edge cases",
+   "claim": "Probably unnecessary ✅[^D1-hooks]",
+   "context": "| A `useFormInput` Hook that wraps a single `useState` call | Probably unnecessary ✅[^D1-hooks] | Some duplication is fine; not every small duplicated piece needs a Hook ✅[^D1-hooks] |"
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 86,
+   "line": 79,
+   "heading": "## [D1] Edge cases",
+   "claim": "Fine ✅[^D1-hooks]",
+   "context": "| A Hook for an external system uses that system's jargon (`useMediaQuery(query)`, `useSocket(url)`) | Fine ✅[^D1-hooks] | It only has to be clear to a person familiar with that system ✅[^D1-hooks] |"
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 86,
+   "line": 79,
+   "heading": "## [D1] Edge cases",
+   "claim": "It only has to be clear to a person familiar with that system ✅[^D1-hooks]",
+   "context": "| A Hook for an external system uses that system's jargon (`useMediaQuery(query)`, `useSocket(url)`) | Fine ✅[^D1-hooks] | It only has to be clear to a person familiar with that system ✅[^D1-hooks] |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/core/custom-hooks.md",
+   "doc_line": 92,
+   "line": 85,
+   "heading": "## [D1] Trade-offs",
+   "claim": "The data flow in and out is explicit, components show intent instead of implementation, and when React adds new features the Effect can be removed without changing any component ✅[^D1-hooks]",
+   "context": "| Wrap an Effect in a custom Hook named after its purpose (`useChatRoom`, `useImpressionLog`) | The data flow in and out is explicit, components show intent instead of implementation, and when React adds new features the Effect can be removed without changing any component ✅[^D1-hooks]; hiding the Effect also keeps others from adding unnecessary dependencies to it ✅[^D1-hooks] | An abstract Hook API that does not constrain its use cases is likely, in the long run, to introduce more problems than it solves ✅[^D1-hooks] |"
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/react/core/hydration-and-streaming-ssr.md",
+   "doc_line": 68,
+   "line": 156,
+   "heading": "## [D2] How it works",
+   "claim": "React uses heuristics so that this throttling does not hurt core web vitals: for example, if the total page load time approaches 2.5 s, the time considered \"good\" for LCP (Largest Contentful Paint), React stops batching and reveals content immediately ✅[^D2-r192]",
+   "context": "2. **Server → browser: the boundaries.** For a boundary whose data is still loading, React sends the HTML of its loading fallback first, then, once the data has loaded, the remaining HTML with an inline `<script>` tag that replaces the fallback ✅[^D2-rps]. Starting in 19.2, React batches the reveals of server-rendered Suspense boundaries for a short time, so more content appears together, as it does on the client; before, streamed content replaced each fallback at once ✅[^D2-r192]. React uses heuristics so that this throttling does not hurt core web vitals: for example, if the total page load time approaches 2.5 s, the time considered \"good\" for LCP (Largest Contentful Paint), React stops batching and reveals content immediately ✅[^D2-r192]."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/react/core/hydration-and-streaming-ssr.md",
+   "doc_line": 106,
+   "line": 194,
+   "heading": "## [D2] Worked example",
+   "claim": "Run D is why the `didError` flag is not exhaustive: it only sees errors outside the shell that happened while the shell was generated, and content whose errors must be known can be moved up into the shell ✅[^D2-rps]",
+   "context": "What backs each row: once streaming starts, the status code can no longer be set, and an app whose shell rendered may still recover on the client, so \"OK\" can be sent ✅[^D2-rps]; an error outside the shell does not stop rendering, so `onError` fires but `onShellReady` still comes instead of `onShellError` ✅[^D2-rps]; `onShellError` means no bytes have been sent yet ✅[^D2-rps]; and `onError` fires on every server error, recoverable or not ✅[^D2-rps]. Run D is why the `didError` flag is not exhaustive: it only sees errors outside the shell that happened while the shell was generated, and content whose errors must be known can be moved up into the shell ✅[^D2-rps]."
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/react/core/hydration-and-streaming-ssr.md",
+   "doc_line": 106,
+   "line": 194,
+   "heading": "## [D2] Worked example",
+   "claim": "; and `onError` fires on every server error, recoverable or not ✅[^D2-rps]",
+   "context": "What backs each row: once streaming starts, the status code can no longer be set, and an app whose shell rendered may still recover on the client, so \"OK\" can be sent ✅[^D2-rps]; an error outside the shell does not stop rendering, so `onError` fires but `onShellReady` still comes instead of `onShellError` ✅[^D2-rps]; `onShellError` means no bytes have been sent yet ✅[^D2-rps]; and `onError` fires on every server error, recoverable or not ✅[^D2-rps]. Run D is why the `didError` flag is not exhaustive: it only sees errors outside the shell that happened while the shell was generated, and content whose errors must be known can be moved up into the shell ✅[^D2-rps]."
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/react/core/hydration-and-streaming-ssr.md",
+   "doc_line": 106,
+   "line": 194,
+   "heading": "## [D2] Worked example",
+   "claim": "; an error outside the shell does not stop rendering, so `onError` fires but `onShellReady` still comes instead of `onShellError` ✅[^D2-rps]",
+   "context": "What backs each row: once streaming starts, the status code can no longer be set, and an app whose shell rendered may still recover on the client, so \"OK\" can be sent ✅[^D2-rps]; an error outside the shell does not stop rendering, so `onError` fires but `onShellReady` still comes instead of `onShellError` ✅[^D2-rps]; `onShellError` means no bytes have been sent yet ✅[^D2-rps]; and `onError` fires on every server error, recoverable or not ✅[^D2-rps]. Run D is why the `didError` flag is not exhaustive: it only sees errors outside the shell that happened while the shell was generated, and content whose errors must be known can be moved up into the shell ✅[^D2-rps]."
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/react/core/hydration-and-streaming-ssr.md",
+   "doc_line": 125,
+   "line": 213,
+   "heading": "## [D2] Trade-offs",
+   "claim": "Progressive loading: the user sees the shell before all data is ready ✅[^D2-rps]",
+   "context": "| Start streaming in `onShellReady` | Progressive loading: the user sees the shell before all data is ready ✅[^D2-rps] | The status code is fixed once streaming starts ✅[^D2-rps] |"
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/react/core/hydration-and-streaming-ssr.md",
+   "doc_line": 125,
+   "line": 213,
+   "heading": "## [D2] Trade-offs",
+   "claim": "The status code is fixed once streaming starts ✅[^D2-rps]",
+   "context": "| Start streaming in `onShellReady` | Progressive loading: the user sees the shell before all data is ready ✅[^D2-rps] | The status code is fixed once streaming starts ✅[^D2-rps] |"
+  },
+  {
+   "id": "D3-S1",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 62,
+   "line": 278,
+   "heading": "## [D3] How it works",
+   "claim": "**DOM refs.** When a ref object is passed as the `ref` attribute of a JSX node, React sets `ref.current` to that DOM node after it creates the node and puts it on the screen, and sets it back to `null` when the node is removed from the screen ✅[^D3-useref]",
+   "context": "4. **DOM refs.** When a ref object is passed as the `ref` attribute of a JSX node, React sets `ref.current` to that DOM node after it creates the node and puts it on the screen, and sets it back to `null` when the node is removed from the screen ✅[^D3-useref]. During the first render the node does not exist yet, so `ref.current` is `null`; during the render of an update the DOM is not updated yet; React sets `ref.current` during the commit, first to `null` for the affected refs before it updates the DOM and to the matching nodes right after ✅[^D3-domrefs]."
+  },
+  {
+   "id": "D3-S2",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 64,
+   "line": 280,
+   "heading": "## [D3] How it works",
+   "claim": "Your own components do not expose their inner DOM nodes by default: the component adds `ref` to the props it accepts and passes it to a built-in child such as `<input>` ✅[^D3-useref]",
+   "context": "6. **`ref` as a prop.** Starting in React 19, a function component can access `ref` as a prop; refs passed to class components are not passed as props, since they reference the component instance ✅[^D3-r19]. Your own components do not expose their inner DOM nodes by default: the component adds `ref` to the props it accepts and passes it to a built-in child such as `<input>` ✅[^D3-useref]."
+  },
+  {
+   "id": "D3-S3",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 115,
+   "line": 331,
+   "heading": "## [D3] Edge cases",
+   "claim": "It can call `focus()`, but it can also do something else, such as change the node's CSS (Cascading Style Sheets) styles ✅[^D3-domrefs]",
+   "context": "| A parent receives the raw `<input>` node | It can call `focus()`, but it can also do something else, such as change the node's CSS (Cascading Style Sheets) styles ✅[^D3-domrefs] | Expose a narrower handle with `useImperativeHandle` when that matters (Trade-offs) |"
+  },
+  {
+   "id": "D3-S4",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 116,
+   "line": 332,
+   "heading": "## [D3] Edge cases",
+   "claim": "Overuse of refs ✅[^D3-imph]",
+   "context": "| A `Modal` exposes `{ open, close }` through a handle | Overuse of refs ✅[^D3-imph] | Refs are for imperative behaviours that props cannot express, such as scrolling, focusing, triggering an animation or selecting text; take `isOpen` as a prop instead ✅[^D3-imph] |"
+  },
+  {
+   "id": "D3-S5",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 125,
+   "line": 341,
+   "heading": "## [D3] Trade-offs",
+   "claim": "It should not be read or written during rendering ✅[^D3-refvalues]",
+   "context": "| A ref for a value the screen does not show | Changing it does not re-render; it can be changed outside rendering ✅[^D3-refvalues] | It should not be read or written during rendering ✅[^D3-refvalues]; if much of the logic relies on refs, react.dev suggests rethinking the approach ✅[^D3-refvalues] |"
+  },
+  {
+   "id": "D3-S6",
+   "doc": "knowledge/react/core/refs-and-dom-access.md",
+   "doc_line": 127,
+   "line": 343,
+   "heading": "## [D3] Trade-offs",
+   "claim": "The parent can call `focus()` on the node ✅[^D3-domrefs]",
+   "context": "| Pass the `ref` straight to the inner DOM node | The parent can call `focus()` on the node ✅[^D3-domrefs] | The parent can also do anything else to the node ✅[^D3-domrefs] |"
+  },
+  {
+   "id": "D4-S1",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 29,
+   "line": 375,
+   "heading": "## [D4] Catalog",
+   "claim": "`{ pipe, abort }`: `pipe` writes the HTML into a Writable Node.js Stream, `abort` stops server rendering and leaves the rest to the client ✅[^D4-rps]",
+   "context": "| `renderToPipeableStream(reactNode, options?)` | `react-dom/server` | Node.js only; environments with Web Streams should use `renderToReadableStream` ✅[^D4-rps] | `{ pipe, abort }`: `pipe` writes the HTML into a Writable Node.js Stream, `abort` stops server rendering and leaves the rest to the client ✅[^D4-rps] | — |"
+  },
+  {
+   "id": "D4-S2",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 29,
+   "line": 375,
+   "heading": "## [D4] Catalog",
+   "claim": "Node.js only; environments with Web Streams should use `renderToReadableStream` ✅[^D4-rps]",
+   "context": "| `renderToPipeableStream(reactNode, options?)` | `react-dom/server` | Node.js only; environments with Web Streams should use `renderToReadableStream` ✅[^D4-rps] | `{ pipe, abort }`: `pipe` writes the HTML into a Writable Node.js Stream, `abort` stops server rendering and leaves the rest to the client ✅[^D4-rps] | — |"
+  },
+  {
+   "id": "D4-S3",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 45,
+   "line": 391,
+   "heading": "## [D4] Catalog",
+   "claim": "A string placed in an inline `<script>` tag ✅[^D4-rrs]",
+   "context": "| `bootstrapScriptContent` | the same; not `resume` | A string placed in an inline `<script>` tag ✅[^D4-rrs] |"
+  },
+  {
+   "id": "D4-S4",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 51,
+   "line": 397,
+   "heading": "## [D4] Catalog",
+   "claim": "✅[^D4-prerender]",
+   "context": "| `signal` | `renderToReadableStream`, `prerender`, `resume` | An abort signal: aborting stops server rendering (or prerendering) and leaves the rest to the client ✅[^D4-rrs] ✅[^D4-prerender] |"
+  },
+  {
+   "id": "D4-S5",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 57,
+   "line": 403,
+   "heading": "## [D4] Catalog",
+   "claim": "A Promise that resolves when all rendering is complete; awaiting it before responding gives up progressive loading, and the stream then holds the final HTML ✅[^D4-rrs]",
+   "context": "| `allReady` | the stream of `renderToReadableStream` or `resume` | A Promise that resolves when all rendering is complete; awaiting it before responding gives up progressive loading, and the stream then holds the final HTML ✅[^D4-rrs] |"
+  },
+  {
+   "id": "D4-S6",
+   "doc": "knowledge/react/core/server-rendering-apis-reference.md",
+   "doc_line": 74,
+   "line": 420,
+   "heading": "## [D4] Lookup notes",
+   "claim": "The React 19 post says the same of both prerender APIs: they do not support streaming content as it loads ✅[^D4-r19]",
+   "context": "- **`prerender` is not a streaming render.** It waits for all data to load before resolving, unlike `renderToString`; to stream content as it loads, the page points to a streaming SSR API such as `renderToReadableStream` ✅[^D4-prerender]. The React 19 post says the same of both prerender APIs: they do not support streaming content as it loads ✅[^D4-r19]."
+  }
+ ]
+}

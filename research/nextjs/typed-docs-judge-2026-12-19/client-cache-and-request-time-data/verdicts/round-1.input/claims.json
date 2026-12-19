@@ -1,0 +1,77 @@
+{
+ "doc_claims": 102,
+ "pool": 27,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Problem": [
+   3,
+   1
+  ],
+  "## Mental model": [
+   1,
+   0
+  ],
+  "## How it works": [
+   3,
+   1
+  ],
+  "## Worked example": [
+   9,
+   2
+  ],
+  "## Edge cases": [
+   3,
+   1
+  ],
+  "## Trade-offs": [
+   8,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "A team forces fresh data with `export const dynamic = 'force-dynamic'` or `unstable_noStore()`, but once Cache Components is on, a segment that still exports `dynamic` errors ✅[^mig]",
+   "context": "Three habits from older Next.js versions break quietly in Next.js 16. A team expects the browser to keep a dynamic page for 30 seconds, but that default ended with v15.0.0 ✅[^st]. A team forces fresh data with `export const dynamic = 'force-dynamic'` or `unstable_noStore()`, but once Cache Components is on, a segment that still exports `dynamic` errors ✅[^mig]. A team reads `cookies()` or awaits a database call at the top of a page and gets a message that the route blocks navigations, because nothing gave Next.js a fallback to show ✅[^bpd][^bpr]."
+  },
+  {
+   "id": "S2",
+   "line": 69,
+   "heading": "## How it works",
+   "claim": "**How the two settings meet.** `staleTimes` is global for all routes, while `cacheLife` allows per-function or per-route configuration; updating `staleTimes.static` also updates the `stale` value of the `default` cache profile ✅[^cl]",
+   "context": "5. **How the two settings meet.** `staleTimes` is global for all routes, while `cacheLife` allows per-function or per-route configuration; updating `staleTimes.static` also updates the `stale` value of the `default` cache profile ✅[^cl]. A scope that omits `stale` gets the `default` profile's 5 minutes ✅[^cl]."
+  },
+  {
+   "id": "S3",
+   "line": 89,
+   "heading": "## Worked example",
+   "claim": "A walk-through from the docs (not run here) of the artifact page above, with `cacheComponents: true` and `partialPrefetching: true` set together in `next.config.ts`, as the `cacheComponents` page shows ✅[^cc]",
+   "context": "A walk-through from the docs (not run here) of the artifact page above, with `cacheComponents: true` and `partialPrefetching: true` set together in `next.config.ts`, as the `cacheComponents` page shows ✅[^cc]."
+  },
+  {
+   "id": "S4",
+   "line": 104,
+   "heading": "## Worked example",
+   "claim": ": the page segment is cached for a period of 30 seconds ✅[^st]",
+   "context": "| `experimental.staleTimes: { dynamic: 30 }` | The Client Cache behaviour from before Next.js 15 comes back ✅[^n15]: the page segment is cached for a period of 30 seconds ✅[^st] | Unchanged ✅[^st] |"
+  },
+  {
+   "id": "S5",
+   "line": 120,
+   "heading": "## Edge cases",
+   "claim": "Both pages are Rank 1; this doc follows the 16.3 split, where request-bound reads have fixes of their own ✅[^bpd]",
+   "context": "| The blocking-route page versus the 16.3 message pages | The blocking-route page lists `cookies()`, `headers()` and `connection()` under one message and still says \"client router cache\" ✅[^br]; the 16.3 pages file `await connection()` under uncached data and the request-bound reads under runtime data, with different fixes ✅[^bpd] | Both pages are Rank 1; this doc follows the 16.3 split, where request-bound reads have fixes of their own ✅[^bpd] |"
+  },
+  {
+   "id": "S6",
+   "line": 130,
+   "heading": "## Trade-offs",
+   "claim": "The navigation blocks until the render completes ✅[^bpd]",
+   "context": "| Block: `export const instant = false` | For a route that renders per request and has no useful static shell ✅[^bpd] | The navigation blocks until the render completes ✅[^bpd] |"
+  }
+ ]
+}

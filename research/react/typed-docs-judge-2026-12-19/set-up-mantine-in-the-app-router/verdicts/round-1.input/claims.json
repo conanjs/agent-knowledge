@@ -1,0 +1,73 @@
+{
+ "doc_claims": 28,
+ "pool": 13,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   2,
+   1
+  ],
+  "## Goal & prerequisites": [
+   2,
+   1
+  ],
+  "## Steps": [
+   1,
+   1
+  ],
+  "## Verify": [
+   2,
+   1
+  ],
+  "## Troubleshooting": [
+   6,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "**TL;DR:** Mantine's own Next.js guide (v9.9.1) sets the library up in the App Router in six steps: create the application, install `@mantine/core` and `@mantine/hooks`, install the PostCSS preset, write its config file, put the styles import, `ColorSchemeScript` and `MantineProvider` into `app/layout.tsx`, and start the development server ✅[^mantine-next]",
+   "context": "**TL;DR:** Mantine's own Next.js guide (v9.9.1) sets the library up in the App Router in six steps: create the application, install `@mantine/core` and `@mantine/hooks`, install the PostCSS preset, write its config file, put the styles import, `ColorSchemeScript` and `MantineProvider` into `app/layout.tsx`, and start the development server ✅[^mantine-next]. No `'use client'` is needed in your own files, because the entry points of all `@mantine/*` packages already have it ✅[^mantine-next]; what the guide says cannot be used in a Server Component file is the dotted form of a compound component such as `Popover.Target` ✅[^mantine-next]. A lab run on these versions also got an error for the flat form when its child was bare text (see Verify) ✅[^lab]."
+  },
+  {
+   "id": "S2",
+   "line": 29,
+   "heading": "## Goal & prerequisites",
+   "claim": "- As a shortcut, Mantine offers templates that are already configured, with the PostCSS setup and `ColorSchemeScript` included, for example `next-app-template` (App Router, full setup) and `next-app-min-template` (App Router, minimal setup) ✅[^mantine-next]",
+   "context": "- As a shortcut, Mantine offers templates that are already configured, with the PostCSS setup and `ColorSchemeScript` included, for example `next-app-template` (App Router, full setup) and `next-app-min-template` (App Router, minimal setup) ✅[^mantine-next]. The steps below are the manual route."
+  },
+  {
+   "id": "S3",
+   "line": 32,
+   "heading": "## Steps",
+   "claim": "All steps and file contents are from Mantine's guide ✅[^mantine-next]",
+   "context": "All steps and file contents are from Mantine's guide ✅[^mantine-next]; the layout in step 5 is shortened (the guide's version also exports a `metadata` object)."
+  },
+  {
+   "id": "S4",
+   "line": 105,
+   "heading": "## Verify",
+   "claim": "The guide's own example passes bare text, `<PopoverTarget>Trigger</PopoverTarget>`, and marks it \"No error\" ✅[^mantine-next]",
+   "context": "The guide's own example passes bare text, `<PopoverTarget>Trigger</PopoverTarget>`, and marks it \"No error\" ✅[^mantine-next]. In the lab run that code returned HTTP 500 under `next dev` with `Error: Popover.Target component children should be an element or a component that accepts ref. Fragments, strings, numbers and other primitive values are not supported` ✅[^lab]. With a `<button>` element as the child, the page returned 200 under `next start` and its HTML contained the button ✅[^lab]."
+  },
+  {
+   "id": "S5",
+   "line": 117,
+   "heading": "## Troubleshooting",
+   "claim": "Add the styles imports and `MantineProvider` to `pages/_app.tsx` as well, and a `pages/_document.tsx` with `ColorSchemeScript` ✅[^mantine-next]",
+   "context": "| The application has both `app/` and `pages/` and only one of them is set up | With both routers in one application, both `pages/_app.tsx` and `app/layout.tsx` need the setup ✅[^mantine-next] | Add the styles imports and `MantineProvider` to `pages/_app.tsx` as well, and a `pages/_document.tsx` with `ColorSchemeScript` ✅[^mantine-next] |"
+  },
+  {
+   "id": "S6",
+   "line": 119,
+   "heading": "## Troubleshooting",
+   "claim": "It has to be enabled ✅[^mantine-next]",
+   "context": "| Tree shaking (dropping unused exports from the bundle) does not happen with the App Router | It has to be enabled ✅[^mantine-next] | Set the experimental `optimizePackageImports: ['@mantine/core', '@mantine/hooks']` in `next.config.mjs` ✅[^mantine-next] |"
+  }
+ ]
+}

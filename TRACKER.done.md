@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-bda7xm Have a judge check the claims the React and Next.js typed docs added beyond their deep dives
+- status: done
+- next: Typed docs cite saved pages for claims no judge saw (sampled at about 470 claims in the pre-commit review); run knowledge-judge on the typed docs with each run's cache
+- from: 2026-12-16
+- closed: 2026-12-19 · d40100f7: 328 sampled claims judged, 2 patch rounds; research/react/typed-docs-judge-2026-12-19/README.md
+
 ### T-sphxee Decide source-ranks rules proposed by the SSE research runs
 - status: done
 - next: Review the proposed rules (redis.io/docs/ 1, fastapi.tiangolo.com/ 1, starlette.dev/ 1, github.com/nestjs/nest/ 1, github.com/sysid/sse-starlette/ 1, mercure.rocks/docs/ 1, developers.cloudflare.com/ 1, bun.com/ 1, evilmartians.com/chronicles/ 4) in research/web-apis/sse-*-2026-12-16/report.md and add the approved ones to source-ranks.json

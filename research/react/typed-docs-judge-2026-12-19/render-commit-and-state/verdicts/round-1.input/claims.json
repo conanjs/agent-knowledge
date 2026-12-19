@@ -1,0 +1,73 @@
+{
+ "doc_claims": 36,
+ "pool": 16,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Mental model": [
+   1,
+   0
+  ],
+  "## How it works": [
+   4,
+   1
+  ],
+  "## Worked example": [
+   1,
+   1
+  ],
+  "## Edge cases": [
+   8,
+   3
+  ],
+  "## Trade-offs": [
+   2,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 60,
+   "heading": "## How it works",
+   "claim": "**Strict Mode doubles the pure parts in development.** Inside `<StrictMode>`, React calls some functions twice in development, only the ones that should be pure: the component function body (top-level logic, not the code inside event handlers) and the functions passed to `useState`, set functions, `useMemo` or `useReducer` ✅[^strictmode]",
+   "context": "9. **Strict Mode doubles the pure parts in development.** Inside `<StrictMode>`, React calls some functions twice in development, only the ones that should be pure: the component function body (top-level logic, not the code inside event handlers) and the functions passed to `useState`, set functions, `useMemo` or `useReducer` ✅[^strictmode]. For an updater function React discards the second result ✅[^queueing]. In React 19 the second render reuses the `useMemo` and `useCallback` results of the first, and ref callback functions are double-invoked on initial mount, to simulate a mounted component being replaced by a Suspense fallback ✅[^upgrade]. Strict Mode also runs one extra setup and cleanup cycle for every Effect in development ✅[^strictmode]; `react/core/effects.md` explains what that tests. The checks run only in development ✅[^strictmode]."
+  },
+  {
+   "id": "S2",
+   "line": 63,
+   "heading": "## Worked example",
+   "claim": "One click on \"+3\", four variants of the handler ✅[^queueing]",
+   "context": "The counter of the Mental model starts at 0. One click on \"+3\", four variants of the handler ✅[^queueing]:"
+  },
+  {
+   "id": "S3",
+   "line": 77,
+   "heading": "## Edge cases",
+   "claim": "React sees the `<input>` in the same place in the JSX as last time and does not touch it or its value ✅[^render-commit]",
+   "context": "| A parent re-renders every second and its child holds an `<input>` the user typed into | The typed text stays ✅[^render-commit] | React sees the `<input>` in the same place in the JSX as last time and does not touch it or its value ✅[^render-commit] |"
+  },
+  {
+   "id": "S4",
+   "line": 81,
+   "heading": "## Edge cases",
+   "claim": "Recursion is the default; react.dev points to opt-in fixes and says not to optimize prematurely ✅[^render-commit]",
+   "context": "| The updated component is very high in the tree | Every component nested inside it renders too, which is not optimal for performance ✅[^render-commit] | Recursion is the default; react.dev points to opt-in fixes and says not to optimize prematurely ✅[^render-commit] |"
+  },
+  {
+   "id": "S5",
+   "line": 82,
+   "heading": "## Edge cases",
+   "claim": "Checks run only for the components inside it, and React does not re-run Effects an extra time on initial mount ✅[^strictmode]",
+   "context": "| `<StrictMode>` wraps only part of the app | Checks run only for the components inside it, and React does not re-run Effects an extra time on initial mount ✅[^strictmode] | React only enables behaviours that are possible in production: child Effects firing twice without the parent's cannot happen there ✅[^strictmode] |"
+  },
+  {
+   "id": "S6",
+   "line": 88,
+   "heading": "## Trade-offs",
+   "claim": "The app runs much faster, and there are no \"half-finished\" renders where only some variables are updated ✅[^queueing]",
+   "context": "| Batching (what React does) | The app runs much faster, and there are no \"half-finished\" renders where only some variables are updated ✅[^queueing] | The UI is not updated until the event handler, and any code in it, completes ✅[^queueing] |"
+  }
+ ]
+}

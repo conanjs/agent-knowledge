@@ -1,0 +1,77 @@
+{
+ "doc_claims": 48,
+ "pool": 17,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Problem": [
+   2,
+   1
+  ],
+  "## Mental model": [
+   1,
+   0
+  ],
+  "## How it works": [
+   3,
+   1
+  ],
+  "## Worked example": [
+   1,
+   1
+  ],
+  "## Edge cases": [
+   7,
+   2
+  ],
+  "## Trade-offs": [
+   3,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "That check is skipped whenever the request does not pass through Proxy: a `matcher` that excludes the path also skips Server Function calls on that path, and a matcher change or a refactor that moves a Server Function to another route can silently remove Proxy coverage ✅[^proxy-ref]",
+   "context": "A file that sees every request looks like the natural place for access control, and many apps put their only authorization check there. That check is skipped whenever the request does not pass through Proxy: a `matcher` that excludes the path also skips Server Function calls on that path, and a matcher change or a refactor that moves a Server Function to another route can silently remove Proxy coverage ✅[^proxy-ref]. It was also skipped for every affected app in CVE-2025-29927 (CVE = Common Vulnerabilities and Exposures, the public catalog of security flaws), where authorization checks could be bypassed when they occurred in middleware ✅[^ghsa]."
+  },
+  {
+   "id": "S2",
+   "line": 52,
+   "heading": "## How it works",
+   "claim": "Proxy is meant to be invoked separately from the render code, so it should not rely on shared modules or globals; information goes from Proxy to the application through headers, cookies, rewrites, redirects or the URL ✅[^proxy-ref]",
+   "context": "5. **Where it runs.** The `proxy` runtime is `nodejs` and cannot be configured; the `edge` runtime is not supported in `proxy`, and an app that wants to keep `edge` keeps using `middleware` ✅[^upgrade-16]. The `runtime` config option is not available in Proxy files, and setting it throws an error ✅[^proxy-ref]. Proxy is meant to be invoked separately from the render code, so it should not rely on shared modules or globals; information goes from Proxy to the application through headers, cookies, rewrites, redirects or the URL ✅[^proxy-ref]."
+  },
+  {
+   "id": "S3",
+   "line": 58,
+   "heading": "## Worked example",
+   "claim": "The outcomes follow from the matcher rules and the execution order of the convention page ✅[^proxy-ref]",
+   "context": "The artifact above (`matcher: '/about/:path*'`, redirect to `/home`) under five requests. The outcomes follow from the matcher rules and the execution order of the convention page ✅[^proxy-ref]:"
+  },
+  {
+   "id": "S4",
+   "line": 78,
+   "heading": "## Edge cases",
+   "claim": "Performance issues ✅[^auth]",
+   "context": "| A session check in Proxy that queries the database | Performance issues ✅[^auth] | Proxy runs on every route, including prefetched routes, so the guide says to read only the session from the cookie there ✅[^auth] |"
+  },
+  {
+   "id": "S5",
+   "line": 78,
+   "heading": "## Edge cases",
+   "claim": "Proxy runs on every route, including prefetched routes, so the guide says to read only the session from the cookie there ✅[^auth]",
+   "context": "| A session check in Proxy that queries the database | Performance issues ✅[^auth] | Proxy runs on every route, including prefetched routes, so the guide says to read only the session from the cookie there ✅[^auth] |"
+  },
+  {
+   "id": "S6",
+   "line": 87,
+   "heading": "## Trade-offs",
+   "claim": "Runs on every route, so it centralizes redirect logic and pre-filters unauthorized users; the way to protect static routes ✅[^auth]",
+   "context": "| Optimistic check in Proxy (read the session cookie, redirect) | Runs on every route, so it centralizes redirect logic and pre-filters unauthorized users; the way to protect static routes ✅[^auth] | Must not query the database; not sufficient alone ✅[^auth] |"
+  }
+ ]
+}

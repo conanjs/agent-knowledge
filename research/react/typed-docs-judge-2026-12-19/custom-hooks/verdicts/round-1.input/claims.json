@@ -1,0 +1,69 @@
+{
+ "doc_claims": 30,
+ "pool": 20,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## How it works": [
+   5,
+   1
+  ],
+  "## Worked example": [
+   1,
+   1
+  ],
+  "## Edge cases": [
+   10,
+   3
+  ],
+  "## Trade-offs": [
+   4,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 51,
+   "heading": "## How it works",
+   "claim": "Because they re-render together with the component, they always receive the latest props and state ✅[^hooks]",
+   "context": "4. **When the code runs.** The code inside a custom Hook re-runs during every re-render of its component, so, like components, custom Hooks need to be pure ✅[^hooks]. Because they re-render together with the component, they always receive the latest props and state ✅[^hooks]."
+  },
+  {
+   "id": "S2",
+   "line": 75,
+   "heading": "## Worked example",
+   "claim": "This version assumes the browser is online when the component mounts, which may be wrong if the network already went offline, and reading `navigator.onLine` directly would not work on the server when it generates the initial HTML; react.dev rewrites `useOnlineStatus` with `useSyncExternalStore`, and neither `StatusBar` nor `SaveButton` has to change ✅[^hooks]",
+   "context": "The payoff comes later. This version assumes the browser is online when the component mounts, which may be wrong if the network already went offline, and reading `navigator.onLine` directly would not work on the server when it generates the initial HTML; react.dev rewrites `useOnlineStatus` with `useSyncExternalStore`, and neither `StatusBar` nor `SaveButton` has to change ✅[^hooks]."
+  },
+  {
+   "id": "S3",
+   "line": 81,
+   "heading": "## Edge cases",
+   "claim": "Probably unnecessary ✅[^hooks]",
+   "context": "| A `useFormInput` Hook that wraps a single `useState` call | Probably unnecessary ✅[^hooks] | Some duplication is fine; not every small duplicated piece needs a Hook ✅[^hooks] |"
+  },
+  {
+   "id": "S4",
+   "line": 86,
+   "heading": "## Edge cases",
+   "claim": "Fine ✅[^hooks]",
+   "context": "| A Hook for an external system uses that system's jargon (`useMediaQuery(query)`, `useSocket(url)`) | Fine ✅[^hooks] | It only has to be clear to a person familiar with that system ✅[^hooks] |"
+  },
+  {
+   "id": "S5",
+   "line": 86,
+   "heading": "## Edge cases",
+   "claim": "It only has to be clear to a person familiar with that system ✅[^hooks]",
+   "context": "| A Hook for an external system uses that system's jargon (`useMediaQuery(query)`, `useSocket(url)`) | Fine ✅[^hooks] | It only has to be clear to a person familiar with that system ✅[^hooks] |"
+  },
+  {
+   "id": "S6",
+   "line": 92,
+   "heading": "## Trade-offs",
+   "claim": "The data flow in and out is explicit, components show intent instead of implementation, and when React adds new features the Effect can be removed without changing any component ✅[^hooks]",
+   "context": "| Wrap an Effect in a custom Hook named after its purpose (`useChatRoom`, `useImpressionLog`) | The data flow in and out is explicit, components show intent instead of implementation, and when React adds new features the Effect can be removed without changing any component ✅[^hooks]; hiding the Effect also keeps others from adding unnecessary dependencies to it ✅[^hooks] | An abstract Hook API that does not constrain its use cases is likely, in the long run, to introduce more problems than it solves ✅[^hooks] |"
+  }
+ ]
+}

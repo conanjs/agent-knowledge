@@ -5,7 +5,7 @@ topic: react/data-fetching
 status: verified
 applies-to: ["@tanstack/react-query v5 (docs marked v5 latest, read 2026-12-16; pending-query streaming since 5.40.0)", "swr 2.x (SWR docs read 2026-12-16; cacheData needs 2.5.0-beta.1 or later)", "RTK Query in @reduxjs/toolkit (docs read 2026-12-16; the pages state no version)", "@apollo/client 4 (docs marked v4 latest, read 2026-12-16)", "@apollo/client-integration-nextjs 0.14.5", "Next.js App Router"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 derived-from: [react/data-fetching/data-fetching-libraries-deep-dive.md]
 tags: [react, tanstack-query, swr, rtk-query, apollo-client, defaults, stale-time, deduping-interval, keep-unused-data-for, fetch-policy, invalidation, optimistic-updates, nextjs]
 ranked-sources: true
@@ -150,7 +150,7 @@ The mechanism behind these rows is in `react/data-fetching/client-cache-with-nex
 - **Apollo Client: an object without a cache ID.** With no `id` or `_id`, it is stored inside its parent object, so the cache is not always completely flat ✅[^apollo-cache].
 - **Apollo Client: `update` runs twice with an optimistic response.** Once with the optimistic result and again with the actual result ✅[^apollo-mutations].
 - **Apollo Client: adding to a list.** An `ADD_TODO` mutation's returned `Todo` is cached, but the cached `ROOT_QUERY.todos` list watched by `GET_TODOS` is not updated, so the `update` function uses `cache.modify` to append a reference to the new `Todo` ✅[^apollo-mutations].
-- **Apollo Client with Next.js: `fetch` options and tests.** `fetchOptions` on the `HttpLink` pass Next.js-related `fetch` options, and `context.fetchOptions` overrides them for one query ✅[^apollo-nextjs-readme]. The package uses singleton instances on the browser side, which tests must reset between tests with `resetApolloClientSingletons` ✅[^apollo-nextjs-readme].
+- **Apollo Client with Next.js: `fetch` options and tests.** `fetchOptions` on the `HttpLink` pass Next.js-related `fetch` options, and `context.fetchOptions` overrides them for one query ✅[^apollo-nextjs-readme]. The package uses some singleton instances on the browser side; tests must reset them between tests, and the `resetApolloClientSingletons` helper does that (`afterEach(resetApolloClientSingletons)`) ✅[^apollo-nextjs-readme].
 - **Practitioner note on `gcTime`.** The TanStack Query maintainer has rarely needed to change it; `staleTime` is the setting he tunes ✅[^tkdodo-practical].
 
 ## Takeaways

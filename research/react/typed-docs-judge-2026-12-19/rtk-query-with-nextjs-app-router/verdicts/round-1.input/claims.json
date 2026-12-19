@@ -1,0 +1,69 @@
+{
+ "doc_claims": 69,
+ "pool": 11,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## How it works": [
+   4,
+   2
+  ],
+  "## Worked example": [
+   5,
+   2
+  ],
+  "## Edge cases": [
+   1,
+   1
+  ],
+  "## Trade-offs": [
+   1,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 57,
+   "heading": "## How it works",
+   "claim": "Data that is genuinely global, such as the current user, a theme preference or a shopping cart, does not need the reset ✅[^rdx-next]",
+   "context": "5. **Per-route data in a layout store.** With client-side navigation through `next/navigation`, only the route component re-renders, so a store provided in the layout is preserved across route changes and route-specific data in it has to be reset ✅[^rdx-next]. The guide's `ProductName` Client Component reads the store with `useAppStore()` and dispatches `initializeProduct(product)` behind `const initialized = useRef(false)`, so the store is initialized once per route change ✅[^rdx-next]. Data that is genuinely global, such as the current user, a theme preference or a shopping cart, does not need the reset ✅[^rdx-next]."
+  },
+  {
+   "id": "S2",
+   "line": 62,
+   "heading": "## How it works",
+   "claim": "- *The link between them is the app's own code:* the Redux guide's Caching section says that after a mutation you should also call `revalidatePath` or `revalidateTag` as appropriate ✅[^rdx-next]",
+   "context": "- *The link between them is the app's own code:* the Redux guide's Caching section says that after a mutation you should also call `revalidatePath` or `revalidateTag` as appropriate ✅[^rdx-next]."
+  },
+  {
+   "id": "S3",
+   "line": 66,
+   "heading": "## Worked example",
+   "claim": "The post IDs are the RTK Query page's own example values ✅[^rtkq-refetch]",
+   "context": "A `/posts` screen whose list is fetched with RTK Query, plus a \"new post\" form that runs a Server Function. The post IDs are the RTK Query page's own example values ✅[^rtkq-refetch]."
+  },
+  {
+   "id": "S4",
+   "line": 72,
+   "heading": "## Worked example",
+   "claim": "The `editPost` mutation, declared with `invalidatesTags: ['Post']`, completes ✅[^rtkq-refetch]",
+   "context": "| 3 | The `editPost` mutation, declared with `invalidatesTags: ['Post']`, completes ✅[^rtkq-refetch] | The `'Post'` tag is registered as invalidated and the previously provided `'Post'` tags are removed ✅[^rtkq-refetch] | RTK Query |"
+  },
+  {
+   "id": "S5",
+   "line": 84,
+   "heading": "## Edge cases",
+   "claim": "The two caches have separate calls (How it works step 7); `refresh()` on its own does not revalidate tagged data either ✅[^next-mutating]",
+   "context": "| Misconception: \"RTK Query's tag invalidation also revalidates the Next.js cache\" | RTK Query's invalidation decides which of its own cached data is refetched or removed ✅[^rtkq-refetch] | The two caches have separate calls (How it works step 7); `refresh()` on its own does not revalidate tagged data either ✅[^next-mutating] |"
+  },
+  {
+   "id": "S6",
+   "line": 95,
+   "heading": "## Trade-offs",
+   "claim": "Route-specific data has to be reset on every route change (How it works step 5) ✅[^rdx-next]",
+   "context": "| `StoreProvider` in a layout | One store for every route that uses that layout ✅[^rdx-next] | Route-specific data has to be reset on every route change (How it works step 5) ✅[^rdx-next] |"
+  }
+ ]
+}

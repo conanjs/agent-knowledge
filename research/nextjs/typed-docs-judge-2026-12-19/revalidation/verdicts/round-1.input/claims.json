@@ -1,0 +1,98 @@
+{
+ "doc_claims": 72,
+ "pool": 43,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 9,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   1
+  ],
+  "## Mental model": [
+   2,
+   1
+  ],
+  "## How it works": [
+   14,
+   3
+  ],
+  "## Worked example": [
+   6,
+   1
+  ],
+  "## Edge cases": [
+   11,
+   2
+  ],
+  "## Trade-offs": [
+   9,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "**TL;DR:** Cached data becomes fresh again in two ways: on a schedule, through the `revalidate` and `expire` times of its `cacheLife` profile, or on demand, through tags ✅[^use-cache]",
+   "context": "**TL;DR:** Cached data becomes fresh again in two ways: on a schedule, through the `revalidate` and `expire` times of its `cacheLife` profile, or on demand, through tags ✅[^use-cache]. On demand, the choice is about who must see the change: `updateTag` in a Server Action gives read-your-writes, so the user sees their own change right away, while `revalidateTag(tag, profile)` serves stale content while fresh data loads in the background ✅[^upgrade-16]. When `updateTag`, `revalidatePath` or `refresh` runs, the action's own response carries the re-rendered page; `revalidateTag` with a stale-while-revalidate profile skips that re-render ✅[^server-actions]."
+  },
+  {
+   "id": "S2",
+   "line": 27,
+   "heading": "## Mental model",
+   "claim": "**Artifact:** a tagged cached function and the two ways to invalidate it, following the `use cache` reference and the migration guide ✅[^use-cache]",
+   "context": "**Artifact:** a tagged cached function and the two ways to invalidate it, following the `use cache` reference and the migration guide ✅[^use-cache] ✅[^migrating]:"
+  },
+  {
+   "id": "S3",
+   "line": 62,
+   "heading": "## How it works",
+   "claim": "The docs recommend an explicit `cacheLife` in every `use cache` scope, so the behaviour is clear at the call site ✅[^use-cache]",
+   "context": "1. **Time-based.** A profile has three timings: `stale`, how long the client can use cached data without checking the server; `revalidate`, after which the next request triggers a background refresh; and `expire`, after which, with no requests in between, the next one waits for fresh content ✅[^cachelife]. If `cacheLife` is not called, the `default` profile is used ✅[^cachelife]. The docs recommend an explicit `cacheLife` in every `use cache` scope, so the behaviour is clear at the call site ✅[^use-cache]."
+  },
+  {
+   "id": "S4",
+   "line": 66,
+   "heading": "## How it works",
+   "claim": "**`revalidatePath(path)`.** It invalidates by URL path; the guide suggests it when one route is affected and tagging is overkill ✅[^server-actions]",
+   "context": "5. **`revalidatePath(path)`.** It invalidates by URL path; the guide suggests it when one route is affected and tagging is overkill ✅[^server-actions]. Called in a Server Function, it updates the UI immediately if the affected path is being viewed; called in a Route Handler, it marks the path, and the revalidation is done on the next visit to it ✅[^revalidate-path]."
+  },
+  {
+   "id": "S5",
+   "line": 68,
+   "heading": "## How it works",
+   "claim": "`revalidateTag` with a stale-while-revalidate profile is the exception: it marks the tag for background refresh, and the page reflects the change on a later read ✅[^server-actions]",
+   "context": "7. **What the current response carries.** When a Server Action triggers an immediate revalidation, Next.js runs the action and then re-renders the current route on the server within one HTTP request, and the response holds both the action's return value and a newly rendered RSC (React Server Components) Payload ✅[^server-actions]. A re-render is included when the action calls `updateTag` or `revalidatePath`, calls `revalidateTag` with a profile that resolves to `expire: 0`, calls `refresh`, sets or deletes a cookie, or calls `redirect` ✅[^server-actions]. `revalidateTag` with a stale-while-revalidate profile is the exception: it marks the tag for background refresh, and the page reflects the change on a later read ✅[^server-actions]."
+  },
+  {
+   "id": "S6",
+   "line": 81,
+   "heading": "## Worked example",
+   "claim": "Nothing is regenerated yet ✅[^revalidate-tag]",
+   "context": "1. The Route Handler calls `revalidateTag('products', 'max')` and returns `{ ok: true }`. Nothing is regenerated yet ✅[^revalidate-tag]."
+  },
+  {
+   "id": "S7",
+   "line": 99,
+   "heading": "## Edge cases",
+   "claim": "No immediate revalidation was triggered ✅[^server-actions]",
+   "context": "| An action that calls none of the invalidation APIs | The response carries only its return value, and the current route is not re-rendered ✅[^server-actions] | No immediate revalidation was triggered ✅[^server-actions] |"
+  },
+  {
+   "id": "S8",
+   "line": 103,
+   "heading": "## Edge cases",
+   "claim": "The upgrade guide makes the profile argument part of Next.js 16 itself ✅[^upgrade-16]",
+   "context": "| Version note: \"Next 16.3+\" | A Vercel audit checklist (Rank 1) names `revalidateTag(tag, 'max')` for webhooks \"on Next 16.3+\" ✅[^antipatterns] | The upgrade guide makes the profile argument part of Next.js 16 itself ✅[^upgrade-16], so \"16.3+\" is narrower than the version that added it |"
+  },
+  {
+   "id": "S9",
+   "line": 113,
+   "heading": "## Trade-offs",
+   "claim": "Refreshes on its own, without manual invalidation ✅[^use-cache]",
+   "context": "| Time only (`cacheLife`, no tags) | Refreshes on its own, without manual invalidation ✅[^use-cache] | A change shows only after the profile's timings allow it |"
+  }
+ ]
+}
