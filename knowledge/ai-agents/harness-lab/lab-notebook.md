@@ -4,7 +4,7 @@ topic: ai-agents/harness-lab
 status: verified
 applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E59: Claude Code 2.1.340, archkit v2 with the company workspace (T-30), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E60: Claude Code 2.1.340, archkit v2 company workspace with YAML config (yaml 2.9.1), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E61: Claude Code 2.1.340, archkit v2 after the E60 fixes, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-11", "E62: Claude Code 2.1.340, archkit v2 after E61, oasdiff 1.42.0 (docs at v1.43.0), Sonnet 5.5, Node 24.22.1, 2026-12-11", "E65: Claude Code 2.1.337, archkit v4 (one card per story, one change review), Sonnet 5.5, Node 24.22.1, 2026-12-14", "E66: Claude Code 2.1.347, no archkit engine (architect brief and implementer agent in Markdown), Sonnet 5.5, 2026-12-15"]
 last-verified: 2026-11-27
-last-updated: 2026-12-17
+last-updated: 2026-12-19
 synthesized-into: []
 tags: [lab-notebook, claude-code, subagents, plugins, hooks, orchestrator, evaluator, token-cost, experiments]
 ---
@@ -2105,6 +2105,22 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
     All three wrote the scope section, a `uses:` line per story, no component test, and the display checks as "manual by V" against the design frames; the change check had no error. No tool call was refused.
   - **What it shows:** a skill only listed by its description was not read in 2 of 2 runs; named in the step's instruction, it was read in 1 of 1. Runs 3 and 4 also read the earlier change's plan, and run 4 said it adapted that plan, so the earlier cut anchored theirs; run 5 did not open it. With the files this change touches, no two stories could run at once: every display story edits the same two files. A check now asks about an `after:` between stories that share no file (one warning left in run 5: the last story uses the banner state the third one adds, a real code dependency).
   - **Not checked:** a cut that puts every edit of the two shared files into the first story, which could let two display stories run at once; the build with `--worktree`.
+- **Plan step with the role rewritten, 2026-12-19 (plan runs 6 and 7):**
+  - **Setup:** the same change, spec, model (`sonnet` at effort `medium`, reported as `claude-sonnet-5-5`), permissions and Claude Code 2.1.347, headless. The architect's role file was rewritten to a goal, what to read, a done-when per step and guardrails, with no `tools` key in its front matter; the commands moved to a process skill that the role names by its file path. Run 7 added two changes after run 6: the script that starts the session names the session's six tools itself, and the step's prompt says to read the process skill first.
+  - **Result** ✅[^lab]:
+
+    | Plan run | Skill files read | First request | Stories | Cost, turns, time |
+    |---|---|---|---|---|
+    | 5, for comparison | the story-cutting skill | 12,658 tokens | US1 to US4 one after another | $0.42, 14, 1.9 min |
+    | 6 | the story-cutting skill (named in the step's prompt); not the process skill (named only in the role) | 31,117 tokens | US1, then US2 and US3 together, then US4 | $0.59, 15, 2.1 min |
+    | 7 | the process skill, then the story-cutting skill, as its first two calls | 12,806 tokens | US1, then US2 and US3 together, then US4 | $0.46, 17, 1.8 min |
+
+    All three passed the change check with no error and wrote no component test.
+  - **What it shows:**
+    - A session agent whose definition names no tools loads every tool Claude Code has: each request of run 6 started 18,459 tokens larger than run 5's, and the run cost 42% more. With the six tools named, run 7 started at 12,806 tokens.
+    - A skill named only in the role (the system prompt) was not read in run 6; with the step's prompt naming it, run 7 read it first. Over runs 3 to 7, a skill was read when the step's own instruction named it (3 of 3) and not when it was only listed or only in the role (0 of 3).
+    - Run 7's report said it had written no knowledge record because nothing had come up, so the skill's rule on recording what is learned reached it. Run 6, which had not read the skill, said nothing about it.
+  - **Not checked:** each row is one run, so the story split of runs 6 and 7 (two stories together) may be the run and not the role; a step in which the architect has something to record; the build and deliver steps with the new role.
 
 ## 4. Four ways to orchestrate, compared
 
