@@ -1,0 +1,177 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "claims": 16,
+   "lines_kept": 45
+  }
+ },
+ "sample_size": 16,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 22,
+   "line": 9,
+   "heading": "## [D1] Problem",
+   "change": "37d3e97f",
+   "claim": "while for React Aria Components (whose entry file carries `import \"client-only\";` ✅[^D1-rac-index]",
+   "context": "In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^D1-react-use-client]. A component defined in a file with no directive, and that is not a transitive dependency of a client-marked module (imported by one, directly or through other modules), is therefore a Server Component ✅[^D1-react-use-client], and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive ✅[^D1-radix-dialog][^D1-baseui-dialogroot][^D1-hui-dialog] (How it works, step 3), while for React Aria Components (whose entry file carries `import \"client-only\";` ✅[^D1-rac-index]), importing from a Server Component may need a client wrapper module ✅[^D1-react-use-client], such as page C's `Button` re-export in Worked example. Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^D1-react-use-client], or, from server code, they pass a render function to a primitive, which React does not support across the boundary un"
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 22,
+   "line": 9,
+   "heading": "## [D1] Problem",
+   "change": "37d3e97f",
+   "claim": "importing from a Server Component may need a client wrapper module ✅[^D1-react-use-client]",
+   "context": "In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^D1-react-use-client]. A component defined in a file with no directive, and that is not a transitive dependency of a client-marked module (imported by one, directly or through other modules), is therefore a Server Component ✅[^D1-react-use-client], and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive ✅[^D1-radix-dialog][^D1-baseui-dialogroot][^D1-hui-dialog] (How it works, step 3), while for React Aria Components (whose entry file carries `import \"client-only\";` ✅[^D1-rac-index]), importing from a Server Component may need a client wrapper module ✅[^D1-react-use-client], such as page C's `Button` re-export in Worked example. Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^D1-react-use-client], or, from server code, they pass a render function to a primitive, which React does not support across the boundary un"
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 96,
+   "line": 21,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "One recorded run of a settings page, `app/settings/page.js`, a file with no `'use client'`, using `next` 16.5.2, `react` 19.3.1, `@base-ui/react` 1.9.0, `react-aria-components` 1.23.0, and Node.js v24.22.1 ✅[^probe-04]",
+   "context": "Run date 2026-12-19; `run-code-harness.mjs` ran `probe-04` in a container with `--network none` (recorded in the harness JSON `runtimes.reactlibs1.sandbox`, kernel `6.18.58.1-microsoft-standard-WSL2`; `next.config.js` sets `turbopack: { root: '/' }`; see References `[^probe-04]`). One recorded run of a settings page, `app/settings/page.js`, a file with no `'use client'`, using `next` 16.5.2, `react` 19.3.1, `@base-ui/react` 1.9.0, `react-aria-components` 1.23.0, and Node.js v24.22.1 ✅[^probe-04]. The probe built the page five ways with `next build`, then ran `next start` and requested the pages that built (C and D)."
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 122,
+   "line": 47,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "`next build` exited with code 1 while collecting configuration for `/settings`: `Failed to collect configuration for /settings`, caused by a `createContext is not a function` `TypeError`, with no `client-only` text ✅[^probe-04]",
+   "context": "| A | `next build` exited with code 1 while collecting configuration for `/settings`: `Failed to collect configuration for /settings`, caused by a `createContext is not a function` `TypeError`, with no `client-only` text ✅[^probe-04] |"
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 123,
+   "line": 48,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "`next build` exited with code 1 with the same failure: `Failed to collect configuration for /settings`, `createContext is not a function`, no `client-only` text ✅[^probe-04]",
+   "context": "| A2 | `next build` exited with code 1 with the same failure: `Failed to collect configuration for /settings`, `createContext is not a function`, no `client-only` text ✅[^probe-04] |"
+  },
+  {
+   "id": "D1-J6",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 124,
+   "line": 49,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "`next build` exited with code 1 while prerendering `/settings`: \"Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\".\", pointing at `{render: function render, children: </>}` ✅[^probe-04]",
+   "context": "| B | `next build` exited with code 1 while prerendering `/settings`: \"Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\".\", pointing at `{render: function render, children: </>}` ✅[^probe-04] |"
+  },
+  {
+   "id": "D1-J7",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 125,
+   "line": 50,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "`next build` exited with code 0, `○ /settings` (static); `GET /settings` returned 200 with the Base UI trigger `<button type=\"button\" … aria-haspopup=\"dialog\" aria-expanded=\"false\">`, the accordion header as `<h2 data-orientation=\"vertical\" …>` and React Aria's `<button class=\"react-aria-Button\" … type=\"button\" …>` ✅[^probe-04]",
+   "context": "| C | `next build` exited with code 0, `○ /settings` (static); `GET /settings` returned 200 with the Base UI trigger `<button type=\"button\" … aria-haspopup=\"dialog\" aria-expanded=\"false\">`, the accordion header as `<h2 data-orientation=\"vertical\" …>` and React Aria's `<button class=\"react-aria-Button\" … type=\"button\" …>` ✅[^probe-04] |"
+  },
+  {
+   "id": "D1-J8",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 126,
+   "line": 51,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "`next build` exited with code 0, `○ /settings` (static); `GET /settings` returned 200 with the same Base UI trigger, `<h2 data-orientation=\"vertical\" …>`, and React Aria `<button class=\"react-aria-Button\" … type=\"button\" …>` ✅[^probe-04]",
+   "context": "| D | `next build` exited with code 0, `○ /settings` (static); `GET /settings` returned 200 with the same Base UI trigger, `<h2 data-orientation=\"vertical\" …>`, and React Aria `<button class=\"react-aria-Button\" … type=\"button\" …>` ✅[^probe-04] |"
+  },
+  {
+   "id": "D1-J9",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 129,
+   "line": 54,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "The `./dialog` subpath resolves to a file without the directive ✅[^D1-baseui-dialog-index]",
+   "context": "- **The dialog.** It built in pages C and D straight from the server file. The `./dialog` subpath resolves to a file without the directive ✅[^D1-baseui-dialog-index] that re-exports the parts ✅[^D1-baseui-dialog-parts], including `./root/DialogRoot.mjs`, which starts with `'use client';` ✅[^D1-baseui-dialogroot] (How it works, step 3), and a server module may import components from a `'use client'` module ✅[^D1-react-use-client]."
+  },
+  {
+   "id": "D1-J10",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 129,
+   "line": 54,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "note": "Continues the sentence 'The ./dialog subpath resolves to a file without the directive'.",
+   "claim": "that re-exports the parts ✅[^D1-baseui-dialog-parts]",
+   "context": "- **The dialog.** It built in pages C and D straight from the server file. The `./dialog` subpath resolves to a file without the directive ✅[^D1-baseui-dialog-index] that re-exports the parts ✅[^D1-baseui-dialog-parts], including `./root/DialogRoot.mjs`, which starts with `'use client';` ✅[^D1-baseui-dialogroot] (How it works, step 3), and a server module may import components from a `'use client'` module ✅[^D1-react-use-client]."
+  },
+  {
+   "id": "D1-J11",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 129,
+   "line": 54,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "note": "Continues the same sentence.",
+   "claim": "including `./root/DialogRoot.mjs`, which starts with `'use client';` ✅[^D1-baseui-dialogroot]",
+   "context": "- **The dialog.** It built in pages C and D straight from the server file. The `./dialog` subpath resolves to a file without the directive ✅[^D1-baseui-dialog-index] that re-exports the parts ✅[^D1-baseui-dialog-parts], including `./root/DialogRoot.mjs`, which starts with `'use client';` ✅[^D1-baseui-dialogroot] (How it works, step 3), and a server module may import components from a `'use client'` module ✅[^D1-react-use-client]."
+  },
+  {
+   "id": "D1-J12",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 129,
+   "line": 54,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f (text unchanged)",
+   "claim": "and a server module may import components from a `'use client'` module ✅[^D1-react-use-client]",
+   "context": "- **The dialog.** It built in pages C and D straight from the server file. The `./dialog` subpath resolves to a file without the directive ✅[^D1-baseui-dialog-index] that re-exports the parts ✅[^D1-baseui-dialog-parts], including `./root/DialogRoot.mjs`, which starts with `'use client';` ✅[^D1-baseui-dialogroot] (How it works, step 3), and a server module may import components from a `'use client'` module ✅[^D1-react-use-client]."
+  },
+  {
+   "id": "D1-J13",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 130,
+   "line": 55,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "note": "One sentence with two marks: the entry file's comment ([^D1-rac-index]) and the observed error ([^probe-04]).",
+   "claim": "Pages A and A2 failed at build time, as the package's entry file announces with its comment on `import \"client-only\";` ✅[^D1-rac-index], but with a `createContext is not a function` error rather than a message naming `client-only` ✅[^probe-04]",
+   "context": "- **The React Aria button.** Pages A and A2 failed at build time, as the package's entry file announces with its comment on `import \"client-only\";` ✅[^D1-rac-index], but with a `createContext is not a function` error rather than a message naming `client-only` ✅[^probe-04]; the lab run in Edge cases records the same error. Through the `'use client'` re-export in pages C and D it built and rendered."
+  },
+  {
+   "id": "D1-J14",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 131,
+   "line": 56,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "The element form passed in page C, the function form failed in page B, and the function form inside `'use client'` `./header-accordion` passed in page D ✅[^probe-04]",
+   "context": "- **`render`.** The element form passed in page C, the function form failed in page B, and the function form inside `'use client'` `./header-accordion` passed in page D ✅[^probe-04]: a function that is neither a Server Function nor exported from a client-marked module is not a supported prop from a Server Component to a Client Component, while JSX is ✅[^D1-react-use-client]. A function form, or a class-name function such as the React Aria styling page's `<ListBoxItem className={({isSelected}) => isSelected ? 'selected' : 'unselected'}>` example ✅[^D1-ra-styling], belongs in a `'use client'` file."
+  },
+  {
+   "id": "D1-J15",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 131,
+   "line": 56,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "a function that is neither a Server Function nor exported from a client-marked module is not a supported prop from a Server Component to a Client Component, while JSX is ✅[^D1-react-use-client]",
+   "context": "- **`render`.** The element form passed in page C, the function form failed in page B, and the function form inside `'use client'` `./header-accordion` passed in page D ✅[^probe-04]: a function that is neither a Server Function nor exported from a client-marked module is not a supported prop from a Server Component to a Client Component, while JSX is ✅[^D1-react-use-client]. A function form, or a class-name function such as the React Aria styling page's `<ListBoxItem className={({isSelected}) => isSelected ? 'selected' : 'unselected'}>` example ✅[^D1-ra-styling], belongs in a `'use client'` file."
+  },
+  {
+   "id": "D1-J16",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 133,
+   "line": 58,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "So, on these versions, for `app/settings/page.js` (no `'use client'`, statically built; no server-only API was run to test server execution), the tested Base UI parts (`Dialog.Root`, `Dialog.Trigger`, and the `Accordion` parts above) built without a wrapper, React Aria's `Button` failed alone (A2) and built via `./save-button` (C, D), and the `render` function failed from server code (B) while passing as an element (C) or inside a `'use client'` file (D) ✅[^probe-04]",
+   "context": "So, on these versions, for `app/settings/page.js` (no `'use client'`, statically built; no server-only API was run to test server execution), the tested Base UI parts (`Dialog.Root`, `Dialog.Trigger`, and the `Accordion` parts above) built without a wrapper, React Aria's `Button` failed alone (A2) and built via `./save-button` (C, D), and the `render` function failed from server code (B) while passing as an element (C) or inside a `'use client'` file (D) ✅[^probe-04]."
+  }
+ ]
+}

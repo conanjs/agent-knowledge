@@ -1,0 +1,126 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "claims": 11,
+   "lines_kept": 34
+  }
+ },
+ "sample_size": 11,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 81,
+   "line": 10,
+   "heading": "## [D1] How it works",
+   "change": "37d3e97f",
+   "note": "Line 81 sits under '### Source walkthrough: Material UI integration' in How it works. Its second sentence carries a plain [^probe-05] with no mark.",
+   "claim": "A walkthrough of the integration page: Material UI 9.6.0 in a Next.js App Router project, following Material UI's Next.js integration page ✅[^D1-mui-nextjs]",
+   "context": "A walkthrough of the integration page: Material UI 9.6.0 in a Next.js App Router project, following Material UI's Next.js integration page ✅[^D1-mui-nextjs]. Of its steps, only step 2's layout was built and run, with `v16-appRouter` for Next.js 16 (written as JavaScript route-group `app/(mui)/layout.js` with `{ children }` rather than TypeScript `app/layout.tsx` with `props.children`), in the Worked example's probe [^probe-05]; the install command of step 1 and steps 3 to 5 were not run:"
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 106,
+   "line": 12,
+   "heading": "## [D1] How it works",
+   "change": "line unchanged; [^probe-05] now points to the rerun in fix-t5-react-antigravity",
+   "claim": "In the Worked example's probe (next 16.5.2, `@mui/material-nextjs` 9.6.0), the Material UI page's one `<style data-emotion>` tag was in `<head>` ✅[^probe-05]",
+   "context": "Result, as the page states it: during a server render the provider collects the CSS that MUI System generates while the HTML streams, and the styles are appended to `<head>` ✅[^D1-mui-nextjs]. In the Worked example's probe (next 16.5.2, `@mui/material-nextjs` 9.6.0), the Material UI page's one `<style data-emotion>` tag was in `<head>` ✅[^probe-05]."
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 109,
+   "line": 15,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "One recorded run of each library's `<Button component={Link}>` in a Server Component file, using `next` 16.5.2, `react` 19.3.1, `@mui/material` and `@mui/material-nextjs` 9.6.0 with `@emotion/react` and `@emotion/cache` 11.14.0, `@mantine/core` 9.9.1, and Node.js v24.22.1 ✅[^probe-05]",
+   "context": "Run date 2026-12-19; `run-code-harness.mjs` ran `probe-05` in a container with `--network none` (recorded in the harness JSON `runtimes.reactlibs1.sandbox`, kernel `6.18.58.1-microsoft-standard-WSL2`; `next.config.js` sets `turbopack: { root: '/' }`; see References `[^probe-05]`). One recorded run of each library's `<Button component={Link}>` in a Server Component file, using `next` 16.5.2, `react` 19.3.1, `@mui/material` and `@mui/material-nextjs` 9.6.0 with `@emotion/react` and `@emotion/cache` 11.14.0, `@mantine/core` 9.9.1, and Node.js v24.22.1 ✅[^probe-05]. It repeats run 3 of the lab (Windows 11, see References) in the harness."
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 129,
+   "line": 35,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "`next build` exited with code 1 while prerendering `/mui-direct`: \"Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\". …\", pointing at `{id: \"nav\", component: function i, href: ..., variant: ..., children: ...}` ✅[^probe-05]",
+   "context": "| 1 | Material UI, `Link` from `next/link` | `next build` exited with code 1 while prerendering `/mui-direct`: \"Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with \"use server\". …\", pointing at `{id: \"nav\", component: function i, href: ..., variant: ..., children: ...}` ✅[^probe-05] |"
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 130,
+   "line": 36,
+   "heading": "## [D1] Worked example",
+   "change": "line unchanged; [^probe-05] re-pointed to the rerun",
+   "claim": "Exit 1 while prerendering `/mantine-direct`, the same error, pointing at `{id: \"nav\", component: function i, href: ..., children: ...}` ✅[^probe-05]",
+   "context": "| 2 | Mantine, `Link` from `next/link` | Exit 1 while prerendering `/mantine-direct`, the same error, pointing at `{id: \"nav\", component: function i, href: ..., children: ...}` ✅[^probe-05] |"
+  },
+  {
+   "id": "D1-J6",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 131,
+   "line": 37,
+   "heading": "## [D1] Worked example",
+   "change": "37d3e97f",
+   "claim": "Exit 0, all 5 listed routes marked `○` (static; the legend line is omitted from stdout). Under `next start` both wrapped pages (`/mui-wrapped` and `/mantine-wrapped`) returned 200 with the button rendered as an anchor: `<a class=\"MuiButtonBase-root MuiButton-root …\" tabindex=\"0\" id=\"nav\" href=\"/mui-target\">` and `<a style=\"--button-color:var(--mantine-color-white)\" class=\"… mantine-Button-root …\" id=\"nav\" href=\"/mantine-target\">`. The Material UI page had one `<style data-emotion>` tag, in `<head>`, and none in `<body>` ✅[^probe-05]",
+   "context": "| 3 | Both, `Link` from `components/client-link.js` | Exit 0, all 5 listed routes marked `○` (static; the legend line is omitted from stdout). Under `next start` both wrapped pages (`/mui-wrapped` and `/mantine-wrapped`) returned 200 with the button rendered as an anchor: `<a class=\"MuiButtonBase-root MuiButton-root …\" tabindex=\"0\" id=\"nav\" href=\"/mui-target\">` and `<a style=\"--button-color:var(--mantine-color-white)\" class=\"… mantine-Button-root …\" id=\"nav\" href=\"/mantine-target\">`. The Material UI page had one `<style data-emotion>` tag, in `<head>`, and none in `<body>` ✅[^probe-05] |"
+  },
+  {
+   "id": "D1-J7",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 134,
+   "line": 40,
+   "heading": "## [D1] Worked example",
+   "change": "line unchanged; [^probe-05] re-pointed to the rerun",
+   "claim": "So, on these versions, Mantine's direct form failed in a Server Component file just as Material UI's did, and Material UI's wrapper made both build and render ✅[^probe-05]",
+   "context": "So, on these versions, Mantine's direct form failed in a Server Component file just as Material UI's did, and Material UI's wrapper made both build and render ✅[^probe-05]. The lab run on Windows 11 got the same error for both direct pages and the same anchors with the wrapper, and there a click in headless Edge navigated to the target without a full page load ✅[^D1-lab], as the click in Chromium did ✅[^probe-25]. Not run: a page file that itself starts with `'use client'`, `next dev`, and dynamically rendered pages."
+  },
+  {
+   "id": "D1-J8",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 150,
+   "line": 45,
+   "heading": "## [D1] Edge cases",
+   "change": "line unchanged; one side of the ⚖️ open conflict whose lead-in (line 149) 37d3e97f rewrote",
+   "claim": "Material UI: if passing Next.js `Link` to a Material UI `component` prop produces the error \"Functions cannot be passed directly to Client Components\" (the page's heading names Next.js v16), create a wrapper module with the `'use client'` directive that re-exports `Link`, and import that instead ✅[^D1-mui-nextjs]",
+   "context": "- Material UI: if passing Next.js `Link` to a Material UI `component` prop produces the error \"Functions cannot be passed directly to Client Components\" (the page's heading names Next.js v16), create a wrapper module with the `'use client'` directive that re-exports `Link`, and import that instead ✅[^D1-mui-nextjs]."
+  },
+  {
+   "id": "D1-J9",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 151,
+   "line": 46,
+   "heading": "## [D1] Edge cases",
+   "change": "line unchanged; the other side of the open conflict",
+   "claim": "Mantine: its Next.js guide passes `Link` directly, as `<Button component={Link} href=\"/hello\">`, with no wrapper and no stated condition ✅[^D1-mantine-next]",
+   "context": "- Mantine: its Next.js guide passes `Link` directly, as `<Button component={Link} href=\"/hello\">`, with no wrapper and no stated condition ✅[^D1-mantine-next]."
+  },
+  {
+   "id": "D1-J10",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 172,
+   "line": 52,
+   "heading": "## [D1] Takeaways",
+   "change": "37d3e97f (Takeaways)",
+   "claim": "With Material UI, if passing `next/link` to a `component` prop produces \"Functions cannot be passed directly to Client Components\", create a `'use client'` wrapper module that re-exports `Link` and import that instead ✅[^D1-mui-nextjs]",
+   "context": "- With Material UI, if passing `next/link` to a `component` prop produces \"Functions cannot be passed directly to Client Components\", create a `'use client'` wrapper module that re-exports `Link` and import that instead ✅[^D1-mui-nextjs]; Mantine's guide shows direct `Link` with no wrapper ✅[^D1-mantine-next], so see Worked example and Edge cases for the open conflict and static-build test results."
+  },
+  {
+   "id": "D1-J11",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 172,
+   "line": 52,
+   "heading": "## [D1] Takeaways",
+   "change": "37d3e97f (Takeaways)",
+   "note": "Continues the sentence 'With Material UI, if passing next/link …'.",
+   "claim": "Mantine's guide shows direct `Link` with no wrapper ✅[^D1-mantine-next]",
+   "context": "- With Material UI, if passing `next/link` to a `component` prop produces \"Functions cannot be passed directly to Client Components\", create a `'use client'` wrapper module that re-exports `Link` and import that instead ✅[^D1-mui-nextjs]; Mantine's guide shows direct `Link` with no wrapper ✅[^D1-mantine-next], so see Worked example and Edge cases for the open conflict and static-build test results."
+  }
+ ]
+}

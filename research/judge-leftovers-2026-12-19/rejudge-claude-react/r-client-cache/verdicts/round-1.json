@@ -1,0 +1,258 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "c69dca7",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] A client cache next to the Next.js App Router: which layer owns what",
+      "role": "envelope"
+    },
+    {
+      "heading": "## [D1] How it works",
+      "role": 3
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-tq-defaults]",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults",
+      "cache": "cache/e0ee51f6ec83.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: tanstack.com/query/"
+    },
+    {
+      "ref": "[^D1-tq-ssr]",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr",
+      "cache": "cache/e595a17845dd.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: tanstack.com/query/"
+    },
+    {
+      "ref": "[^D1-next-mutating]",
+      "url": "https://nextjs.org/docs/app/getting-started/mutating-data",
+      "cache": "cache/71e1d57d6ade.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^probe-23]",
+      "url": "probes/probe-23.js",
+      "cache": "probes/probe-23.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe; harness.json row status pass, exit 0 (fix-t5-react-antigravity round 1)"
+    },
+    {
+      "ref": "[^probe-02]",
+      "url": "probes/probe-02.js",
+      "cache": "probes/probe-02.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe; harness.json row status pass, exit 0 (from worked-react-claude round 1; not rerun)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 11,
+    "checked_roles_1_5": 11,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "In a browser run, though, a Server Function with `revalidatePath` called from the page itself also updated the client list, with no request from the browser: the refreshed page carried the new data to its `HydrationBoundary` (Worked example, step 5) ✅[^probe-23]",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "probe-23 stdout: \"Server Function with revalidatePath: server 13, client 13, server GETs +1, browser GETs +0, api 13\"",
+      "note": "Counts are in expect. That the posts came through HydrationBoundary follows from the page code (probe-23.js lines 45-59: the only data path to the Client Component is <HydrationBoundary state={dehydrate(queryClient)}>) plus +0 browser GETs. Worded as one run's observation; the versions are in the Worked example it points to."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "One recorded run of a `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^D1-tq-ssr]",
+      "source": "[^D1-tq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"// With SSR, we usually want to set some default staleTime\" … \"staleTime: 60 * 1000,\"",
+      "note": "The run itself is probe-23's, cited at the end of the same sentence (D1-J3)."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "using `next` 16.5.2 (`next build` then `next start`), `react` 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Chromium headless shell 161.0.8219.4 driven by Playwright 1.66.1, and Node.js v24.22.1 ✅[^probe-23]",
+      "source": "[^probe-23]",
+      "verdict": "overstates",
+      "probe": "probe-23",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "probe-23 stdout: \"versions: next 16.5.2, react 19.3.1, @tanstack/react-query 5.108.9, @tanstack/query-core 5.108.9, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1\"; not found: 'headless shell' (searched probe-23 stdout, probes/probe-23.js and harness.json)",
+      "note": "Every version is in expect. The name 'headless shell' is not printed, not in expect and not in harness.json (runtime kb-probe-reactbrowser1:1.0.0; the code calls chromium.launch() with defaults). A name inside the mark that the probe lacks: the same class as the 'on Linux' and 'Turbopack' findings this commit moved out of the marks."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`Nr of posts: 10` and 10 `<li>`; the API had served 1 request, the prerender's: the count and the list came from the same fetch ✅[^probe-23]",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "probe-23 stdout: \"first load server 10, client 10, build GETs 1, browser GETs 0\"",
+      "note": "build GETs is read after next build and next start, before the browser opens the page (probe-23.js line 115)."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "No request from the browser with `staleTime: 60 * 1000` configured (the 60 s boundary itself was not tested; How it works step 4) ✅[^probe-23]",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "probe-23 stdout: \"first load server 10, client 10, build GETs 1, browser GETs 0\"",
+      "note": "Earlier WARN ('fresh for 60 s') fixed: the cell now says only what the probe checks; staleTime: 60 * 1000 is in app/providers.js (probe-23.js line 31)."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "One request from the browser; the list showed 11 posts while the server-rendered `<div>` above it still said `Nr of posts: 10`: out of sync on one screen (How it works step 7) ✅[^probe-23]",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "probe-23 stdout: \"refocus 90 s later (visibilitychange before dispatch: none, dispatched yes): client 11, server 10, browser GETs +1\"",
+      "note": ""
+    },
+    {
+      "id": "D1-J7",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "One more request: the list showed 12, `Nr of posts: 10` ✅[^probe-23]",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "probe-23 stdout: \"useMutation + invalidateQueries: client 12, server 10, browser GETs +1\"",
+      "note": ""
+    },
+    {
+      "id": "D1-J8",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`Nr of posts: 13`, and the list also showed 13 with no request from the browser: the 13 posts came with the refreshed page, whose `HydrationBoundary` state is where the page carries them ✅[^probe-23]",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "probe-23 stdout: \"Server Function with revalidatePath: server 13, client 13, server GETs +1, browser GETs +0, api 13\"",
+      "note": "As D1-J1: the counts are checked; the HydrationBoundary path is read from the page code."
+    },
+    {
+      "id": "D1-J9",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "On these versions the run matched the guide's statement that the server-rendered count ends up out of sync once the client refetches ✅[^D1-tq-ssr][^probe-23]",
+      "source": "[^D1-tq-ssr][^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "tq-ssr: \"if it refetches the data on the client, causing React to rerender the list of posts, the Nr of posts: {posts.length} will end up out of sync\"; probe-23 stdout: \"client 11, server 10\"",
+      "note": ""
+    },
+    {
+      "id": "D1-J10",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "and, among the steps run, only the Server Function with `revalidatePath` changed what the server rendered; on this page it also brought the client list up to date ✅[^probe-23]",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "probe-23 stdout: \"first load server 10\" … \"server 10\" … \"Server Function with revalidatePath: server 13, client 13\"",
+      "note": "Earlier SOFT_WARN (scope) fixed by 'among the steps run'."
+    },
+    {
+      "id": "D1-J11",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "An earlier run of the same app without a browser, `probe-02`, stood in for it with `@tanstack/query-core` in Node.js (`hydrate()` and a `QueryObserver`, the class `useQuery` passes to `useBaseQuery` in 5.108.9) and got the same counts in steps 1 to 4 and the same server count in step 5 ✅[^probe-02]",
+      "source": "[^probe-02]",
+      "verdict": "invalid_probe",
+      "probe": "probe-02",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "probe-02 stdout: \"react-query source: useQuery.js: return useBaseQuery(options, QueryObserver, queryClient);\" and \"versions: next 16.5.2, react 19.3.1, @tanstack/react-query 5.108.9, @tanstack/query-core 5.108.9\" print outside the checked \"result: first load server 10, hydrated 10 with +0 GET; refocus 90 s later: client 11, server 10\"",
+      "note": "The counts are in probe-02's expect, but the parenthetical's two values, the version 5.108.9 and 'the class useQuery passes to useBaseQuery', are printed on lines the expect does not check, so the run would pass whatever they were. probe-02 was not rerun; its row is worked-react-claude round 1."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## [D1] Worked example",
+      "rule": "grounding",
+      "evidence": "D1-J3 (doc line 67): 'Chromium headless shell' inside ✅[^probe-23]; probe-23 prints and checks only 'chromium 161.0.8219.4', and nothing in the input names the headless shell."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## [D1] Worked example",
+      "rule": "grounding",
+      "evidence": "D1-J11 (doc line 92): invalid_probe. probe-02's expect checks the counts only; '5.108.9' and 'the class useQuery passes to useBaseQuery' come from its versions and 'react-query source' lines, outside the expect."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 67: write 'Chromium 161.0.8219.4 driven by Playwright 1.66.1' (drop 'headless shell'), or make probe-23 print and check the browser build it launched, then rerun once."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Line 92: take 'the class useQuery passes to useBaseQuery in 5.108.9' out of the ✅[^probe-02] claim (keep 'hydrate() and a QueryObserver' as a description of the probe's code), or add the versions and the useQuery.js check to probe-02's result line and expect and rerun it once."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 11,
+    "claims": 11,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}
