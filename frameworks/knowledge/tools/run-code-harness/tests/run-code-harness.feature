@@ -57,25 +57,23 @@ Feature: Code-probe harness
       | nestauth1 | kb-probe-nestauth1:1.0.0       | 120     |
       | browser1  | kb-probe-browser1:1.66.1       | 180     |
 
-  Scenario: The browser runtime gets the same sandbox as every runtime, with only its limits raised
-    Given the base fixture tree of "run-code-harness"
-    And in "run/doc.md", `c verify id=probe-05 runtime=c` becomes `js verify id=probe-05 runtime=browser1`
-    When the tool runs with arguments:
+  Scenario Outline: Docker run arguments preserve the sandbox for browser and existing runtimes
+    When Docker arguments are built for "<runtime>" in "<mode>" mode
+    Then the Docker arguments are exactly:
       """
-      run
-      {root}/run
-      1
+      ["run", "--rm", "--name", "kbprobe-test", "--pull=never",
+       "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,exec,nosuid,size=<tmpfs>",
+       "--cpus", "1", "--memory", "<memory>", "--pids-limit", "<pids>",
+       "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", "65534:65534",
+       "-v", "{probes}:/probes:ro", "<image>", "sh", "-c", "<command>"]
       """
-    Then it exits with 1 and prints:
-      """
-      probe-01 | node24 | verify stdout:{} | pass (exit 0)
-      probe-02 | node24 | verify throws:TypeError | fail (exit 0)
-      probe-03 | node24 | syntax-only | pass (exit 0)
-      probe-04 | node24 | verify stdout:hi there | pass (exit 0)
-      probe-05 | browser1 | verify exit:0 | not_run
-      probes: 5 | pass 3 | fail 1 | mixed 0 | not_run 1
-      """
-    And the file "run/verdicts/round-1.harness.json" has a line containing '"sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"'
+
+    Examples:
+      | runtime  | mode        | tmpfs | memory | pids | image                    | command                        |
+      | browser1 | verify      | 1g    | 2g     | 1024 | kb-probe-browser1:1.66.1  | node /probes/probe-05.js        |
+      | node24   | verify      | 64m   | 512m   | 128  | node:24.22.1-alpine       | node /probes/probe-05.js        |
+      | browser1 | syntax-only | 1g    | 2g     | 1024 | kb-probe-browser1:1.66.1  | node --check /probes/probe-05.js |
+      | node24   | syntax-only | 64m   | 512m   | 128  | node:24.22.1-alpine       | node --check /probes/probe-05.js |
 
   Scenario: Without Docker every probe is not_run and the harness exits with 3
     Given the base fixture tree of "run-code-harness-no-docker"

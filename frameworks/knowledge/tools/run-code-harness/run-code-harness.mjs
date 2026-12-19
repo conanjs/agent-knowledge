@@ -133,9 +133,14 @@ function dockerReady() {
   return r.status === 0 ? r.stdout.trim() : null;
 }
 
-function runOnce(dir, p, runtime) {
+/** The complete argument list passed to Docker for one probe; building it starts no process. */
+export function dockerRunArgs(dir, p, runtime, name) {
   const rt = RUNTIMES[runtime];
   const cmd = (p.mode === 'verify' ? rt.verify : rt.syntax)(`/probes/${p.file}`);
+  return ['run', '--rm', '--name', name, '--pull=never', ...sandboxOf(runtime), '-v', `${path.resolve(dir)}:/probes:ro`, rt.image, 'sh', '-c', cmd];
+}
+
+function runOnce(dir, p, runtime) {
   const lim = limitsOf(runtime);
   const t0 = Date.now();
   let r;
@@ -144,7 +149,7 @@ function runOnce(dir, p, runtime) {
     r = spawnSync(process.execPath, p.mode === 'verify' ? [path.join(dir, p.file)] : ['--check', path.join(dir, p.file)], { encoding: 'utf8', timeout: lim.timeout * 1000 });
   } else {
     const name = `kbprobe-${process.pid}-${p.probe_id}-${runtime}`;
-    r = spawnSync(docker, ['run', '--rm', '--name', name, '--pull=never', ...sandboxOf(runtime), '-v', `${path.resolve(dir)}:/probes:ro`, rt.image, 'sh', '-c', cmd],
+    r = spawnSync(docker, dockerRunArgs(dir, p, runtime, name),
       { encoding: 'utf8', timeout: lim.timeout * 1000 + 5000 });
     if (r.error?.code === 'ETIMEDOUT') spawnSync(docker, ['kill', name]);
   }
