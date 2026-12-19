@@ -1,0 +1,156 @@
+{
+  "sampled": true,
+  "note": "Exhaustive changed prose and table rows, including metadata and probe References. Changed output blocks are checked with their adjacent run claims. Full unchanged doc is context, not scope.",
+  "claims": [
+    {
+      "id": "C1",
+      "heading": "## Applicability",
+      "line": 6,
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 6,
+      "claim": "applies-to: [\"@tanstack/react-query v5 (docs marked v5 latest, read 2026-12-16; pending-query streaming since 5.40.0)\", \"swr 2.x (SWR docs read 2026-12-16; cacheData needs 2.5.0-beta.1 or later)\", \"RTK Query in @reduxjs/toolkit (docs read 2026-12-16; the pages state no version)\", \"@apollo/client 4 (docs marked v4 latest, read 2026-12-16)\", \"@apollo/client-integration-nextjs 0.14.5\", \"Next.js App Router\", \"harness probe 2026-12-19: @tanstack/react-query 5.108.9 with next 16.5.2 and react 19.3.1 (image kb-probe-reactlibs1:1.0.0)\", \"harness probe 2026-12-19 in a browser: the same versions in Chromium headless shell 161.0.8219.4 with Playwright 1.66.1 (image kb-probe-reactbrowser1:1.0.0)\"]",
+      "context": "applies-to: [\"@tanstack/react-query v5 (docs marked v5 latest, read 2026-12-16; pending-query streaming since 5.40.0)\", \"swr 2.x (SWR docs read 2026-12-16; cacheData needs 2.5.0-beta.1 or later)\", \"RTK Query in @reduxjs/toolkit (docs read 2026-12-16; the pages state no version)\", \"@apollo/client 4 (docs marked v4 latest, read 2026-12-16)\", \"@apollo/client-integration-nextjs 0.14.5\", \"Next.js App Router\", \"harness probe 2026-12-19: @tanstack/react-query 5.108.9 with next 16.5.2 and react 19.3.1 (image kb-probe-reactlibs1:1.0.0)\", \"harness probe 2026-12-19 in a browser: the same versions in Chromium headless shell 161.0.8219.4 with Playwright 1.66.1 (image kb-probe-reactbrowser1:1.0.0)\"]",
+      "source": ""
+    },
+    {
+      "id": "C2",
+      "heading": "## How it works",
+      "line": 64,
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 64,
+      "claim": "   - A client-side refetch does not rerender Server Component output (step 7), and the Next.js calls are not described as touching a library's browser cache. In a browser run, though, a Server Function with `revalidatePath` called from the page itself also updated the client list, with no request from the browser: the refreshed page carried the new data to its `HydrationBoundary` (Worked example, step 5) ✅[^probe-23].",
+      "context": "   - A client-side refetch does not rerender Server Component output (step 7), and the Next.js calls are not described as touching a library's browser cache. In a browser run, though, a Server Function with `revalidatePath` called from the page itself also updated the client list, with no request from the browser: the refreshed page carried the new data to its `HydrationBoundary` (Worked example, step 5) ✅[^probe-23].",
+      "source": "[^probe-23]"
+    },
+    {
+      "id": "C3",
+      "heading": "## Worked example",
+      "line": 67,
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 67,
+      "claim": "One recorded run of a `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^tq-ssr], in the harness probe `probe-23` on 2026-12-19: next 16.5.2 (Turbopack, `next build` then `next start`), react 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, in Chromium headless shell 161.0.8219.4 driven by Playwright 1.66.1, Node.js 24.22.1 on Linux, no network ✅[^probe-23].",
+      "context": "One recorded run of a `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^tq-ssr], in the harness probe `probe-23` on 2026-12-19: next 16.5.2 (Turbopack, `next build` then `next start`), react 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, in Chromium headless shell 161.0.8219.4 driven by Playwright 1.66.1, Node.js 24.22.1 on Linux, no network ✅[^probe-23].",
+      "source": "[^tq-ssr] [^probe-23]"
+    },
+    {
+      "id": "C4",
+      "heading": "## Worked example",
+      "line": 71,
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 71,
+      "claim": "- `app/posts/posts.js`, with `'use client'`: `useQuery({ queryKey: ['posts'], queryFn: getPosts })`, one `<li>` per post, and a button whose `useMutation` adds a post and, in `onSuccess`, only calls `queryClient.invalidateQueries({ queryKey: ['posts'] })`.",
+      "context": "- `app/posts/posts.js`, with `'use client'`: `useQuery({ queryKey: ['posts'], queryFn: getPosts })`, one `<li>` per post, and a button whose `useMutation` adds a post and, in `onSuccess`, only calls `queryClient.invalidateQueries({ queryKey: ['posts'] })`.",
+      "source": ""
+    },
+    {
+      "id": "C5",
+      "heading": "## Worked example",
+      "line": 73,
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 73,
+      "claim": "- A posts API on loopback with 10 posts, which allows cross-origin requests; `getPosts` fetches it on the server and in the browser.",
+      "context": "- A posts API on loopback with 10 posts, which allows cross-origin requests; `getPosts` fetches it on the server and in the browser.",
+      "source": ""
+    },
+    {
+      "id": "C6",
+      "heading": "## Worked example",
+      "line": 75,
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 75,
+      "claim": "Two stand-ins in step 3. An init script moves `Date.now` in the page 90 s ahead for that step only, so the query is stale without a 60 s wait. And bringing another tab to the front and back fired no `visibilitychange` event in this headless browser, so the probe dispatched one on `document`, bubbling as the browser's own event does. Output, trimmed:",
+      "context": "Two stand-ins in step 3. An init script moves `Date.now` in the page 90 s ahead for that step only, so the query is stale without a 60 s wait. And bringing another tab to the front and back fired no `visibilitychange` event in this headless browser, so the probe dispatched one on `document`, bubbling as the browser's own event does. Output, trimmed:",
+      "source": ""
+    },
+    {
+      "id": "C7",
+      "heading": "## Worked example",
+      "line": 86,
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 86,
+      "claim": "| 1 | `next build` prerenders `/posts` (`○ (Static)`); the browser opens it | `Nr of posts: 10` and 10 `<li>`; the API had served 1 request, the prerender's: the count and the list came from the same fetch ✅[^probe-23] |",
+      "context": "| 1 | `next build` prerenders `/posts` (`○ (Static)`); the browser opens it | `Nr of posts: 10` and 10 `<li>`; the API had served 1 request, the prerender's: the count and the list came from the same fetch ✅[^probe-23] |",
+      "source": "[^probe-23]"
+    },
+    {
+      "id": "C8",
+      "heading": "## Worked example",
+      "line": 87,
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 87,
+      "claim": "| 2 | The client cache is hydrated and `useQuery` renders the list | No request from the browser: fresh for 60 s (How it works step 4) ✅[^probe-23] |",
+      "context": "| 2 | The client cache is hydrated and `useQuery` renders the list | No request from the browser: fresh for 60 s (How it works step 4) ✅[^probe-23] |",
+      "source": "[^probe-23]"
+    },
+    {
+      "id": "C9",
+      "heading": "## Worked example",
+      "line": 88,
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 88,
+      "claim": "| 3 | A post is added to the API, `Date.now` moves 90 s ahead, and a `visibilitychange` event arrives; a window refocus refetches a stale query by default ✅[^tq-defaults] | One request from the browser; the list showed 11 posts while the server-rendered `<div>` above it still said `Nr of posts: 10`: out of sync on one screen (How it works step 7) ✅[^probe-23] |",
+      "context": "| 3 | A post is added to the API, `Date.now` moves 90 s ahead, and a `visibilitychange` event arrives; a window refocus refetches a stale query by default ✅[^tq-defaults] | One request from the browser; the list showed 11 posts while the server-rendered `<div>` above it still said `Nr of posts: 10`: out of sync on one screen (How it works step 7) ✅[^probe-23] |",
+      "source": "[^tq-defaults] [^probe-23]"
+    },
+    {
+      "id": "C10",
+      "heading": "## Worked example",
+      "line": 89,
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 89,
+      "claim": "| 4 | The button's `useMutation` adds a post, and its `onSuccess` only calls `invalidateQueries({ queryKey: ['posts'] })` | One more request: the list showed 12, `Nr of posts: 10` ✅[^probe-23] |",
+      "context": "| 4 | The button's `useMutation` adds a post, and its `onSuccess` only calls `invalidateQueries({ queryKey: ['posts'] })` | One more request: the list showed 12, `Nr of posts: 10` ✅[^probe-23] |",
+      "source": "[^probe-23]"
+    },
+    {
+      "id": "C11",
+      "heading": "## Worked example",
+      "line": 90,
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 90,
+      "claim": "| 5 | The form's Server Function adds a post and calls `revalidatePath('/posts')`, as in the Next.js docs' example ✅[^next-mutating] | `Nr of posts: 13`, and the list also showed 13 with no request from the browser: the 13 posts came with the refreshed page, whose `HydrationBoundary` state is where the page carries them ✅[^probe-23] |",
+      "context": "| 5 | The form's Server Function adds a post and calls `revalidatePath('/posts')`, as in the Next.js docs' example ✅[^next-mutating] | `Nr of posts: 13`, and the list also showed 13 with no request from the browser: the 13 posts came with the refreshed page, whose `HydrationBoundary` state is where the page carries them ✅[^probe-23] |",
+      "source": "[^next-mutating] [^probe-23]"
+    },
+    {
+      "id": "C12",
+      "heading": "## Worked example",
+      "line": 92,
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 92,
+      "claim": "On these versions the run matched the guide's statement that the server-rendered count ends up out of sync once the client refetches ✅[^tq-ssr][^probe-23], and only the Server Function with `revalidatePath` changed what the server rendered; on this page it also brought the client list up to date ✅[^probe-23]. An earlier run of the same app without a browser, `probe-02`, stood in for it with `@tanstack/query-core` in Node.js (`hydrate()` and a `QueryObserver`, the class `useQuery` passes to `useBaseQuery` in 5.108.9) and got the same counts in steps 1 to 4 and the same server count in step 5 ✅[^probe-02]. Not run: a real tab switch (the probe dispatched the `visibilitychange` event) and a real 60 s wait. The simpler repair is the guide's rule of thumb: do not render the query result in the Server Component at all, and show the count from the Client Component.",
+      "context": "On these versions the run matched the guide's statement that the server-rendered count ends up out of sync once the client refetches ✅[^tq-ssr][^probe-23], and only the Server Function with `revalidatePath` changed what the server rendered; on this page it also brought the client list up to date ✅[^probe-23]. An earlier run of the same app without a browser, `probe-02`, stood in for it with `@tanstack/query-core` in Node.js (`hydrate()` and a `QueryObserver`, the class `useQuery` passes to `useBaseQuery` in 5.108.9) and got the same counts in steps 1 to 4 and the same server count in step 5 ✅[^probe-02]. Not run: a real tab switch (the probe dispatched the `visibilitychange` event) and a real 60 s wait. The simpler repair is the guide's rule of thumb: do not render the query result in the Server Component at all, and show the count from the Client Component.",
+      "source": "[^tq-ssr] [^probe-23] [^probe-23] [^probe-02]"
+    },
+    {
+      "id": "C13",
+      "heading": "## Verification status",
+      "line": 127,
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 127,
+      "claim": "- Verified: 64 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16",
+      "context": "- Verified: 64 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16",
+      "source": ""
+    },
+    {
+      "id": "C14",
+      "heading": "## References",
+      "line": 131,
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 131,
+      "claim": "- [`research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-02.js`](../../../research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-02.js) — the `probe-02` block of `research/judge-leftovers-2026-12-19/worked-react-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-reactlibs1:1.0.0` (next 16.5.2 with Turbopack, react 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Node.js 24.22.1, no network). It builds and starts the posts page against a loopback API, then stands in for the browser with `@tanstack/query-core` in client mode, and prints the count Next.js serves and the client cache's posts after each step, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/worked-react-claude/verdicts/round-1.harness.json`. Backs: Worked example (the earlier run, without a browser). [^probe-02]",
+      "context": "- [`research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-02.js`](../../../research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-02.js) — the `probe-02` block of `research/judge-leftovers-2026-12-19/worked-react-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-reactlibs1:1.0.0` (next 16.5.2 with Turbopack, react 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Node.js 24.22.1, no network). It builds and starts the posts page against a loopback API, then stands in for the browser with `@tanstack/query-core` in client mode, and prints the count Next.js serves and the client cache's posts after each step, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/worked-react-claude/verdicts/round-1.harness.json`. Backs: Worked example (the earlier run, without a browser). [^probe-02]",
+      "source": "[^probe-02]"
+    },
+    {
+      "id": "C15",
+      "heading": "## References",
+      "line": 132,
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 132,
+      "claim": "- [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-23.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-23.js) — the `probe-23` block of `research/judge-leftovers-2026-12-19/browser-round-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-reactbrowser1:1.0.0` (next 16.5.2 with Turbopack, react 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Playwright 1.66.1 with Chromium headless shell 161.0.8219.4, Node.js 24.22.1, no network). It builds and starts the posts page against a loopback API, opens it in Chromium, and prints the count Next.js rendered, the number of list items and the API requests after each step, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/browser-round-claude/verdicts/round-2.harness.json`. Backs: How it works 8, Worked example. [^probe-23]",
+      "context": "- [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-23.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-23.js) — the `probe-23` block of `research/judge-leftovers-2026-12-19/browser-round-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-reactbrowser1:1.0.0` (next 16.5.2 with Turbopack, react 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Playwright 1.66.1 with Chromium headless shell 161.0.8219.4, Node.js 24.22.1, no network). It builds and starts the posts page against a loopback API, opens it in Chromium, and prints the count Next.js rendered, the number of list items and the API requests after each step, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/browser-round-claude/verdicts/round-2.harness.json`. Backs: How it works 8, Worked example. [^probe-23]",
+      "source": "[^probe-23]"
+    }
+  ]
+}

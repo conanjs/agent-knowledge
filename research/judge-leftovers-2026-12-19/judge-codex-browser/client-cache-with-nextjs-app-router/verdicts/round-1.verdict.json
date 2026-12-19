@@ -1,0 +1,304 @@
+{
+  "verdict": null,
+  "overall_score": null,
+  "judge": {
+    "model": "gpt-6.1-sol (Codex)",
+    "prompt_sha": "fa08cae",
+    "scope": [
+      "## Applicability",
+      "## How it works",
+      "## Worked example",
+      "## Verification status",
+      "## References"
+    ]
+  },
+  "section_map": [
+    {
+      "heading": "## Applicability",
+      "role": "envelope"
+    },
+    {
+      "heading": "# A client cache next to the Next.js App Router: which layer owns what",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Summary",
+      "role": 1
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [],
+  "deterministic_checks": {},
+  "rubric_scores": null,
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 11,
+    "checked_roles_1_5": 11,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 1
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Applicability",
+      "role": "envelope",
+      "claim": "applies-to: [\"@tanstack/react-query v5 (docs marked v5 latest, read 2026-12-16; pending-query streaming since 5.40.0)\", \"swr 2.x (SWR docs read 2026-12-16; cacheData needs 2.5.0-beta.1 or later)\", \"RTK Query in @reduxjs/toolkit (docs read 2026-12-16; the pages state no version)\", \"@apollo/client 4 (docs marked v4 latest, read 2026-12-16)\", \"@apollo/client-integration-nextjs 0.14.5\", \"Next.js App Router\", \"harness probe 2026-12-19: @tanstack/react-query 5.108.9 with next 16.5.2 and react 19.3.1 (image kb-probe-reactlibs1:1.0.0)\", \"harness probe 2026-12-19 in a browser: the same versions in Chromium headless shell 161.0.8219.4 with Playwright 1.66.1 (image kb-probe-reactbrowser1:1.0.0)\"]",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "versions: next 16.5.2, react 19.3.1, @tanstack/react-query 5.108.9, @tanstack/query-core 5.108.9, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1",
+      "note": "Read probes 23 and 02 in full. Probe-23 uses real useQuery/useMutation, a CORS API, API counters and DOM list lengths. Date.now is advanced 90 seconds then reset; bringToFront produced no visibilitychange, so the probe dispatches a bubbling event. The doc explicitly calls these stand-ins and says real tab switching and waiting were not run. waitItems converts a timeout to false and one server-count wait catches errors, but all final counts are measured: failure to update yields different stdout and fails the harness expectation. No unconditional success values. The page code returns dehydrate(queryClient) through HydrationBoundary; server GET +1 and browser API GET +0 support the hydration observation without claiming a universal invalidation rule. Cached official support: tq-ssr cache/e595a17845dd.txt:367-372, 550, 645-697, 724, 920; tq-defaults cache/e0ee51f6ec83.txt:345-353; next-mutating cache/71e1d57d6ade.txt:185, 471-493. Earlier probe-02 output and source logging support the QueryObserver comparison. All four quoted output lines match.",
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 6
+    },
+    {
+      "id": "C2",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "   - A client-side refetch does not rerender Server Component output (step 7), and the Next.js calls are not described as touching a library's browser cache. In a browser run, though, a Server Function with `revalidatePath` called from the page itself also updated the client list, with no request from the browser: the refreshed page carried the new data to its `HydrationBoundary` (Worked example, step 5) ✅[^probe-23].",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "server 'Nr of posts: 13', client list 13 <li>; API GETs +1 from the server, +0 from the browser",
+      "note": "Read probes 23 and 02 in full. Probe-23 uses real useQuery/useMutation, a CORS API, API counters and DOM list lengths. Date.now is advanced 90 seconds then reset; bringToFront produced no visibilitychange, so the probe dispatches a bubbling event. The doc explicitly calls these stand-ins and says real tab switching and waiting were not run. waitItems converts a timeout to false and one server-count wait catches errors, but all final counts are measured: failure to update yields different stdout and fails the harness expectation. No unconditional success values. The page code returns dehydrate(queryClient) through HydrationBoundary; server GET +1 and browser API GET +0 support the hydration observation without claiming a universal invalidation rule. Cached official support: tq-ssr cache/e595a17845dd.txt:367-372, 550, 645-697, 724, 920; tq-defaults cache/e0ee51f6ec83.txt:345-353; next-mutating cache/71e1d57d6ade.txt:185, 471-493. Earlier probe-02 output and source logging support the QueryObserver comparison. All four quoted output lines match.",
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 64
+    },
+    {
+      "id": "C3",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "One recorded run of a `posts` page built like the artifact above, with the guide's default `staleTime` of `60 * 1000` ms ✅[^tq-ssr], in the harness probe `probe-23` on 2026-12-19: next 16.5.2 (Turbopack, `next build` then `next start`), react 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, in Chromium headless shell 161.0.8219.4 driven by Playwright 1.66.1, Node.js 24.22.1 on Linux, no network ✅[^probe-23].",
+      "source": "[^tq-ssr] [^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "versions: next 16.5.2, react 19.3.1, @tanstack/react-query 5.108.9, @tanstack/query-core 5.108.9, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1",
+      "note": "Read probes 23 and 02 in full. Probe-23 uses real useQuery/useMutation, a CORS API, API counters and DOM list lengths. Date.now is advanced 90 seconds then reset; bringToFront produced no visibilitychange, so the probe dispatches a bubbling event. The doc explicitly calls these stand-ins and says real tab switching and waiting were not run. waitItems converts a timeout to false and one server-count wait catches errors, but all final counts are measured: failure to update yields different stdout and fails the harness expectation. No unconditional success values. The page code returns dehydrate(queryClient) through HydrationBoundary; server GET +1 and browser API GET +0 support the hydration observation without claiming a universal invalidation rule. Cached official support: tq-ssr cache/e595a17845dd.txt:367-372, 550, 645-697, 724, 920; tq-defaults cache/e0ee51f6ec83.txt:345-353; next-mutating cache/71e1d57d6ade.txt:185, 471-493. Earlier probe-02 output and source logging support the QueryObserver comparison. All four quoted output lines match.",
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 67
+    },
+    {
+      "id": "C4",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "- `app/posts/posts.js`, with `'use client'`: `useQuery({ queryKey: ['posts'], queryFn: getPosts })`, one `<li>` per post, and a button whose `useMutation` adds a post and, in `onSuccess`, only calls `queryClient.invalidateQueries({ queryKey: ['posts'] })`.",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "useMutation + invalidateQueries: server 'Nr of posts: 10', client list 12 <li>; browser GETs +1",
+      "note": "Read probes 23 and 02 in full. Probe-23 uses real useQuery/useMutation, a CORS API, API counters and DOM list lengths. Date.now is advanced 90 seconds then reset; bringToFront produced no visibilitychange, so the probe dispatches a bubbling event. The doc explicitly calls these stand-ins and says real tab switching and waiting were not run. waitItems converts a timeout to false and one server-count wait catches errors, but all final counts are measured: failure to update yields different stdout and fails the harness expectation. No unconditional success values. The page code returns dehydrate(queryClient) through HydrationBoundary; server GET +1 and browser API GET +0 support the hydration observation without claiming a universal invalidation rule. Cached official support: tq-ssr cache/e595a17845dd.txt:367-372, 550, 645-697, 724, 920; tq-defaults cache/e0ee51f6ec83.txt:345-353; next-mutating cache/71e1d57d6ade.txt:185, 471-493. Earlier probe-02 output and source logging support the QueryObserver comparison. All four quoted output lines match.",
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 71
+    },
+    {
+      "id": "C5",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "- A posts API on loopback with 10 posts, which allows cross-origin requests; `getPosts` fetches it on the server and in the browser.",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "API GETs: 1 at build, 0 from the browser",
+      "note": "Read probes 23 and 02 in full. Probe-23 uses real useQuery/useMutation, a CORS API, API counters and DOM list lengths. Date.now is advanced 90 seconds then reset; bringToFront produced no visibilitychange, so the probe dispatches a bubbling event. The doc explicitly calls these stand-ins and says real tab switching and waiting were not run. waitItems converts a timeout to false and one server-count wait catches errors, but all final counts are measured: failure to update yields different stdout and fails the harness expectation. No unconditional success values. The page code returns dehydrate(queryClient) through HydrationBoundary; server GET +1 and browser API GET +0 support the hydration observation without claiming a universal invalidation rule. Cached official support: tq-ssr cache/e595a17845dd.txt:367-372, 550, 645-697, 724, 920; tq-defaults cache/e0ee51f6ec83.txt:345-353; next-mutating cache/71e1d57d6ade.txt:185, 471-493. Earlier probe-02 output and source logging support the QueryObserver comparison. All four quoted output lines match.",
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 73
+    },
+    {
+      "id": "C6",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Two stand-ins in step 3. An init script moves `Date.now` in the page 90 s ahead for that step only, so the query is stale without a 60 s wait. And bringing another tab to the front and back fired no `visibilitychange` event in this headless browser, so the probe dispatched one on `document`, bubbling as the browser's own event does. Output, trimmed:",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "bringToFront of another tab and back: visibilitychange events none; then the probe dispatched a visibilitychange event on document",
+      "note": "Read probes 23 and 02 in full. Probe-23 uses real useQuery/useMutation, a CORS API, API counters and DOM list lengths. Date.now is advanced 90 seconds then reset; bringToFront produced no visibilitychange, so the probe dispatches a bubbling event. The doc explicitly calls these stand-ins and says real tab switching and waiting were not run. waitItems converts a timeout to false and one server-count wait catches errors, but all final counts are measured: failure to update yields different stdout and fails the harness expectation. No unconditional success values. The page code returns dehydrate(queryClient) through HydrationBoundary; server GET +1 and browser API GET +0 support the hydration observation without claiming a universal invalidation rule. Cached official support: tq-ssr cache/e595a17845dd.txt:367-372, 550, 645-697, 724, 920; tq-defaults cache/e0ee51f6ec83.txt:345-353; next-mutating cache/71e1d57d6ade.txt:185, 471-493. Earlier probe-02 output and source logging support the QueryObserver comparison. All four quoted output lines match.",
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 75
+    },
+    {
+      "id": "C7",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "| 1 | `next build` prerenders `/posts` (`○ (Static)`); the browser opens it | `Nr of posts: 10` and 10 `<li>`; the API had served 1 request, the prerender's: the count and the list came from the same fetch ✅[^probe-23] |",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "first load: server 'Nr of posts: 10', client list 10 <li>; API GETs: 1 at build, 0 from the browser",
+      "note": "Read probes 23 and 02 in full. Probe-23 uses real useQuery/useMutation, a CORS API, API counters and DOM list lengths. Date.now is advanced 90 seconds then reset; bringToFront produced no visibilitychange, so the probe dispatches a bubbling event. The doc explicitly calls these stand-ins and says real tab switching and waiting were not run. waitItems converts a timeout to false and one server-count wait catches errors, but all final counts are measured: failure to update yields different stdout and fails the harness expectation. No unconditional success values. The page code returns dehydrate(queryClient) through HydrationBoundary; server GET +1 and browser API GET +0 support the hydration observation without claiming a universal invalidation rule. Cached official support: tq-ssr cache/e595a17845dd.txt:367-372, 550, 645-697, 724, 920; tq-defaults cache/e0ee51f6ec83.txt:345-353; next-mutating cache/71e1d57d6ade.txt:185, 471-493. Earlier probe-02 output and source logging support the QueryObserver comparison. All four quoted output lines match.",
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 86
+    },
+    {
+      "id": "C8",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "| 2 | The client cache is hydrated and `useQuery` renders the list | No request from the browser: fresh for 60 s (How it works step 4) ✅[^probe-23] |",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "first load: server 'Nr of posts: 10', client list 10 <li>; API GETs: 1 at build, 0 from the browser",
+      "note": "Read probes 23 and 02 in full. Probe-23 uses real useQuery/useMutation, a CORS API, API counters and DOM list lengths. Date.now is advanced 90 seconds then reset; bringToFront produced no visibilitychange, so the probe dispatches a bubbling event. The doc explicitly calls these stand-ins and says real tab switching and waiting were not run. waitItems converts a timeout to false and one server-count wait catches errors, but all final counts are measured: failure to update yields different stdout and fails the harness expectation. No unconditional success values. The page code returns dehydrate(queryClient) through HydrationBoundary; server GET +1 and browser API GET +0 support the hydration observation without claiming a universal invalidation rule. Cached official support: tq-ssr cache/e595a17845dd.txt:367-372, 550, 645-697, 724, 920; tq-defaults cache/e0ee51f6ec83.txt:345-353; next-mutating cache/71e1d57d6ade.txt:185, 471-493. Earlier probe-02 output and source logging support the QueryObserver comparison. All four quoted output lines match.",
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 87
+    },
+    {
+      "id": "C9",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "| 3 | A post is added to the API, `Date.now` moves 90 s ahead, and a `visibilitychange` event arrives; a window refocus refetches a stale query by default ✅[^tq-defaults] | One request from the browser; the list showed 11 posts while the server-rendered `<div>` above it still said `Nr of posts: 10`: out of sync on one screen (How it works step 7) ✅[^probe-23] |",
+      "source": "[^tq-defaults] [^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "server 'Nr of posts: 10', client list 11 <li>; browser GETs +1",
+      "note": "Read probes 23 and 02 in full. Probe-23 uses real useQuery/useMutation, a CORS API, API counters and DOM list lengths. Date.now is advanced 90 seconds then reset; bringToFront produced no visibilitychange, so the probe dispatches a bubbling event. The doc explicitly calls these stand-ins and says real tab switching and waiting were not run. waitItems converts a timeout to false and one server-count wait catches errors, but all final counts are measured: failure to update yields different stdout and fails the harness expectation. No unconditional success values. The page code returns dehydrate(queryClient) through HydrationBoundary; server GET +1 and browser API GET +0 support the hydration observation without claiming a universal invalidation rule. Cached official support: tq-ssr cache/e595a17845dd.txt:367-372, 550, 645-697, 724, 920; tq-defaults cache/e0ee51f6ec83.txt:345-353; next-mutating cache/71e1d57d6ade.txt:185, 471-493. Earlier probe-02 output and source logging support the QueryObserver comparison. All four quoted output lines match.",
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 88
+    },
+    {
+      "id": "C10",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "| 4 | The button's `useMutation` adds a post, and its `onSuccess` only calls `invalidateQueries({ queryKey: ['posts'] })` | One more request: the list showed 12, `Nr of posts: 10` ✅[^probe-23] |",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "useMutation + invalidateQueries: server 'Nr of posts: 10', client list 12 <li>; browser GETs +1",
+      "note": "Read probes 23 and 02 in full. Probe-23 uses real useQuery/useMutation, a CORS API, API counters and DOM list lengths. Date.now is advanced 90 seconds then reset; bringToFront produced no visibilitychange, so the probe dispatches a bubbling event. The doc explicitly calls these stand-ins and says real tab switching and waiting were not run. waitItems converts a timeout to false and one server-count wait catches errors, but all final counts are measured: failure to update yields different stdout and fails the harness expectation. No unconditional success values. The page code returns dehydrate(queryClient) through HydrationBoundary; server GET +1 and browser API GET +0 support the hydration observation without claiming a universal invalidation rule. Cached official support: tq-ssr cache/e595a17845dd.txt:367-372, 550, 645-697, 724, 920; tq-defaults cache/e0ee51f6ec83.txt:345-353; next-mutating cache/71e1d57d6ade.txt:185, 471-493. Earlier probe-02 output and source logging support the QueryObserver comparison. All four quoted output lines match.",
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 89
+    },
+    {
+      "id": "C11",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "| 5 | The form's Server Function adds a post and calls `revalidatePath('/posts')`, as in the Next.js docs' example ✅[^next-mutating] | `Nr of posts: 13`, and the list also showed 13 with no request from the browser: the 13 posts came with the refreshed page, whose `HydrationBoundary` state is where the page carries them ✅[^probe-23] |",
+      "source": "[^next-mutating] [^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "server 'Nr of posts: 13', client list 13 <li>; API GETs +1 from the server, +0 from the browser",
+      "note": "Read probes 23 and 02 in full. Probe-23 uses real useQuery/useMutation, a CORS API, API counters and DOM list lengths. Date.now is advanced 90 seconds then reset; bringToFront produced no visibilitychange, so the probe dispatches a bubbling event. The doc explicitly calls these stand-ins and says real tab switching and waiting were not run. waitItems converts a timeout to false and one server-count wait catches errors, but all final counts are measured: failure to update yields different stdout and fails the harness expectation. No unconditional success values. The page code returns dehydrate(queryClient) through HydrationBoundary; server GET +1 and browser API GET +0 support the hydration observation without claiming a universal invalidation rule. Cached official support: tq-ssr cache/e595a17845dd.txt:367-372, 550, 645-697, 724, 920; tq-defaults cache/e0ee51f6ec83.txt:345-353; next-mutating cache/71e1d57d6ade.txt:185, 471-493. Earlier probe-02 output and source logging support the QueryObserver comparison. All four quoted output lines match.",
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 90
+    },
+    {
+      "id": "C12",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "On these versions the run matched the guide's statement that the server-rendered count ends up out of sync once the client refetches ✅[^tq-ssr][^probe-23], and only the Server Function with `revalidatePath` changed what the server rendered; on this page it also brought the client list up to date ✅[^probe-23]. An earlier run of the same app without a browser, `probe-02`, stood in for it with `@tanstack/query-core` in Node.js (`hydrate()` and a `QueryObserver`, the class `useQuery` passes to `useBaseQuery` in 5.108.9) and got the same counts in steps 1 to 4 and the same server count in step 5 ✅[^probe-02]. Not run: a real tab switch (the probe dispatched the `visibilitychange` event) and a real 60 s wait. The simpler repair is the guide's rule of thumb: do not render the query result in the Server Component at all, and show the count from the Client Component.",
+      "source": "[^tq-ssr] [^probe-23] [^probe-23] [^probe-02]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "Server Function with revalidatePath: server 13, client 13",
+      "note": "Read probes 23 and 02 in full. Probe-23 uses real useQuery/useMutation, a CORS API, API counters and DOM list lengths. Date.now is advanced 90 seconds then reset; bringToFront produced no visibilitychange, so the probe dispatches a bubbling event. The doc explicitly calls these stand-ins and says real tab switching and waiting were not run. waitItems converts a timeout to false and one server-count wait catches errors, but all final counts are measured: failure to update yields different stdout and fails the harness expectation. No unconditional success values. The page code returns dehydrate(queryClient) through HydrationBoundary; server GET +1 and browser API GET +0 support the hydration observation without claiming a universal invalidation rule. Cached official support: tq-ssr cache/e595a17845dd.txt:367-372, 550, 645-697, 724, 920; tq-defaults cache/e0ee51f6ec83.txt:345-353; next-mutating cache/71e1d57d6ade.txt:185, 471-493. Earlier probe-02 output and source logging support the QueryObserver comparison. All four quoted output lines match.",
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 92
+    },
+    {
+      "id": "C13",
+      "section": "## Verification status",
+      "role": "envelope",
+      "claim": "- Verified: 64 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16",
+      "source": "local/browser-README.md",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found",
+      "note": "Local run bookkeeping, not an externally checkable behavioural claim. Independently checked the mark count or absence of these tests in the included probe code; no substantive error found.",
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 127
+    },
+    {
+      "id": "C14",
+      "section": "## References",
+      "role": "envelope",
+      "claim": "- [`research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-02.js`](../../../research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-02.js) — the `probe-02` block of `research/judge-leftovers-2026-12-19/worked-react-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-reactlibs1:1.0.0` (next 16.5.2 with Turbopack, react 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Node.js 24.22.1, no network). It builds and starts the posts page against a loopback API, then stands in for the browser with `@tanstack/query-core` in client mode, and prints the count Next.js serves and the client cache's posts after each step, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/worked-react-claude/verdicts/round-1.harness.json`. Backs: Worked example (the earlier run, without a browser). [^probe-02]",
+      "source": "[^probe-02]",
+      "verdict": "observed",
+      "probe": "probe-02",
+      "severity": "none",
+      "page_says": "versions: next 16.5.2, react 19.3.1, @tanstack/react-query 5.108.9, @tanstack/query-core 5.108.9, node v24.22.1",
+      "note": "Read probes 23 and 02 in full. Probe-23 uses real useQuery/useMutation, a CORS API, API counters and DOM list lengths. Date.now is advanced 90 seconds then reset; bringToFront produced no visibilitychange, so the probe dispatches a bubbling event. The doc explicitly calls these stand-ins and says real tab switching and waiting were not run. waitItems converts a timeout to false and one server-count wait catches errors, but all final counts are measured: failure to update yields different stdout and fails the harness expectation. No unconditional success values. The page code returns dehydrate(queryClient) through HydrationBoundary; server GET +1 and browser API GET +0 support the hydration observation without claiming a universal invalidation rule. Cached official support: tq-ssr cache/e595a17845dd.txt:367-372, 550, 645-697, 724, 920; tq-defaults cache/e0ee51f6ec83.txt:345-353; next-mutating cache/71e1d57d6ade.txt:185, 471-493. Earlier probe-02 output and source logging support the QueryObserver comparison. All four quoted output lines match.",
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 131
+    },
+    {
+      "id": "C15",
+      "section": "## References",
+      "role": "envelope",
+      "claim": "- [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-23.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-23.js) — the `probe-23` block of `research/judge-leftovers-2026-12-19/browser-round-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-reactbrowser1:1.0.0` (next 16.5.2 with Turbopack, react 19.3.1, `@tanstack/react-query` and `@tanstack/query-core` 5.108.9, Playwright 1.66.1 with Chromium headless shell 161.0.8219.4, Node.js 24.22.1, no network). It builds and starts the posts page against a loopback API, opens it in Chromium, and prints the count Next.js rendered, the number of list items and the API requests after each step, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/browser-round-claude/verdicts/round-2.harness.json`. Backs: How it works 8, Worked example. [^probe-23]",
+      "source": "[^probe-23]",
+      "verdict": "observed",
+      "probe": "probe-23",
+      "severity": "none",
+      "page_says": "versions: next 16.5.2, react 19.3.1, @tanstack/react-query 5.108.9, @tanstack/query-core 5.108.9, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1",
+      "note": "Read probes 23 and 02 in full. Probe-23 uses real useQuery/useMutation, a CORS API, API counters and DOM list lengths. Date.now is advanced 90 seconds then reset; bringToFront produced no visibilitychange, so the probe dispatches a bubbling event. The doc explicitly calls these stand-ins and says real tab switching and waiting were not run. waitItems converts a timeout to false and one server-count wait catches errors, but all final counts are measured: failure to update yields different stdout and fails the harness expectation. No unconditional success values. The page code returns dehydrate(queryClient) through HydrationBoundary; server GET +1 and browser API GET +0 support the hydration observation without claiming a universal invalidation rule. Cached official support: tq-ssr cache/e595a17845dd.txt:367-372, 550, 645-697, 724, 920; tq-defaults cache/e0ee51f6ec83.txt:345-353; next-mutating cache/71e1d57d6ade.txt:185, 471-493. Earlier probe-02 output and source logging support the QueryObserver comparison. All four quoted output lines match.",
+      "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+      "doc_line": 132
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": null,
+    "checkable": 14,
+    "claims": 15,
+    "share": 0.93,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

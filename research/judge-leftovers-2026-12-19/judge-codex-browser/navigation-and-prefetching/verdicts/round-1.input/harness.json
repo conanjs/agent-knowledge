@@ -1,0 +1,68 @@
+{
+  "round": 2,
+  "doc": "doc.md",
+  "engine": "29.9.2",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "runtimes": {
+    "browser1": {
+      "image": "kb-probe-browser1:1.66.1",
+      "id": "sha256:e281d312ea41b17eeed225a7ba948afe0ffe827264c3595a51f076deaae41307",
+      "limits": {
+        "timeout": 180,
+        "cpus": "1",
+        "memory": "2g",
+        "pids": 1024,
+        "tmpfs": "1g"
+      },
+      "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+    },
+    "reactbrowser1": {
+      "image": "kb-probe-reactbrowser1:1.0.0",
+      "id": "sha256:9d72b509b7a1db8ec043638e3f796a1893aebf9c19b69e8b799db36c89db85ea",
+      "limits": {
+        "timeout": 180,
+        "cpus": "1",
+        "memory": "2g",
+        "pids": 1024,
+        "tmpfs": "1g"
+      },
+      "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+    }
+  },
+  "probes": [
+    {
+      "probe_id": "probe-21",
+      "mode": "verify",
+      "runtime": "browser1",
+      "expect": "stdout:result: prefetched on load: /blog yes, /dashboard yes, /contact no; /dashboard prefetch held the loading state yes, the page data no; Dashboard click: home -> dashboard loading -> dashboard data, count 2, marker kept; Blog click: blog page, 0 non-prefetch requests for /blog, count 2, marker kept; Contact click: contact page, 1 document request, count 0, marker gone; slots soft navigation: children 'slots home', team 'team settings', analytics 'analytics home', marker kept; refresh: children 'children default', team 'team settings', analytics 'analytics default'",
+      "uses": null,
+      "repeat": 1,
+      "line": 9,
+      "file": "probe-21.js",
+      "block_sha": "b7cbeb738d06",
+      "status": "pass",
+      "exit_code": 0,
+      "stdout": "--- next build: exit 0\n✓ Compiled successfully in 4.6s\n┌ ○ /\n├ ○ /_not-found\n├ ○ /blog\n├ ○ /contact\n├ ƒ /dashboard\n├ ○ /slots\n└ ○ /slots/settings\nversions: next 16.5.2, react 19.3.1, react-dom 19.3.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1\n--- step 1, open / (HTTP 200); requests:\n    document /\n    fetch /blog RSC prefetch segment=/_tree\n    fetch /dashboard RSC prefetch segment=/_tree\n    fetch /dashboard RSC prefetch\n    fetch /blog RSC prefetch segment=/blog/__PAGE__\n--- step 2, prefetched: /blog yes, /dashboard yes, /contact no; /dashboard prefetch responses hold \"dashboard loading\": yes, \"dashboard data\": no\n--- steps 3-4, click Dashboard: #page showed home -> dashboard loading -> dashboard data; layout count 2; window marker kept; URL /dashboard; requests:\n    fetch /dashboard RSC\n--- step 5, click Blog: #page blog page; layout count 2; window marker kept; requests:\n--- step 6, click Contact: #page contact page; layout count 0; window marker gone; requests:\n    document /contact\n--- slots: open /slots: children 'slots home', team 'team home', analytics 'analytics home'\n    <Link> to /slots/settings: children 'slots home', team 'team settings', analytics 'analytics home', marker kept\n    refresh (HTTP 200): children 'children default', team 'team settings', analytics 'analytics default'\nresult: prefetched on load: /blog yes, /dashboard yes, /contact no; /dashboard prefetch held the loading state yes, the page data no; Dashboard click: home -> dashboard loading -> dashboard data, count 2, marker kept; Blog click: blog page, 0 non-prefetch requests for /blog, count 2, marker kept; Contact click: contact page, 1 document request, count 0, marker gone; slots soft navigation: children 'slots home', team 'team settings', analytics 'analytics home', marker kept; refresh: children 'children default', team 'team settings', analytics 'analytics default'\n",
+      "stderr": "",
+      "duration_ms": 12667,
+      "runs": 1
+    },
+    {
+      "probe_id": "probe-22",
+      "mode": "verify",
+      "runtime": "browser1",
+      "expect": "stdout:result: no staleTimes: first <Link> dyn render 1 (1 request for /dyn), <Link> again dyn render 2 (1 request for /dyn), back button dyn render 2 (0 requests for /dyn); staleTimes.dynamic 30: first <Link> dyn render 1 (1 request for /dyn), <Link> again dyn render 1 (0 requests for /dyn), back button dyn render 1 (0 requests for /dyn)",
+      "uses": null,
+      "repeat": 1,
+      "line": 180,
+      "file": "probe-22.js",
+      "block_sha": "263946633fa3",
+      "status": "pass",
+      "exit_code": 0,
+      "stdout": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1\n--- build (no staleTimes): exit 0\n✓ Compiled successfully in 4.8s\n┌ ○ /\n├ ○ /_not-found\n└ ƒ /dyn\n--- no staleTimes: on load 2 prefetch requests for /dyn; <Link> to /dyn: dyn render 1 (1 request for /dyn); <Link> to / and <Link> to /dyn again: dyn render 2 (1 request for /dyn); <Link> to /, then the back button: dyn render 2 (0 requests for /dyn); request kinds for /dyn: prefetch (segment /_tree), prefetch, fetch, fetch\n--- build (staleTimes.dynamic 30): exit 0\n  · staleTimes\n✓ Compiled successfully in 4.5s\n┌ ○ /\n├ ○ /_not-found\n└ ƒ /dyn\n--- staleTimes.dynamic 30: on load 2 prefetch requests for /dyn; <Link> to /dyn: dyn render 1 (1 request for /dyn); <Link> to / and <Link> to /dyn again: dyn render 1 (0 requests for /dyn); <Link> to /, then the back button: dyn render 1 (0 requests for /dyn); request kinds for /dyn: prefetch (segment /_tree), prefetch, fetch\nresult: no staleTimes: first <Link> dyn render 1 (1 request for /dyn), <Link> again dyn render 2 (1 request for /dyn), back button dyn render 2 (0 requests for /dyn); staleTimes.dynamic 30: first <Link> dyn render 1 (1 request for /dyn), <Link> again dyn render 1 (0 requests for /dyn), back button dyn render 1 (0 requests for /dyn)\n",
+      "stderr": "",
+      "duration_ms": 21283,
+      "runs": 1
+    }
+  ]
+}
