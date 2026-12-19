@@ -1,0 +1,1257 @@
+{
+  "profile": "practitioner",
+  "question": "Official PyTorch tutorials, recipes and PyTorch blog posts (current stable release, 2.15 per the docs) that show real use of PyTorch's CUDA and speed tools with real inputs and outputs: the AMP examples (typical loop, gradient clipping, gradient accumulation, multiple models/losses), the performance tuning guide, the channels-last memory format tutorial, the torch.compile tutorial / troubleshooting, the profiler recipe (output tables, trace export), the CUDA memory snapshot / \"Understanding CUDA Memory Usage\" material, and the install selector's commands. Record worked examples (code and the output the page shows) and the conditions under which each optimization helps (hardware, dtype, model type, warmup).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/amp_examples.html",
+      "cache": "cache/47d55411a7b3.txt",
+      "fetched": "2026-12-16T08:54:24Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, AMP examples note)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://pytorch.org/get-started/locally/",
+      "cache": "cache/b79fa08652f1.txt",
+      "fetched": "2026-12-16T09:00:11Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (pytorch.org official install page)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html",
+      "cache": "cache/bc498eb3b828.txt",
+      "fetched": "2026-12-16T09:00:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official PyTorch tutorials 2.15, Performance Tuning Guide)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://docs.pytorch.org/tutorials/intermediate/memory_format_tutorial.html",
+      "cache": "cache/bbfd5d65a2b7.txt",
+      "fetched": "2026-12-16T09:00:47Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official PyTorch tutorials 2.15, channels last tutorial)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html",
+      "cache": "cache/642d7fff19d0.txt",
+      "fetched": "2026-12-16T09:00:47Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official PyTorch tutorials 2.15, profiler recipe)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://docs.pytorch.org/tutorials/intermediate/torch_compile_tutorial.html",
+      "cache": "cache/480c1e0ceaed.txt",
+      "fetched": "2026-12-16T09:00:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official PyTorch tutorials 2.15, Introduction to torch.compile)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://docs.pytorch.org/docs/2.15/torch_cuda_memory.html",
+      "cache": "cache/bb23707a05e0.txt",
+      "fetched": "2026-12-16T09:00:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, Understanding CUDA Memory Usage)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Gradient scaling exists to stop float16 gradients from underflowing; float16 is the default autocast dtype on CUDA and XPU.",
+      "quote": "Gradient scaling improves convergence for networks with float16 (by default on CUDA and XPU) gradients by minimizing gradient underflow",
+      "loc": {
+        "heading": "Automatic Mixed Precision examples#",
+        "lines": [
+          895,
+          896
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Typical AMP loop: only the forward pass and loss run inside autocast(device_type='cuda', dtype=torch.float16).",
+      "quote": "Runs the forward pass with autocasting. with autocast(device_type='cuda', dtype=torch.float16): output = model(input) loss = loss_fn(output, target)",
+      "loc": {
+        "heading": "Typical Mixed Precision Training#",
+        "lines": [
+          946,
+          949
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "backward() is called on the scaled loss, outside autocast; backward ops reuse the dtype autocast chose for the matching forward ops.",
+      "quote": "Scales loss. Calls backward() on scaled loss to create scaled gradients. Backward passes under autocast are not recommended. Backward ops run in the same dtype autocast chose for corresponding forward ops. scaler.scale(loss).backward()",
+      "loc": {
+        "heading": "Typical Mixed Precision Training#",
+        "lines": [
+          951,
+          954
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "scaler.step() unscales gradients and skips optimizer.step() when they contain infs or NaNs; scaler.update() then adjusts the scale for the next iteration.",
+      "quote": "scaler.step() first unscales the gradients of the optimizer's assigned params. If these gradients do not contain infs or NaNs, optimizer.step() is then called, otherwise, optimizer.step() is skipped. scaler.step(optimizer) Updates the scale for next iteration. scaler.update()",
+      "loc": {
+        "heading": "Typical Mixed Precision Training#",
+        "lines": [
+          956,
+          962
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Any inspection or modification of .grad between backward() and scaler.step() should happen after unscaling, otherwise thresholds such as a clipping norm apply to scaled values.",
+      "quote": "All gradients produced by scaler.scale(loss).backward() are scaled. If you wish to modify or inspect the parameters’ .grad attributes between backward() and scaler.step(optimizer), you should unscale them first.",
+      "loc": {
+        "heading": "Working with Unscaled Gradients#",
+        "lines": [
+          966,
+          968
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Gradient clipping example: call scaler.unscale_(optimizer), then clip_grad_norm_ as usual, then scaler.step and scaler.update.",
+      "quote": "Unscales the gradients of optimizer's assigned params in-place scaler.unscale_(optimizer) Since the gradients of optimizer's assigned params are unscaled, clips as usual: torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm)",
+      "loc": {
+        "heading": "Gradient clipping#",
+        "lines": [
+          993,
+          997
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "unscale_ may be called only once per optimizer per step, after all its gradients are accumulated; a second call before step raises RuntimeError.",
+      "quote": "unscale_ should only be called once per optimizer per step call, and only after all gradients for that optimizer’s assigned parameters have been accumulated. Calling unscale_ twice for a given optimizer between each step triggers a RuntimeError.",
+      "loc": {
+        "heading": "Gradient clipping#",
+        "lines": [
+          1012,
+          1014
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "With gradient accumulation, inf/NaN checks, step skipping and scale updates should happen once per effective batch (batch_per_iter * iters_to_accumulate).",
+      "quote": "Gradient accumulation adds gradients over an effective batch of size batch_per_iter * iters_to_accumulate (* num_procs if distributed). The scale should be calibrated for the effective batch, which means inf/NaN checking, step skipping if inf/NaN grads are found, and scale updates should occur at effective-batch granularity.",
+      "loc": {
+        "heading": "Gradient accumulation#",
+        "lines": [
+          1020,
+          1022
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "In accumulation, unscale_ (if used) goes just before step, after all scaled grads are accumulated, and update is called only on iterations that stepped a full effective batch.",
+      "quote": "Therefore, if you want to unscale_ grads (e.g., to allow clipping unscaled grads), call unscale_ just before step, after all (scaled) grads for the upcoming step have been accumulated. Also, only call update at the end of iterations where you called step for a full effective batch:",
+      "loc": {
+        "heading": "Gradient accumulation#",
+        "lines": [
+          1028,
+          1031
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Accumulation loop: the loss is divided by iters_to_accumulate, and step/update/zero_grad run only when (i + 1) % iters_to_accumulate == 0.",
+      "quote": "loss = loss / iters_to_accumulate … if (i + 1) % iters_to_accumulate == 0: … scaler.step(optimizer) scaler.update() optimizer.zero_grad()",
+      "loc": {
+        "heading": "Gradient accumulation#",
+        "lines": [
+          1040,
+          1050
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "With several losses, each is scaled separately; with several optimizers, each is stepped separately, but update is called once after all optimizers have stepped.",
+      "quote": "If your network has multiple losses, you must call scaler.scale on each of them individually. If your network has multiple optimizers, you may call scaler.unscale_ on any of them individually, and you must call scaler.step on each of them individually. However, scaler.update should only be called once, after all optimizers used this iteration have been stepped:",
+      "loc": {
+        "heading": "Working with Multiple Models, Losses, and Optimizers#",
+        "lines": [
+          1133,
+          1138
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "Each optimizer decides on its own whether to skip a step, so one optimizer may skip while another steps.",
+      "quote": "Each optimizer checks its gradients for infs/NaNs and makes an independent decision whether or not to skip the step. This may result in one optimizer skipping the step while the other one does not.",
+      "loc": {
+        "heading": "Working with Multiple Models, Losses, and Optimizers#",
+        "lines": [
+          1166,
+          1168
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "The install page's note says the latest stable PyTorch requires Python 3.11 or later.",
+      "quote": "NOTE: Latest Stable PyTorch requires Python 3.11 or later.",
+      "loc": {
+        "heading": "Start Locally",
+        "lines": [
+          140,
+          140
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "In the saved (static) page text, the selector's build option reads Stable (2.7.0), with Preview (Nightly) as the other choice.",
+      "quote": "PyTorch Build Stable (2.7.0) Preview (Nightly)",
+      "loc": {
+        "heading": "Start Locally",
+        "lines": [
+          154,
+          158
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The saved selector text lists compute platforms CUDA 11.8, CUDA 12.6, CUDA 12.8, ROCm 6.3 and CPU.",
+      "quote": "Compute Platform CUDA 11.8 CUDA 12.6 CUDA 12.8 ROCm 6.3 CPU",
+      "loc": {
+        "heading": "Start Locally",
+        "lines": [
+          182,
+          192
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "The command shown in the saved selector text is a pip3 install pointing at the cu118 wheel index.",
+      "quote": "Run this Command: pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118",
+      "loc": {
+        "heading": "Start Locally",
+        "lines": [
+          194,
+          196
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "For Linux with CUDA, the page says to pick Pip, Python and the CUDA version suited to the machine, adding that the latest CUDA version is often better.",
+      "quote": "To install PyTorch via pip, and do have a CUDA-capable system, in the above selector, choose OS: Linux, Package: Pip, Language: Python and the CUDA version suited to your machine. Often, the latest CUDA version is better.",
+      "loc": {
+        "heading": "With CUDA",
+        "lines": [
+          336,
+          337
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "Without a CUDA/ROCm GPU (or without needing it), the page says to choose Compute Platform: CPU.",
+      "quote": "To install PyTorch via pip, and do not have a CUDA-capable or ROCm-capable system or do not require CUDA/ROCm (i.e. GPU support), in the above selector, choose OS: Linux, Package: Pip, Language: Python and Compute Platform: CPU.",
+      "loc": {
+        "heading": "No CUDA",
+        "lines": [
+          331,
+          331
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "Verification example: print(torch.rand(5, 3)) should print a 5x3 random tensor, shown with sample values.",
+      "quote": "import torch x = torch.rand(5, 3) print(x) The output should be something similar to: tensor([[0.3380, 0.3845, 0.3217],",
+      "loc": {
+        "heading": "Verification",
+        "lines": [
+          348,
+          354
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "torch.cuda.is_available() checks that the GPU driver and CUDA are usable by PyTorch; the same call works on ROCm builds.",
+      "quote": "to check if your GPU driver and CUDA/ROCm is enabled and accessible by PyTorch, run the following commands to return whether or not the GPU driver is enabled (the ROCm build of PyTorch uses the same semantics at the python API level link, so the below commands should also work for ROCm): import torch torch.cuda.is_available()",
+      "loc": {
+        "heading": "Verification",
+        "lines": [
+          360,
+          363
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "The Windows section says PyTorch on Windows supports Python 3.10-3.14 only.",
+      "quote": "Currently, PyTorch on Windows only supports Python 3.10-3.14; Python 2.x is not supported.",
+      "loc": {
+        "heading": "Python",
+        "lines": [
+          399,
+          399
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "The macOS section recommends Python 3.10 - 3.14 and installs with pip3 install torch torchvision (no index URL).",
+      "quote": "It is recommended that you use Python 3.10 - 3.14.",
+      "loc": {
+        "heading": "Python",
+        "lines": [
+          212,
+          212
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "DataLoader defaults to num_workers=0 (synchronous loading); num_workers > 0 overlaps loading with training, and pin_memory=True is better when using a GPU.",
+      "quote": "Setting num_workers > 0 enables asynchronous data loading and overlap between the training and data loading. num_workers should be tuned depending on the workload, CPU, GPU, and location of training data. DataLoader accepts pin_memory argument, which defaults to False. When using a GPU it’s better to set pin_memory=True",
+      "loc": {
+        "heading": "Enable asynchronous data loading and augmentation#",
+        "lines": [
+          653,
+          658
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "Setting param.grad = None (or zero_grad(set_to_none=True)) avoids zeroing memory and lets backward assign instead of add; numerics differ slightly from zeroing.",
+      "quote": "The second code snippet does not zero the memory of each individual parameter, also the subsequent backward pass uses assignment instead of addition to store gradients, this reduces the number of memory operations.",
+      "loc": {
+        "heading": "Use parameter.grad = None instead of model.zero_grad() or optimizer.zero_grad()#",
+        "lines": [
+          709,
+          711
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Pointwise ops are memory-bound; torch.compile (TorchInductor) fuses them, shown with a @torch.compile gelu example.",
+      "quote": "In the simplest case fusion can be enabled by applying torch.compile decorator to the function definition, for example: @torch.compile def gelu(x): return x * 0.5 * (1.0 + torch.erf(x / 1.41421))",
+      "loc": {
+        "heading": "Fuse operations#",
+        "lines": [
+          739,
+          745
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "The tuning guide presents channels_last as meant for convolutional networks together with AMP on Tensor Cores, and calls its support experimental.",
+      "quote": "PyTorch supports channels_last memory format for convolutional networks. This format is meant to be used in conjunction with AMP to further accelerate convolutional neural networks with Tensor Cores. Support for channels_last is experimental, but it’s expected to work for standard computer vision models (e.g. ResNet-50, SSD).",
+      "loc": {
+        "heading": "Enable channels_last memory format for computer vision models#",
+        "lines": [
+          753,
+          760
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "torch.set_float32_matmul_precision defaults to 'highest'; 'high' and 'medium' trade precision for speed on Tensor Cores.",
+      "quote": "Which can be controlled via torch.set_float32_matmul_precision. The default format is set to ‘highest,’ which utilizes the tensor data type. However, PyTorch offers alternative precision settings: ‘high’ and ‘medium.’ These options prioritize computational speed over numerical precision.",
+      "loc": {
+        "heading": "Enable Tensor cores#",
+        "lines": [
+          865,
+          868
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "CUDA graphs are enabled through torch.compile modes reduce-overhead or max-autotune (written positionally on the page); the guide warns of higher device memory use and that some models might not compile.",
+      "quote": "It can be enabled using torch.compile(m, \"reduce-overhead\") or torch.compile(m, \"max-autotune\") Support for CUDA graph is in development, and its usage can incur in increased device memory consumption and some models might not compile.",
+      "loc": {
+        "heading": "Use CUDA Graphs#",
+        "lines": [
+          877,
+          883
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "cudnn.benchmark = True is for convolutional networks only, set before the training loop; its choices may be non-deterministic and it is better off with highly variable input sizes.",
+      "quote": "For convolutional networks (other types currently not supported), enable cuDNN autotuner before launching the training loop by setting: torch.backends.cudnn.benchmark = True the auto-tuner decisions may be non-deterministic; different algorithm may be selected for different runs.",
+      "loc": {
+        "heading": "Enable cuDNN auto-tuner#",
+        "lines": [
+          891,
+          897
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "With highly variable input sizes, running convolutions with the autotuner disabled can be better, to avoid per-size algorithm selection overhead.",
+      "quote": "in some rare cases, such as with highly variable input sizes, it’s better to run convolutional networks with autotuner disabled to avoid the overhead associated with algorithm selection for each input size.",
+      "loc": {
+        "heading": "Enable cuDNN auto-tuner#",
+        "lines": [
+          900,
+          902
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "Operations that force CPU-GPU synchronization include print(cuda_tensor), .item(), .cuda()/.cpu()/.to(device) copies, nonzero(), and Python control flow on CUDA results.",
+      "quote": "When possible, avoid operations which require synchronizations, for example: print(cuda_tensor) cuda_tensor.item() memory copies: tensor.cuda(), cuda_tensor.cpu() and equivalent tensor.to(device) calls cuda_tensor.nonzero() python control flow which depends on results of operations performed on CUDA tensors e.g. if (cuda_tensor != 0).all()",
+      "loc": {
+        "heading": "Avoid unnecessary CPU-GPU synchronization#",
+        "lines": [
+          910,
+          922
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "Create tensors on the target device directly, e.g. torch.rand(size, device='cuda') instead of torch.rand(size).cuda().",
+      "quote": "Instead of calling torch.rand(size).cuda() to generate a random tensor, produce the output directly on the target device: torch.rand(size, device='cuda').",
+      "loc": {
+        "heading": "Create tensors directly on the target device#",
+        "lines": [
+          926,
+          928
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "Mixed precision gives up to 3x overall speedup on Volta and newer GPUs, provided AMP is on and tensor sizes meet Tensor Core requirements (multiples of 8).",
+      "quote": "Mixed precision leverages Tensor Cores and offers up to 3x overall speedup on Volta and newer GPU architectures. To use Tensor Cores AMP should be enabled and matrix/tensor dimensions should satisfy requirements for calling kernels that use Tensor Cores. To use Tensor Cores: set sizes to multiples of 8 (to map onto dimensions of Tensor Cores)",
+      "loc": {
+        "heading": "Use mixed precision and AMP#",
+        "lines": [
+          939,
+          947
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "Variable sequence lengths can hurt the caching allocator, reducing performance or causing unexpected out-of-memory errors.",
+      "quote": "Variable length can be problematic for PyTorch caching allocator and can lead to reduced performance or to unexpected out-of-memory errors.",
+      "loc": {
+        "heading": "Preallocate memory in case of variable input length#",
+        "lines": [
+          969,
+          971
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "Preallocation step: run forward and backward on a max-length batch without optimizer or LR scheduler, then zero gradients and train normally.",
+      "quote": "execute a forward and a backward pass with the generated batch, do not execute an optimizer or a learning rate scheduler, this step preallocates buffers of maximum size, which can be reused in subsequent training iterations",
+      "loc": {
+        "heading": "Preallocate memory in case of variable input length#",
+        "lines": [
+          984,
+          987
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Channels last applies to 4D NCHW tensors only; a 10x3x16x16 channels-last batch has strides (768, 1, 48, 3).",
+      "quote": "For example, 10x3x16x16 batch in Channels last format will have strides equal to (768, 1, 48, 3). Channels last memory format is implemented for 4D NCHW Tensors only.",
+      "loc": {
+        "heading": "A CUDA-capable GPU",
+        "lines": [
+          589,
+          591
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "Worked example: a (10, 3, 32, 32) tensor has strides (3072, 1024, 32, 1); after .to(memory_format=torch.channels_last) the shape is unchanged and strides become (3072, 1, 96, 3).",
+      "quote": "x = x.to(memory_format=torch.channels_last) print(x.shape) # Outputs: (10, 3, 32, 32) as dimensions order preserved print(x.stride()) # Outputs: (3072, 1, 96, 3)",
+      "loc": {
+        "heading": "Memory Format API#",
+        "lines": [
+          610,
+          612
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "The tutorial recommends .to over .contiguous for format conversion, because only .to restrides correctly when C==1 or H==1 && W==1.",
+      "quote": "We suggest to stick with to when explicitly converting memory format of tensor. For general cases the two APIs behave the same. However in special cases for a 4D tensor with size NCHW when either: C==1 or H==1 && W==1, only to would generate a proper stride to represent channels last memory format.",
+      "loc": {
+        "heading": "Memory Format API#",
+        "lines": [
+          638,
+          644
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "cuDNN Conv and BatchNorm support channels last only with cuDNN >= 7.6; convolution outputs channels last if any input is channels last.",
+      "quote": "Conv, Batchnorm modules using cudnn backends support channels last (only works for cuDNN >= 7.6). Convolution modules, unlike binary p-wise operator, have channels last as the dominating memory format. If all inputs are in contiguous memory format, the operator produces output in contiguous memory format. Otherwise, output will be in channels last memory format.",
+      "loc": {
+        "heading": "Memory Format API#",
+        "lines": [
+          710,
+          715
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "Worked example: a half-precision Conv2d converted to channels last, fed a channels-last float16 CUDA input, returns a channels-last output (prints True).",
+      "quote": "model = model.to(memory_format=torch.channels_last) # Module parameters need to be channels last input = torch.randint(1, 10, (2, 8, 4, 4), dtype=torch.float32, requires_grad=True) input = input.to(device=\"cuda\", memory_format=torch.channels_last, dtype=torch.float16) out = model(input) print(out.is_contiguous(memory_format=torch.channels_last)) # Outputs: True",
+      "loc": {
+        "heading": "Memory Format API#",
+        "lines": [
+          719,
+          725
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "An operator without channels-last support permutes its input back to contiguous, which adds overhead and stops format propagation but keeps output correct.",
+      "quote": "When input tensor reaches a operator without channels last support, a permutation should automatically apply in the kernel to restore contiguous on input tensor. This introduces overhead and stops the channels last memory format propagation. Nevertheless, it guarantees correct output.",
+      "loc": {
+        "heading": "Memory Format API#",
+        "lines": [
+          729,
+          733
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "Channels-last gains are largest on NVIDIA Tensor Core GPUs with float16; the 22% figure was measured with NVIDIA apex AMP, not torch.amp.",
+      "quote": "Channels last memory format optimizations are available on both GPU and CPU. On GPU, the most significant performance gains are observed on NVIDIA’s hardware with Tensor Cores support running on reduced precision (torch.float16). We were able to archive over 22% performance gains with channels last comparing to contiguous format, both while utilizing ‘AMP (Automated Mixed Precision)’ training scripts. Our scripts uses AMP supplied by NVIDIA NVIDIA/apex.",
+      "loc": {
+        "heading": "Performance Gains#",
+        "lines": [
+          737,
+          745
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "Baseline command for the channels-last benchmark: ResNet-50 with NVIDIA apex AMP opt level O2, batch 200, 16 workers, contiguous format.",
+      "quote": "python main_amp.py -a resnet50 --b 200 --workers 16 --opt-level O2 ./data",
+      "loc": {
+        "heading": "Performance Gains#",
+        "lines": [
+          747,
+          747
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S4",
+      "summary": "Baseline log line at iteration 80 (contiguous format).",
+      "quote": "# Epoch: [0][80/125] Time 0.260 (0.335) Speed 770.324 (597.659)",
+      "loc": {
+        "heading": "Performance Gains#",
+        "lines": [
+          779,
+          779
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "With --channels-last true the same run logs 0.198 s per iteration and about 1011 images/s at iteration 80.",
+      "quote": "# Epoch: [0][80/125] Time 0.198 (0.269) Speed 1011.827 (743.883)",
+      "loc": {
+        "heading": "Performance Gains#",
+        "lines": [
+          819,
+          819
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "The tutorial lists torchvision models with full channels-last support showing 8%-35% gains on Volta GPUs.",
+      "quote": "The following list of models has the full support of Channels last and showing 8%-35% performance gains on Volta devices:",
+      "loc": {
+        "heading": "Performance Gains#",
+        "lines": [
+          821,
+          821
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "CPU gains for channels last are reported as 26%-76% on Intel Xeon Ice Lake or newer.",
+      "quote": "The following list of models has the full support of Channels last and showing 26%-76% performance gains on Intel(R) Xeon(R) Ice Lake (or newer) CPUs:",
+      "loc": {
+        "heading": "Performance Gains#",
+        "lines": [
+          824,
+          824
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "Converting an existing model: convert the model once after init or load, and convert every input.",
+      "quote": "Need to be done once, after model initialization (or load) model = model.to(memory_format=torch.channels_last) # Replace with your model Need to be done for every input input = input.to(memory_format=torch.channels_last) # Replace with your input output = model(input)",
+      "loc": {
+        "heading": "Converting existing models#",
+        "lines": [
+          834,
+          839
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "Profiler parameters: activities (CPU, CUDA, XPU), record_shapes for input shapes, profile_memory for tensor memory.",
+      "quote": "ProfilerActivity.CPU - PyTorch operators, TorchScript functions and user-defined code labels (see record_function below); ProfilerActivity.CUDA - on-device CUDA kernels; ProfilerActivity.XPU - on-device XPU kernels; record_shapes - whether to record shapes of the operator inputs; profile_memory - whether to report amount of memory consumed by model’s Tensors;",
+      "loc": {
+        "heading": "3. Using profiler to analyze execution time#",
+        "lines": [
+          669,
+          679
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "Worked example: profile a ResNet forward pass on CPU inside record_function(\"model_inference\") and print key_averages().table sorted by cpu_time_total, top 10 rows.",
+      "quote": "with profile(activities=[ProfilerActivity.CPU], record_shapes=True) as prof: with record_function(\"model_inference\"): model(inputs)",
+      "loc": {
+        "heading": "3. Using profiler to analyze execution time#",
+        "lines": [
+          686,
+          688
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "Table output: columns Name, Self CPU, CPU total, CPU time avg, # of Calls; model_inference row shows 57.503ms total, with aten::mkldnn_convolution dominating self time (30.838ms).",
+      "quote": "Name Self CPU CPU total CPU time avg # of Calls --------------------------------- ------------ ------------ ------------ ------------ model_inference 5.509ms 57.503ms 57.503ms 1",
+      "loc": {
+        "heading": "3. Using profiler to analyze execution time#",
+        "lines": [
+          710,
+          712
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "Self time excludes time in child operator calls; total time includes it; sort_by=\"self_cpu_time_total\" sorts by self time.",
+      "quote": "self cpu time excludes time spent in children operator calls, while total cpu time includes it. You can choose to sort by the self cpu time by passing sort_by=\"self_cpu_time_total\" into the table call.",
+      "loc": {
+        "heading": "3. Using profiler to analyze execution time#",
+        "lines": [
+          727,
+          729
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S5",
+      "summary": "group_by_input_shape=True gives per-input-shape rows and needs record_shapes=True.",
+      "quote": "To get a finer granularity of results and include operator input shapes, pass group_by_input_shape=True (note: this requires running the profiler with record_shapes=True):",
+      "loc": {
+        "heading": "3. Using profiler to analyze execution time#",
+        "lines": [
+          731,
+          732
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S5",
+      "summary": "The recipe notes that the first use of CUDA profiling may add extra overhead.",
+      "quote": "(Note: the first use of CUDA profiling may bring an extra overhead.)",
+      "loc": {
+        "heading": "3. Using profiler to analyze execution time#",
+        "lines": [
+          789,
+          789
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S5",
+      "summary": "CUDA table totals for the resnet18 example.",
+      "quote": "Self CPU time total: 23.015ms Self CUDA time total: 11.666ms",
+      "loc": {
+        "heading": "3. Using profiler to analyze execution time#",
+        "lines": [
+          807,
+          808
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S5",
+      "summary": "Memory profiling is enabled with profile_memory=True; tables can sort by self_cpu_memory_usage or cpu_memory_usage.",
+      "quote": "To enable memory profiling functionality pass profile_memory=True.",
+      "loc": {
+        "heading": "4. Using profiler to analyze memory consumption#",
+        "lines": [
+          839,
+          839
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S5",
+      "summary": "prof.export_chrome_trace(\"trace.json\") writes a trace viewable in chrome://tracing.",
+      "quote": "prof.export_chrome_trace(\"trace.json\") You can examine the sequence of profiled operators and CUDA/XPU kernels in Chrome trace viewer (chrome://tracing):",
+      "loc": {
+        "heading": "5. Using tracing functionality#",
+        "lines": [
+          915,
+          918
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S5",
+      "summary": "with_stack=True plus key_averages(group_by_stack_n=5) shows source locations, at extra profiling overhead.",
+      "quote": "(Warning: stack tracing adds an extra profiling overhead.)",
+      "loc": {
+        "heading": "6. Examining stack traces#",
+        "lines": [
+          957,
+          957
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S5",
+      "summary": "Worked schedule: schedule(skip_first=10, wait=5, warmup=1, active=3, repeat=2) skips 15 steps, warms 1, records 3, repeats once more, then stops.",
+      "quote": "Thus, in the example above, profiler will skip the first 15 steps, spend the next step on the warm up, actively record the next 3 steps, skip another 5 steps, spend the next step on the warm up, actively record another 3 steps. Since the repeat=2 parameter value is specified, the profiler will stop the recording after the first two cycles.",
+      "loc": {
+        "heading": "7. Using profiler to analyze long-running jobs#",
+        "lines": [
+          1003,
+          1006
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S5",
+      "summary": "The warmup phase traces but discards results because the first samples are skewed by overhead; repeat=0 (default) cycles for the whole job.",
+      "quote": "warming up (warmup=1 steps), during this phase profiler starts tracing, but the results are discarded; this phase is used to discard the samples obtained by the profiler at the beginning of the trace since they are usually skewed by an extra overhead;",
+      "loc": {
+        "heading": "7. Using profiler to analyze long-running jobs#",
+        "lines": [
+          993,
+          996
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S5",
+      "summary": "prof.step() signals each new step; on_trace_ready is called at the end of each cycle, e.g. a handler that prints the table and exports a per-step chrome trace.",
+      "quote": "def trace_handler(p): output = p.key_averages().table(sort_by=sort_by_keyword, row_limit=10) print(output) p.export_chrome_trace(\"/tmp/trace_\" + str(p.step_num) + \".json\")",
+      "loc": {
+        "heading": "7. Using profiler to analyze long-running jobs#",
+        "lines": [
+          1019,
+          1022
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S5",
+      "summary": "The long-job example uses schedule(wait=1, warmup=1, active=2) over 8 iterations, calling p.step() each iteration.",
+      "quote": "schedule=torch.profiler.schedule(wait=1, warmup=1, active=2), on_trace_ready=trace_handler, ) as p: for idx in range(8): model(inputs) p.step()",
+      "loc": {
+        "heading": "7. Using profiler to analyze long-running jobs#",
+        "lines": [
+          1026,
+          1031
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S6",
+      "summary": "torch.compile JIT-compiles PyTorch code into optimized kernels; code it cannot trace causes a graph break, not an error.",
+      "quote": "Code that is difficult to trace will result a graph break, which are lost optimization opportunities, rather than errors or silent incorrectness.",
+      "loc": {
+        "heading": "Introduction to torch.compile#",
+        "lines": [
+          599,
+          601
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S6",
+      "summary": "The tutorial lists a C++ compiler and Python development headers as system requirements.",
+      "quote": "System requirements - A C++ compiler, such as g++ - Python development package (python-devel/python-dev)",
+      "loc": {
+        "heading": "Introduction to torch.compile#",
+        "lines": [
+          636,
+          638
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S6",
+      "summary": "Timing uses torch.cuda.Event(enable_timing=True) with torch.cuda.synchronize() before reading elapsed_time.",
+      "quote": "start = torch.cuda.Event(enable_timing=True) end = torch.cuda.Event(enable_timing=True) start.record() result = fn() end.record() torch.cuda.synchronize() return result, start.elapsed_time(end) / 1000",
+      "loc": {
+        "heading": "Demonstrating Speedups#",
+        "lines": [
+          806,
+          812
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S6",
+      "summary": "On a 4096x4096 CUDA tensor, the first compiled call took 0.453 s against 0.042 s eager, because compilation happens on the first few runs.",
+      "quote": "compile: 0.4534583435058594 eager: 0.042147838592529296 Notice that torch.compile appears to take a lot longer to complete compared to eager. This is because torch.compile takes extra time to compile the model on the first few executions.",
+      "loc": {
+        "heading": "Demonstrating Speedups#",
+        "lines": [
+          834,
+          839
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S6",
+      "summary": "After warmup, median over 10 runs: eager 1.76 ms, compiled 0.62 ms, about 2.83x.",
+      "quote": "(eval) eager median: 0.0017617919445037842, compile median: 0.0006214880049228668, speedup: 2.8347963766773603x",
+      "loc": {
+        "heading": "Demonstrating Speedups#",
+        "lines": [
+          894,
+          894
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S6",
+      "summary": "The speedup comes from less Python overhead and fewer GPU reads/writes, so it is smaller when a simple model with large data is GPU-compute bound.",
+      "quote": "Speedup mainly comes from reducing Python overhead and GPU read/writes, and so the observed speedup may vary on factors such as model architecture and batch size. For example, if a model’s architecture is simple and the amount of data is large, then the bottleneck would be GPU compute and the observed speedup may be less significant.",
+      "loc": {
+        "heading": "Demonstrating Speedups#",
+        "lines": [
+          898,
+          902
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S6",
+      "summary": "With a data-dependent if on b.sum(), the first call traced 2 graphs (the condition was False).",
+      "quote": "The first time we run bar, we see that torch.compile traced 2 graphs corresponding to the following code (noting that b.sum() < 0 is False):",
+      "loc": {
+        "heading": "Graph Breaks#",
+        "lines": [
+          1078,
+          1079
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S6",
+      "summary": "Graph breaks can be logged with torch._logging.set_logs(graph_breaks=True).",
+      "quote": "We can see all graph breaks by using torch._logging.set_logs(graph_breaks=True).",
+      "loc": {
+        "heading": "Graph Breaks#",
+        "lines": [
+          1097,
+          1097
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S6",
+      "summary": "To keep graph breaks few, fullgraph=True makes TorchDynamo raise an error at the first graph break.",
+      "quote": "In order to maximize speedup, graph breaks should be limited. We can force TorchDynamo to raise an error upon the first graph break encountered by using fullgraph=True:",
+      "loc": {
+        "heading": "Graph Breaks#",
+        "lines": [
+          1149,
+          1151
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S6",
+      "summary": "The error text printed for the data-dependent branch under fullgraph=True.",
+      "quote": "torch._dynamo.exc.Unsupported: Data-dependent branching Explanation: Detected data-dependent branching (e.g. `if my_tensor.sum() > 0:`). Dynamo does not support tracing dynamic control flow.",
+      "loc": {
+        "heading": "Graph Breaks#",
+        "lines": [
+          1167,
+          1168
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S6",
+      "summary": "The error suggests TORCHDYNAMO_VERBOSE=1 for the internal stack trace and TORCH_LOGS=\"+dynamo\" for more context.",
+      "quote": "Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS=\"+dynamo\"",
+      "loc": {
+        "heading": "Graph Breaks#",
+        "lines": [
+          1187,
+          1187
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S6",
+      "summary": "The graph break is worked around by replacing the if with torch.cond, after which fullgraph=True compiles.",
+      "quote": "In our example above, we can work around this graph break by replacing the if statement with a torch.cond:",
+      "loc": {
+        "heading": "Graph Breaks#",
+        "lines": [
+          1189,
+          1190
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S7",
+      "summary": "Memory snapshots record allocated CUDA memory state, optionally with allocation history, and are explored at pytorch.org/memory_viz.",
+      "quote": "To debug CUDA memory use, PyTorch provides a way to generate memory snapshots that record the state of allocated CUDA memory at any point in time, and optionally record the history of allocation events that led up to that snapshot.",
+      "loc": {
+        "heading": "Understanding CUDA Memory Usage#",
+        "lines": [
+          7657,
+          7658
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S7",
+      "summary": "Only memory from the PyTorch allocator is visible; allocations made directly via CUDA APIs or by libraries such as NCCL are not.",
+      "quote": "Any memory allocated directly from CUDA APIs in C++ (e.g., cudaMalloc, cuMemCreate) or via third-party Python bindings such as cuda-python <https://github.com/NVIDIA/cuda-python>_ will not be visible in the PyTorch memory profiler. NCCL (used for distributed communication on CUDA devices) is a common example of a library that allocates GPU memory outside of PyTorch’s allocator.",
+      "loc": {
+        "heading": "Understanding CUDA Memory Usage#",
+        "lines": [
+          7670,
+          7673
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S7",
+      "summary": "Snapshot pattern: _record_memory_history(), run the code, then _dump_snapshot(\"my_snapshot.pickle\").",
+      "quote": "torch.cuda.memory._record_memory_history() run_your_code() torch.cuda.memory._dump_snapshot(\"my_snapshot.pickle\")",
+      "loc": {
+        "heading": "Generating a Snapshot#",
+        "lines": [
+          7681,
+          7684
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S7",
+      "summary": "The visualizer runs locally in the browser and does not upload the snapshot.",
+      "quote": "Open https://pytorch.org/memory_viz and drag/drop the pickled snapshot file into the visualizer. The visualizer is a javascript application that runs locally on your computer. It does not upload any snapshot data.",
+      "loc": {
+        "heading": "Using the visualizer#",
+        "lines": [
+          7688,
+          7689
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S7",
+      "summary": "Allocator State History shows OOM events, which help explain an allocation failing while reserved memory still exists.",
+      "quote": "Out of memory errors are reported as OOM events. Looking at the state of memory during an OOM may provide insight into why an allocation failed even though reserved memory still exists.",
+      "loc": {
+        "heading": "Allocator State History#",
+        "lines": [
+          7725,
+          7726
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S7",
+      "summary": "torch.cuda.device_memory_used(device_idx) reports raw device memory use to compare with what PyTorch reports.",
+      "quote": "To collect raw memory usage outside pytorch, use device_memory_used() import torch device_idx = ... print(torch.cuda.device_memory_used(device_idx))",
+      "loc": {
+        "heading": "Identifying Non-PyTorch allocations#",
+        "lines": [
+          7738,
+          7742
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S7",
+      "summary": "Signature default: enabled='all', context='all', stacks='all', max_entries=9223372036854775807.",
+      "quote": "torch.cuda.memory._record_memory_history(enabled='all', context='all', stacks='all', max_entries=9223372036854775807, device=None, clear_history=False",
+      "loc": {
+        "heading": "Snapshot API Reference#",
+        "lines": [
+          7746,
+          7746
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S7",
+      "summary": "max_entries defaults to sys.maxsize, so long-running jobs should set a limit; each entry is several KB and old entries are overwritten as a ring buffer.",
+      "quote": "This will store up to max_entries instances of TraceEntry when enabled. Python trace collection defaults to sys.maxsize, meaning long-running or indefinitely running jobs should set a reasonable limit to avoid excessive memory use. Expect each entry to be several KB.",
+      "loc": {
+        "heading": "Buffer behavior#",
+        "lines": [
+          7760,
+          7763
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S7",
+      "summary": "Python trace collection costs about 2us per trace, cheap enough to consider in production.",
+      "quote": "The Python trace collection is fast (2us per trace), so you may consider enabling this on production jobs if you anticipate ever having to debug memory issues.",
+      "loc": {
+        "heading": "Latency impact#",
+        "lines": [
+          7784,
+          7786
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S7",
+      "summary": "Snapshot files grow with max_entries and stack depth and can reach gigabytes for long runs.",
+      "quote": "Snapshot file sizes scale with max_entries and stack trace depth per entry, with several KB per entry. These can easily be in the GB range for longer running workflows with large max_entries.",
+      "loc": {
+        "heading": "Snapshot API Reference#",
+        "lines": [
+          8001,
+          8003
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S7",
+      "summary": "In the snapshot structure, reserved memory is the sum of cudaMalloc'd segments, and empty_cache() frees only fully inactive segments.",
+      "quote": "Segments are memory returned from a cudaMalloc call. The size of reserved memory is the sum of all Segments. Segments are cached and reused for future allocations. If the reuse is smaller than the segment, the segment is split into more than one Block. empty_cache() frees Segments that are entirely inactive.",
+      "loc": {
+        "heading": "Snapshot API Reference#",
+        "lines": [
+          7903,
+          7908
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S3",
+      "summary": "The saved tutorials are titled as the 2.15.0+cu132 build of the PyTorch tutorials.",
+      "quote": "Performance Tuning Guide — PyTorch Tutorials 2.15.0+cu132 documentation",
+      "loc": {
+        "heading": "Performance Tuning Guide — PyTorch Tutorials 2.15.0+cu132 documentation",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S1",
+      "summary": "The saved AMP examples page is the PyTorch 2.15 documentation.",
+      "quote": "Automatic Mixed Precision examples — PyTorch 2.15 documentation",
+      "loc": {
+        "heading": "Automatic Mixed Precision examples — PyTorch 2.15 documentation",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "minimum Python version for current stable PyTorch",
+      "facts": [
+        "F13",
+        "F21",
+        "F22"
+      ],
+      "note": "the same install page says stable requires Python 3.11 or later, while its macOS and Windows sections say 3.10-3.14"
+    },
+    {
+      "id": "X2",
+      "topic": "which stable version and CUDA builds the install selector shows",
+      "facts": [
+        "F14",
+        "F16",
+        "F86",
+        "F87"
+      ],
+      "note": "the saved selector text reads Stable (2.7.0) with a cu118 command, while the docs and tutorials saved the same day are 2.15 (tutorials built as 2.15.0+cu132); the selector is likely script-rendered so the static text may be stale"
+    },
+    {
+      "id": "X3",
+      "topic": "conditions for channels_last gains",
+      "facts": [
+        "F26",
+        "F42",
+        "F47"
+      ],
+      "note": "the tuning guide ties channels_last to AMP on Tensor Cores and calls it experimental; the channels-last tutorial also reports CPU gains (26%-76%) and measured its 22% GPU figure with NVIDIA apex AMP"
+    }
+  ]
+}

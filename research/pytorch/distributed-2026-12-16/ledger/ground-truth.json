@@ -1,0 +1,1469 @@
+{
+  "profile": "ground-truth",
+  "question": "The exact contract of PyTorch distributed data-parallel training in the current stable release (docs 2.15): init_process_group arguments and defaults, backend x collective support on CPU/GPU, torchrun environment variables; DistributedDataParallel constructor arguments and defaults, no_sync(), join(); DDP internals (construction broadcast, Reducer hooks, bucketing, all-reduce overlap); DistributedSampler arguments and set_epoch; SyncBatchNorm and convert_sync_batchnorm limits; DataParallel versus DDP; checkpoint guidance (save on one rank, barrier, map_location). Every rule with its modal verb and every default value exactly.",
+  "terms": [
+    "init_process_group",
+    "init_method",
+    "env://",
+    "tcp://",
+    "file://",
+    "backend",
+    "gloo",
+    "nccl",
+    "mpi",
+    "ucc",
+    "xccl",
+    "device_id",
+    "timeout",
+    "torchrun",
+    "LOCAL_RANK",
+    "LOCAL_WORLD_SIZE",
+    "DistributedDataParallel",
+    "bucket_cap_mb",
+    "find_unused_parameters",
+    "gradient_as_bucket_view",
+    "static_graph",
+    "forward_sync_buffers",
+    "init_sync",
+    "no_sync",
+    "join",
+    "Reducer",
+    "autograd hook",
+    "DistributedSampler",
+    "set_epoch",
+    "SyncBatchNorm",
+    "convert_sync_batchnorm",
+    "DataParallel",
+    "barrier",
+    "map_location",
+    "new_group",
+    "destroy_process_group"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html",
+      "cache": "cache/9fb73c2154a6.txt",
+      "fetched": "2026-12-16T08:59:37Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch official docs); seed page saved only as a redirect stub to ../../2.15/generated/torch.nn.parallel.DistributedDataParallel.html (see S5)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.pytorch.org/docs/stable/distributed.html",
+      "cache": "cache/0248ee91aa49.txt",
+      "fetched": "2026-12-16T08:51:19Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch official docs); seed page saved only as a redirect stub to ../2.15/distributed.html (see S6)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.SyncBatchNorm.html",
+      "cache": "cache/e90923a868a9.txt",
+      "fetched": "2026-12-16T08:59:37Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch official docs); seed page saved only as a redirect stub to ../../2.15/generated/torch.nn.SyncBatchNorm.html (see S7)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://docs.pytorch.org/docs/stable/notes/ddp.html",
+      "cache": "cache/7374007e5e03.txt",
+      "fetched": "2026-12-16T08:51:19Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch official docs); seed page saved only as a redirect stub to ../../2.15/notes/ddp.html (see S8)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.parallel.DistributedDataParallel.html",
+      "cache": "cache/4d696119d7d9.txt",
+      "fetched": "2026-12-16T08:53:24Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official reference); the redirect target of seed S1",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://docs.pytorch.org/docs/2.15/distributed.html",
+      "cache": "cache/0cdb679a7aa9.txt",
+      "fetched": "2026-12-16T08:51:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official reference); the redirect target of seed S2",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.SyncBatchNorm.html",
+      "cache": "cache/21456de5df98.txt",
+      "fetched": "2026-12-16T08:59:56Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official reference); the redirect target of seed S3",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/ddp.html",
+      "cache": "cache/3eba59ba6972.txt",
+      "fetched": "2026-12-16T08:52:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official notes); the redirect target of seed S4",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S9",
+      "url": "https://docs.pytorch.org/docs/2.15/elastic/run.html",
+      "cache": "cache/962bf419503a.txt",
+      "fetched": "2026-12-16T08:53:23Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, torchrun page)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S10",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.DataParallel.html",
+      "cache": "cache/fe0744be6332.txt",
+      "fetched": "2026-12-16T08:59:57Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official reference)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S11",
+      "url": "https://docs.pytorch.org/tutorials/intermediate/ddp_tutorial.html",
+      "cache": "cache/3321723a2248.txt",
+      "fetched": "2026-12-16T08:59:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official PyTorch tutorials, built for 2.15.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S12",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/utils/data/distributed.py",
+      "cache": "cache/02738352d4f5.txt",
+      "fetched": "2026-12-16T08:54:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch source at release tag v2.15.0)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S6",
+      "summary": "init_process_group signature with defaults: backend=None, init_method=None, timeout=None, world_size=-1, rank=-1, store=None, device_id=None, enable_reconfigure=False.",
+      "quote": "torch.distributed.init_process_group(backend=None, init_method=None, timeout=None, world_size=-1, rank=-1, store=None, group_name='', pg_options=None, device_id=None, _ranks=None, enable_reconfigure=False)",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8268,
+          8268
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S6",
+      "summary": "The package must be initialized with init_process_group (or init_device_mesh) before any other call; both block until all processes join.",
+      "quote": "The package needs to be initialized using the torch.distributed.init_process_group() or torch.distributed.device_mesh.init_device_mesh() function before calling any other methods. Both block until all processes have joined.",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8244,
+          8246
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S6",
+      "summary": "Process group creation is not thread-safe and should be done from a single thread.",
+      "quote": "Initialization is not thread-safe. Process group creation should be performed from a single thread, to prevent inconsistent ‘UUID’ assignment across ranks, and to prevent races during initialization that can lead to hangs.",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8250,
+          8251
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S6",
+      "summary": "Two ways to initialize: store+rank+world_size, or an init_method URL; with neither, init_method defaults to env://.",
+      "quote": "Specify store, rank, and world_size explicitly. … Specify init_method (a URL string) which indicates where/how to discover peers. Optionally specify rank and world_size, or encode all required parameters in the URL and omit them. If neither is specified, init_method is assumed to be “env://”.",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8276,
+          8282
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S6",
+      "summary": "Valid backend values depend on the build (mpi, gloo, nccl, ucc, xccl, or a plugin); since 2.6, an omitted backend is chosen from device_id or the detected accelerator (nccl for cuda, gloo for cpu, xccl for xpu).",
+      "quote": "valid values include mpi, gloo, nccl, ucc, xccl or one that is registered by a third-party plugin. Since 2.6, if backend is not provided, c10d will use a backend registered for the device type indicated by the device_id kwarg (if provided). The known default registrations today are: nccl for cuda, gloo for cpu, xccl for xpu. If neither backend nor device_id is provided, c10d will detect the accelerator on the run-time machine and use a backend registered for that detected accelerator (or cpu).",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8287,
+          8296
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S6",
+      "summary": "With nccl and several processes per machine, each process must have exclusive access to every GPU it uses; ucc is experimental.",
+      "quote": "If using multiple processes per machine with nccl backend, each process must have exclusive access to every GPU it uses, as sharing GPUs between processes can result in deadlock or NCCL invalid usage. ucc backend is experimental.",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8300,
+          8303
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S6",
+      "summary": "init_method defaults to env:// when neither init_method nor store is given, and is mutually exclusive with store; world_size and rank are required when store is given, rank in 0..world_size-1.",
+      "quote": "init_method (str, optional) – URL specifying how to initialize the process group. Default is “env://” if no init_method or store is specified. Mutually exclusive with store. world_size (int, optional) – Number of processes participating in the job. Required if store is specified. rank (int, optional) – Rank of the current process (it should be a number between 0 and world_size-1). Required if store is specified.",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8307,
+          8317
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S6",
+      "summary": "timeout defaults to 10 minutes for NCCL and 30 minutes for other backends; after it, collectives are aborted asynchronously and the process crashes.",
+      "quote": "timeout (timedelta, optional) – Timeout for operations executed against the process group. Default value is 10 minutes for NCCL and 30 minutes for other backends. This is the duration after which collectives will be aborted asynchronously and the process will crash.",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8323,
+          8325
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S6",
+      "summary": "device_id binds the process to one device; under NCCL it forms the communicator eagerly and lets sub-groups use ncclCommSplit; on CPU it only validates and records the device.",
+      "quote": "device_id (torch.device | int, optional) – a single, specific device this process will work on, allowing for backend-specific optimizations. Both accelerator devices (e.g. cuda:0) and CPU devices (e.g. cpu:0) are accepted; on CPU, this currently only validates and records the device, without any of the NCCL-specific optimizations described below. Currently this has two effects, only under NCCL: the communicator is immediately formed (calling ncclCommInit* immediately rather than the normal lazy call) and sub-groups will use ncclCommSplit when possible",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8341,
+          8349
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S6",
+      "summary": "Multiple backends are experimental: with no backend given both gloo (CPU tensors) and nccl (CUDA tensors) are created; a per-device string like cpu:gloo,cuda:custom_backend is accepted.",
+      "quote": "Support for multiple backends is experimental. Currently when no backend is specified, both gloo and nccl backends will be created. The gloo backend will be used for collectives with CPU tensors and the nccl backend will be used for collectives with CUDA tensors.",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8371,
+          8374
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S6",
+      "summary": "Four built-in backends with a CPU/GPU support table; GPU means CUDA for NCCL and XPU for XCCL; MPI supports CUDA only if its build does.",
+      "quote": "torch.distributed supports four built-in backends, each with different capabilities. The table below shows which functions are available for use with a CPU or GPU for each backend. For NCCL, GPU refers to CUDA GPU while for XCCL to XPU GPU. MPI supports CUDA only if the implementation used to build PyTorch supports it.",
+      "loc": {
+        "heading": "Backends",
+        "lines": [
+          7770,
+          7775
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S6",
+      "summary": "Table column order: gloo, mpi, nccl, xccl (each split into a CPU column then a GPU column, F12b).",
+      "quote": "Backend | gloo | mpi | nccl | xccl",
+      "loc": {
+        "heading": "Backends",
+        "lines": [
+          7777,
+          7789
+        ]
+      }
+    },
+    {
+      "id": "F12b",
+      "source": "S6",
+      "summary": "The second header row gives each backend a CPU then a GPU column.",
+      "quote": "Device | CPU | GPU | CPU | GPU | CPU | GPU",
+      "loc": {
+        "heading": "Backends",
+        "lines": [
+          7792,
+          7810
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S6",
+      "summary": "send row: gloo CPU yes / GPU no, mpi CPU yes / GPU ?, nccl CPU no / GPU yes (recv and barrier rows show the same pattern for these columns).",
+      "quote": "send | ✓ | ✘ | ✓ | ? | ✘ | ✓",
+      "loc": {
+        "heading": "Backends",
+        "lines": [
+          7819,
+          7837
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S6",
+      "summary": "all_reduce row: gloo CPU and GPU yes, mpi CPU yes / GPU ?, nccl CPU no / GPU yes (broadcast, reduce, all_gather, gather, scatter rows match).",
+      "quote": "all_reduce | ✓ | ✓ | ✓ | ? | ✘ | ✓",
+      "loc": {
+        "heading": "Backends",
+        "lines": [
+          7900,
+          7918
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S6",
+      "summary": "reduce_scatter row: gloo CPU and GPU yes, mpi neither, nccl GPU only.",
+      "quote": "reduce_scatter | ✓ | ✓ | ✘ | ✘ | ✘ | ✓",
+      "loc": {
+        "heading": "Backends",
+        "lines": [
+          8035,
+          8053
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S6",
+      "summary": "all_to_all row: gloo neither CPU nor GPU, mpi CPU yes / GPU ?, nccl GPU only.",
+      "quote": "all_to_all | ✘ | ✘ | ✓ | ? | ✘ | ✓",
+      "loc": {
+        "heading": "Backends",
+        "lines": [
+          8062,
+          8080
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S6",
+      "summary": "barrier row: gloo CPU only, mpi CPU yes / GPU ?, nccl GPU only.",
+      "quote": "barrier | ✓ | ✘ | ✓ | ? | ✘ | ✓",
+      "loc": {
+        "heading": "Backends",
+        "lines": [
+          8089,
+          8107
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S6",
+      "summary": "Linux builds include Gloo and NCCL (NCCL only with CUDA); MPI only when built from source on a host with MPI.",
+      "quote": "By default for Linux, the Gloo and NCCL backends are built and included in PyTorch distributed (NCCL only when building with CUDA). MPI is an optional backend that can only be included if you build PyTorch from source.",
+      "loc": {
+        "heading": "Backends that come with PyTorch",
+        "lines": [
+          8119,
+          8121
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S6",
+      "summary": "Rule of thumb: NCCL for CUDA GPU training, XCCL for XPU, Gloo for CPU.",
+      "quote": "Use the NCCL backend for distributed training with CUDA GPU. Use the XCCL backend for distributed training with XPU GPU. Use the Gloo backend for distributed training with CPU.",
+      "loc": {
+        "heading": "Which backend to use?",
+        "lines": [
+          8143,
+          8147
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S6",
+      "summary": "TCP initialization needs an address of the rank 0 process and all ranks specified manually.",
+      "quote": "The first way requires specifying an address that belongs to the rank 0 process. This initialization method requires that all processes have manually specified ranks.",
+      "loc": {
+        "heading": "TCP initialization",
+        "lines": [
+          8679,
+          8681
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S6",
+      "summary": "file:// initialization creates the file but does not delete it; the user must clean it up before the next init on the same path.",
+      "quote": "File-system initialization will automatically create that file if it doesn’t exist, but will not delete the file. Therefore, it is your responsibility to make sure that the file is cleaned up before the next init_process_group() call on the same file path/name.",
+      "loc": {
+        "heading": "Shared file-system initialization",
+        "lines": [
+          8697,
+          8700
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S6",
+      "summary": "env:// reads MASTER_PORT, MASTER_ADDR (not needed on rank 0), WORLD_SIZE and RANK; it is the default method.",
+      "quote": "MASTER_PORT - required; has to be a free port on machine with rank 0 MASTER_ADDR - required (except for rank 0); address of rank 0 node WORLD_SIZE - required; can be set either here, or in a call to init function RANK - required; can be set either here, or in a call to init function The machine with rank 0 will be used to set up all connections. This is the default method, meaning that init_method does not have to be specified (or can be env://).",
+      "loc": {
+        "heading": "Environment variable initialization",
+        "lines": [
+          8739,
+          8750
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S6",
+      "summary": "new_group must be entered by all processes of the main group, even non-members, and groups should be created in the same order everywhere.",
+      "quote": "This function requires that all processes in the main group (i.e. all processes that are part of the distributed job) enter this function, even if they are not going to be members of the group. Additionally, groups should be created in the same order in all processes.",
+      "loc": {
+        "heading": "Groups",
+        "lines": [
+          9171,
+          9174
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S6",
+      "summary": "destroy_process_group() should be called once per trainer process near the end of main(); otherwise exit hangs are possible with NCCL.",
+      "quote": "It is important to clean up resources on exit by calling destroy_process_group(). … The call should be made once per trainer-process, not at the outer process-launcher level.",
+      "loc": {
+        "heading": "Shutdown",
+        "lines": [
+          9131,
+          9137
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S6",
+      "summary": "Collectives are synchronous by default (async_op=False); for CUDA ops return does not guarantee the CUDA work is complete.",
+      "quote": "Synchronous operation - the default mode, when async_op is set to False. When the function returns, it is guaranteed that the collective operation is performed. In the case of CUDA operations, it is not guaranteed that the CUDA operation is completed, since CUDA operations are asynchronous.",
+      "loc": {
+        "heading": "Synchronous and asynchronous collective operations",
+        "lines": [
+          10087,
+          10090
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S6",
+      "summary": "barrier() defaults to the world group, async_op=False, timeout=None (process group timeout); it blocks until the whole group enters.",
+      "quote": "torch.distributed.barrier(group: ProcessGroup | None = GroupMember.WORLD, async_op: bool = False, device_ids: list[int] | None = None, timeout: timedelta | None = None) → Work | None Synchronize all processes. This collective blocks processes until the whole group enters this function, if async_op is False, or if async work handle is called on wait().",
+      "loc": {
+        "heading": "Collective functions",
+        "lines": [
+          11279,
+          11284
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S6",
+      "summary": "torch.distributed.launch is going to be deprecated in favor of torchrun.",
+      "quote": "This module is going to be deprecated in favor of torchrun.",
+      "loc": {
+        "heading": "Launch utility",
+        "lines": [
+          12313,
+          12313
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S6",
+      "summary": "Torchrun populates LOCAL_RANK; get_node_local_rank falls back to fallback_rank or raises when it is unset.",
+      "quote": "Torchrun will automatically populate LOCAL_RANK, but other launchers may not. If LOCAL_RANK is unspecified, this API will fall back to the provided kwarg ‘fallback_rank’ if specified, otherwise it will raise an error.",
+      "loc": {
+        "heading": "Post-Initialization",
+        "lines": [
+          8941,
+          8942
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S6",
+      "summary": "Unlike DataParallel, DDP supports multiple networked machines and requires one launched copy of the script per process.",
+      "quote": "This differs from the kinds of parallelism provided by Multiprocessing package - torch.multiprocessing and torch.nn.DataParallel() in that it supports multiple network-connected machines and in that the user must explicitly launch a separate copy of the main training script for each process.",
+      "loc": {
+        "heading": "Basics",
+        "lines": [
+          8221,
+          8224
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "DDP constructor defaults: device_ids=None, output_device=None, dim=0, broadcast_buffers=None, init_sync=True, process_group=None, bucket_cap_mb=None, find_unused_parameters=False, gradient_as_bucket_view=False, static_graph=False.",
+      "quote": "class torch.nn.parallel.DistributedDataParallel(module, device_ids=None, output_device=None, dim=0, broadcast_buffers=None, init_sync=True, process_group=None, bucket_cap_mb=None, find_unused_parameters=False, check_reduction=False, gradient_as_bucket_view=False, static_graph=False,",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1189,
+          1189
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "DDP does not shard input; the user must split data, for example with DistributedSampler.",
+      "quote": "Note that DistributedDataParallel does not chunk or otherwise shard the input across participating GPUs; the user is responsible for defining how to do so, for example through the use of a DistributedSampler.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1196,
+          1199
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "Creating DDP requires torch.distributed to be initialized first.",
+      "quote": "Creation of this class requires that torch.distributed to be already initialized, by calling torch.distributed.init_process_group().",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1204,
+          1205
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "DDP is stated to be significantly faster than DataParallel for single-node multi-GPU; on N GPUs spawn N processes, each exclusively on one GPU.",
+      "quote": "DistributedDataParallel is proven to be significantly faster than torch.nn.DataParallel for single-node multi-GPU data parallel training. To use DistributedDataParallel on a host with N GPUs, you should spawn up N processes, ensuring that each process exclusively works on a single GPU from 0 to N-1.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1207,
+          1213
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "When saving with torch.save on one process and loading on others, map_location must be set for every process.",
+      "quote": "If you use torch.save on one process to checkpoint the module, and torch.load on some other processes to recover it, make sure that map_location is configured properly for every process. Without map_location, torch.load would recover the module to devices where the module was saved from.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1269,
+          1273
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "Parameters are never broadcast during training; gradients are all-reduced; buffers are broadcast from rank 0 every iteration.",
+      "quote": "Parameters are never broadcast between processes. The module performs an all-reduce step on gradients and assumes that they will be modified by the optimizer in all processes in the same way. Buffers (e.g. BatchNorm stats) are broadcast from the module in process of rank 0, to all other replicas in the system in every iteration.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1290,
+          1294
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "Constructor, forward, and backward of the output are distributed synchronization points.",
+      "quote": "Constructor, forward method, and differentiation of the output (or a function of the output of this module) are distributed synchronization points.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1357,
+          1359
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "All parameters and buffers must be registered before DDP is created, in the same order on every process; allreduce runs in reverse registration order.",
+      "quote": "This module assumes all parameters are registered in the model by the time it is created. No parameters should be added nor removed later. Same applies to buffers.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1364,
+          1366
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "Users must ensure each process has the exact same model and parameter registration order.",
+      "quote": "The module itself will conduct gradient allreduce following the reverse order of the registered parameters of the model. In other words, it is users’ responsibility to ensure that each distributed process has the exact same model and thus the exact same parameter registration order.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1371,
+          1375
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "DDP does not work with torch.autograd.grad(); gradients must accumulate in .grad.",
+      "quote": "This module doesn’t work with torch.autograd.grad() (i.e. it will only work if gradients are to be accumulated in .grad attributes of parameters).",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1388,
+          1390
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "With nccl (or gloo over InfiniBand) and a multi-worker DataLoader, use the forkserver or spawn start method to avoid deadlocks.",
+      "quote": "If you plan on using this module with a nccl backend or a gloo backend (that uses Infiniband), together with a DataLoader that uses multiple workers, please change the multiprocessing start method to forkserver or spawn.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1394,
+          1397
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "device_ids: exactly one id (or None) for single-device modules, must be None for multi-device and CPU modules; default None.",
+      "quote": "1) For single-device modules, device_ids can contain exactly one device id, which represents the only CUDA device where the input module corresponding to this process resides. Alternatively, device_ids can also be None. 2) For multi-device modules and CPU modules, device_ids must be None. When device_ids is None for both cases, both the input data for the forward pass and the actual module must be placed on the correct device. (default: None)",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1423,
+          1433
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "output_device must be None for multi-device and CPU modules; default device_ids[0] for single-device modules.",
+      "quote": "For multi-device modules and CPU modules, it must be None, and the module itself dictates the output location. (default: device_ids[0] for single-device modules)",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1436,
+          1439
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "broadcast_buffers default None, deprecated since 2.13 in favour of forward_sync_buffers.",
+      "quote": "broadcast_buffers (bool or None) – Flag that enables syncing (broadcasting) buffers of the module at beginning of the forward function. (default: None) Deprecated since version 2.13: Use forward_sync_buffers instead.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1441,
+          1446
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "init_sync (default True) verifies param shapes and broadcasts parameters and buffers at init; if False the user must ensure identical weights.",
+      "quote": "init_sync (bool) – Whether to sync during initialization to verify param shapes and broadcast parameters and buffers. Note: the deprecated broadcast_buffers=False excludes buffers from this init sync. The replacement forward_sync_buffers does not affect init sync. WARNING: if this is set to False the user is required to ensure themselves that the weights are the same on all ranks. (default: True)",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1448,
+          1456
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "process_group defaults to the default group from init_process_group.",
+      "quote": "process_group – The process group to be used for distributed data all-reduction. If None, the default process group, which is created by torch.distributed.init_process_group(), will be used. (default: None)",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1458,
+          1461
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "bucket_cap_mb sets bucket size in MiB; None means 25 MiB; buckets let reduction overlap backward.",
+      "quote": "bucket_cap_mb – DistributedDataParallel will bucket parameters into multiple buckets so that gradient reduction of each bucket can potentially overlap with backward computation. bucket_cap_mb controls the bucket size in MebiBytes (MiB). If None, a default size of 25 MiB will be used. (default: None)",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1463,
+          1468
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "find_unused_parameters (default False) traverses the autograd graph from forward outputs and marks parameters without gradients as ready.",
+      "quote": "find_unused_parameters (bool) – Traverse the autograd graph from all tensors contained in the return value of the wrapped module’s forward function. Parameters that don’t receive gradients as part of this graph are preemptively marked as being ready to be reduced.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1470,
+          1475
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "gradient_as_bucket_view=True makes grads views into allreduce buckets, saving memory equal to total gradient size; detach_() then cannot be called on grads.",
+      "quote": "gradient_as_bucket_view (bool) – When set to True, gradients will be views pointing to different offsets of allreduce communication buckets. This can reduce peak memory usage, where the saved memory size will be equal to the total gradients size. Moreover, it avoids the overhead of copying between gradients and allreduce communication buckets. When gradients are views, detach_() cannot be called on the gradients.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1484,
+          1491
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "static_graph=True tells DDP the used/unused parameter set and graph shape do not change across the training loop.",
+      "quote": "When set to True, DDP knows the trained graph is static. Static graph means 1) The set of used and unused parameters will not change during the whole training loop; in this case, it does not matter whether users set find_unused_parameters = True or not. 2) How the graph is trained will not change during the whole training loop (meaning there is no control flow depending on iterations).",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1498,
+          1504
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "forward_sync_buffers (default None, meaning True) syncs buffers at forward and after uneven-input joins; buffers are always synced at init.",
+      "quote": "forward_sync_buffers (bool or None) – Flag that enables syncing (broadcasting) buffers of the module at runtime, including at the beginning of forward and after uneven-input joins. Does not affect initialization sync (see init_sync); buffers are always synced at init regardless of this flag. Replaces the deprecated broadcast_buffers argument. When None, defaults to True. (default: None)",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1562,
+          1569
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "join() signature and defaults: divide_by_initial_world_size=True, enable=True, throw_on_early_termination=False; it shadows collectives for joined ranks to handle uneven inputs.",
+      "quote": "join(divide_by_initial_world_size=True, enable=True, throw_on_early_termination=False)[source]# Context manager for training with uneven inputs across processes in DDP.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1605,
+          1607
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "If the wrapped loop has non-DDP collectives such as SyncBatchNorm, throw_on_early_termination must be enabled.",
+      "quote": "If the model or training loop this context manager is wrapped around has additional distributed collective operations, such as SyncBatchNorm in the model’s forward pass, then the flag throw_on_early_termination must be enabled.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1631,
+          1634
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S5",
+      "summary": "no_sync() disables gradient sync; grads accumulate and are synced on the first forward-backward after leaving the context; the forward pass should be inside the context.",
+      "quote": "Within this context, gradients will be accumulated on module variables, which will later be synchronized in the first forward-backward pass exiting the context.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1730,
+          1732
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S5",
+      "summary": "no_sync warning: forward must be inside the context or gradients still sync.",
+      "quote": "The forward pass should be included inside the context manager, or else gradients will still be synchronized.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1744,
+          1745
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S8",
+      "summary": "The DDP design note is based on the state as of v1.4.",
+      "quote": "The implementation of torch.nn.parallel.DistributedDataParallel evolves over time. This design note is written based on the state as of v1.4.",
+      "loc": {
+        "heading": "Distributed Data Parallel",
+        "lines": [
+          889,
+          890
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S8",
+      "summary": "Construction broadcasts state_dict() from rank 0, then each process creates a local Reducer that organizes gradients into buckets sized by bucket_cap_mb.",
+      "quote": "Construction: The DDP constructor takes a reference to the local module, and broadcasts state_dict() from the process with rank 0 to all other processes in the group to make sure that all model replicas start from the exact same state. Then, each DDP process creates a local Reducer, which later will take care of the gradients synchronization during the backward pass.",
+      "loc": {
+        "heading": "Internal Design",
+        "lines": [
+          963,
+          968
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S8",
+      "summary": "Bucket mapping is fixed at construction, parameters assigned in roughly reverse order of model.parameters().",
+      "quote": "The mapping from parameter gradients to buckets is determined at the construction time, based on the bucket size limit and parameter sizes. Model parameters are allocated into buckets in (roughly) the reverse order of Model.parameters() from the given model.",
+      "loc": {
+        "heading": "Internal Design",
+        "lines": [
+          970,
+          974
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S8",
+      "summary": "The Reducer registers one autograd hook per parameter at construction, fired when the gradient is ready.",
+      "quote": "Besides bucketing, the Reducer also registers autograd hooks during construction, one hook per parameter. These hooks will be triggered during the backward pass when the gradient becomes ready.",
+      "loc": {
+        "heading": "Internal Design",
+        "lines": [
+          981,
+          983
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S8",
+      "summary": "Traversing the graph for unused parameters adds overhead; set find_unused_parameters only when necessary.",
+      "quote": "Note that traversing the autograd graph introduces extra overheads, so applications should only set find_unused_parameters to True when necessary.",
+      "loc": {
+        "heading": "Internal Design",
+        "lines": [
+          994,
+          996
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S8",
+      "summary": "When all grads in a bucket are ready, the Reducer launches an asynchronous allreduce on that bucket; it waits for all at the end and writes averaged grads to param.grad.",
+      "quote": "When gradients in one bucket are all ready, the Reducer kicks off an asynchronous allreduce on that bucket to calculate mean of gradients across all processes. When all buckets are ready, the Reducer will block waiting for all allreduce operations to finish. When this is done, averaged gradients are written to the param.grad field of all parameters.",
+      "loc": {
+        "heading": "Internal Design",
+        "lines": [
+          1003,
+          1008
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S8",
+      "summary": "DDP requires all Reducers to call allreduce in the same order (bucket index order); mismatched order can give wrong results or hangs.",
+      "quote": "DDP requires Reducer instances on all processes to invoke allreduce in exactly the same order, which is done by always running allreduce in the bucket index order instead of actual bucket ready order. Mismatched allreduce order across processes can lead to wrong results or DDP backward hang.",
+      "loc": {
+        "heading": "Internal Design",
+        "lines": [
+          1018,
+          1022
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S8",
+      "summary": "With TorchDynamo, apply the DDP wrapper before compiling so DDPOptimizer can split graphs at bucket boundaries.",
+      "quote": "When used with TorchDynamo, apply the DDP model wrapper before compiling the model, such that torchdynamo can apply DDPOptimizer (graph-break optimizations) based on DDP bucket sizes.",
+      "loc": {
+        "heading": "Example",
+        "lines": [
+          946,
+          948
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S8",
+      "summary": "DDP's performance advantage comes from overlapping allreduce with backward computation.",
+      "quote": "DDP’s performance advantage comes from overlapping allreduce collectives with computations during backwards.",
+      "loc": {
+        "heading": "TorchDynamo DDPOptimizer",
+        "lines": [
+          1075,
+          1075
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S7",
+      "summary": "SyncBatchNorm signature and defaults: eps=1e-05, momentum=0.1, affine=True, track_running_stats=True, process_group=None.",
+      "quote": "class torch.nn.SyncBatchNorm(num_features, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True, process_group=None, device=None, dtype=None, *, bias=True)",
+      "loc": {
+        "heading": "SyncBatchNorm",
+        "lines": [
+          1189,
+          1189
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S7",
+      "summary": "SyncBatchNorm currently only supports DDP with a single GPU per process; convert BatchNorm*D layers with convert_sync_batchnorm before wrapping with DDP.",
+      "quote": "Currently SyncBatchNorm only supports DistributedDataParallel (DDP) with single GPU per process. Use torch.nn.SyncBatchNorm.convert_sync_batchnorm() to convert BatchNorm*D layer to SyncBatchNorm before wrapping Network with DDP.",
+      "loc": {
+        "heading": "SyncBatchNorm",
+        "lines": [
+          1229,
+          1233
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S7",
+      "summary": "process_group scopes stats sync; default is the whole world.",
+      "quote": "process_group (Any | None) – synchronization of stats happen within each process group individually. Default behavior is synchronization across the whole world",
+      "loc": {
+        "heading": "SyncBatchNorm",
+        "lines": [
+          1257,
+          1259
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S7",
+      "summary": "Stats sync happens only in training mode, not after model.eval().",
+      "quote": "Synchronization of batchnorm statistics occurs only while training, i.e. synchronization is disabled when model.eval() is set or if self.training is otherwise False.",
+      "loc": {
+        "heading": "SyncBatchNorm",
+        "lines": [
+          1272,
+          1274
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S7",
+      "summary": "convert_sync_batchnorm(module, process_group=None) converts all BatchNorm*D layers; a bare BatchNorm*D input returns a new SyncBatchNorm object.",
+      "quote": "classmethod convert_sync_batchnorm(module, process_group=None)[source]# Converts all BatchNorm*D layers in the model to torch.nn.SyncBatchNorm layers.",
+      "loc": {
+        "heading": "SyncBatchNorm",
+        "lines": [
+          1302,
+          1304
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S7",
+      "summary": "Return value of convert_sync_batchnorm.",
+      "quote": "The original module with the converted torch.nn.SyncBatchNorm layers. If the original module is a BatchNorm*D layer, a new torch.nn.SyncBatchNorm layer object will be returned instead.",
+      "loc": {
+        "heading": "SyncBatchNorm",
+        "lines": [
+          1315,
+          1318
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S9",
+      "summary": "torchrun sets LOCAL_RANK, RANK, GROUP_RANK, ROLE_RANK, LOCAL_WORLD_SIZE (= --nproc-per-node), WORLD_SIZE, ROLE_WORLD_SIZE.",
+      "quote": "The following environment variables are made available to you in your script: LOCAL_RANK - The local rank. RANK - The global rank. GROUP_RANK - The rank of the worker group.",
+      "loc": {
+        "heading": "Environment Variables",
+        "lines": [
+          7858,
+          7864
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S9",
+      "summary": "LOCAL_WORLD_SIZE equals --nproc-per-node; WORLD_SIZE is the total number of workers.",
+      "quote": "LOCAL_WORLD_SIZE - The local world size (e.g. number of workers running locally); equals to --nproc-per-node specified on torchrun. WORLD_SIZE - The world size (total number of workers in the job).",
+      "loc": {
+        "heading": "Environment Variables",
+        "lines": [
+          7870,
+          7873
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S9",
+      "summary": "torchrun also sets MASTER_ADDR, MASTER_PORT, TORCHELASTIC_RESTART_COUNT, TORCHELASTIC_MAX_RESTARTS, TORCHELASTIC_RUN_ID.",
+      "quote": "MASTER_ADDR - The FQDN of the host that is running worker with rank 0; used to initialize the Torch Distributed backend. MASTER_PORT - The port on the MASTER_ADDR that can be used to host the C10d TCP store. TORCHELASTIC_RESTART_COUNT - The number of worker group restarts so far. TORCHELASTIC_MAX_RESTARTS - The configured maximum number of restarts. TORCHELASTIC_RUN_ID - Equal to the rendezvous run_id (e.g. unique job id).",
+      "loc": {
+        "heading": "Environment Variables",
+        "lines": [
+          7878,
+          7887
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S9",
+      "summary": "torchrun provides the variables needed for init, so RANK need not be passed manually.",
+      "quote": "The environment variables necessary to initialize a Torch process group are provided to you by this module, no need for you to pass RANK manually.",
+      "loc": {
+        "heading": "Important Notices",
+        "lines": [
+          7970,
+          7971
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S9",
+      "summary": "With torchrun and DDP on GPUs, device_ids must be [LOCAL_RANK] and output_device LOCAL_RANK.",
+      "quote": "Please ensure that device_ids argument is set to be the only GPU device id that your code will be operating on. This is generally the local rank of the process. In other words, the device_ids needs to be [int(os.environ(\"LOCAL_RANK\"))], and output_device needs to be int(os.environ(\"LOCAL_RANK\")) in order to use this utility",
+      "loc": {
+        "heading": "Important Notices",
+        "lines": [
+          7988,
+          7992
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S9",
+      "summary": "On failure or membership change all surviving workers are killed; checkpoint progress.",
+      "quote": "On failures or membership changes ALL surviving workers are killed immediately. Make sure to checkpoint your progress.",
+      "loc": {
+        "heading": "Important Notices",
+        "lines": [
+          7994,
+          7995
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S9",
+      "summary": "RANK is not stable across restarts; never hard-code RANK/LOCAL_RANK relations; with elasticity do not hard-code WORLD_SIZE.",
+      "quote": "RANK is NOT stable. Between restarts, the local workers on a node can be assigned a different range of ranks than before. NEVER hard code any assumptions about the stable-ness of ranks or some correlation between RANK and LOCAL_RANK. When using elasticity (min_size!=max_size) DO NOT hard code assumptions about WORLD_SIZE as the world size can change as nodes are allowed to leave and join.",
+      "loc": {
+        "heading": "Important Notices",
+        "lines": [
+          8001,
+          8006
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S10",
+      "summary": "DataParallel signature: device_ids=None (all devices), output_device=None (device_ids[0]), dim=0; it splits input along the batch dimension and sums gradients into the original module.",
+      "quote": "This container parallelizes the application of the given module by splitting the input across the specified devices by chunking in the batch dimension (other objects will be copied once per device). In the forward pass, the module is replicated on each device, and each replica handles a portion of the input. During the backwards pass, gradients from each replica are summed into the original module.",
+      "loc": {
+        "heading": "DataParallel",
+        "lines": [
+          1193,
+          1198
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S10",
+      "summary": "The DataParallel page recommends DDP instead, even on a single node.",
+      "quote": "It is recommended to use DistributedDataParallel, instead of this class, to do multi-GPU training, even if there is only a single node.",
+      "loc": {
+        "heading": "DataParallel",
+        "lines": [
+          1204,
+          1206
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S10",
+      "summary": "Batch size should exceed GPU count; parameters and buffers must be on device_ids[0] beforehand.",
+      "quote": "The parallelized module must have its parameters and buffers on device_ids[0] before running this DataParallel module.",
+      "loc": {
+        "heading": "DataParallel",
+        "lines": [
+          1214,
+          1216
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S10",
+      "summary": "DataParallel defaults for device_ids and output_device.",
+      "quote": "device_ids (list of int or torch.device) – CUDA devices (default: all devices) output_device (int or torch.device) – device location of output (default: device_ids[0])",
+      "loc": {
+        "heading": "DataParallel",
+        "lines": [
+          1263,
+          1265
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S10",
+      "summary": "Updates to module state in forward are lost because replicas are destroyed after forward (except in-place updates on device[0]).",
+      "quote": "In each forward, module is replicated on each device, so any updates to the running module in forward will be lost.",
+      "loc": {
+        "heading": "DataParallel",
+        "lines": [
+          1220,
+          1221
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S11",
+      "summary": "DataParallel is single-process multi-threaded and single-machine; DDP is multi-process and multi-machine; DataParallel is usually slower even on one machine.",
+      "quote": "First, DataParallel is single-process, multi-threaded, but it only works on a single machine. In contrast, DistributedDataParallel is multi-process and supports both single- and multi- machine training. Due to GIL contention across threads, per-iteration replicated model, and additional overhead introduced by scattering inputs and gathering outputs, DataParallel is usually slower than DistributedDataParallel even on a single machine.",
+      "loc": {
+        "heading": "Comparison between DataParallel and DistributedDataParallel",
+        "lines": [
+          610,
+          615
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S11",
+      "summary": "Gradient synchronization happens during backward and overlaps with it; after backward() returns, param.grad holds the synced gradient.",
+      "quote": "Gradient synchronization communications take place during the backward pass and overlap with the backward computation. When the backward() returns, param.grad already contains the synchronized gradient tensor.",
+      "loc": {
+        "heading": "Basic Use Case",
+        "lines": [
+          710,
+          713
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S11",
+      "summary": "Processes must reach sync points in the same order at roughly the same time; pass a large enough timeout to init_process_group to avoid straggler timeouts.",
+      "quote": "To avoid timeouts in these situations, make sure that you pass a sufficiently large timeout value when calling init_process_group.",
+      "loc": {
+        "heading": "Skewed Processing Speeds",
+        "lines": [
+          726,
+          729
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S11",
+      "summary": "Checkpoint guidance: save in one process, load on all; no process may start loading before saving finishes; provide map_location so processes do not use others' devices.",
+      "quote": "If you use this optimization (i.e. save on one process but restore on all), make sure no process starts loading before the saving is finished. Additionally, when loading the module, you need to provide an appropriate map_location argument to prevent processes from stepping into others’ devices.",
+      "loc": {
+        "heading": "Save and Load Checkpoints",
+        "lines": [
+          741,
+          744
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S11",
+      "summary": "Without map_location, torch.load loads to CPU and copies each parameter to where it was saved, so all processes on a machine use the same devices.",
+      "quote": "If map_location is missing, torch.load will first load the module to CPU and then copy each parameter to where it was saved, which would result in all processes on the same machine using the same set of devices.",
+      "loc": {
+        "heading": "Save and Load Checkpoints",
+        "lines": [
+          744,
+          747
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S11",
+      "summary": "The example saves on rank 0, calls dist.barrier() before loading, and maps device 0 to the local rank's device.",
+      "quote": "torch.save(ddp_model.state_dict(), CHECKPOINT_PATH) … Use a barrier() to make sure that process 1 loads the model after process",
+      "loc": {
+        "heading": "Save and Load Checkpoints",
+        "lines": [
+          762,
+          764
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S11",
+      "summary": "No barrier is needed before deleting the file after a training step, because DDP's backward AllReduce already synchronizes.",
+      "quote": "Not necessary to use a dist.barrier() to guard the file deletion below … as the AllReduce ops in the backward pass of DDP already served as",
+      "loc": {
+        "heading": "Save and Load Checkpoints",
+        "lines": [
+          785,
+          787
+        ]
+      }
+    },
+    {
+      "id": "F89",
+      "source": "S11",
+      "summary": "The tutorial states the DDP constructor broadcasts model states from rank 0.",
+      "quote": "Please note, as DDP broadcasts model states from rank 0 process to all other processes in the DDP constructor, you do not need to worry about different DDP processes starting from different initial model parameter values.",
+      "loc": {
+        "heading": "Basic Use Case",
+        "lines": [
+          669,
+          671
+        ]
+      }
+    },
+    {
+      "id": "F90",
+      "source": "S12",
+      "summary": "DistributedSampler defaults: num_replicas=None (world size), rank=None (current rank), shuffle=True, seed=0, drop_last=False.",
+      "quote": "num_replicas: int | None = None, rank: int | None = None, shuffle: bool = True, seed: int = 0, drop_last: bool = False,",
+      "loc": {
+        "heading": "class DistributedSampler(Sampler[_T_co]):",
+        "lines": [
+          73,
+          77
+        ]
+      }
+    },
+    {
+      "id": "F91",
+      "source": "S12",
+      "summary": "seed should be identical across all processes; drop_last=True drops the tail, False pads with extra indices to divide evenly.",
+      "quote": "This number should be identical across all processes in the distributed group. Default: ``0``. drop_last (bool, optional): if ``True``, then the sampler will drop the tail of the data to make it evenly divisible across the number of replicas. If ``False``, the sampler will add extra indices to make the data evenly divisible across the replicas. Default: ``False``.",
+      "loc": {
+        "heading": "class DistributedSampler(Sampler[_T_co]):",
+        "lines": [
+          45,
+          50
+        ]
+      }
+    },
+    {
+      "id": "F92",
+      "source": "S12",
+      "summary": "set_epoch must be called at the start of each epoch before creating the DataLoader iterator, or the same ordering is used every epoch.",
+      "quote": "In distributed mode, calling the :meth:`set_epoch` method at the beginning of each epoch **before** creating the :class:`DataLoader` iterator is necessary to make shuffling work properly across multiple epochs. Otherwise, the same ordering will be always used.",
+      "loc": {
+        "heading": "class DistributedSampler(Sampler[_T_co]):",
+        "lines": [
+          53,
+          56
+        ]
+      }
+    },
+    {
+      "id": "F93",
+      "source": "S12",
+      "summary": "The dataset is assumed constant in size and order.",
+      "quote": "Dataset is assumed to be of constant size and that any instance of it always returns the same elements in the same order.",
+      "loc": {
+        "heading": "class DistributedSampler(Sampler[_T_co]):",
+        "lines": [
+          31,
+          32
+        ]
+      }
+    },
+    {
+      "id": "F94",
+      "source": "S12",
+      "summary": "Shuffling seeds a generator with seed + epoch; each rank takes indices[rank::num_replicas].",
+      "quote": "g.manual_seed(self.seed + self.epoch)",
+      "loc": {
+        "heading": "def __iter__(self) -> Iterator[_T_co]:",
+        "lines": [
+          115,
+          115
+        ]
+      }
+    },
+    {
+      "id": "F95",
+      "source": "S12",
+      "summary": "Each rank subsamples with a stride of num_replicas starting at its rank.",
+      "quote": "indices = indices[self.rank : self.total_size : self.num_replicas]",
+      "loc": {
+        "heading": "def __iter__(self) -> Iterator[_T_co]:",
+        "lines": [
+          138,
+          138
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Are parameters broadcast between processes by DDP?",
+      "facts": [
+        "F35",
+        "F56",
+        "F44"
+      ],
+      "note": "Reference note says parameters are never broadcast; the design note (v1.4) and init_sync say construction broadcasts state_dict / parameters from rank 0 — the reference statement refers to training iterations."
+    },
+    {
+      "id": "X2",
+      "topic": "Buffer sync control: broadcast_buffers versus forward_sync_buffers",
+      "facts": [
+        "F35",
+        "F43",
+        "F50"
+      ],
+      "note": "Reference note says buffers are broadcast every iteration; 2.15 deprecates broadcast_buffers (since 2.13) for forward_sync_buffers, which defaults to True when None."
+    },
+    {
+      "id": "X3",
+      "topic": "What torch.load does without map_location",
+      "facts": [
+        "F34",
+        "F86"
+      ],
+      "note": "Reference says it recovers to the saving devices; the tutorial adds that it first loads to CPU, then copies to the saved devices."
+    }
+  ]
+}

@@ -1,0 +1,617 @@
+{
+  "profile": "practitioner",
+  "question": "From official PyTorch tutorials, recipes and the PyTorch blog, for the current stable release (PyTorch 2.15): worked autograd runs with real inputs and outputs (grad_fn, backward, .grad values, gradient accumulation across backward calls, disabling tracking), the zeroing-gradients recipe, a custom torch.autograd.Function tutorial, double backward, and where inference mode is recommended over no_grad; plus the practices these pages recommend (when to zero gradients, how to evaluate a model without tracking, how to log or accumulate a loss value).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.pytorch.org/tutorials/beginner/introyt/autogradyt_tutorial.html",
+      "cache": "cache/debc2480e66e.txt",
+      "fetched": "2026-12-16T08:34:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official PyTorch tutorials, facts about PyTorch autograd)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.pytorch.org/tutorials/intermediate/custom_function_double_backward_tutorial.html",
+      "cache": "cache/f7a276046969.txt",
+      "fetched": "2026-12-16T08:34:11Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official PyTorch tutorials, facts about torch.autograd.Function)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://pytorch.org/blog/computational-graphs-constructed-in-pytorch/",
+      "cache": "cache/20837508863f.txt",
+      "fetched": "2026-12-16T08:34:13Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (engineering blog post by Preferred Networks on the PyTorch blog; not docs or release notes)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://pytorch.org/blog/overview-of-pytorch-autograd-engine/",
+      "cache": "cache/e09140bbb26e.txt",
+      "fetched": "2026-12-16T08:38:12Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (engineering blog post by Preferred Networks on the PyTorch blog; not docs or release notes)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The Fundamentals of Autograd tutorial page is the PyTorch Tutorials build for v2.15.0+cu132.",
+      "quote": "The Fundamentals of Autograd — PyTorch Tutorials 2.15.0+cu132 documentation",
+      "loc": {
+        "heading": "The Fundamentals of Autograd — PyTorch Tutorials 2.15.0+cu132 documentation",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The tutorial was created Nov 30, 2021, last updated Sep 02, 2026, last verified Nov 05, 2024.",
+      "quote": "Created On: Nov 30, 2021 | Last Updated: Sep 02, 2026 | Last Verified: Nov 05, 2024",
+      "loc": {
+        "heading": "The Fundamentals of Autograd#",
+        "lines": [
+          626,
+          626
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Creating an input with requires_grad=True makes autograd record the history of every following computation in its outputs; the example input is torch.linspace(0, 2*pi, steps=25, requires_grad=True).",
+      "quote": "Setting this flag means that in every computation that follows, autograd will be accumulating the history of the computation in the output tensors of that computation. a = torch.linspace(0.0, 2.0 * math.pi, steps=25, requires_grad=True)",
+      "loc": {
+        "heading": "A Simple Example#",
+        "lines": [
+          728,
+          732
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Printing b = torch.sin(a) shows grad_fn=<SinBackward0>, and c = 2 * b shows grad_fn=<MulBackward0>.",
+      "quote": "grad_fn=<SinBackward0>) … grad_fn=<MulBackward0>)",
+      "loc": {
+        "heading": "A Simple Example#",
+        "lines": [
+          758,
+          777
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Calling .backward() with no arguments expects a single-element tensor, as with a loss; out = d.sum() prints tensor(25., grad_fn=<SumBackward0>).",
+      "quote": "When you call .backward() on a tensor with no arguments, it expects the calling tensor to contain only a single element, as is the case when computing a loss function. out = d.sum() print(out) tensor(25., grad_fn=<SumBackward0>)",
+      "loc": {
+        "heading": "A Simple Example#",
+        "lines": [
+          785,
+          793
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "grad_fn.next_functions lets you walk the graph back to the inputs; the input a has grad_fn None because it has no history.",
+      "quote": "Each grad_fn stored with our tensors allows you to walk the computation all the way back to its inputs with its next_functions property. … Note that a.grad_fn is reported as None, indicating that this was an input to the function with no history of its own.",
+      "loc": {
+        "heading": "A Simple Example#",
+        "lines": [
+          795,
+          800
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Printed walk from d: AddBackward0, then (MulBackward0, 0), (None, 0), then SinBackward0, then an AccumulateGrad node for the leaf a, then an empty tuple.",
+      "quote": "<AddBackward0 object at 0x7f445af90370> ((<MulBackward0 object at 0x7f4473366260>, 0), (None, 0)) ((<SinBackward0 object at 0x7f4471e03070>, 0), (None, 0)) ((<AccumulateGrad object at 0x7f445af934f0>, 0),) ()",
+      "loc": {
+        "heading": "A Simple Example#",
+        "lines": [
+          820,
+          825
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "After out.backward(), a.grad holds 2*cos(a) (first values 2.0000e+00, 1.9319e+00, 1.7321e+00), since adding a constant does not change the derivative.",
+      "quote": "out.backward() print(a.grad) plt.plot(a.detach(), a.grad.detach()) tensor([ 2.0000e+00, 1.9319e+00, 1.7321e+00, 1.4142e+00, 1.0000e+00,",
+      "loc": {
+        "heading": "A Simple Example#",
+        "lines": [
+          840,
+          844
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Only leaf nodes get gradients computed; print(c.grad) on the intermediate c returns None.",
+      "quote": "Be aware that only leaf nodes of the computation have their gradients computed. If you tried, for example, print(c.grad) you’d get back None.",
+      "loc": {
+        "heading": "A Simple Example#",
+        "lines": [
+          865,
+          867
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Inside an nn.Module subclass, layer weights track gradients without setting requires_grad=True; before any backward, model.layer2.weight.grad prints None.",
+      "quote": "Within a subclass of torch.nn.Module, it’s assumed that we want to track gradients on the layers’ weights for learning.",
+      "loc": {
+        "heading": "Autograd in Training#",
+        "lines": [
+          903,
+          905
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "In the TinyModel run, loss prints tensor(171.6519, grad_fn=<SumBackward0>); after loss.backward() gradients exist but weights are unchanged until optimizer.step().",
+      "quote": "We can see that the gradients have been computed for each learning weight, but the weights remain unchanged, because we haven’t run the optimizer yet.",
+      "loc": {
+        "heading": "Autograd in Training#",
+        "lines": [
+          942,
+          944
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "The tutorial says to call optimizer.zero_grad() after optimizer.step(), otherwise each loss.backward() accumulates onto the existing gradients.",
+      "quote": "After calling optimizer.step(), you need to call optimizer.zero_grad(), or else every time you run loss.backward(), the gradients on the learning weights will accumulate:",
+      "loc": {
+        "heading": "Autograd in Training#",
+        "lines": [
+          958,
+          961
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "Five more backward calls grow the first gradient value from 7.3795 to 24.5258; optimizer.zero_grad(set_to_none=False) then prints all zeros.",
+      "quote": "optimizer.zero_grad(set_to_none=False) … tensor([ 7.3795, -4.4918, 2.1631, -2.6696, 3.9657, -1.3235, -2.9802, 6.3348, 1.4346, 6.1498]) tensor([ 24.5258, -24.1575, 14.5851, -9.1395, 28.4751, 1.5564, -22.8336, 20.8251, 2.8817, 13.3171]) tensor([0., 0., 0., 0., 0., 0., 0., 0., 0., 0.])",
+      "loc": {
+        "heading": "Autograd in Training#",
+        "lines": [
+          972,
+          980
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "Not zeroing gradients before the next training batch makes them blow up and gives incorrect, unpredictable learning results.",
+      "quote": "Failing to zero the gradients before running your next training batch will cause the gradients to blow up in this manner, causing incorrect and unpredictable learning results.",
+      "loc": {
+        "heading": "Autograd in Training#",
+        "lines": [
+          984,
+          986
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "Setting a.requires_grad = False stops history tracking for later computations (b2 prints without grad_fn).",
+      "quote": "When we turn off autograd explicitly with a.requires_grad = False, computation history is no longer tracked, as we see when we compute b2.",
+      "loc": {
+        "heading": "Turning Autograd Off and On#",
+        "lines": [
+          1016,
+          1018
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "For a temporary switch-off, torch.no_grad() is the better way; c2 computed inside it prints with no grad_fn, while c1 and c3 outside carry grad_fn.",
+      "quote": "If you only need autograd turned off temporarily, a better way is to use the torch.no_grad(): … with torch.no_grad(): c2 = a + b",
+      "loc": {
+        "heading": "Turning Autograd Off and On#",
+        "lines": [
+          1020,
+          1030
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "torch.no_grad() also works as a decorator (shown at line 1044); torch.enable_grad() turns autograd back on and may also be used as a decorator.",
+      "quote": "There’s a corresponding context manager, torch.enable_grad(), for turning autograd on when it isn’t already. It may also be used as a decorator.",
+      "loc": {
+        "heading": "Turning Autograd Off and On#",
+        "lines": [
+          1067,
+          1069
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "Tensor.detach() returns a copy detached from history; it is needed to pass a requires_grad tensor to matplotlib, since implicit NumPy conversion is disabled for such tensors.",
+      "quote": "detach() method - it creates a copy of the tensor that is detached from the computation history: … the implicit conversion from a PyTorch tensor to a NumPy array is not enabled for tensors with requires_grad=True.",
+      "loc": {
+        "heading": "Turning Autograd Off and On#",
+        "lines": [
+          1073,
+          1088
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "In-place operations can destroy values backward needs; PyTorch raises an error for an in-place op (a.sin_()) on a leaf that requires grad.",
+      "quote": "Doing so can destroy information you need to compute derivatives in the backward() call. PyTorch will even stop you if you attempt an in-place operation on leaf variable that requires autograd, as shown below.",
+      "loc": {
+        "heading": "Autograd and In-place Operations#",
+        "lines": [
+          1097,
+          1100
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "For a non-scalar output, y.backward() without arguments errors; passing a gradient vector v = [0.1, 1.0, 0.0001] gives x.grad = tensor([1.0240e+02, 1.0240e+03, 1.0240e-01]).",
+      "quote": "gradients can only be implicitly computed for scalar outputs. … y.backward(v) print(x.grad) tensor([1.0240e+02, 1.0240e+03, 1.0240e-01])",
+      "loc": {
+        "heading": "Advanced Topic: More Autograd Detail and the High-Level API#",
+        "lines": [
+          1218,
+          1228
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "The Double Backward with Custom Functions tutorial page is the PyTorch Tutorials build v2.15.0+cu132; created and last updated Aug 13, 2021, last verified Nov 05, 2024.",
+      "quote": "Created On: Aug 13, 2021 | Last Updated: Aug 13, 2021 | Last Verified: Nov 05, 2024",
+      "loc": {
+        "heading": "Double Backward with Custom Functions#",
+        "lines": [
+          555,
+          555
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "A custom Function that supports a single backward does not necessarily support double backward (backward run twice, e.g. for higher-order gradients).",
+      "quote": "Functions that support performing backward a single time are not necessarily equipped to support double backward.",
+      "loc": {
+        "heading": "Double Backward with Custom Functions#",
+        "lines": [
+          559,
+          561
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "Inside a custom Function, forward is not recorded by autograd and its backward becomes the outputs' grad_fn; backward is recorded only if create_graph is specified.",
+      "quote": "During forward, autograd does not record any the graph for any operations performed within the forward function. When forward completes, the backward function of the custom function becomes the grad_fn of each of the forward’s outputs During backward, autograd records the computation graph used to compute the backward pass if create_graph is specified",
+      "loc": {
+        "heading": "Double Backward with Custom Functions#",
+        "lines": [
+          572,
+          578
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "Saving an input with save_for_backward usually makes double backward work automatically, since the input has a grad_fn when it depends on a tensor that requires grad.",
+      "quote": "Double backward works automatically when autograd is able to record operations in the backward pass, so there is usually nothing to worry about when we save an input for backward",
+      "loc": {
+        "heading": "Saving the Inputs#",
+        "lines": [
+          586,
+          588
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "The Square example saves inputs with ctx.save_for_backward and stores non-tensors and non-input/non-output values directly on ctx.",
+      "quote": "Because we are saving one of the inputs use `save_for_backward` … Save non-tensors and non-inputs/non-outputs directly on ctx … ctx.save_for_backward(x)",
+      "loc": {
+        "heading": "Saving the Inputs#",
+        "lines": [
+          597,
+          599
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "The tutorial checks gradients with torch.autograd.gradcheck and second-order ones with gradgradcheck, using double precision because finite differencing magnifies errors.",
+      "quote": "Use double precision because finite differencing method magnifies errors … x = torch.rand(3, 3, requires_grad=True, dtype=torch.double) torch.autograd.gradcheck(Square.apply, x) … Use gradcheck to verify second-order derivatives … torch.autograd.gradgradcheck(Square.apply, x)",
+      "loc": {
+        "heading": "Saving the Inputs#",
+        "lines": [
+          609,
+          613
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "The first gradient is taken with torch.autograd.grad(..., create_graph=True), so grad_x (= 2x for Square) is itself a function of x with a graph.",
+      "quote": "grad_x, = torch.autograd.grad(out, x, create_graph=True) … We can see that the gradient wrt to x, is itself a function of x (dout/dx = 2x)",
+      "loc": {
+        "heading": "Saving the Inputs#",
+        "lines": [
+          621,
+          624
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "Saving an output (Exp example) also works, and save_for_backward should be used when the saved tensor is an output or an input.",
+      "quote": "Note that we should use `save_for_backward` here when …the tensor saved is an ouptut (or an input). … ctx.save_for_backward(result)",
+      "loc": {
+        "heading": "Saving the Outputs#",
+        "lines": [
+          639,
+          641
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "Intermediate results of forward should not be saved and used directly in backward: forward runs in no-grad mode, so the gradient graph misses them and gradients are wrong.",
+      "quote": "Intermediate results should not be directly saved and used in backward though. Because forward is performed in no-grad mode, if an intermediate result of the forward pass is used to compute gradients in the backward pass the backward graph of the gradients would not include the operations that computed the intermediate result. This leads to incorrect gradients.",
+      "loc": {
+        "heading": "Saving Intermediate Results#",
+        "lines": [
+          673,
+          677
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "The Sinh example returns the intermediates exp(x) and exp(-x) as extra outputs so the backward graph is built, and backward must still accumulate their incoming gradients.",
+      "quote": "In order to be able to save the intermediate results, a trick is to … include them as our outputs, so that the backward graph is constructed … return (expx - expnegx) / 2, expx, expnegx",
+      "loc": {
+        "heading": "Saving Intermediate Results#",
+        "lines": [
+          685,
+          687
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "Storing intermediates as ctx attributes (SinhBad) is shown as what not to do: grad_x then has no backward graph.",
+      "quote": "Now we show what happens when we don’t also return our intermediate results as outputs: grad_x would not even have a backward graph because it is purely a function exp and expnegx, which don’t require grad.",
+      "loc": {
+        "heading": "Saving Intermediate Results: What not to do#",
+        "lines": [
+          715,
+          718
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "When backward cannot be tracked (e.g. it uses SciPy, NumPy or a C++ extension), the workaround is a second custom Function (CubeBackward) whose own backward is written by hand.",
+      "quote": "We can imagine cube_backward to be a function that may require a non-PyTorch library like SciPy or NumPy, or written as a C++ extension. The workaround demonstrated here is to create another custom function CubeBackward where you also manually specify the backward of cube_backward!",
+      "loc": {
+        "heading": "When Backward is not Tracked#",
+        "lines": [
+          748,
+          752
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S2",
+      "summary": "Whether double backward works for a custom Function depends only on whether autograd can track its backward pass.",
+      "quote": "To conclude, whether double backward works for your custom function simply depends on whether the backward pass can be tracked by autograd.",
+      "loc": {
+        "heading": "When Backward is not Tracked#",
+        "lines": [
+          801,
+          802
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "The post is by Preferred Networks, dated August 31, 2021 (updated November 15th, 2024).",
+      "quote": "By Preferred NetworksAugust 31, 2021November 15th, 2024No Comments",
+      "loc": {
+        "heading": "How Computational Graphs are Constructed in PyTorch",
+        "lines": [
+          117,
+          117
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "Setting requires_grad at tensor creation makes c10 allocate an AutogradMeta object that holds the graph information.",
+      "quote": "When the required_grad flag is set in tensor creation, c10 will allocate an AutogradMeta object that is used to hold the graph information.",
+      "loc": {
+        "heading": "Graph Creation",
+        "lines": [
+          141,
+          141
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "Worked run: x = tensor([0.5, 0.75], requires_grad=True); v = x[0] * x[1] prints tensor(0.3750, grad_fn=<MulBackward0>).",
+      "quote": "x = torch.tensor([0.5, 0.75], requires_grad=True) … v = x[0] * x[1] … tensor(0.3750, grad_fn=<MulBackward0>)",
+      "loc": {
+        "heading": "Graphs, Nodes and Edges.",
+        "lines": [
+          168,
+          171
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "A leaf tensor has no grad_fn; a gradient accumulator function is set for it by default.",
+      "quote": "In the case that the input variables are “leaf”, i.e. they were not produced by any differentiable function, they don’t have a grad_fn attribute set. A special function called a gradient accumulator is set by default",
+      "loc": {
+        "heading": "Linking nodes together",
+        "lines": [
+          309,
+          309
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "A Python custom Function (Exp with save_for_backward and saved_tensors) joins the graph: Exp.apply(torch.tensor(0.5, requires_grad=True)) outputs tensor(1.6487, grad_fn=<ExpBackward>).",
+      "quote": "Exp.apply(torch.tensor(0.5, requires_grad=True)) … Outputs: tensor(1.6487, grad_fn=<ExpBackward>)",
+      "loc": {
+        "heading": "Registering Python Functions in the graph",
+        "lines": [
+          377,
+          379
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "The post (Preferred Networks, June 8, 2021) is based on PyTorch 1.8.",
+      "quote": "This blog post is based on PyTorch version 1.8, although it should apply for older versions too, since most of the mechanics have remained constant.",
+      "loc": {
+        "heading": "Overview of PyTorch Autograd Engine",
+        "lines": [
+          119,
+          119
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "Reverse mode evaluates the function first and then computes gradients from the output; it is the de-facto choice when outputs are fewer than inputs.",
+      "quote": "reverse mode requires us to evaluate the function first, and then we calculate the gradients starting from the output. While both modes have their pros and cons, the reverse mode is the de-facto choice since the number of outputs is smaller than the number of inputs",
+      "loc": {
+        "heading": "Background",
+        "lines": [
+          127,
+          127
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "Worked run: y = log(x[0]*x[1]) * sin(x[1]) with x = [0.5, 0.75]; y.backward(1.0) gives x.grad = tensor([1.3633, 0.1912]), matching the hand-computed vector-Jacobian product.",
+      "quote": "x = torch.tensor([0.5, 0.75], requires_grad=True) … y = torch.log(x[0] * x[1]) * torch.sin(x[1]) … y.backward(1.0) … x.grad … tensor([1.3633, 0.1912])",
+      "loc": {
+        "heading": "The Jacobian-vector product",
+        "lines": [
+          183,
+          187
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "PyTorch never builds the Jacobian matrix; it traverses a backward graph applying the products defined in tools/autograd/derivatives.yaml.",
+      "quote": "However, PyTorch never constructed the matrix as it could grow prohibitively large but instead, created a graph of operations that traversed backward while applying the Jacobian-vector products defined in tools/autograd/derivatives.yaml.",
+      "loc": {
+        "heading": "The Jacobian-vector product",
+        "lines": [
+          189,
+          189
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "The initial gradient of the backward pass is set by the user when calling backward.",
+      "quote": "In PyTorch, the initial gradient is explicitly set by the user when he calls the backward method.",
+      "loc": {
+        "heading": "Going through the graph",
+        "lines": [
+          195,
+          195
+        ]
+      }
+    }
+  ],
+  "conflicts": []
+}

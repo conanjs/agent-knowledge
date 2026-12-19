@@ -1,0 +1,33 @@
+# Plan: PyTorch saving and shipping (deep dive)
+
+## Question
+
+How are PyTorch models saved and loaded safely (`state_dict` checkpoints, `torch.save` and `torch.load`, the `weights_only` default and its allowlist of safe globals), and what are `torch.export`, ONNX export (`torch.onnx`), ExecuTorch, the current status of TorchScript, and the serving options (including the status of TorchServe), for the current stable release (PyTorch 2.15.0 per the caller; every version is taken from the saved pages)?
+
+## Sub-questions per profile
+
+- **taxonomy:** Name and define, from the official docs, each artifact and path in this area, and its status in the release the pages describe: `state_dict`, checkpoint, `torch.save` / `torch.load`, the `weights_only` unpickler and its allowlist (safe globals), `mmap` and `map_location`; `torch.export` and its `ExportedProgram` (the export IR, strict versus non-strict tracing, dynamic shapes, the `.pt2` file), AOTInductor if the export pages name it; `torch.onnx` (which exporter is the default, `ONNXProgram`); ExecuTorch (what it is for, the `.pte` program); TorchScript (`torch.jit.script` / `trace`) and whether it is deprecated or in maintenance; TorchServe and the serving options the official pages name. It must find which path the docs recommend for which target (Python inference, C++ / server without Python, mobile and edge, other runtimes), and the exact name each page uses for each thing.
+- **ground-truth:** From the reference and notes pages, the exact rules and values: `torch.load`'s signature and defaults (`weights_only`, `map_location`, `mmap`, `pickle_module`), since which version `weights_only=True` is the default, what the restricted unpickler allows, the error it raises and how to allowlist (`torch.serialization.add_safe_globals`, `safe_globals`, `get_unsafe_globals_in_checkpoint`), environment variables that force or disable weights-only loading; the file format of `torch.save` (zip, `pickle_protocol`), storage and view sharing on save; `torch.export.export`'s signature (`strict` default, `dynamic_shapes`, `torch.export.Dim`), `torch.export.save` / `load`, and its documented limitations; `torch.onnx.export`'s parameters (the `dynamo` flag and its default, opset); the ExecuTorch lowering steps (`to_edge`, `to_executorch`) as the pages state them; the TorchScript deprecation or status notice word for word; the TorchServe status notice word for word.
+- **practitioner:** From official tutorials, recipes and the PyTorch blog: how a user saves and loads a model for inference and a general checkpoint for resuming, loads partially (`strict=False`) or across devices, migrates code that breaks under `weights_only=True`; a `torch.export` tutorial run (input, `ExportedProgram` printout, saving and loading); an ONNX export tutorial run (export, check, run in ONNX Runtime); an ExecuTorch getting-started flow; how the official pages say to serve a model now that TorchServe's status changed. Each with the real inputs and outputs the pages show.
+- **pitfall:** From the notes pages, the official docs' warnings and the PyTorch forum and GitHub issues: what goes wrong and the misconceptions, each with the harm and what to do instead. Candidates to confirm or drop: "`torch.load` is safe on any file" (unpickling with `weights_only=False` can run code); saving the whole module with pickle (breaks when the class or path changes); forgetting `model.eval()` after loading; `module.` prefixes from `DataParallel` / `DistributedDataParallel` in keys; allowlisting globals from an untrusted file; `torch.export` failing on data-dependent control flow or specializing shapes (0/1 specialization); "TorchScript is the way to deploy" (status); "TorchServe is maintained" (status); ONNX exporter or opset mismatches.
+
+## Out of scope, and docs to link instead of repeating
+
+- The training loop, the basic `state_dict` checkpoint pattern and `load_state_dict(strict=...)`: `knowledge/machine-learning/deep-learning/training-loop-and-debugging.md` already covers them (with a 2.15 lab run); the doc links there and goes deeper on safety and shipping only.
+- Pickle in general and why unpickling untrusted data runs code: `knowledge/python/standard-library/pickle-serialization.md`, `knowledge/python/standard-library/network-clients-and-pickle-deep-dive.md`, `knowledge/python/best-practices/security.md` (`PY-S4`).
+- Quantization and torchao: `knowledge/machine-learning/ml-systems/model-compression-and-quantization.md`; pruning and distillation: `knowledge/machine-learning/ml-systems/pruning-and-knowledge-distillation.md`.
+- Reproducibility of saved runs: `knowledge/machine-learning/ml-systems/reproducibility-and-determinism.md`.
+- Distributed checkpointing (`torch.distributed.checkpoint`) and FSDP state dicts: the distributed run; `knowledge/machine-learning/deep-learning/distributed-training.md`.
+- `torch.compile` and runtime speed: the devices-and-speed run. Third-party serving stacks are covered only where an official PyTorch page names them.
+
+## Settings
+
+- `topic:` `pytorch` (doc to be proposed as `knowledge/pytorch/saving-and-shipping-deep-dive.md`; V commits it).
+- `MODE:` full-verified. `CAP:` 5 sources per profile.
+- Seeds per profile (workers confirm each URL; rate limits: wait, then one retry, then list the page as failed):
+  - taxonomy: `https://docs.pytorch.org/docs/stable/export.html`, `https://docs.pytorch.org/docs/stable/onnx.html`, `https://docs.pytorch.org/docs/stable/jit.html`, `https://docs.pytorch.org/executorch/stable/index.html`, `https://docs.pytorch.org/serve/`.
+  - ground-truth: `https://docs.pytorch.org/docs/stable/notes/serialization.html`, `https://docs.pytorch.org/docs/stable/generated/torch.load.html`, `https://docs.pytorch.org/docs/stable/export.html`, `https://docs.pytorch.org/docs/stable/onnx.html`.
+  - practitioner: none supplied; the worker finds the official tutorials, recipes and blog posts.
+  - pitfall: `https://docs.pytorch.org/docs/stable/notes/serialization.html`, `https://docs.pytorch.org/docs/stable/jit.html`, `https://docs.pytorch.org/serve/`; the worker finds forum threads and issues.
+- Probes: only CPU-only `python3` probes using the standard library (for example, that a pickle payload runs code during `pickle.loads`); claims about torch behaviour rest on the saved pages.
+- Token estimate: 4 workers at about 170k each at cap 5 (135k measured at cap 4) = about 680k; judge about 2,600 per claim × up to 80 claims = about 210k per round, up to 3 rounds = 210k to 630k; orchestrator about 250k. Total about 1.1M with one judge round, up to about 1.6M with two patch rounds.

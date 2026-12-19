@@ -1,0 +1,824 @@
+{
+  "profile": "practitioner",
+  "question": "From official PyTorch tutorials, recipes and the PyTorch blog (the current stable release is 2.15; take every version from the saved pages): how a user saves and loads a model for inference and a general checkpoint for resuming, loads partially (strict=False) or across devices (map_location), migrates code that breaks under weights_only=True; a torch.export tutorial run (input, ExportedProgram printout, saving and loading with torch.export.save / load); an ONNX export tutorial run (torch.onnx.export with dynamo=True, check, run in ONNX Runtime); an ExecuTorch getting-started flow (export, lower, .pte file, run); how the official pages say to serve a model now that TorchServe is in Limited Maintenance (which serving options official PyTorch pages name). Each with the real inputs and outputs the pages show.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html",
+      "cache": "cache/edaec0e9b060.txt",
+      "fetched": "2026-12-16T09:00:27Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch Tutorials 2.15.0 docs, Saving and Loading Models)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.pytorch.org/tutorials/intermediate/torch_export_tutorial.html",
+      "cache": "cache/3cad2330ddfa.txt",
+      "fetched": "2026-12-16T09:00:28Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch Tutorials 2.15.0 docs, torch.export Tutorial)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.pytorch.org/tutorials/beginner/onnx/export_simple_model_to_onnx_tutorial.html",
+      "cache": "cache/5dd7480e934d.txt",
+      "fetched": "2026-12-16T09:00:28Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch Tutorials 2.15.0 docs, Export a PyTorch model to ONNX)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://docs.pytorch.org/executorch/stable/getting-started.html",
+      "cache": "cache/5b6f0e957ea2.txt",
+      "fetched": "2026-12-16T09:00:29Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (ExecuTorch 1.5 official docs, Getting Started)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://pytorch.org/blog/pytorch-the-open-language-of-ai/",
+      "cache": "cache/e1120ba0a0e3.txt",
+      "fetched": "2026-12-16T09:00:31Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official PyTorch blog on pytorch.org, for PyTorch's own roadmap)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "For inference the tutorial recommends saving only the state_dict with torch.save, as it gives the most flexibility when restoring.",
+      "quote": "Saving the model’s state_dict with the torch.save() function will give you the most flexibility for restoring the model later, which is why it is the recommended method for saving models.",
+      "loc": {
+        "heading": "Save/Load state_dict (Recommended)#",
+        "lines": [
+          680,
+          683
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The recommended inference save/load code: torch.save(model.state_dict(), PATH); rebuild the model class, load_state_dict(torch.load(PATH, weights_only=True)), then model.eval().",
+      "quote": "torch.save(model.state_dict(), PATH) … model = TheModelClass(*args, **kwargs) model.load_state_dict(torch.load(PATH, weights_only=True)) model.eval()",
+      "loc": {
+        "heading": "Save/Load state_dict (Recommended)#",
+        "lines": [
+          664,
+          670
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The user must call model.eval() before inference so dropout and batch-norm layers are in evaluation mode; otherwise results are inconsistent.",
+      "quote": "Remember that you must call model.eval() to set dropout and batch normalization layers to evaluation mode before running inference. Failing to do this will yield inconsistent inference results.",
+      "loc": {
+        "heading": "Save/Load state_dict (Recommended)#",
+        "lines": [
+          688,
+          690
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The file-extension convention for saved models is .pt or .pth.",
+      "quote": "A common PyTorch convention is to save models using either a .pt or .pth file extension.",
+      "loc": {
+        "heading": "Save/Load state_dict (Recommended)#",
+        "lines": [
+          685,
+          686
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "load_state_dict() takes a dictionary, not a file path; the saved state_dict must be deserialized first.",
+      "quote": "Notice that the load_state_dict() function takes a dictionary object, NOT a path to a saved object. This means that you must deserialize the saved state_dict before you pass it to the load_state_dict() function. For example, you CANNOT load using model.load_state_dict(PATH).",
+      "loc": {
+        "heading": "Save/Load state_dict (Recommended)#",
+        "lines": [
+          694,
+          698
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "model.state_dict() returns a reference, so keeping a 'best' state needs serialization or deepcopy.",
+      "quote": "don’t forget that best_model_state = model.state_dict() returns a reference to the state and not its copy! You must serialize best_model_state or use best_model_state = deepcopy(model.state_dict())",
+      "loc": {
+        "heading": "Save/Load state_dict (Recommended)#",
+        "lines": [
+          703,
+          705
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Saving the entire model pickles the module; loading it is shown with torch.load(PATH, weights_only=False) and the model class must be defined.",
+      "quote": "torch.save(model, PATH) … # Model class must be defined somewhere model = torch.load(PATH, weights_only=False)",
+      "loc": {
+        "heading": "Save/Load Entire Model#",
+        "lines": [
+          713,
+          718
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Whole-model pickles are bound to the exact classes and directory structure at save time, so code can break after refactors or in other projects.",
+      "quote": "The disadvantage of this approach is that the serialized data is bound to the specific classes and the exact directory structure used when the model is saved.",
+      "loc": {
+        "heading": "Save/Load Entire Model#",
+        "lines": [
+          724,
+          727
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "An ExportedProgram is saved and loaded with torch.export.save() / torch.export.load() using a .pt2 file; the example exports a module that adds 10 to torch.randn(5).",
+      "quote": "If you are using torch.export, you can save and load your ExportedProgram using the torch.export.save() and torch.export.load() APIs. with the .pt2 file extension: … torch.export.save(exported_program, 'exported_program.pt2') … saved_exported_program = torch.export.load('exported_program.pt2')",
+      "loc": {
+        "heading": "Saving an Exported Program#",
+        "lines": [
+          741,
+          758
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "A general checkpoint is a dict holding epoch, model and optimizer state_dicts and loss, saved with torch.save.",
+      "quote": "torch.save({ 'epoch': epoch, 'model_state_dict': model.state_dict(), 'optimizer_state_dict': optimizer.state_dict(), 'loss': loss,",
+      "loc": {
+        "heading": "Save:#",
+        "lines": [
+          764,
+          768
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "Loading a checkpoint: torch.load with weights_only=True, then load model and optimizer state_dicts and read epoch and loss from the dict.",
+      "quote": "checkpoint = torch.load(PATH, weights_only=True) model.load_state_dict(checkpoint['model_state_dict']) optimizer.load_state_dict(checkpoint['optimizer_state_dict']) epoch = checkpoint['epoch'] loss = checkpoint['loss']",
+      "loc": {
+        "heading": "Load:#",
+        "lines": [
+          777,
+          781
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "A checkpoint for resuming must include the optimizer state_dict too, and is often 2 to 3 times the size of the model alone.",
+      "quote": "you must save more than just the model’s state_dict. It is important to also save the optimizer’s state_dict, as this contains buffers and parameters that are updated as the model trains. … As a result, such a checkpoint is often 2~3 times larger than the model alone.",
+      "loc": {
+        "heading": "Load:#",
+        "lines": [
+          788,
+          794
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "Checkpoint files are conventionally given the .tar extension.",
+      "quote": "A common PyTorch convention is to save these checkpoints using the .tar file extension.",
+      "loc": {
+        "heading": "Load:#",
+        "lines": [
+          797,
+          799
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "To resume training after loading a checkpoint, call model.train() to put the layers back in training mode.",
+      "quote": "If you wish to resuming training, call model.train() to ensure these layers are in training mode.",
+      "loc": {
+        "heading": "Load:#",
+        "lines": [
+          808,
+          810
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "Partial (warm-start) loading uses load_state_dict(..., strict=False), which ignores keys that are missing or extra.",
+      "quote": "modelB.load_state_dict(torch.load(PATH, weights_only=True), strict=False)",
+      "loc": {
+        "heading": "Warmstarting Model Using Parameters from a Different Model#",
+        "lines": [
+          874,
+          874
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "strict=False ignores non-matching keys whether the loaded state_dict has fewer or more keys than the model; mismatched names can be renamed to match.",
+      "quote": "Whether you are loading from a partial state_dict, which is missing some keys, or loading a state_dict with more keys than the model that you are loading into, you can set the strict argument to False in the load_state_dict() function to ignore non-matching keys.",
+      "loc": {
+        "heading": "Warmstarting Model Using Parameters from a Different Model#",
+        "lines": [
+          882,
+          885
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "GPU-saved, CPU-loaded: pass map_location=torch.device('cpu') to torch.load so storages are remapped to the CPU.",
+      "quote": "model.load_state_dict(torch.load(PATH, map_location=device, weights_only=True)) … When loading a model on a CPU that was trained with a GPU, pass torch.device('cpu') to the map_location argument in the torch.load() function.",
+      "loc": {
+        "heading": "Save on GPU, Load on CPU#",
+        "lines": [
+          904,
+          908
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "CPU-saved, GPU-loaded: set map_location to cuda:device_id, then call model.to(torch.device('cuda')).",
+      "quote": "model.load_state_dict(torch.load(PATH, weights_only=True, map_location=\"cuda:0\")) # Choose whatever GPU device number you want",
+      "loc": {
+        "heading": "Save on CPU, Load on GPU#",
+        "lines": [
+          945,
+          945
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "Tensor .to(device) returns a new copy and does not move the tensor in place, so the result must be reassigned.",
+      "quote": "Note that calling my_tensor.to(device) returns a new copy of my_tensor on GPU. It does NOT overwrite my_tensor. Therefore, remember to manually overwrite tensors: my_tensor = my_tensor.to(torch.device('cuda')).",
+      "loc": {
+        "heading": "Save on GPU, Load on GPU#",
+        "lines": [
+          930,
+          933
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "Since PyTorch 1.6 torch.save writes a zip-file format; the old format is available via _use_new_zipfile_serialization=False.",
+      "quote": "The 1.6 release of PyTorch switched torch.save to use a new zip file-based format. torch.load still retains the ability to load files in the old format. If for any reason you want torch.save to use the old format, pass the kwarg parameter _use_new_zipfile_serialization=False.",
+      "loc": {
+        "heading": "Save/Load state_dict (Recommended)#",
+        "lines": [
+          674,
+          677
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "The tutorial gives torch.export.export's signature: module, args tuple, optional kwargs, keyword-only dynamic_shapes, returning an ExportedProgram.",
+      "quote": "dynamic_shapes: Optional[Dict[str, Dict[int, Dim]]] = None ) -> ExportedProgram",
+      "loc": {
+        "heading": "Basic Usage#",
+        "lines": [
+          658,
+          659
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "export() traces mod(*args, **kwargs) into an ExportedProgram; calling .module() on it returns a callable nn.Module.",
+      "quote": "torch.export.export() traces the tensor computation graph from calling mod(*args, **kwargs) and wraps it in an ExportedProgram, which can be serialized or executed later with different inputs. To execute the ExportedProgram we can call .module() on it to return a torch.nn.Module which is callable, just like the original program.",
+      "loc": {
+        "heading": "Basic Usage#",
+        "lines": [
+          661,
+          665
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "The run exports MyModule (Linear(100, 10) on x + y, then relu) with two torch.randn(8, 100) inputs; type() prints ExportedProgram.",
+      "quote": "exported_mod = export(mod, (torch.randn(8, 100), torch.randn(8, 100))) print(type(exported_mod)) print(exported_mod.module()(torch.randn(8, 100), torch.randn(8, 100))) <class 'torch.export.exported_program.ExportedProgram'>",
+      "loc": {
+        "heading": "Basic Usage#",
+        "lines": [
+          680,
+          684
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "The printed ExportedProgram shows a GraphModule whose forward takes lifted parameters p_lin_weight f32[10, 100], p_lin_bias f32[10] and user inputs x, y f32[8, 100], and calls ATen ops add, linear, relu_.",
+      "quote": "ExportedProgram: class GraphModule(torch.nn.Module): def forward(self, p_lin_weight: \"f32[10, 100]\", p_lin_bias: \"f32[10]\", x: \"f32[8, 100]\", y: \"f32[8, 100]\"):",
+      "loc": {
+        "heading": "Basic Usage#",
+        "lines": [
+          717,
+          719
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "The printout ends with a graph signature marking parameters and user inputs/outputs, and empty range constraints.",
+      "quote": "p_lin_weight: PARAMETER target='lin.weight' p_lin_bias: PARAMETER target='lin.bias' x: USER_INPUT y: USER_INPUT … relu_: USER_OUTPUT … Range constraints: {}",
+      "loc": {
+        "heading": "Basic Usage#",
+        "lines": [
+          732,
+          740
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "The tutorial says export traces with TorchDynamo by default, and that non-strict mode (strict=False, introduced in PyTorch 2.3) traces with the Python interpreter instead.",
+      "quote": "To trace the program, torch.export uses TorchDynamo by default, a byte code analysis engine … in PyTorch 2.3, we introduced a new mode of exporting called non-strict mode, where we trace through the program using the Python interpreter executing it exactly as it would in eager mode, allowing us to skip over unsupported Python features. This is done through adding a strict=False flag.",
+      "loc": {
+        "heading": "Non-Strict Export#",
+        "lines": [
+          1017,
+          1027
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "By default the exported program is static: it fails on inputs with other shapes even if eager mode accepts them.",
+      "quote": "By default, torch.export produces a static program. One consequence of this is that at runtime, the program won’t work on inputs with different shapes, even if they’re valid in eager mode.",
+      "loc": {
+        "heading": "Constraints/Dynamic Shapes#",
+        "lines": [
+          1230,
+          1231
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "Dynamic shapes are enabled per input dimension through the dynamic_shapes argument; the easiest way is Dim.AUTO.",
+      "quote": "To enable dynamism, export() provides a dynamic_shapes argument. The easiest way to work with dynamic shapes is using Dim.AUTO and looking at the program that’s returned.",
+      "loc": {
+        "heading": "Basic concepts: symbols and guards#",
+        "lines": [
+          1284,
+          1285
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "Besides Dim.AUTO there are Dim.STATIC and Dim.DYNAMIC; Dim.DYNAMIC raises an error when the dimension specializes to a constant.",
+      "quote": "Dim.STATIC simply marks a dimension static, while Dim.DYNAMIC is similar to Dim.AUTO in all ways except one: it raises an error when specializing to a constant; this is designed to maintain dynamism.",
+      "loc": {
+        "heading": "Basic concepts: symbols and guards#",
+        "lines": [
+          1487,
+          1488
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "Export's default IR has all ATen operators (functional and non-functional, over 3000).",
+      "quote": "By default, export produces the most generic IR which contains all ATen operators, including both functional and non-functional operators.",
+      "loc": {
+        "heading": "IR/Decompositions#",
+        "lines": [
+          2888,
+          2889
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "run_decompositions(decomp_table={}) only functionalizes the graph, giving an IR of about 2000 operators meant for inference.",
+      "quote": "By specifying an empty set, we’re only performing functionalization, and does not do any additional decompositions. This results in an IR which contains ~2000 operators (instead of the 3000 operators above), and is ideal for inference cases.",
+      "loc": {
+        "heading": "IR/Decompositions#",
+        "lines": [
+          2946,
+          2949
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "Lowering with default_decompositions() gives the Core ATen operator set of about 180 operators, for backends.",
+      "quote": "Core ATen Operator Set, which is a collection of only ~180 operators. This IR is optimal for backends who do not want to reimplement all ATen operators.",
+      "loc": {
+        "heading": "IR/Decompositions#",
+        "lines": [
+          2977,
+          2979
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S2",
+      "summary": "Running an ExportedProgram eagerly equals running the eager module; for speed it can go to Inductor via torch.compile, AOTInductor or TensorRT.",
+      "quote": "calling the artifact produced by torch.export eagerly will be equivalent to running the eager module. To optimize the execution of the Exported Program, we can pass this exported artifact to backends such as Inductor through torch.compile, AOTInductor, or TensorRT.",
+      "loc": {
+        "heading": "Running the Exported Program#",
+        "lines": [
+          3080,
+          3085
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S2",
+      "summary": "AOTInductor example: torch._inductor.aoti_compile_and_package(ep) produces a PT2 archive, loaded with aoti_load_package; the page notes these APIs are subject to change.",
+      "quote": "these APIs are subject to change … Compile the exported program to a PT2 archive using … pt2_path = torch._inductor.aoti_compile_and_package(ep) … aoti_compiled = torch._inductor.aoti_load_package(pt2_path)",
+      "loc": {
+        "heading": "Running the Exported Program#",
+        "lines": [
+          3155,
+          3163
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "Since PyTorch 2.5 there are two ONNX exporters; dynamo=True (based on torch.export) is recommended and the TorchScript-based one is legacy.",
+      "quote": "Starting with PyTorch 2.5, there are two ONNX Exporter options available. … dynamo=True) is the recommended exporter that leverages torch.export and Torch FX for graph capture. … torch.onnx.export is the legacy approach that relies on the deprecated TorchScript and is no longer recommended for use.",
+      "loc": {
+        "heading": "Export a PyTorch model to ONNX#",
+        "lines": [
+          597,
+          599
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "The page dates itself: created Oct 04, 2023, last updated Jul 11, 2025, last verified Nov 05, 2024.",
+      "quote": "Created On: Oct 04, 2023 | Last Updated: Jul 11, 2025 | Last Verified: Nov 05, 2024",
+      "loc": {
+        "heading": "Export a PyTorch model to ONNX#",
+        "lines": [
+          591,
+          591
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "The exporter needs the onnx and onnxscript packages installed.",
+      "quote": "pip install --upgrade onnx onnxscript",
+      "loc": {
+        "heading": "1. Install the required dependencies#",
+        "lines": [
+          634,
+          634
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "The run exports an image classifier with a single (1, 1, 32, 32) random input via torch.onnx.export(..., dynamo=True); inputs must be a tuple of tensors.",
+      "quote": "# Create example inputs for exporting the model. The inputs should be a tuple of tensors. example_inputs = (torch.randn(1, 1, 32, 32),) onnx_program = torch.onnx.export(torch_model, example_inputs, dynamo=True)",
+      "loc": {
+        "heading": "3. Export the model to ONNX format#",
+        "lines": [
+          669,
+          671
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "The run's output warns that the model was exported in training mode and recommends model.eval() before export.",
+      "quote": "UserWarning: Exporting a model while it is in training mode. Please ensure that this is intended, as it may lead to different behavior during inference. Calling model.eval() before export is recommended.",
+      "loc": {
+        "heading": "3. Export the model to ONNX format#",
+        "lines": [
+          673,
+          673
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "The exporter log shows four steps: graph capture with torch.export.export(..., strict=False), decompositions, translation to ONNX, ONNX graph optimization.",
+      "quote": "[torch.onnx] Obtain model graph for `ImageClassifierModel([...]` with `torch.export.export(..., strict=False)`... ✅ [torch.onnx] Run decompositions... ✅ … [torch.onnx] Translate the graph into ONNX... ✅ … [torch.onnx] Optimize the ONNX graph... ✅",
+      "loc": {
+        "heading": "3. Export the model to ONNX format#",
+        "lines": [
+          676,
+          682
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "The result is an ONNXProgram, saved with onnx_program.save() and checked with onnx.load plus onnx.checker.check_model.",
+      "quote": "The resulting ONNX model is stored within torch.onnx.ONNXProgram as a binary protobuf file. … onnx_program.save(\"image_classifier_model.onnx\") … onnx_model = onnx.load(\"image_classifier_model.onnx\") onnx.checker.check_model(onnx_model)",
+      "loc": {
+        "heading": "3. Export the model to ONNX format#",
+        "lines": [
+          685,
+          699
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "ONNX Runtime needs the inputs as NumPy arrays on CPU in a dict keyed by input name.",
+      "quote": "ONNX Runtime requires an additional step that involves converting all PyTorch tensors to Numpy (in CPU) and wrap them on a dictionary with keys being a string with the input name as key and the numpy tensor as the value.",
+      "loc": {
+        "heading": "6. Execute the ONNX model with ONNX Runtime#",
+        "lines": [
+          723,
+          724
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "The run creates an InferenceSession with CPUExecutionProvider and calls run(None, inputs).",
+      "quote": "ort_session = onnxruntime.InferenceSession( \"./image_classifier_model.onnx\", providers=[\"CPUExecutionProvider\"] ) … onnxruntime_outputs = ort_session.run(None, onnxruntime_input)[0]",
+      "loc": {
+        "heading": "6. Execute the ONNX model with ONNX Runtime#",
+        "lines": [
+          735,
+          742
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "Comparing with torch.testing.assert_close, the run prints that PyTorch and ONNX Runtime outputs matched, with one output of 10 logits.",
+      "quote": "PyTorch and ONNX Runtime output matched! Output length: 1 Sample output: [[-0.00832444 -0.09697936 -0.14270917 -0.07271517 -0.12344727 0.0462279 0.10415642 0.13842642 0.04755748 -0.11801368]]",
+      "loc": {
+        "heading": "7. Compare the PyTorch results with the ones from the ONNX Runtime#",
+        "lines": [
+          777,
+          780
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "The ExecuTorch flow is install, export for the target hardware, run with the runtime APIs on the dev platform, then deploy on the target.",
+      "quote": "Install the ExecuTorch python package and runtime libraries. Export the PyTorch model for the target hardware configuration. Run the model using the ExecuTorch runtime APIs on your development platform. Deploy the model to the target platform using the ExecuTorch runtime.",
+      "loc": {
+        "heading": "Getting Started with ExecuTorch#",
+        "lines": [
+          347,
+          353
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "Host requirements for ExecuTorch 1.5 include Python 3.10 to 3.14 and a C++17 toolchain; install with pip install executorch.",
+      "quote": "Python 3.10 - 3.14 g++ version 7 or higher, clang++ version 5 or higher, or another C++17-compatible toolchain.",
+      "loc": {
+        "heading": "System Requirements#",
+        "lines": [
+          359,
+          361
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "Exporting converts a PyTorch model to the .pte format the ExecuTorch runtime uses.",
+      "quote": "Exporting is the process of taking a PyTorch model and converting it to the .pte file format used by the ExecuTorch runtime.",
+      "loc": {
+        "heading": "Preparing the Model#",
+        "lines": [
+          389,
+          389
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "The example exports torchvision MobileNet V2 in eval mode with a (1, 3, 224, 224) input, lowers it with to_edge_transform_and_lower and XnnpackPartitioner, calls to_executorch(), and writes the buffer to model.pte.",
+      "quote": "model = models.mobilenetv2.mobilenet_v2(weights=MobileNet_V2_Weights.DEFAULT).eval() sample_inputs = (torch.randn(1, 3, 224, 224), ) et_program = to_edge_transform_and_lower( torch.export.export(model, sample_inputs), partitioner=[XnnpackPartitioner()] ).to_executorch() with open(\"model.pte\", \"wb\") as f: f.write(et_program.buffer)",
+      "loc": {
+        "heading": "Exporting#",
+        "lines": [
+          418,
+          427
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "The partitioner argument picks the hardware backend; XnnpackPartitioner targets mobile CPUs.",
+      "quote": "The hardware backend to target is controlled by the partitioner parameter to to_edge_transform_and_lower. In this example, the XnnpackPartitioner is used to target mobile CPUs.",
+      "loc": {
+        "heading": "Exporting#",
+        "lines": [
+          431,
+          431
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "Varying input sizes must be declared as dynamic dimensions with bounds in the export call.",
+      "quote": "If the model requires varying input sizes, you will need to specify the varying dimensions and bounds as part of the export call.",
+      "loc": {
+        "heading": "Exporting#",
+        "lines": [
+          429,
+          429
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S4",
+      "summary": "The .pte is tested in Python with Runtime.get(), load_program, load_method('forward') and execute on a list of input tensors.",
+      "quote": "runtime = Runtime.get() input_tensor: torch.Tensor = torch.randn(1, 3, 224, 224) program = runtime.load_program(\"model.pte\") method = program.load_method(\"forward\") output: List[torch.Tensor] = method.execute([input_tensor])",
+      "loc": {
+        "heading": "Testing the Model#",
+        "lines": [
+          447,
+          452
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "The output is checked against the eager model with torch.allclose at rtol=1e-3, atol=1e-5.",
+      "quote": "print(torch.allclose(output[0], eager_reference_output, rtol=1e-3, atol=1e-5))",
+      "loc": {
+        "heading": "Testing the Model#",
+        "lines": [
+          462,
+          462
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "On device, ExecuTorch has runtime APIs in Java, Objective-C and C++; the C++ high-level Module loads a .pte path and calls forward.",
+      "quote": "ExecuTorch provides runtime APIs in Java, Objective-C, and C++.",
+      "loc": {
+        "heading": "Running on Device#",
+        "lines": [
+          470,
+          470
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S4",
+      "summary": "C++ example: Module module(\"/path/to/model.pte\") and module.forward(tensor) on a 1x3x224x224 float buffer.",
+      "quote": "Module module(\"/path/to/model.pte\"); … auto tensor = from_blob(input, {1, 3, 224, 224}); … const auto result = module.forward(tensor);",
+      "loc": {
+        "heading": "Runtime APIs#",
+        "lines": [
+          582,
+          589
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "On Windows ExecuTorch must run from a Visual Studio Developer PowerShell, or CL.exe errors appear.",
+      "quote": "NOTE: On Windows, ExecuTorch requires a Visual Studio Developer Powershell. Running from outside of a developer prompt will manifest as errors related to CL.exe.",
+      "loc": {
+        "heading": "Installation#",
+        "lines": [
+          385,
+          385
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S5",
+      "summary": "The blog post is dated May 7, 2025 and written by Joe Spisak (Meta) and Luca Antiga (Lightning.AI).",
+      "quote": "By Joe Spisak (Meta), Luca Antiga (Lightning.AI)May 7, 2025",
+      "loc": {
+        "heading": "PyTorch: The Open Language of AI",
+        "lines": [
+          117,
+          117
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S5",
+      "summary": "The 2025 inference plan names vLLM and SGLang for server LLMs, ExecuTorch for non-server deployment, and says TorchServe will be deprecated for non-LLM serving in favour of ecosystem solutions.",
+      "quote": "vLLM, as well as SGLang (part of the PyTorch Ecosystem), for server LLMs ExecuTorch will be the umbrella API for non-server deployment Non-LLM serving – we will deprecate TorchServe and promote the ecosystem solutions around us",
+      "loc": {
+        "heading": "Near-Term Focus",
+        "lines": [
+          179,
+          183
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S5",
+      "summary": "The PyTorch Foundation became an umbrella foundation, starting with vLLM and DeepSpeed as hosted projects.",
+      "quote": "Starting with vLLM and DeepSpeed, we are going to bring together some of the most innovative communities in AI development",
+      "loc": {
+        "heading": "A Broader Vision",
+        "lines": [
+          169,
+          169
+        ]
+      }
+    }
+  ],
+  "conflicts": []
+}

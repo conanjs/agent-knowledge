@@ -1,0 +1,890 @@
+{
+  "profile": "pitfall",
+  "question": "What failure modes and misconceptions do sources record around torch.nn modules and the training loop, each with its cause and harm as the source states it: forgetting model.eval(); believing eval() turns off gradients; forgetting zero_grad(); calling scheduler.step() before optimizer.step(); building the optimizer before moving the model or adding parameters; plain tensors stored as attributes not being registered; strict=False in load_state_dict hiding key mismatches?",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/modules.html",
+      "cache": "cache/40da9dec4c8e.txt",
+      "fetched": "2026-12-16T08:25:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 docs, Modules note)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.pytorch.org/docs/2.15/optim.html",
+      "cache": "cache/45154fe0bdc1.txt",
+      "fetched": "2026-12-16T08:25:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 docs, torch.optim)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://discuss.pytorch.org/t/model-eval-vs-with-torch-no-grad/19615",
+      "cache": "cache/57473d83779c.txt",
+      "fetched": "2026-12-16T08:35:19Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://discuss.pytorch.org/t/why-do-we-need-to-set-the-gradients-manually-to-zero-in-pytorch/4903",
+      "cache": "cache/ecb8e5d073db.txt",
+      "fetched": "2026-12-16T08:35:19Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://discuss.pytorch.org/t/why-model-to-device-wouldnt-put-tensors-on-a-custom-layer-to-the-same-device/17964",
+      "cache": "cache/06ff9c355d02.txt",
+      "fetched": "2026-12-16T08:35:19Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://discuss.pytorch.org/t/whats-the-proper-order-of-model-to-device-and-optim-model-parameters-thanks/147274",
+      "cache": "cache/db65fe1d9c9f.txt",
+      "fetched": "2026-12-16T08:35:20Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://discuss.pytorch.org/t/does-the-optimizer-have-to-be-created-after-model-is-moved-to-the-gpu/221397",
+      "cache": "cache/10aaac741ec2.txt",
+      "fetched": "2026-12-16T08:35:20Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://discuss.pytorch.org/t/strict-false-in-load-stat-dict/81025",
+      "cache": "cache/7056ab76f574.txt",
+      "fetched": "2026-12-16T08:35:21Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S9",
+      "url": "https://discuss.pytorch.org/t/very-bad-performance-after-loading-from-pth-file/190092",
+      "cache": "cache/e7680e512eec.txt",
+      "fetched": "2026-12-16T08:38:12Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S10",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.Module.html",
+      "cache": "cache/a4f8578389e3.txt",
+      "fetched": "2026-12-16T08:25:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 docs, torch.nn.Module reference)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S11",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/autograd.html",
+      "cache": "cache/3e63a3e8ad5e.txt",
+      "fetched": "2026-12-16T08:33:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 docs, Autograd mechanics note)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S12",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/optim/lr_scheduler.py",
+      "cache": "cache/f3e46091d4b4.txt",
+      "fetched": "2026-12-16T08:27:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch repository, source at release tag v2.15.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S13",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.BatchNorm2d.html",
+      "cache": "cache/3721a991568f.txt",
+      "fetched": "2026-12-16T08:35:17Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 docs, BatchNorm2d reference)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Modules start in training mode; train() and eval() switch the mode, and a module can behave differently in each.",
+      "quote": "Modules default to training mode and can be switched between training and evaluation modes using train() and eval(). They can behave differently depending on which mode they are in.",
+      "loc": {
+        "heading": "Neural Network Training with Modules#",
+        "lines": [
+          1233,
+          1235
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "BatchNorm keeps a running mean and variance in training that are not updated in evaluation mode; modules should be in training mode for training and in evaluation mode only for inference or evaluation.",
+      "quote": "the BatchNorm module maintains a running mean and variance during training that are not updated when the module is in evaluation mode. In general, modules should be in training mode during training and only switched to evaluation mode for inference or evaluation.",
+      "loc": {
+        "heading": "Neural Network Training with Modules#",
+        "lines": [
+          1236,
+          1238
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Tensors defined as Parameter are registered with the module and tracked by parameters().",
+      "quote": "Because each of these is defined as a Parameter, they are registered for the module and will automatically be tracked and returned from calls to parameters().",
+      "loc": {
+        "heading": "A Simple Custom Module#",
+        "lines": [
+          954,
+          956
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Parameters and persistent buffers are in the state_dict; non-persistent buffers are left out of it.",
+      "quote": "Parameters : learnable aspects of computation; contained within the state_dict … Persistent buffers: contained within the state_dict (i.e. serialized when saving & loading) … Non-persistent buffers: not contained within the state_dict (i.e. left out of serialization)",
+      "loc": {
+        "heading": "Module State#",
+        "lines": [
+          1290,
+          1296
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "register_buffer() is the documented way to make non-learnable state (a running mean) part of the state_dict so it is restored on load.",
+      "quote": "We want the current value of the running mean to be considered part of the module’s state_dict so that it will be restored when loading a serialized form of the module, but we don’t want it to be learnable. This snippet shows how to use register_buffer() to accomplish this:",
+      "loc": {
+        "heading": "Module State#",
+        "lines": [
+          1298,
+          1301
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Both persistent and non-persistent buffers follow device and dtype changes made with to().",
+      "quote": "Both persistent and non-persistent buffers are affected by model-wide device / dtype changes applied with to():",
+      "loc": {
+        "heading": "Module State#",
+        "lines": [
+          1334,
+          1335
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "The documented step loop calls optimizer.zero_grad() before the forward pass, then backward(), then optimizer.step().",
+      "quote": "optimizer.zero_grad() output = model(input) loss = loss_fn(output, target) loss.backward() optimizer.step()",
+      "loc": {
+        "heading": "optimizer.step()#",
+        "lines": [
+          7749,
+          7753
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "With step(closure), the closure must clear the gradients itself before computing the loss.",
+      "quote": "The closure should clear the gradients, compute the loss, and return it.",
+      "loc": {
+        "heading": "optimizer.step(closure)#",
+        "lines": [
+          7759,
+          7760
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "An optimizer is built from an iterable of the parameters to optimize, given at construction.",
+      "quote": "To construct an Optimizer you have to give it an iterable containing the parameters (all should be Parameter s) or named parameters",
+      "loc": {
+        "heading": "Constructing it#",
+        "lines": [
+          7670,
+          7672
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "Learning-rate scheduling should be applied after the optimizer's update.",
+      "quote": "Learning rate scheduling should be applied after optimizer’s update; e.g., you should write your code this way:",
+      "loc": {
+        "heading": "How to adjust learning rate#",
+        "lines": [
+          8714,
+          8715
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "Before 1.1.0 the scheduler was called before the optimizer; 1.1.0 changed the order in a backward-incompatible way, and calling scheduler.step() before optimizer.step() skips the first value of the schedule.",
+      "quote": "Prior to PyTorch 1.1.0, the learning rate scheduler was expected to be called before the optimizer’s update; 1.1.0 changed this behavior in a BC-breaking way. If you use the learning rate scheduler (calling scheduler.step()) before the optimizer’s update (calling optimizer.step()), this will skip the first value of the learning rate schedule.",
+      "loc": {
+        "heading": "How to adjust learning rate#",
+        "lines": [
+          8762,
+          8765
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "The docs name the wrong scheduler.step() order as a cause of results that cannot be reproduced after upgrading to 1.1.0.",
+      "quote": "If you are unable to reproduce results after upgrading to PyTorch 1.1.0, please check if you are calling scheduler.step() at the wrong time.",
+      "loc": {
+        "heading": "How to adjust learning rate#",
+        "lines": [
+          8766,
+          8767
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "A PyTorch maintainer states eval() switches batchnorm and dropout layers to eval behaviour, while no_grad() deactivates autograd, saving memory and time but making backprop impossible.",
+      "quote": "model.eval() will notify all your layers that you are in eval mode, that way, batchnorm or dropout layers will work in eval mode instead of training mode. … torch.no_grad() impacts the autograd engine and deactivate it. It will reduce memory usage and speed up computations but you won’t be able to backprop (which you don’t want in an eval script).",
+      "loc": {
+        "heading": "'model.eval()' vs 'with torch.no_grad()'",
+        "lines": [
+          46,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "The maintainer calls no_grad() the recommended way to run validation.",
+      "quote": "using torch.no_grad() is actually the recommended way to perform validation !",
+      "loc": {
+        "heading": "'model.eval()' vs 'with torch.no_grad()'",
+        "lines": [
+          100,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "Asked whether no_grad() also disables dropout, the maintainer answers no; no_grad works on the autograd engine while eval() changes module state.",
+      "quote": "@kasperfred No it does not. … no_grad is a context manager to work with the autograd engine while eval() is changing the state of an nn.Module.",
+      "loc": {
+        "heading": "'model.eval()' vs 'with torch.no_grad()'",
+        "lines": [
+          152,
+          154
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "In eval mode Dropout passes its input through; in training it drops activations and rescales the rest.",
+      "quote": "During eval Dropout is deactivated and just passes its input. During the training the probability p is used to drop activations.",
+      "loc": {
+        "heading": "'model.eval()' vs 'with torch.no_grad()'",
+        "lines": [
+          172,
+          174
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "There is no separate test mode; in eval mode dropout becomes a no-op and batchnorm uses saved statistics instead of batch data.",
+      "quote": "during evaluation, dropout should be disabled and so is replaced with a no op. Similarly, bn should use saved statistics instead of batch data and so that’s what it’s doing in eval mode.",
+      "loc": {
+        "heading": "'model.eval()' vs 'with torch.no_grad()'",
+        "lines": [
+          257,
+          261
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S4",
+      "summary": "Backpropagation adds to the existing gradient rather than replacing it.",
+      "quote": "Every time a variable is back propogated through, the gradient will be accumulated instead of being replaced.",
+      "loc": {
+        "heading": "Why do we need to set the gradients manually to zero in pytorch?",
+        "lines": [
+          52,
+          52
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S4",
+      "summary": "Because backward() accumulates, gradients must be zeroed at the start of each minibatch so minibatches do not mix; optimizer.zero_grad() is named the best practice.",
+      "quote": "Since the backward() function accumulates gradients, and you don’t want to mix up gradients between minibatches, you have to zero them out at the start of a new minibatch. … By the way, the best practice is to use the zero_grad() function on the optimizer.",
+      "loc": {
+        "heading": "Why do we need to set the gradients manually to zero in pytorch?",
+        "lines": [
+          76,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S4",
+      "summary": "A maintainer explains accumulation gives the right gradient for tensors used in several places, at the cost of resetting gradients by hand so earlier ones do not interfere.",
+      "quote": "So the fact that the gradients are accumulated allows you to get the correct gradient for all the computations that you do with a given Variable even if you use it at multiple places in convoluted ways. The drawback here is that you have to manually reset the values to 0 so that the gradients computed previously do not interfere with the ones you are currently computing.",
+      "loc": {
+        "heading": "Why do we need to set the gradients manually to zero in pytorch?",
+        "lines": [
+          173,
+          175
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "Worked example: calling backward() 5 times on sin(x) at x=0 without zeroing gives x.grad = 5 instead of 1.",
+      "quote": "It actually adds y’(x) to the current value of x.grad (think it as x.grad += true_gradient). In the following example, y.backward() is called 5 times, so the final value of x.grad will be 5*cos(0)=5.",
+      "loc": {
+        "heading": "Why do we need to set the gradients manually to zero in pytorch?",
+        "lines": [
+          207,
+          209
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "A poster quotes the torch.autograd.backward docs: the function accumulates gradients in the leaves.",
+      "quote": "This function accumulates gradients in the leaves - you might need to zero them before calling it.",
+      "loc": {
+        "heading": "Why do we need to set the gradients manually to zero in pytorch?",
+        "lines": [
+          234,
+          236
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S5",
+      "summary": "A user's plain tensor attribute (a map created in __init__, not a Parameter) stayed on the CPU while the weights were on CUDA.",
+      "quote": "It is with a map that I define in __init__ function. I need this map to also be put into the same cuda device as weight but I do not want it to be a Parameter. … Apparently at initialization, the weight is still on the cpu, which causes the map to be on the cpu.",
+      "loc": {
+        "heading": "Why model.to(device) wouldn't put tensors on a custom layer to the same device?",
+        "lines": [
+          149,
+          156
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S5",
+      "summary": "Parameters added to a module are moved by .to().",
+      "quote": "parameters will be moved as well in .to so you don’t have to worry about that parameter you add.",
+      "loc": {
+        "heading": "Why model.to(device) wouldn't put tensors on a custom layer to the same device?",
+        "lines": [
+          141,
+          141
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S5",
+      "summary": "For non-learnable tensors that must follow the module's device, the answer is register_buffer.",
+      "quote": "In that case you should use register_buffer.",
+      "loc": {
+        "heading": "Why model.to(device) wouldn't put tensors on a custom layer to the same device?",
+        "lines": [
+          196,
+          196
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S5",
+      "summary": "An alternative answer overrides .to() to move the plain tensor, warning that overriding .cuda() also requires overriding .cpu().",
+      "quote": "I recommend only to derive the .to() function because you have to make sure that you also derive the .cpu() function when deriving .cuda()",
+      "loc": {
+        "heading": "Why model.to(device) wouldn't put tensors on a custom layer to the same device?",
+        "lines": [
+          188,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S6",
+      "summary": "A poster quotes older docs: move a model to GPU with .cuda() before constructing its optimizer, because parameters after .cuda() are different objects.",
+      "quote": "If you need to move a model to GPU via .cuda(), please do so before constructing optimizers for it. Parameters of a model after .cuda() will be different objects with those before the call.",
+      "loc": {
+        "heading": "What's the proper order of \"model.to(device)\" and \"optim(model.parameters())\", thanks",
+        "lines": [
+          40,
+          40
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S6",
+      "summary": "Stated harm of the wrong order: in the worst case the optimizer might not update the passed parameters.",
+      "quote": "In the worst case the optimizer might not update the passed parameters, so I would recommend to stick to the docs.",
+      "loc": {
+        "heading": "What's the proper order of \"model.to(device)\" and \"optim(model.parameters())\", thanks",
+        "lines": [
+          58,
+          58
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S7",
+      "summary": "A 2025 answer says parameters are moved in place, so building the optimizer before moving the model should be fine, and shows the optimizer's params on CUDA after model.cuda().",
+      "quote": "Parameters are moved inplace so creating the optimizer before moving the model should be fine.",
+      "loc": {
+        "heading": "Does the optimizer have to be created after model is moved to the GPU?",
+        "lines": [
+          56,
+          56
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S7",
+      "summary": "The same answerer still recommends finishing model setup before creating the optimizer, especially with model sharding.",
+      "quote": "Generally, I would still recommend finishing the actual model setup before creating the optimizer, especially if you are applying more advanced model sharding approaches.",
+      "loc": {
+        "heading": "Does the optimizer have to be created after model is moved to the GPU?",
+        "lines": [
+          87,
+          87
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S8",
+      "summary": "With strict=False, parameters missing from the dictionary are simply not loaded and unused keys are ignored.",
+      "quote": "With strict=False, you are saying that you don’t care if the parameters which are not included (by name) in the dictionary don’t get loaded and to ignore any keys which the module does not use.",
+      "loc": {
+        "heading": "Strict=false in load_stat_dict",
+        "lines": [
+          48,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S8",
+      "summary": "When using strict=False for partial loading, the key names must be right or renamed by hand.",
+      "quote": "In both cases, you need to be very careful to get the naming right or manually rename the keys in the dictionary.",
+      "loc": {
+        "heading": "Strict=false in load_stat_dict",
+        "lines": [
+          50,
+          50
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S9",
+      "summary": "A user reports strict=False gave no errors but the model performed as if never trained, while strict=True listed many missing keys.",
+      "quote": "When using strict=False I get no errors but the performance of the model is like it was never trained. When I use strick=True I get a alot of missing keys",
+      "loc": {
+        "heading": "Very bad performance after loading from pth file",
+        "lines": [
+          57,
+          57
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S9",
+      "summary": "Cause given: the extra 'module.' key prefix added by nn.DataParallel; advice is to use strict=False only when missing or unexpected keys can be ignored.",
+      "quote": "The additional .module keys were added by nn.DataParallel and manipulating the state_dict is a valid approach to fix it. Use strict=False only if you are sure you can ignore missing or unexpected keys.",
+      "loc": {
+        "heading": "Very bad performance after loading from pth file",
+        "lines": [
+          102,
+          102
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S10",
+      "summary": "cuda() makes the parameters and buffers different objects, so it should be called before constructing the optimizer.",
+      "quote": "This also makes associated parameters and buffers different objects. So it should be called before constructing the optimizer if the module will live on GPU while being optimized.",
+      "loc": {
+        "heading": "cuda(device=None)[source]#",
+        "lines": [
+          1361,
+          1363
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S10",
+      "summary": "eval() only affects certain modules, such as Dropout and BatchNorm.",
+      "quote": "This has an effect only on certain modules. See the documentation of particular modules for details of their behaviors in training/evaluation mode, i.e. whether they are affected, e.g. Dropout, BatchNorm, etc.",
+      "loc": {
+        "heading": "eval()[source]#",
+        "lines": [
+          1402,
+          1405
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S10",
+      "summary": "eval() equals train(False), and the reference warns it is confused with gradient-disabling mechanisms.",
+      "quote": "This is equivalent with self.train(False). See Locally disabling gradient computation for a comparison between .eval() and several similar mechanisms that may be confused with it.",
+      "loc": {
+        "heading": "eval()[source]#",
+        "lines": [
+          1407,
+          1410
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S10",
+      "summary": "load_state_dict defaults to strict=True, under which state_dict keys must exactly match the module's own keys.",
+      "quote": "If strict is True, then the keys of state_dict must exactly match the keys returned by this module’s state_dict() function. … strict (bool, optional) – whether to strictly enforce that the keys in state_dict match the keys returned by this module’s state_dict() function. Default: True",
+      "loc": {
+        "heading": "load_state_dict(state_dict, strict=True, assign=False)[source]#",
+        "lines": [
+          1635,
+          1652
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S10",
+      "summary": "load_state_dict returns a NamedTuple listing missing_keys (expected but absent) and unexpected_keys (present but not expected).",
+      "quote": "missing_keys is a list of str containing any keys that are expected … by this module but missing from the provided state_dict. … unexpected_keys is a list of str containing the keys that are not … expected by this module but present in the provided state_dict. … NamedTuple with missing_keys and unexpected_keys fields",
+      "loc": {
+        "heading": "load_state_dict(state_dict, strict=True, assign=False)[source]#",
+        "lines": [
+          1662,
+          1672
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S10",
+      "summary": "With assign=True the optimizer must be created after load_state_dict, unless get_swap_module_params_on_conversion() is True.",
+      "quote": "If assign is True the optimizer must be created after the call to load_state_dict unless get_swap_module_params_on_conversion() is True.",
+      "loc": {
+        "heading": "load_state_dict(state_dict, strict=True, assign=False)[source]#",
+        "lines": [
+          1641,
+          1643
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S11",
+      "summary": "Evaluation mode is not used to disable gradients but is often confused with no-grad mode, inference mode and requires_grad.",
+      "quote": "evaluation mode (nn.Module.eval()), a method that is not used to disable gradient computation but, because of its name, is often mixed up with the three.",
+      "loc": {
+        "heading": "Locally disabling gradient computation#",
+        "lines": [
+          1056,
+          1057
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S11",
+      "summary": "eval() is not a gradient-disabling mechanism and is orthogonal to no-grad and inference mode.",
+      "quote": "Evaluation mode is not a mechanism to locally disable gradient computation. It is included here anyway because it is sometimes confused to be such a mechanism. Functionally, module.eval() (or equivalently module.train(False)) are completely orthogonal to no-grad mode and inference mode.",
+      "loc": {
+        "heading": "Evaluation Mode (nn.Module.eval())#",
+        "lines": [
+          1220,
+          1224
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S11",
+      "summary": "The user must call eval() and train() when the model uses Dropout or BatchNorm, for example to avoid updating BatchNorm running statistics on validation data.",
+      "quote": "You are responsible for calling model.eval() and model.train() if your model relies on modules such as torch.nn.Dropout and torch.nn.BatchNorm2d that may behave differently depending on training mode, for example, to avoid updating your BatchNorm running statistics on validation data.",
+      "loc": {
+        "heading": "Evaluation Mode (nn.Module.eval())#",
+        "lines": [
+          1228,
+          1232
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S11",
+      "summary": "The docs recommend always calling train() for training and eval() for validation or testing, even when unsure the model has mode-specific behaviour.",
+      "quote": "It is recommended that you always use model.train() when training and model.eval() when evaluating your model (validation/testing) even if you aren’t sure your model has training-mode specific behavior, because a module you are using might be updated to behave differently in training and eval modes.",
+      "loc": {
+        "heading": "Evaluation Mode (nn.Module.eval())#",
+        "lines": [
+          1234,
+          1238
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S11",
+      "summary": "No-grad mode is what keeps computations out of the backward graph.",
+      "quote": "Computations in no-grad mode behave as if none of the inputs require grad. In other words, computations in no-grad mode are never recorded in the backward graph even if there are inputs that have require_grad=True.",
+      "loc": {
+        "heading": "No-grad Mode#",
+        "lines": [
+          1169,
+          1171
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S11",
+      "summary": "Inference mode is a stricter no-grad mode that also skips the backward graph and runs faster.",
+      "quote": "Inference mode is the extreme version of no-grad mode. Just like in no-grad mode, computations in inference mode are not recorded in the backward graph, but enabling inference mode will allow PyTorch to speed up your model even more.",
+      "loc": {
+        "heading": "Inference Mode#",
+        "lines": [
+          1192,
+          1194
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S12",
+      "summary": "Exact UserWarning text when lr_scheduler.step() runs before optimizer.step(): the first schedule value is skipped.",
+      "quote": "Detected call of `lr_scheduler.step()` before `optimizer.step()`. … In PyTorch 1.1.0 and later, you should call them in the opposite order: … will result in PyTorch skipping the first value of the learning rate schedule.",
+      "loc": {
+        "heading": "def step(self, epoch: int | None = None) -> None:",
+        "lines": [
+          273,
+          276
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S12",
+      "summary": "The check runs only on the scheduler's first step, and fires when the optimizer has not yet recorded a step call.",
+      "quote": "if self._step_count == 1: … # Just check if there were two first lr_scheduler.step() calls before optimizer.step() … elif not getattr(self.optimizer, \"_opt_called\", False):",
+      "loc": {
+        "heading": "def step(self, epoch: int | None = None) -> None:",
+        "lines": [
+          259,
+          271
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S12",
+      "summary": "A different warning fires when optimizer.step() was replaced after the scheduler was created.",
+      "quote": "Seems like `optimizer.step()` has been overridden after learning rate scheduler",
+      "loc": {
+        "heading": "def step(self, epoch: int | None = None) -> None:",
+        "lines": [
+          262,
+          262
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S12",
+      "summary": "Both warnings are raised as UserWarning via warnings.warn.",
+      "quote": "warnings.warn( … UserWarning,",
+      "loc": {
+        "heading": "def step(self, epoch: int | None = None) -> None:",
+        "lines": [
+          272,
+          279
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S13",
+      "summary": "During training BatchNorm2d computes mean and standard deviation over the mini-batch.",
+      "quote": "The mean and standard-deviation are calculated per-dimension over the mini-batches",
+      "loc": {
+        "heading": "BatchNorm2d#",
+        "lines": [
+          1200,
+          1201
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S13",
+      "summary": "By default BatchNorm2d keeps running mean and variance during training and uses them in evaluation; default momentum 0.1.",
+      "quote": "Also by default, during training this layer keeps running estimates of its computed mean and variance, which are then used for normalization during evaluation. The running estimates are kept with a default momentum of 0.1.",
+      "loc": {
+        "heading": "BatchNorm2d#",
+        "lines": [
+          1209,
+          1212
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S13",
+      "summary": "With track_running_stats=False no running estimates are kept and batch statistics are used in evaluation too.",
+      "quote": "If track_running_stats is set to False, this layer then does not keep running estimates, and batch statistics are instead used during evaluation time as well.",
+      "loc": {
+        "heading": "BatchNorm2d#",
+        "lines": [
+          1214,
+          1216
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S13",
+      "summary": "momentum defaults to 0.1 and None gives a cumulative moving average.",
+      "quote": "momentum (float | None) – the value used for the running_mean and running_var computation. Can be set to None for cumulative moving average (i.e. simple average). Default: 0.1",
+      "loc": {
+        "heading": "BatchNorm2d#",
+        "lines": [
+          1238,
+          1240
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "must the optimizer be built after moving the model to the GPU?",
+      "facts": [
+        "F35",
+        "F27",
+        "F28",
+        "F29"
+      ],
+      "note": "the 2.15 Module reference and older docs say cuda() makes new parameter objects, so build the optimizer after; a 2025 forum answer says parameters move in place and the earlier order works"
+    },
+    {
+      "id": "X2",
+      "topic": "does BatchNorm always use running statistics in eval mode?",
+      "facts": [
+        "F17",
+        "F52",
+        "F53"
+      ],
+      "note": "the forum answer says bn uses saved statistics in eval; the BatchNorm2d reference adds the condition that track_running_stats=False keeps batch statistics in eval too"
+    }
+  ]
+}

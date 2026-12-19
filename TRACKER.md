@@ -54,3 +54,18 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: In knowledge/nestjs/learning-path.md, link the Server-Sent Events row to web-apis/server-sent-events/sse-server-frameworks.md (outside the SSE session's folder, so left for a NestJS-owned change)
 - from: 2026-12-16
+### T-216 PyTorch KB: run the GPU and multi-process claims
+- status: open
+- next: knowledge/pytorch/devices-and-speed/ and distributed/ rest on documentation only (lab 2026-12-16 was CPU-only Windows): on a CUDA machine run once each of async timing, allocated vs reserved memory, autocast+GradScaler, a 2-process DDP job with set_epoch; also torch.compile's default backend (lab had no C++ compiler). Record in research/pytorch/ and the matching docs
+- from: 2026-12-16
+
+### T-217 PyTorch KB: docs the runs left out
+- status: open
+- next: From the run reports in research/pytorch/*-2026-12-16/report.md: a DDP constructor-options reference, an ExecuTorch how-to (docs read were 1.5, PyPI had 1.6.0 on 2026-12-16), AOTInductor, SafeTensors and CVE-2025-32434 in serialization, data-loading gaps (padding collate example, /dev/shm, forkserver NumPy seeding), torch.func, FSDP; see knowledge/pytorch/learning-path.md 'Not covered here yet'
+- from: 2026-12-16
+
+### T-218 PyTorch runs: tool findings on sources.json, the cap check and the probe timeout
+- status: open
+- next: Three findings from the research/pytorch runs of 2026-12-16: (1) parallel research workers overwrote sources.json without a lock, already fixed on branch claude/kb-nextjs-react-f2bcd2 (commit c17a796): check it after that branch merges; (2) the ledger and stage1 checks default to cap 4, so CAP 5 runs need --cap 5 passed by hand: make the checks read the run's CAP; (3) the harness's 10-15 s probe timeout was too short under Docker load: raise it or make it configurable
+- from: 2026-12-16
+- updated: 2026-12-19

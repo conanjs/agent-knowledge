@@ -1,0 +1,556 @@
+{
+  "profile": "practitioner",
+  "question": "What do the official PyTorch tutorials, recipes and PyTorch blog posts show as a full, correct training loop and its best practices: building a model by subclassing nn.Module; the canonical loop order (zero_grad -> forward -> loss -> backward -> optimizer.step -> scheduler.step); where model.train() / model.eval() and torch.no_grad() go in a training and validation/test pass; custom initialization via Module.apply and torch.nn.init; per-layer learning rates with param groups? Record concrete code with real inputs and outputs (printed shapes, losses, learning-rate values) as the pages show them.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html",
+      "cache": "cache/ad1a8b720acf.txt",
+      "fetched": "2026-12-16T08:35:08Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official PyTorch tutorials, PyTorch Tutorials 2.15.0+cu132 build)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html",
+      "cache": "cache/f4182aa469fb.txt",
+      "fetched": "2026-12-16T08:35:08Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official PyTorch tutorials, PyTorch Tutorials 2.15.0+cu132 build)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/pytorch/tutorials/blob/5277794075fd393cf24f139ac978f96bc06b5aa3/beginner_source/transfer_learning_tutorial.py",
+      "cache": "cache/164944fe2f2c.txt",
+      "fetched": "2026-12-16T08:35:08Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (pytorch/tutorials repository source at commit 5277794)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/pytorch/tutorials/blob/5277794075fd393cf24f139ac978f96bc06b5aa3/beginner_source/dcgan_faces_tutorial.py",
+      "cache": "cache/721cfe748d0d.txt",
+      "fetched": "2026-12-16T08:35:09Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (pytorch/tutorials repository source at commit 5277794)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The optimization tutorial page is the PyTorch Tutorials 2.15.0+cu132 build.",
+      "quote": "Optimizing Model Parameters — PyTorch Tutorials 2.15.0+cu132 documentation",
+      "loc": {
+        "heading": "SOURCE",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The tutorial's hyperparameters are learning rate 1e-3, batch size 64 and 5 epochs (the final run uses 10 epochs).",
+      "quote": "learning_rate = 1e-3 batch_size = 64 epochs = 5",
+      "loc": {
+        "heading": "Hyperparameters#",
+        "lines": [
+          730,
+          732
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Each epoch of the optimization loop has a train loop over the training set and a validation/test loop over the test set.",
+      "quote": "Each epoch consists of two main parts: The Train Loop - iterate over the training dataset and try to converge to optimal parameters. The Validation/Test Loop - iterate over the test dataset to check if model performance is improving.",
+      "loc": {
+        "heading": "Optimization Loop#",
+        "lines": [
+          739,
+          743
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The prose lists optimization inside the loop as three steps: zero_grad (because gradients add up by default), loss.backward(), then optimizer.step().",
+      "quote": "Inside the training loop, optimization happens in three steps: Call optimizer.zero_grad() to reset the gradients of model parameters. Gradients by default add up; to prevent double-counting, we explicitly zero them at each iteration. Backpropagate the prediction loss with a call to loss.backward(). PyTorch deposits the gradients of the loss w.r.t. each parameter. Once we have our gradients, we call optimizer.step() to adjust the parameters by the gradients collected in the backward pass.",
+      "loc": {
+        "heading": "Optimizer#",
+        "lines": [
+          774,
+          780
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The optimizer is SGD built from model.parameters() with the learning-rate hyperparameter.",
+      "quote": "optimizer = torch.optim.SGD(model.parameters(), lr=learning_rate)",
+      "loc": {
+        "heading": "Optimizer#",
+        "lines": [
+          770,
+          772
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "train_loop calls model.train() once before the batch loop, then per batch: forward, loss, loss.backward(), optimizer.step(), optimizer.zero_grad() (zero_grad comes last in the code).",
+      "quote": "model.train() for batch, (X, y) in enumerate(dataloader): Compute prediction and loss pred = model(X) loss = loss_fn(pred, y) Backpropagation loss.backward() optimizer.step() optimizer.zero_grad()",
+      "loc": {
+        "heading": "Full Implementation#",
+        "lines": [
+          791,
+          800
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "The comment says training mode matters for batch normalization and dropout, and that it is not needed for this model but kept as best practice.",
+      "quote": "Set the model to training mode - important for batch normalization and dropout layers Unnecessary in this situation but added for best practices model.train()",
+      "loc": {
+        "heading": "Full Implementation#",
+        "lines": [
+          789,
+          791
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "test_loop calls model.eval() first and wraps the evaluation in torch.no_grad(), which the comment says stops gradient computation and saves memory.",
+      "quote": "Set the model to evaluation mode - important for batch normalization and dropout layers Unnecessary in this situation but added for best practices model.eval() … Evaluating the model with torch.no_grad() ensures that no gradients are computed during test mode also serves to reduce unnecessary gradient computations and memory usage for tensors with requires_grad=True with torch.no_grad():",
+      "loc": {
+        "heading": "Full Implementation#",
+        "lines": [
+          807,
+          816
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "The driver runs 10 epochs, each calling train_loop then test_loop with the same model, loss function and optimizer.",
+      "quote": "epochs = 10 for t in range(epochs): print(f\"Epoch {t+1}\\n-------------------------------\") train_loop(train_dataloader, model, loss_fn, optimizer) test_loop(test_dataloader, model, loss_fn) print(\"Done!\")",
+      "loc": {
+        "heading": "Full Implementation#",
+        "lines": [
+          832,
+          837
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Printed output of epoch 1: the first batch loss is 2.304587 and the test accuracy after the epoch is 48.8% with average loss 2.151950.",
+      "quote": "Epoch 1 ------------------------------- loss: 2.304587 [ 64/60000] … Accuracy: 48.8%, Avg loss: 2.151950",
+      "loc": {
+        "heading": "Full Implementation#",
+        "lines": [
+          839,
+          852
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "Printed output of epoch 10: test accuracy 70.6% with average loss 0.791558.",
+      "quote": "Epoch 10 ------------------------------- loss: 0.838114 [ 64/60000] … Accuracy: 70.6%, Avg loss: 0.791558",
+      "loc": {
+        "heading": "Full Implementation#",
+        "lines": [
+          974,
+          987
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "The build-model tutorial page is the PyTorch Tutorials 2.15.0+cu132 build.",
+      "quote": "Build the Neural Network — PyTorch Tutorials 2.15.0+cu132 documentation",
+      "loc": {
+        "heading": "SOURCE",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "A network is defined by subclassing nn.Module, creating the layers in __init__ and the computation in forward.",
+      "quote": "We define our neural network by subclassing nn.Module, and initialize the neural network layers in __init__. Every nn.Module subclass implements the operations on input data in the forward method.",
+      "loc": {
+        "heading": "Define the Class#",
+        "lines": [
+          656,
+          658
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The example class calls super().__init__(), holds nn.Flatten and an nn.Sequential of Linear(784,512)-ReLU-Linear(512,512)-ReLU-Linear(512,10), and forward flattens then returns logits.",
+      "quote": "class NeuralNetwork(nn.Module): def __init__(self): super().__init__() self.flatten = nn.Flatten() self.linear_relu_stack = nn.Sequential( nn.Linear(28*28, 512), nn.ReLU(), nn.Linear(512, 512), nn.ReLU(), nn.Linear(512, 10), ) def forward(self, x): x = self.flatten(x) logits = self.linear_relu_stack(x) return logits",
+      "loc": {
+        "heading": "Define the Class#",
+        "lines": [
+          660,
+          675
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "print(model) shows the submodules by attribute name, with the Sequential children numbered 0 to 4.",
+      "quote": "NeuralNetwork( (flatten): Flatten(start_dim=1, end_dim=-1) (linear_relu_stack): Sequential( (0): Linear(in_features=784, out_features=512, bias=True)",
+      "loc": {
+        "heading": "Define the Class#",
+        "lines": [
+          683,
+          686
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "The model is used by calling it on the input, which runs forward plus background operations; the page says not to call forward() directly.",
+      "quote": "To use the model, we pass it the input data. This executes the model’s forward, along with some background operations. Do not call model.forward() directly!",
+      "loc": {
+        "heading": "Define the Class#",
+        "lines": [
+          694,
+          696
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "Calling the model on a random 1x28x28 input, applying Softmax(dim=1) and argmax printed predicted class 6 on cuda:0.",
+      "quote": "X = torch.rand(1, 28, 28, device=device) logits = model(X) pred_probab = nn.Softmax(dim=1)(logits) y_pred = pred_probab.argmax(1) print(f\"Predicted class: {y_pred}\") Predicted class: tensor([6], device='cuda:0')",
+      "loc": {
+        "heading": "Define the Class#",
+        "lines": [
+          701,
+          707
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "A minibatch of 3 images prints torch.Size([3, 28, 28]); after nn.Flatten it prints torch.Size([3, 784]).",
+      "quote": "input_image = torch.rand(3,28,28) print(input_image.size()) torch.Size([3, 28, 28]) … flatten = nn.Flatten() flat_image = flatten(input_image) print(flat_image.size()) torch.Size([3, 784])",
+      "loc": {
+        "heading": "Model Layers#",
+        "lines": [
+          715,
+          730
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "nn.Linear(in_features=784, out_features=20) on the flattened batch prints torch.Size([3, 20]).",
+      "quote": "layer1 = nn.Linear(in_features=28*28, out_features=20) hidden1 = layer1(flat_image) print(hidden1.size()) torch.Size([3, 20])",
+      "loc": {
+        "heading": "nn.Linear#",
+        "lines": [
+          737,
+          741
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "Subclassing nn.Module tracks the fields defined in the model and exposes all parameters through parameters() and named_parameters().",
+      "quote": "Subclassing nn.Module automatically tracks all fields defined inside your model object, and makes all parameters accessible using your model’s parameters() or named_parameters() methods.",
+      "loc": {
+        "heading": "Model Parameters#",
+        "lines": [
+          804,
+          806
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "named_parameters() printed dotted names and sizes, for example linear_relu_stack.0.weight of size [512, 784] and linear_relu_stack.0.bias of size [512].",
+      "quote": "Layer: linear_relu_stack.0.weight | Size: torch.Size([512, 784]) … Layer: linear_relu_stack.0.bias | Size: torch.Size([512])",
+      "loc": {
+        "heading": "Model Parameters#",
+        "lines": [
+          826,
+          830
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "The transfer-learning train_model runs a train phase and a val phase each epoch, calling model.train() for train and model.eval() for val.",
+      "quote": "# Each epoch has a training and validation phase for phase in ['train', 'val']: if phase == 'train': model.train() # Set model to training mode else: model.eval() # Set model to evaluate mode",
+      "loc": {
+        "heading": "# Training the model",
+        "lines": [
+          167,
+          172
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Per batch it calls optimizer.zero_grad() first, runs forward and loss under torch.set_grad_enabled(phase == 'train'), and calls backward and optimizer.step() only in the train phase.",
+      "quote": "zero the parameter gradients optimizer.zero_grad() forward track history if only in train with torch.set_grad_enabled(phase == 'train'): outputs = model(inputs) _, preds = torch.max(outputs, 1) loss = criterion(outputs, labels) backward + optimize only if in training phase if phase == 'train': loss.backward() optimizer.step()",
+      "loc": {
+        "heading": "# Training the model",
+        "lines": [
+          182,
+          195
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "scheduler.step() is called once per epoch, after the train phase's batch loop ends, not per batch.",
+      "quote": "running_corrects += torch.sum(preds == labels.data) if phase == 'train': scheduler.step()",
+      "loc": {
+        "heading": "# Training the model",
+        "lines": [
+          199,
+          201
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "The best model is kept by saving model.state_dict() when val accuracy improves and reloading it with load_state_dict(torch.load(..., weights_only=True)) at the end.",
+      "quote": "if phase == 'val' and epoch_acc > best_acc: best_acc = epoch_acc torch.save(model.state_dict(), best_model_params_path) … model.load_state_dict(torch.load(best_model_params_path, weights_only=True))",
+      "loc": {
+        "heading": "# Training the model",
+        "lines": [
+          209,
+          220
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "Fine-tuning uses SGD with lr=0.001 and momentum=0.9 on all parameters, and StepLR decaying the learning rate by 0.1 every 7 epochs, trained for 25 epochs.",
+      "quote": "optimizer_ft = optim.SGD(model_ft.parameters(), lr=0.001, momentum=0.9) Decay LR by a factor of 0.1 every 7 epochs exp_lr_scheduler = lr_scheduler.StepLR(optimizer_ft, step_size=7, gamma=0.1)",
+      "loc": {
+        "heading": "# Finetuning the ConvNet",
+        "lines": [
+          275,
+          278
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "The inference helper saves model.training, switches to eval() under torch.no_grad(), and restores the previous mode with model.train(mode=was_training).",
+      "quote": "was_training = model.training model.eval() images_so_far = 0 fig = plt.figure() with torch.no_grad():",
+      "loc": {
+        "heading": "# Visualizing the model predictions",
+        "lines": [
+          232,
+          237
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "The fixed-feature-extractor variant freezes the backbone with requires_grad = False and gives the optimizer only the new final layer's parameters.",
+      "quote": "for param in model_conv.parameters(): param.requires_grad = False … optimizer_conv = optim.SGD(model_conv.fc.parameters(), lr=0.001, momentum=0.9)",
+      "loc": {
+        "heading": "# ConvNet as fixed feature extractor",
+        "lines": [
+          310,
+          323
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "The DCGAN tutorial reinitializes conv, conv-transpose and batch-norm layers to a normal distribution with mean 0 and stdev 0.02, right after the models are created.",
+      "quote": "From the DCGAN paper, the authors specify that all model weights shall be randomly initialized from a Normal distribution with ``mean=0``, ``stdev=0.02``. The ``weights_init`` function takes an initialized model as input and reinitializes all convolutional, convolutional-transpose, and batch normalization layers to meet this criteria. This function is applied to the models immediately after initialization.",
+      "loc": {
+        "heading": "# Weight Initialization",
+        "lines": [
+          287,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "weights_init picks layers by class name and uses nn.init.normal_ for Conv weights (0.0, 0.02), and nn.init.normal_(1.0, 0.02) plus nn.init.constant_(bias, 0) for BatchNorm.",
+      "quote": "def weights_init(m): classname = m.__class__.__name__ if classname.find('Conv') != -1: nn.init.normal_(m.weight.data, 0.0, 0.02) elif classname.find('BatchNorm') != -1: nn.init.normal_(m.weight.data, 1.0, 0.02) nn.init.constant_(m.bias.data, 0)",
+      "loc": {
+        "heading": "# Weight Initialization",
+        "lines": [
+          296,
+          302
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "The function is applied to every submodule with netG.apply(weights_init) after the model is moved to the device.",
+      "quote": "Apply the ``weights_init`` function to randomly initialize all weights to ``mean=0``, ``stdev=0.02``. netG.apply(weights_init)",
+      "loc": {
+        "heading": "# Generator",
+        "lines": [
+          379,
+          381
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "The discriminator's apply comment says stdev=0.2, while the same call applies weights_init, which uses 0.02.",
+      "quote": "Apply the ``weights_init`` function to randomly initialize all weights like this: ``to mean=0, stdev=0.2``. netD.apply(weights_init)",
+      "loc": {
+        "heading": "# Discriminator",
+        "lines": [
+          450,
+          452
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "Two separate Adam optimizers are used, one per network, with lr 0.0002 and betas (0.5, 0.999).",
+      "quote": "optimizerD = optim.Adam(netD.parameters(), lr=lr, betas=(beta1, 0.999)) optimizerG = optim.Adam(netG.parameters(), lr=lr, betas=(beta1, 0.999))",
+      "loc": {
+        "heading": "# Loss Functions and Optimizers",
+        "lines": [
+          503,
+          504
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "The discriminator step zeroes gradients once, calls backward on the real-batch loss and on the fake-batch loss so the gradients sum, then calls optimizerD.step().",
+      "quote": "errD_fake = criterion(output, label) Calculate the gradients for this batch, accumulated (summed) with previous gradients errD_fake.backward() D_G_z1 = output.mean().item() Compute error of D as sum over the fake and the real batches errD = errD_real + errD_fake Update D optimizerD.step()",
+      "loc": {
+        "heading": "# Training",
+        "lines": [
+          617,
+          624
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "The fake batch is passed to the discriminator with fake.detach() so the D loss does not backpropagate into the generator.",
+      "quote": "output = netD(fake.detach()).view(-1)",
+      "loc": {
+        "heading": "# Training",
+        "lines": [
+          615,
+          615
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Progress images from the generator are produced under torch.no_grad().",
+      "quote": "with torch.no_grad(): fake = netG(fixed_noise).detach().cpu()",
+      "loc": {
+        "heading": "# Training",
+        "lines": [
+          653,
+          654
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "where optimizer.zero_grad() sits in the batch loop",
+      "facts": [
+        "F4",
+        "F6",
+        "F23"
+      ],
+      "note": "S1's prose lists zero_grad first and S3's code calls it before forward, but S1's own train_loop code calls it last, after optimizer.step()"
+    },
+    {
+      "id": "X2",
+      "topic": "how gradients are turned off in the validation pass",
+      "facts": [
+        "F8",
+        "F23"
+      ],
+      "note": "S1 wraps the test loop in torch.no_grad(); S3 runs the val phase in the same loop under torch.set_grad_enabled(phase == 'train')"
+    },
+    {
+      "id": "X3",
+      "topic": "DCGAN init standard deviation",
+      "facts": [
+        "F29",
+        "F30",
+        "F32"
+      ],
+      "note": "S4's prose and weights_init code use stdev 0.02, while the comment above netD.apply says stdev=0.2"
+    }
+  ]
+}
