@@ -1,0 +1,27 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797664820.758687       7 server.cc:80] Building single TensorFlow model file config:  model_name: my_model model_base_path: /models/my_model
+I0000 00:00:1797664820.759616       7 server_core.cc:516] Adding/updating models.
+I0000 00:00:1797664820.759690       7 server_core.cc:645]  (Re-)adding model: my_model
+I0000 00:00:1797664821.168745      57 basic_manager.cc:786] Successfully reserved resources to load servable {name: my_model version: 1}
+I0000 00:00:1797664821.168817      57 loader_harness.cc:70] Approving load for servable version {name: my_model version: 1}
+I0000 00:00:1797664821.168906      57 loader_harness.cc:78] Loading servable version {name: my_model version: 1}
+I0000 00:00:1797664821.177732      57 reader.cc:83] Reading SavedModel from: /models/my_model/1
+I0000 00:00:1797664821.183211      57 reader.cc:52] Reading meta graph with tags { serve }
+I0000 00:00:1797664821.183373      57 reader.cc:147] Reading SavedModel debug info (if present) from: /models/my_model/1
+I0000 00:00:1797664821.190355      57 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+I0000 00:00:1797664821.238264      57 mlir_graph_optimization_pass.cc:437] MLIR V1 optimization pass is not enabled
+I0000 00:00:1797664821.239386      57 loader.cc:237] Restoring SavedModel bundle.
+I0000 00:00:1797664821.345016      57 loader.cc:221] Running initialization op on SavedModel bundle at path: /models/my_model/1
+I0000 00:00:1797664821.350706      57 loader.cc:484] SavedModel load for tags { serve }; Status: success: OK. Took 173047 microseconds.
+I0000 00:00:1797664821.352299      57 saved_model_warmup_util.cc:86] No warmup data file found at /models/my_model/1/assets.extra/tf_serving_warmup_requests
+I0000 00:00:1797664821.700369      57 loader_harness.cc:108] Successfully loaded servable version {name: my_model version: 1}
+I0000 00:00:1797664821.705714       7 server_core.cc:537] Finished adding/updating models
+I0000 00:00:1797664821.707800       7 server.cc:124] Using InsecureServerCredentials
+I0000 00:00:1797664821.708188       7 server.cc:395] Profiler service is enabled
+I0000 00:00:1797664821.713546       7 server.cc:430] Running gRPC ModelServer at 0.0.0.0:8500 ...
+[warn] getaddrinfo: address family for nodename not supported
+I0000 00:00:1797664821.724213       7 server.cc:451] Exporting HTTP/REST API at:localhost:8501 ...
+[evhttp_server.cc : 261] NET_LOG: Entering the event loop ...
+TensorFlow ModelServer: 2.22.0
+TensorFlow Library: 2.22.0-dev0+selfbuilt

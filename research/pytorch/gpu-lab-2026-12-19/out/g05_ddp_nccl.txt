@@ -1,0 +1,55 @@
+W1219 07:14:33.531000 605 torch/distributed/run.py:982] 
+W1219 07:14:33.531000 605 torch/distributed/run.py:982] *****************************************
+W1219 07:14:33.531000 605 torch/distributed/run.py:982] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+W1219 07:14:33.531000 605 torch/distributed/run.py:982] *****************************************
+NCCL version 2.30.7+cuda13.3
+
+[2026-12-19 07:14:38] conanjs:623:623 [0] misc/ibvwrap.cc:185 (wrap_ibv_alloc_pd) NCCL WARN lib wrapper not initialized.
+
+[2026-12-19 07:14:38] conanjs:624:624 [0] misc/ibvwrap.cc:185 (wrap_ibv_alloc_pd) NCCL WARN lib wrapper not initialized.
+
+[2026-12-19 07:14:38] conanjs:623:623 [0] init.cc:1058 (initTransportsRank) NCCL WARN Multiple Ranks are using the same GPU/Partition. Set NCCL_MULTI_RANK_GPU_ENABLE=1 to enable this configuration.
+
+[2026-12-19 07:14:38] conanjs:624:624 [0] init.cc:1058 (initTransportsRank) NCCL WARN Multiple Ranks are using the same GPU/Partition. Set NCCL_MULTI_RANK_GPU_ENABLE=1 to enable this configuration.
+[rank0] 'nccl' failed: RuntimeError: Failed to initialize NCCL communicator: invalid usage (run with NCCL_DEBUG=WARN for details) 
+[rank1] 'nccl' failed: RuntimeError: Failed to initialize NCCL communicator: invalid usage (run with NCCL_DEBUG=WARN for details) 
+E1219 07:14:39.593000 605 torch/distributed/elastic/multiprocessing/api.py:1002] failed (exitcode: 1) local_rank: 0 (pid: 623) of binary: /home/<user>/gpulab/pt/bin/python
+Traceback (most recent call last):
+  File "/home/<user>/gpulab/pt/bin/torchrun", line 6, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/<user>/gpulab/pt/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 384, in wrapper
+    result = f(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/<user>/gpulab/pt/lib/python3.12/site-packages/torch/distributed/run.py", line 1138, in main
+    run(args)
+  File "/home/<user>/gpulab/pt/lib/python3.12/site-packages/torch/distributed/run.py", line 1129, in run
+    elastic_launch(
+  File "/home/<user>/gpulab/pt/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 197, in __call__
+    return launch_agent(
+           ^^^^^^^^^^^^^
+  File "/home/<user>/gpulab/pt/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 386, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+g05_ddp.py FAILED
+------------------------------------------------------------
+Failures:
+[1]:
+  time      : 2026-12-19_07:14:39
+  host      : conanjs.localdomain
+  rank      : 1 (local_rank: 1)
+  exitcode  : 1 (pid: 624) 
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-12-19_07:14:39
+  host      : conanjs.localdomain
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 623) 
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================
+exit=1

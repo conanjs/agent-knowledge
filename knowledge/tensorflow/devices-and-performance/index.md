@@ -2,12 +2,12 @@
 schema: topic-index/v1
 kind: subtopic
 topic: tensorflow/devices-and-performance
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 ---
 
 # TensorFlow devices and performance
 
-How TensorFlow 2.22 with Keras 3.16 places operations on devices and takes GPU memory, how the Keras dtype policies, loss scaling and XLA (Accelerated Linear Algebra) compilation speed training up and under which conditions, and how `tf.distribute` strategies split batches, variables and losses across replicas. The lab behind these docs ran on a CPU-only machine: GPU memory, GPU speed-ups and multi-GPU behaviour come from the official documentation. Not covered: installing a GPU build (see `tensorflow/install-and-versions/`), `tf.function` tracing (see `tensorflow/core/`), input pipelines (see `tensorflow/data/`), TPU setup, DTensor and `keras.distribution`, and the causes of GPU out-of-memory errors beyond the default allocation.
+How TensorFlow 2.22 with Keras 3.16 places operations on devices and takes GPU memory, how the Keras dtype policies, loss scaling and XLA (Accelerated Linear Algebra) compilation speed training up and under which conditions, and how `tf.distribute` strategies split batches, variables and losses across replicas. Two labs back these docs: a CPU-only run, and one run on a single GeForce GTX 1650 Ti in WSL2 that checked the GPU memory modes, `mixed_float16` dtypes and loss scale, and XLA on the GPU. That card has no Tensor Cores and the run took no timings, so GPU speed-ups and multi-GPU behaviour come from the official documentation. Not covered: installing a GPU build (see `tensorflow/install-and-versions/`), `tf.function` tracing (see `tensorflow/core/`), input pipelines (see `tensorflow/data/`), TPU setup, DTensor and `keras.distribution`, and the causes of GPU out-of-memory errors beyond the default allocation.
 
 ## Docs
 | Doc | Type | Summary | Status |

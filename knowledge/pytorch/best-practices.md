@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: pytorch
 status: verified
-applies-to: ["PyTorch 2.15.0", "lab: PyTorch 2.15.0+cpu, Python 3.12.7, NumPy 2.5.5, onnx 1.23.2, Windows 11 x64 (CPU only; no GPU or multi-process run)"]
-last-verified: 2026-12-16
-last-updated: 2026-12-16
+applies-to: ["PyTorch 2.15.0", "lab: PyTorch 2.15.0+cpu, Python 3.12.7, NumPy 2.5.5, onnx 1.23.2, Windows 11 x64 (CPU only; no GPU or multi-process run)", "GPU lab of 2026-12-19: PyTorch 2.15.0+cu132, Python 3.12.3, Ubuntu 24.04 on WSL2, one NVIDIA GeForce GTX 1650 Ti"]
+last-verified: 2026-12-19
+last-updated: 2026-12-19
 tags: [pytorch, best-practices, catalog, tensors, autograd, training-loop, dataloader, cuda, amp, torch-compile, ddp, checkpoints, export]
 ranked-sources: true
 ---
@@ -13,12 +13,12 @@ ranked-sources: true
 # PyTorch best practices
 
 ## Summary
-**TL;DR:** Thirty practices for writing PyTorch 2.15 code, each with the situation it applies to, what to do, when it matters and its evidence: a run in this knowledge base's CPU (central processing unit) lab or a passage of the official documentation, through the doc that explains it ✅[^lab]. Most come down to three habits: make shapes, modes and devices explicit instead of trusting defaults; keep the autograd graph only for as long as one training step needs it; and treat a saved file as code until `torch.load` has refused to run it.
+**TL;DR:** Thirty practices for writing PyTorch 2.15 code, each with the situation it applies to, what to do, when it matters and its evidence: a run in this knowledge base's CPU (central processing unit) lab ✅[^lab] or GPU lab ✅[^gpulab], or a passage of the official documentation, through the doc that explains it. Most come down to three habits: make shapes, modes and devices explicit instead of trusting defaults; keep the autograd graph only for as long as one training step needs it; and treat a saved file as code until `torch.load` has refused to run it.
 **Use this when:** you write or review PyTorch code, or need one line to justify a review comment.
 **Not this doc:** the explanation behind each practice → the doc in its Evidence column; symptoms and error messages → `pytorch/troubleshooting.md`; the theory of training → `machine-learning/deep-learning/`.
 
 ## Scope
-Practices `PT-1` to `PT-30`, grouped by area. **Applies:** `always` (no reason to do otherwise), `GPU` (matters on a CUDA device; CUDA is NVIDIA's platform for computing on a graphics processing unit), `workers` (matters once a `DataLoader` uses worker processes), `multi-process` (matters with `DistributedDataParallel`, DDP), `shipping` (matters when a model leaves the training script). Every practice is backed by a doc under `knowledge/pytorch/`; paths below are relative to that folder. Lab evidence is one run on one machine (the versions are in `applies-to`): it shows what that build did, and the doc named beside it gives the documented rule. The lab had no GPU, so every `GPU` and `multi-process` practice rests on the documentation alone.
+Practices `PT-1` to `PT-30`, grouped by area. **Applies:** `always` (no reason to do otherwise), `GPU` (matters on a CUDA device; CUDA is NVIDIA's platform for computing on a graphics processing unit), `workers` (matters once a `DataLoader` uses worker processes), `multi-process` (matters with `DistributedDataParallel`, DDP), `shipping` (matters when a model leaves the training script). Every practice is backed by a doc under `knowledge/pytorch/`; paths below are relative to that folder. Lab evidence is one run on one machine (the versions are in `applies-to`): it shows what that build did, and the doc named beside it gives the documented rule. The lab had no GPU, so every `GPU` and `multi-process` practice rests on the documentation; the GPU lab of 2026-12-19 then ran `PT-19` and `PT-25` once on one GPU ✅[^gpulab].
 
 ## Catalog
 ### Tensors
@@ -63,7 +63,7 @@ Practices `PT-1` to `PT-30`, grouped by area. **Applies:** `always` (no reason t
 
 | Id | Situation | Practice | Applies | Evidence |
 |---|---|---|---|---|
-| PT-19 | Timing or debugging GPU code | Synchronize before reading the clock; do not trust the line a GPU error is reported on | GPU | CUDA operations are asynchronous by default, so a timing taken without a synchronization is not accurate ✅[^cuda]; `devices-and-speed/cuda-semantics-and-memory.md` |
+| PT-19 | Timing or debugging GPU code | Synchronize before reading the clock; do not trust the line a GPU error is reported on | GPU | CUDA operations are asynchronous by default, so a timing taken without a synchronization is not accurate ✅[^cuda]; in the GPU lab, 20 matrix products timed 0.0021 s without one and 1.7444 s with one ✅[^gpulab]; `devices-and-speed/cuda-semantics-and-memory.md` |
 | PT-20 | Mixed precision with `torch.autocast` and `GradScaler` | Wrap only the forward pass and the loss; call `scaler.scale(loss).backward()` outside the block; call `scaler.unscale_(optimizer)` before clipping gradients | GPU | Backward passes under autocast are not recommended, and gradients should be unscaled before they are modified or inspected ✅[^amp-ex]; `devices-and-speed/use-automatic-mixed-precision.md` |
 | PT-21 | Adopting `torch.compile` | Budget for compile time, measure after the first calls, and count graph breaks before expecting a speed-up | always | Cold-start compilation typically ranges from seconds to minutes for common models ✅[^troubleshoot]; in the lab, a function with a branch on a tensor's value compiled into 2 graphs with 1 graph break, and the default backend failed for want of a C++ compiler (`Compiler: cl is not found`) ✅[^lab]; `devices-and-speed/torch-compile.md` |
 | PT-22 | A run that must repeat | Seed every random number generator and call `torch.use_deterministic_algorithms(True)`; do not promise identical results across releases, platforms or devices | always | Completely reproducible results are not guaranteed across PyTorch releases, individual commits or platforms, nor between CPU and GPU ✅[^rand]; `devices-and-speed/reproducibility-and-profiling-settings.md` |
@@ -74,7 +74,7 @@ Practices `PT-1` to `PT-30`, grouped by area. **Applies:** `always` (no reason t
 | Id | Situation | Practice | Applies | Evidence |
 |---|---|---|---|---|
 | PT-24 | Several GPUs | Use `DistributedDataParallel` with one process per GPU, and give each process its share of the data with a `DistributedSampler` | multi-process | DDP does not split the input: the user decides how ✅[^ddp-api]; `distributed/distributed-data-parallel.md` |
-| PT-25 | Shuffling across epochs under DDP | Call `sampler.set_epoch(epoch)` at the start of every epoch | multi-process | Without the call the same ordering is always used: the shuffle is seeded with `seed + epoch` ✅[^sampler]; `distributed/distributed-data-parallel.md` |
+| PT-25 | Shuffling across epochs under DDP | Call `sampler.set_epoch(epoch)` at the start of every epoch | multi-process | Without the call the same ordering is always used: the shuffle is seeded with `seed + epoch` ✅[^sampler]; in the GPU lab, two processes without the call drew the same samples in the same order in all 3 epochs ✅[^gpulab]; `distributed/distributed-data-parallel.md` |
 | PT-26 | Checkpoints under DDP | Save from one process only, save `model.module.state_dict()`, and load with `map_location` | multi-process | The official example saves the snapshot from one process and loads it with `map_location` ✅[^script]; in the lab, a wrapped model's keys were `module.lin.weight` and `module.lin.bias`, and loading them into the bare model raised `RuntimeError` ✅[^lab]; `distributed/write-a-ddp-training-script.md` |
 
 ### Saving and shipping
@@ -87,9 +87,9 @@ Practices `PT-1` to `PT-30`, grouped by area. **Applies:** `always` (no reason t
 | PT-30 | Shipping a model outside the training script | Capture it with `torch.export`, declare the dimensions that vary with `dynamic_shapes`, and start no new work on TorchScript or TorchServe | shipping | The documentation says "TorchScript is deprecated, please use torch.export instead" ✅[^ts], and TorchServe is in Limited Maintenance with no planned updates ✅[^serve]. In the lab, `torch.jit.script` still worked but warned that it is deprecated; a program exported with a batch of 1 rejected a batch of 5 (`Guard failed: x.size()[0] == 1`), and the one exported with a dynamic batch accepted it ✅[^lab]; `saving-and-shipping/export-paths-compared.md`, `saving-and-shipping/export-a-model.md` |
 
 ## Lookup notes
-- **What "lab" proves.** A lab cell records what PyTorch 2.15.0+cpu printed once on one Windows machine; the scripts and their outputs are in `research/pytorch/lab-2026-12-16/` ✅[^lab]. Re-run them after an upgrade before relying on an error message's wording.
+- **What "lab" proves.** A `[^lab]` cell records what PyTorch 2.15.0+cpu printed once on one Windows machine; the scripts and their outputs are in `research/pytorch/lab-2026-12-16/` ✅[^lab]. A `[^gpulab]` cell records one run of PyTorch 2.15.0+cu132 on one GPU in WSL2, in `research/pytorch/gpu-lab-2026-12-19/` ✅[^gpulab]. Re-run them after an upgrade before relying on an error message's wording.
 - **Worker behaviour depends on the start method.** `PT-15` and `PT-16` were observed with `spawn`, the Windows default in that run ✅[^lab]; `data-loading/workers-and-pinned-memory.md` covers `fork` and `forkserver` from the documentation.
-- **GPU and multi-process practices are documentation only.** `PT-18` to `PT-20` and `PT-24` to `PT-26` were not run: the lab had no CUDA device and started no process group.
+- **GPU and multi-process practices are mostly documentation.** `PT-18` to `PT-20` and `PT-24` to `PT-26` were not run in the CPU lab: it had no CUDA device and started no process group. The GPU lab later ran `PT-19` and `PT-25` once each ✅[^gpulab]; the other four still rest on the documentation.
 - **Two practices changed with 2.15.** For `PT-23`, the default wheel is now built for CUDA 13.2 and needs NVIDIA driver 580 or newer; for `PT-24`, the `nccl` backend binds each process group to one CUDA device ✅[^rel]. Details: `versions-and-install.md`.
 
 ## Takeaways
@@ -97,9 +97,10 @@ Practices `PT-1` to `PT-30`, grouped by area. **Applies:** `always` (no reason t
 - Review loading and shipping code against `PT-28` and `PT-30` first: the first is a security boundary, the second decides which tools will still be maintained.
 
 ## Verification status
-- Verified: 43 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 49 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-19
 
 ## References
+- `research/pytorch/gpu-lab-2026-12-19/` — GPU lab of 2026-12-19 (PyTorch 2.15.0+cu132, Python 3.12.3, Ubuntu 24.04 on WSL2, one NVIDIA GeForce GTX 1650 Ti); `out/g02_async_timing.txt` and `out/g05_ddp_gloo.txt`. [^gpulab]
 - `research/pytorch/lab-2026-12-16/` — CPU lab of 2026-12-16 (PyTorch 2.15.0+cpu, Python 3.12.7, NumPy 2.5.5, onnx 1.23.2, Windows 11 x64); `README.md` lists the eight scripts, `out/` holds each run's output. [^lab]
 - [Autograd mechanics](https://docs.pytorch.org/docs/2.15/notes/autograd.html) — PyTorch, 2026 (2.15). Rank 1. Backs: PT-7, evaluation mode is not a gradient switch. [^autograd-notes]
 - [Frequently Asked Questions](https://docs.pytorch.org/docs/2.15/notes/faq.html) — PyTorch, 2026 (2.15). Rank 1. Backs: PT-5. [^faq]
