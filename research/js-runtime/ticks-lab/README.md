@@ -51,3 +51,6 @@ Explained in `knowledge/js-runtime/node-runtime-layers-v8-libuv-and-node.md`.
 
 `node timers-same-phase.cjs` → `timers-same-phase-output.txt`: two 100 ms timers created in the same millisecond versus 3 ms apart;
 shows whether the second runs in the same timers phase (loop iterations counted with `uvMetricsInfo.loopCount`).
+
+`node tick-spawns.cjs` → `tick-spawns-output.txt`: a next-tick that queues another next-tick and a promise, whose callback queues
+one more of each; shows that both queues are first in, first out (Node.js 24.22.1, macOS arm64, 2026-12-20).

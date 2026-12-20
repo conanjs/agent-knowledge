@@ -98,6 +98,20 @@ Consequences:
 
 The Node.js docs summarize the same rule: "every time the 'next tick queue' is drained, the microtask queue is drained immediately after", so in CommonJS `process.nextTick()` callbacks run before `queueMicrotask()` ones, and in ES modules the reverse ✅[^node-process].
 
+**Both queues are first in, first out.** `queue.shift()` takes the oldest next-tick and `process.nextTick()` appends at the end (`queue.push`), so a next-tick queued by a next-tick runs after the ones already waiting, in the same drain ✅[^node-taskq]. A promise callback queued by a next-tick goes to V8's queue and waits until the next-tick queue is empty. One script, with `tick1` and `tick2` queued first ✅[^lab-ticks].
+
+| # | Printed | Why there |
+|---|---|---|
+| 1 | `tick1` (it queues `tick3` and `promiseA`) | oldest next-tick |
+| 2 | `tick2` | queued before `tick3` |
+| 3 | `tick3` | appended during the drain; the inner `while` continues until the queue is empty |
+| 4 | `promiseB` (queued by the main script) | `runMicrotasks()`; older than `promiseA` |
+| 5 | `promiseA` (it queues `tick4` and `promiseC`) | same drain |
+| 6 | `promiseC` | queued during V8's drain; V8 continues until its queue is empty |
+| 7 | `tick4` | the outer `do … while (!queue.isEmpty())` goes round again |
+
+**The flag between JavaScript and C++ is separate from the loop condition.** `process.nextTick()` sets `tickInfo[kHasTickScheduled]` to 1 when the queue goes from empty to non-empty, and `processTicksAndRejections` sets it back to 0 when it ends ✅[^node-taskq]. Only C++ uses it as a decision: when a callback returns, `InternalCallbackScope::Close` reads the flag. If it is 0, C++ runs the microtask checkpoint itself and does not call any JavaScript; it then reads the flag again, because a microtask may have called `process.nextTick()`. If the flag is 1 (at the first or the second reading), C++ calls the JavaScript function `processTicksAndRejections` ✅[^node-callback]. Inside that function the loop does not read the flag: it asks the queue itself (`queue.shift()`, `queue.isEmpty()`). The flag lets C++ skip a call into JavaScript after the many callbacks that queued no next-tick.
+
 ### 3.3 Timers from source
 
 1. **Coercion.** The `Timeout` constructor does `after *= 1`, then `if (!(after >= 1 && after <= TIMEOUT_MAX)) after = 1`, with a `TimeoutOverflowWarning` above the maximum and a one-time `TimeoutNegativeWarning` for negatives ✅[^node-timers-src]. The API docs: "When delay is larger than 2147483647 or less than 1 or NaN, the delay will be set to 1. Non-integer delays are truncated to an integer." ✅[^node-timers-api]
@@ -327,7 +341,7 @@ Node.js also starts one prepare handle and a second check handle at startup (`St
 - [Timers: `setTimeout`](https://nodejs.org/api/timers.html#settimeoutcallback-delay-args) — Node.js docs, current. Rank 1. Backs: delay below 1, above 2,147,483,647 or NaN set to 1; non-integers truncated; `Timeout` object. [^node-timers-api]
 - [HTML Standard: Event loops](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model) — WHATWG, living. Rank 1. Backs: task, microtask checkpoint, "clean up after running script", rendering opportunity and update the rendering; microtask queue drained fully. [^html-loop]
 - [HTML Standard: Timers](https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timers) — WHATWG, living. Rank 1. Backs: negative timeout set to 0; nesting level above 5 and timeout below 4 set to 4. [^html-timers]
-- Lab [`research/js-runtime/ticks-lab/`](../../research/js-runtime/ticks-lab/README.md), Node.js part: `order.cjs`, `order.mjs`, `output.txt`; Node.js 24.22.1, macOS arm64, 2026-12-19. Rank 1 (primary measurement). Backs: §4.1 cases A–J, §3.3, §5 Node.js column. [^lab-ticks]
+- Lab [`research/js-runtime/ticks-lab/`](../../research/js-runtime/ticks-lab/README.md), Node.js part: `order.cjs`, `order.mjs`, `output.txt`; Node.js 24.22.1, macOS arm64, 2026-12-19. Rank 1 (primary measurement). Backs: §4.1 cases A–J, §3.3, §5 Node.js column; `tick-spawns.cjs` for the seven-line order in §3.2. [^lab-ticks]
 - Lab [`research/js-runtime/ticks-lab/`](../../research/js-runtime/ticks-lab/README.md), operations part: `operations.cjs`, `operations-output.txt`, `main-script.cjs`; Node.js 24.22.1, macOS arm64, 2026-12-20. Rank 1 (primary measurement). Backs: §3.5 (order across two I/O callbacks; poll, check, close, timers order; poll sleeping versus spinning). [^lab-ops]
 - Lab [`research/js-runtime/ticks-lab/`](../../research/js-runtime/ticks-lab/README.md), phases part: `timers-one-handle.cjs` (with `NODE_DEBUG=timer`), `loop-count.cjs`, `timers-same-phase.cjs` and their output files; Node.js 24.22.1, macOS arm64, 2026-12-20. Rank 1 (primary measurement). Backs: §4.3 timer trace and loop iteration counts. [^lab-phases]
 - Lab [`research/js-runtime/ticks-lab/`](../../research/js-runtime/ticks-lab/README.md), Windows part: the same scripts run once on Windows 11 (10.0.26300, x64, Node.js 24.22.1, libuv 1.52.1), outputs in [`windows/`](../../research/js-runtime/ticks-lab/windows/README.md), 2026-12-20. Rank 1 (primary measurement). Backs: the Windows table in §4.1 and the Windows loop counts in §4.3. [^lab-win]
