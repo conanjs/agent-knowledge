@@ -4,7 +4,7 @@ topic: ai-agents/harness-lab
 status: verified
 applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E59: Claude Code 2.1.340, archkit v2 with the company workspace (T-30), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E60: Claude Code 2.1.340, archkit v2 company workspace with YAML config (yaml 2.9.1), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E61: Claude Code 2.1.340, archkit v2 after the E60 fixes, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-11", "E62: Claude Code 2.1.340, archkit v2 after E61, oasdiff 1.42.0 (docs at v1.43.0), Sonnet 5.5, Node 24.22.1, 2026-12-11", "E65: Claude Code 2.1.337, archkit v4 (one card per story, one change review), Sonnet 5.5, Node 24.22.1, 2026-12-14", "E66: Claude Code 2.1.347, no archkit engine (architect brief and implementer agent in Markdown), Sonnet 5.5, 2026-12-15"]
 last-verified: 2026-11-27
-last-updated: 2026-12-19
+last-updated: 2026-12-20
 synthesized-into: []
 tags: [lab-notebook, claude-code, subagents, plugins, hooks, orchestrator, evaluator, token-cost, experiments]
 ---
@@ -2121,6 +2121,24 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
     - A skill named only in the role (the system prompt) was not read in run 6; with the step's prompt naming it, run 7 read it first. Over runs 3 to 7, a skill was read when the step's own instruction named it (3 of 3) and not when it was only listed or only in the role (0 of 3).
     - Run 7's report said it had written no knowledge record because nothing had come up, so the skill's rule on recording what is learned reached it. Run 6, which had not read the skill, said nothing about it.
   - **Not checked:** each row is one run, so the story split of runs 6 and 7 (two stories together) may be the run and not the role; a step in which the architect has something to record; the build and deliver steps with the new role.
+- **Plan and build with the rewritten role, 2026-12-20 (plan run 8, build run 2):**
+  - **Setup:** the same change, model and effort; Claude Code 2.1.347. Three things changed since run 7: the plan check refuses an `after:` between two stories that share no file unless the line gives its reason in brackets; the story-cutting skill asks for a small first story holding only what two or more stories import; the repository's rule on tests names unit tests of hooks, utils and helpers and leaves the order of test and code free. The plan was approved on the owner's behalf for the lab.
+  - **Result** ✅[^lab]:
+
+    | Step | What happened | Cost, time |
+    |---|---|---|
+    | Plan run 8 | Read both skills first. Five stories: a foundation story, then two stories after it, then two more after one of those; every `after:` with its reason; the check had 0 errors and 0 warnings | $0.65, 17 turns, 2.6 min |
+    | Build, session 1 | Built and committed the foundation story, then called it a checkpoint, asked whether to go on, and stopped; its record said `ok` | architect $0.31, one worker run twice $0.58, 6.9 min |
+    | Build, session 2 (after the step's prompt said nobody can answer a headless session) | Two stories at once, each in its own git worktree, merged; then the last two, one after the other | architect $0.64, five worker runs $1.75, 10.8 min |
+
+    Build total: $3.28 in 17.7 min for five stories (architect $0.95, workers $2.33). The first build of this lab, four stories one after another, cost $3.38 (architect $0.52, workers $2.86). Checked by hand afterwards: 128 test suites and 807 tests of the module pass, the type check exits 0, 27 files changed, and the eight test files are all of hooks, utils or a mapper.
+  - **What it shows:**
+    - With the rule and the skill changed, the plan had the small foundation story and a reason on every `after:` in 1 of 1 runs.
+    - A headless architect stopped to ask for a go-ahead nobody could give. After the step's prompt said so, the next session finished the four remaining stories without asking.
+    - The architect recorded what it learned three times through the harness's note command (a quirk of the plan check, the repository's commit-subject rule, the empty submodule below). All three went to the incident log; none became a knowledge-base or repository document.
+    - A git worktree made for a parallel worker had an empty submodule folder, so neither parallel worker could run tests, the linter or the type check: both ended blocked, and the architect copied the submodule in and ran the checks itself.
+    - Workers took 20 to 41 turns a story, against 43 to 68 in the first build.
+  - **Not checked:** one plan and one build, so the costs and turn counts are single values; the deliver step; whether the display matches the design.
 
 ## 4. Four ways to orchestrate, compared
 
