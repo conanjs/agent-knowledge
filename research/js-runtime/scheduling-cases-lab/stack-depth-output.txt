@@ -1,0 +1,11 @@
+--- 1. a function that calls itself directly
+  RangeError: Maximum call stack size exceeded after 10382 nested calls
+--- 2. 100000 callbacks, each scheduling the next one
+  setImmediate      : call 1: 3 frames, call 1000: 3 frames, call 100000: 3 frames
+  process.nextTick  : call 1: 3 frames, call 1000: 3 frames, call 100000: 3 frames
+  queueMicrotask    : call 1: 3 frames, call 1000: 3 frames, call 100000: 3 frames
+--- 3. emit() is a plain call: a listener that emits again grows the stack
+  RangeError: Maximum call stack size exceeded after 2831 nested emits
+--- 4. an async function that calls itself
+  with `await null` before each call: done after 100001 calls
+  without any await: RangeError: Maximum call stack size exceeded after 8897 nested calls

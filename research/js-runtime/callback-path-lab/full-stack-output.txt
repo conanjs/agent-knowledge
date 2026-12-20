@@ -1,0 +1,21 @@
+--- inside my 'data' listener: outermost first, thread id 0
+OS   start
+ C++  node::Start
+  C++  node::NodeMainInstance::Run
+   C++  node::SpinEventLoopInternal
+    C    uv_run
+     C    uv__io_poll
+      C    uv__stream_io
+       C++  node::LibuvStreamWrap::ReadStart
+        C++  node::LibuvStreamWrap::OnUvRead
+         C++  node::EmitToJSStreamListener::OnStreamRead
+          C++  node::StreamBase::CallJSOnreadMethod
+           C++  node::AsyncWrap::MakeCallback
+            C++  node::InternalMakeCallback
+             ---- V8 enters JavaScript ----
+              JS   TCP.onStreamRead (stream_base_commons:194)
+               JS   Readable.push (readable:400)
+                JS   readableAddChunkPushByteMode (readable:520)
+                 JS   addChunk (readable:569)
+                  JS   Socket.emit (events:514)
+                   JS   Socket.myDataListener (full-stack.cjs:23)

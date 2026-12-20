@@ -1,0 +1,12 @@
+main thread                  start > node::Start > node::NodeMainInstance::Run > node::SpinEventLoopInternal > uv_run > uv__io_poll > kevent
+DelayedTaskSchedulerWorker   node::WorkerThreadsTaskRunner::DelayedTaskScheduler::Run > uv_run > uv__io_poll > kevent
+V8Worker                     node::PlatformWorkerThread > node::TaskQueue<node::TaskQueueEntry>::Locked::BlockingPop > uv_cond_wait > _pthread_cond_wait > __psynch_cvwait
+V8Worker                     node::PlatformWorkerThread > node::TaskQueue<node::TaskQueueEntry>::Locked::BlockingPop > uv_cond_wait > _pthread_cond_wait > __psynch_cvwait
+V8Worker                     node::PlatformWorkerThread > node::TaskQueue<node::TaskQueueEntry>::Locked::BlockingPop > uv_cond_wait > _pthread_cond_wait > __psynch_cvwait
+V8Worker                     node::PlatformWorkerThread > node::TaskQueue<node::TaskQueueEntry>::Locked::BlockingPop > uv_cond_wait > _pthread_cond_wait > __psynch_cvwait
+SignalInspector              node::inspector::StartIoThreadMain > uv_sem_wait > semaphore_wait_trap
+libuv-worker                 worker > uv_cond_wait > _pthread_cond_wait > __psynch_cvwait
+libuv-worker                 worker > uv_cond_wait > _pthread_cond_wait > __psynch_cvwait
+libuv-worker                 worker > uv_cond_wait > _pthread_cond_wait > __psynch_cvwait
+libuv-worker                 worker > uv_cond_wait > _pthread_cond_wait > __psynch_cvwait
+(system work queue thread)   __workq_kernreturn

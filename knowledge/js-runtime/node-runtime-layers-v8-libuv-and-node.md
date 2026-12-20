@@ -4,8 +4,8 @@ type: concept
 topic: js-runtime
 status: verified
 applies-to: ["Node.js 24.22.1 (V8 13.6, libuv 1.52.1) on macOS arm64", "ECMAScript (ECMA-262, living, read 2026-12-20)", "HTML Standard (living, read 2026-12-19)"]
-last-verified: 2026-12-20
-last-updated: 2026-12-20
+last-verified: 2026-12-21
+last-updated: 2026-12-21
 tags: [nodejs, v8, libuv, isolate, context, microtask, microtask-policy, task, macrotask, settimeout, heap, external-memory, buffer, worker-threads, thread-pool, embedder, host]
 ---
 
@@ -61,6 +61,18 @@ A restaurant: **V8** is the cook, who knows every recipe (the language) and keep
    | libuv thread pool | libuv | blocking work behind async APIs: `fs`, `dns.lookup`, some `crypto`, `zlib` | `UV_THREADPOOL_SIZE`, default 4, started on first use ✅[^uv-threadpool] ✅[^node-cli] |
    | Worker threads | Node.js (`worker_threads`) | JavaScript, each with its own V8 isolate and its own libuv loop | one per `new Worker()` ✅[^node-worker-cc] |
 
+   Sampled with the macOS tool `sample`, which lists every thread of a process with its call stack ✅[^lab-threads].
+
+   | Thread name | Count | Stack when the server is idle | Who sets the name |
+   |---|---|---|---|
+   | main thread | 1 | `node::Start` → `SpinEventLoopInternal` → `uv_run` → `uv__io_poll` → `kevent` (asleep in the kernel) | the process |
+   | `V8Worker` | 4 | `PlatformWorkerThread` → `BlockingPop` → `uv_cond_wait` (waiting for a task) | `node_platform.cc` ✅[^node-platform] |
+   | `DelayedTaskSchedulerWorker` | 1 | its own small `uv_run` → `uv__io_poll` → `kevent`: it holds V8's delayed tasks | `node_platform.cc` ✅[^node-platform] |
+   | `SignalInspector` | 1 | `StartIoThreadMain` → `uv_sem_wait`: waits for the signal that starts the debugger | `inspector_agent.cc` ✅[^node-inspector] |
+   | `libuv-worker` | 4, only after the pool's first use | `worker` → `uv_cond_wait` (waiting for work) | `threadpool.c` ✅[^uv-threadpool] |
+
+   That is the 7 threads counted before the first `fs` call and the 11 after it. With six `pbkdf2` jobs queued, the four `libuv-worker` threads were inside `node::crypto::…PBKDF2…` → `SHA512_Final` while the main thread stayed in `kevent`; with a timer callback computing for 3 s, the main thread was in `uv_run` → `uv__run_timers` → `Environment::RunTimers` → JavaScript code and every other thread was still waiting ✅[^lab-threads].
+
 7. **A Worker is a Node.js feature built from both libraries.** `new Worker()` starts an operating-system thread with libuv (`uv_thread_create_ex`), creates a new libuv loop (`uv_loop_init`) and a new V8 isolate (`NewIsolate`) on it ✅[^node-worker-cc]. So a worker has its own heap, globals, microtask queue, next-tick queue and event loop. V8 has no `Worker` API; the browser's `Worker` comes from the HTML Standard, not from V8 ✅[^lab].
 8. **Node's JavaScript half and C++ half meet in three ways.** The next-tick queue and the timer lists are ordinary JavaScript objects in the V8 heap, managed by JavaScript in `lib/` ✅[^node-taskq] ✅[^node-timers-src]. The C++ half reaches them like this:
 
@@ -102,7 +114,7 @@ One script on Node.js 24.22.1, macOS arm64 ✅[^lab].
 - A Node.js process has more than one thread even without workers, but only one runs your JavaScript.
 
 ## Verification status
-- Verified: 40 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-20
+- Verified: 46 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-21
 - Source read at Node.js v24.22.1; lab run on Node.js 24.22.1, macOS arm64, 2026-12-20. Not run on Windows or Linux (thread counts differ by platform).
 
 ## References
@@ -121,12 +133,14 @@ One script on Node.js 24.22.1, macOS arm64 ✅[^lab].
 - [`deps/uv/src/unix/core.c` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/uv/src/unix/core.c) — libuv 1.52.1. Rank 1. Backs: `uv_run` phases. [^uv-core]
 - [`src/api/embed_helpers.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/src/api/embed_helpers.cc) — Node.js source. Rank 1. Backs: `SpinEventLoopInternal` calls `uv_run(env->event_loop(), UV_RUN_DEFAULT)`. [^node-embed]
 - [`deps/uv/src/threadpool.c` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/uv/src/threadpool.c) — libuv 1.52.1. Rank 1. Backs: 4 default threads, `UV_THREADPOOL_SIZE`, maximum 1024, started on first use; a finished work item is handed back with `uv_async_send` and its callback runs in `uv__work_done` on the loop thread. [^uv-threadpool]
-- [`src/node_platform.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/src/node_platform.cc) — Node.js source. Rank 1. Backs: `NodePlatform` creates V8's worker threads with `uv_thread_create`. [^node-platform]
+- [`src/node_platform.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/src/node_platform.cc) — Node.js source. Rank 1. Backs: `NodePlatform` creates V8's worker threads with `uv_thread_create`; the thread names `V8Worker` and `DelayedTaskSchedulerWorker`. [^node-platform]
+- [`src/inspector_agent.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/src/inspector_agent.cc) — Node.js source. Rank 1. Backs: `StartIoThreadMain` names its thread `SignalInspector`. [^node-inspector]
 - [`src/node_worker.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/src/node_worker.cc) — Node.js source. Rank 1. Backs: `uv_loop_init`, `NewIsolate` and `uv_thread_create_ex` for each worker. [^node-worker-cc]
 - [`src/api/environment.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/src/api/environment.cc) — Node.js source. Rank 1. Backs: `NodeArrayBufferAllocator::Allocate`, `SetMicrotasksPolicy(s.policy)`. [^node-env-cc]
 - [Process: `process.memoryUsage()`](https://nodejs.org/docs/latest-v24.x/api/process.html#processmemoryusage) — Node.js docs, v24. Rank 1. Backs: meanings of `heapTotal`, `heapUsed`, `external`, `arrayBuffers`, `rss`. [^node-process]
 - [Command-line API](https://nodejs.org/docs/latest-v24.x/api/cli.html) — Node.js docs, v24. Rank 1. Backs: `--v8-pool-size` ("V8's thread pool size which will be used to allocate background jobs"), `UV_THREADPOOL_SIZE` and the APIs that use libuv's pool. [^node-cli]
 - Lab [`research/js-runtime/ticks-lab/`](../../research/js-runtime/ticks-lab/README.md): `layers.cjs`, `layers-output.txt`; Node.js 24.22.1, macOS arm64, 2026-12-20. Rank 1 (primary measurement). Backs: the Worked example and the measured claims in How it works. [^lab]
+- Lab [`research/js-runtime/callback-path-lab/threads/`](../../research/js-runtime/callback-path-lab/README.md): `sample-threads.sh` with `idle-server.cjs`, `busy-js.cjs`, `busy-pool.cjs` and their outputs; Node.js 24.22.1, macOS 26.1 arm64, 2026-12-21. Rank 1 (primary measurement). Backs: the thread names, counts and stacks. [^lab-threads]
 
 ## Related
 - [node-callback-path-from-kernel-to-javascript.md](node-callback-path-from-kernel-to-javascript.md) — the call chain from libuv to a JavaScript callback, the kernel poll call and the thread pool, step by step.

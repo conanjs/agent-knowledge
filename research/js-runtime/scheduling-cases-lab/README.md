@@ -13,6 +13,9 @@ One script per group of cases in `knowledge/js-runtime/node-callback-scheduling-
 | `where-await-resumes.cjs` | Native stack (`process.report.getReport().nativeStack`) of: a next-tick from the main script, the code after `await null`, after a timer-resolved promise, after `fs.promises.readFile`, inside an HTTP request handler and in a next-tick it queues | `where-await-resumes-output.txt` |
 | `rejections-and-throws.cjs` | Five rejected promises whose handler is added at different times; a next-tick that throws; a promise callback that throws | `rejections-and-throws-output.txt` |
 | `loop-alive.cjs` | Eight child processes: a never-settled promise (CommonJS and ES module), timers and a server with and without `unref()`, `'beforeExit'`, `process.exit()`; prints exit code and output | `loop-alive-output.txt` |
+| `while-js-runs.cjs` | While the main thread blocks: a client in another process keeps sending (the kernel buffers), a thread pool job finishes, and a timer, an immediate and a promise callback wait | `while-js-runs-output.txt` |
+| `stack-depth.cjs` | Direct recursion overflows; 100,000 chained `setImmediate`, `nextTick` or `queueMicrotask` callbacks keep 3 frames; a listener that emits again overflows; an async function recursing with and without `await` (stderr dropped: V8 prints one line at the overflow) | `stack-depth-output.txt` |
+| `async-listener.cjs` | An `async` `'data'` listener: which libuv step and which loop iteration each part between awaits runs in; a throw after `await` versus a throw in a plain listener; `captureRejections` | `async-listener-output.txt` |
 | `browser.js` | Paste into a DevTools console: `setInterval` with slow callbacks, a task with a microtask and a message, `el.click()` from script | `browser-output.txt` |
 
 Notes: every count in `call-counts-output.txt` includes one call made by the script's own `console.log`. The stacks need a
