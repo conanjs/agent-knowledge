@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: js-runtime
-last-updated: 2026-12-20
+last-updated: 2026-12-21
 ---
 
 # JavaScript runtime internals
@@ -24,6 +24,7 @@ JavaScript runtime internals covers engine and Node.js behaviors that affect cor
 | [enums-and-literal-unions.md](enums-and-literal-unions.md) | concept | `enum` vs `as const` object, `as const` array and literal union: erasability, measured emit, what a rename breaks, and which to pick (an object for codes the project owns and repeats) | verified |
 | [abort-signal.md](abort-signal.md) | concept | AbortController and AbortSignal as a cancellation contract across fetch and own APIs | verified |
 | [worker-thread-pools.md](worker-thread-pools.md) | concept | piscina task dispatch, `availableParallelism()` under a container CPU limit, measured worker sizing, and pool statistics that mislead | verified |
+| [node-callback-scheduling-cases.md](node-callback-scheduling-cases.md) | reference | A catalog of "what runs when" cases on Node.js 24.22.1, each run and tied to source: exact call counts of the drain function, callbacks that queue or cancel their own kind, `setInterval` with a slow callback, where the code after `await` runs (native stacks), `emit()` being synchronous, throwing callbacks, when a rejection is unhandled, and what keeps the process alive | verified |
 | [node-callback-path-from-kernel-to-javascript.md](node-callback-path-from-kernel-to-javascript.md) | concept | The call chain on one thread from `uv_run` to a JavaScript callback: handles and requests, the C callback Node.js registers, `kevent`/`epoll_pwait` returning ready descriptors, the two write paths, the pending queue, idle/prepare/check handles, and the thread pool handing results back; native stacks read with `process.report` on Node.js 24.22.1 | verified |
 | [node-runtime-layers-v8-libuv-and-node.md](node-runtime-layers-v8-libuv-and-node.md) | concept | Who owns what in a Node.js process: V8 (language, JS heap, microtask queue), libuv (event loop, thread pool) and Node.js itself (timers, `process`, `Buffer`, `Worker`, when microtasks are drained); a bare V8 context has no `setTimeout`; `heapUsed` versus `external`; the three kinds of threads, measured on Node.js 24.22.1 | verified |
 | [node-worker-default-heap-limit.md](node-worker-default-heap-limit.md) | concept | The heap limit a Node.js worker gets without `resourceLimits` in a memory-limited container: `clamp(limit ÷ 2, 256 MiB, 2 GiB)` per worker, why several workers can still get the container OOM-killed, measured at 11 limits | verified |
