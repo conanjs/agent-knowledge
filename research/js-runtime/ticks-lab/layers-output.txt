@@ -1,0 +1,18 @@
+--- 1. a bare V8 context (no Node.js globals): what exists
+Promise: function, Array: function, Atomics: object, WebAssembly: object, console: object, queueMicrotask: undefined, setTimeout: undefined, setImmediate: undefined, process: undefined, require: undefined, fetch: undefined, Worker: undefined, Buffer: undefined
+same names in Node.js: Promise: function, Array: function, Atomics: object, WebAssembly: object, console: object, queueMicrotask: function, setTimeout: function, setImmediate: function, process: object, require: undefined, fetch: function, Worker: undefined, Buffer: function
+--- 2. microtasks never interrupt running JavaScript
+promise callback ran during 30 ms of synchronous code: false
+--- 3. a vm context with its own microtask queue drains it when the script ends
+right after runInContext returned (still synchronous): ["vm script end","microtask inside vm"]
+--- 4. memory: the V8 heap versus memory outside it
+Buffer.alloc(100 MB): heapUsed +-1.3 MB, external +100.0 MB, arrayBuffers +100.0 MB
+1,000,000 small objects: heapUsed +38.2 MB, external +-0.0 MB
+V8 heap limit of the main thread: 4288 MB
+--- 5. threads of this process (macOS: ps -M)
+at this point: 7
+after 8 fs.readFile calls (libuv thread pool started): 11
+with one Worker running: 12
+--- 6. a Worker has its own V8 isolate (own globals, own heap) and can share only shared memory
+worker reported: {"threadId":1,"counter":100,"heapLimitMB":4288}; main threadId 0, main counter 1
+SharedArrayBuffer value written by the worker, read on main: 42

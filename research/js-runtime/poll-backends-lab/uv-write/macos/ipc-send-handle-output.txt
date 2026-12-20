@@ -1,0 +1,26 @@
+MARK callback of child.send(message)
+   node::InternalCallbackScope::Close
+   node::InternalCallbackScope::~InternalCallbackScope
+   node::StartExecution
+   node::LoadEnvironment
+   node::NodeMainInstance::Run
+   node::Start
+   start
+   => no libuv write callback in the stack (Node.js called the JavaScript callback itself)
+MARK before child.send(message, handle)
+MARK child.send(message, handle) returned true
+MARK callback of child.send(message, handle)
+   node::InternalMakeCallback
+   node::AsyncWrap::MakeCallback
+   node::WriteWrap::OnDone
+   node::StreamReq::Done
+   node::LibuvStreamWrap::AfterUvWrite
+   node::MakeLibuvRequestCallback<uv_write_s, void
+   uv__write_callbacks
+   uv__stream_io
+   uv_run
+   node::SpinEventLoopInternal
+   node::NodeMainInstance::Run
+   node::Start
+   start
+   => PENDING QUEUE: AfterUvWrite is under uv_run with no uv__io_poll between

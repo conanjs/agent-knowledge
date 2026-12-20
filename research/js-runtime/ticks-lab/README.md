@@ -39,3 +39,18 @@ in poll); (4) the same timer while a `setImmediate` is always pending (the loop 
 
 `main-script.cjs`: a function queues a next-tick and returns; output `1. inner() returns now`, `2. rest of the main script`,
 `3. nextTick callback` (the whole script is one operation).
+
+## Timer lists and loop iterations (2026-12-20)
+- `NODE_DEBUG=timer node timers-one-handle.cjs` → `timers-one-handle-output.txt`: Node's own trace of timer lists for three timers (process ids removed from the lines).
+- `node loop-count.cjs` → `loop-count-output.txt`: loop iterations (`performance.nodeTiming.uvMetricsInfo.loopCount`) in 50 ms, with and without a pending `setImmediate`.
+
+## Layers (2026-12-20)
+`node layers.cjs` → `layers-output.txt`: globals of a bare V8 context, microtasks and synchronous code, a `vm` context with its own
+microtask queue, `process.memoryUsage()` for a Buffer versus objects, thread counts (`ps -M`, macOS only), and a Worker's globals.
+Explained in `knowledge/js-runtime/node-runtime-layers-v8-libuv-and-node.md`.
+
+`node timers-same-phase.cjs` → `timers-same-phase-output.txt`: two 100 ms timers created in the same millisecond versus 3 ms apart;
+shows whether the second runs in the same timers phase (loop iterations counted with `uvMetricsInfo.loopCount`).
+
+`node tick-spawns.cjs` → `tick-spawns-output.txt`: a next-tick that queues another next-tick and a promise, whose callback queues
+one more of each; shows that both queues are first in, first out (Node.js 24.22.1, macOS arm64, 2026-12-20).

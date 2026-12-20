@@ -1,0 +1,195 @@
+Catchpoint 1 (syscall 'write' [64])
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/aarch64-linux-gnu/libthread_db.so.1".
+listening
+   write
+   uv__fs_work
+   uv_fs_write
+   node::fs::WriteString
+   … V8 (running JavaScript) …
+   v8::internal::Invoke
+   v8::internal::Execution::Call
+   v8::Function::Call
+   node::InternalMakeCallback
+   node::AsyncWrap::MakeCallback
+   node::ConnectionWrap<node::TCPWrap, uv_tcp_s>::OnConnection
+   uv__server_io
+   uv__io_poll
+   uv_run
+   node::SpinEventLoopInternal
+   node::NodeMainInstance::Run
+   node::Start
+   … V8 (running JavaScript) …
+   __libc_start_main
+   _start
+--- end of stack (innermost first); the MARK line that this write() prints follows
+MARK    11.4 ms server: handle.writeBuffer(5 bytes) -> a number: finished inside the call (uv_try_write took every byte), no libuv request; libuv write queue after the call: 0 bytes
+   write
+   uv__fs_work
+   uv_fs_write
+   node::fs::WriteString
+   … V8 (running JavaScript) …
+   v8::internal::Invoke
+   v8::internal::Execution::Call
+   v8::Function::Call
+   node::InternalCallbackScope::Close
+   node::InternalMakeCallback
+   node::AsyncWrap::MakeCallback
+   node::ConnectionWrap<node::TCPWrap, uv_tcp_s>::OnConnection
+   uv__server_io
+   uv__io_poll
+   uv_run
+   node::SpinEventLoopInternal
+   node::NodeMainInstance::Run
+   node::Start
+   … V8 (running JavaScript) …
+   __libc_start_main
+   _start
+--- end of stack (innermost first); the MARK line that this write() prints follows
+MARK    13.7 ms server: callback of the small write
+   => unknown (process.report gave no native stack on this system)
+   write
+   uv__fs_work
+   uv_fs_write
+   node::fs::WriteString
+   … V8 (running JavaScript) …
+   v8::internal::Invoke
+   v8::internal::Execution::Call
+   v8::Function::Call
+   node::InternalCallbackScope::Close
+   node::InternalMakeCallback
+   node::AsyncWrap::MakeCallback
+   node::ConnectionWrap<node::TCPWrap, uv_tcp_s>::OnConnection
+   uv__server_io
+   uv__io_poll
+   uv_run
+   node::SpinEventLoopInternal
+   node::NodeMainInstance::Run
+   node::Start
+   … V8 (running JavaScript) …
+   __libc_start_main
+   _start
+--- end of stack (innermost first); the MARK line that this write() prints follows
+MARK    32.1 ms server: handle.writeBuffer(67108864 bytes) -> a WriteWrap object: uv_write was called, a libuv write request exists; libuv write queue after the call: 64487424 bytes
+   write
+   uv__fs_work
+   uv_fs_write
+   node::fs::WriteString
+   … V8 (running JavaScript) …
+   v8::internal::Invoke
+   v8::internal::Execution::Call
+   v8::Function::Call
+   node::InternalCallbackScope::Close
+   node::InternalMakeCallback
+   node::AsyncWrap::MakeCallback
+   node::ConnectionWrap<node::TCPWrap, uv_tcp_s>::OnConnection
+   uv__server_io
+   uv__io_poll
+   uv_run
+   node::SpinEventLoopInternal
+   node::NodeMainInstance::Run
+   node::Start
+   … V8 (running JavaScript) …
+   __libc_start_main
+   _start
+--- end of stack (innermost first); the MARK line that this write() prints follows
+MARK    33.9 ms server: socket.write(67108864 bytes) returned false; bytes the kernel took so far: 2621440
+   write
+   uv__fs_work
+   uv_fs_write
+   node::fs::WriteString
+   … V8 (running JavaScript) …
+   v8::internal::Invoke
+   v8::internal::Execution::Call
+   v8::Function::Call
+   node::InternalMakeCallback
+   node::AsyncWrap::MakeCallback
+   node::ConnectionWrap<node::TCPWrap, uv_tcp_s>::AfterConnect
+   node::MakeLibuvRequestCallback<uv_connect_s, void
+   uv__stream_io
+   uv__io_poll
+   uv_run
+   node::SpinEventLoopInternal
+   node::NodeMainInstance::Run
+   node::Start
+   … V8 (running JavaScript) …
+   __libc_start_main
+   _start
+--- end of stack (innermost first); the MARK line that this write() prints follows
+MARK    35.6 ms client: connected, not reading for 500 ms
+   write
+   uv__fs_work
+   uv_fs_write
+   node::fs::WriteString
+   … V8 (running JavaScript) …
+   v8::internal::Invoke
+   v8::internal::Execution::Call
+   v8::Function::Call
+   node::Environment::RunTimers
+   uv__run_timers
+   uv_run
+   node::SpinEventLoopInternal
+   node::NodeMainInstance::Run
+   node::Start
+   … V8 (running JavaScript) …
+   __libc_start_main
+   _start
+--- end of stack (innermost first); the MARK line that this write() prints follows
+MARK   540.0 ms client: starts reading now
+[Switching to Thread 0xfffff715efc0 (LWP 179)]
+[Switching to Thread 0xfffff7fe9020 (LWP 176)]
+   write
+   uv__fs_work
+   uv_fs_write
+   node::fs::WriteString
+   … V8 (running JavaScript) …
+   v8::internal::Invoke
+   v8::internal::Execution::Call
+   v8::Function::Call
+   node::InternalMakeCallback
+   node::AsyncWrap::MakeCallback
+   node::ReportWritesToJSStreamListener::OnStreamAfterReqFinished
+   node::WriteWrap::OnDone
+   node::LibuvStreamWrap::AfterUvWrite
+   node::MakeLibuvRequestCallback<uv_write_s, void
+   uv__write_callbacks
+   uv__stream_io
+   uv__io_poll
+   uv_run
+   node::SpinEventLoopInternal
+   node::NodeMainInstance::Run
+   node::Start
+   … V8 (running JavaScript) …
+   __libc_start_main
+   _start
+--- end of stack (innermost first); the MARK line that this write() prints follows
+MARK   694.6 ms server: callback of the 67108864-byte write
+   => unknown (process.report gave no native stack on this system)
+   write
+   uv__fs_work
+   uv_fs_write
+   node::fs::WriteString
+   … V8 (running JavaScript) …
+   v8::internal::Invoke
+   v8::internal::Execution::Call
+   v8::Function::Call
+   node::InternalCallbackScope::Close
+   node::InternalMakeCallback
+   node::AsyncWrap::MakeCallback
+   node::StreamBase::CallJSOnreadMethod
+   node::EmitToJSStreamListener::OnStreamRead
+   node::LibuvStreamWrap::OnUvRead
+   node::LibuvStreamWrap::ReadStart
+   uv__read
+   uv__stream_io
+   uv__io_poll
+   uv_run
+   node::SpinEventLoopInternal
+   node::NodeMainInstance::Run
+   node::Start
+   … V8 (running JavaScript) …
+   __libc_start_main
+   _start
+--- end of stack (innermost first); the MARK line that this write() prints follows
+MARK   701.4 ms client: got 67108869 bytes, server closed its side
+[Inferior 1 (process 176) exited normally]
