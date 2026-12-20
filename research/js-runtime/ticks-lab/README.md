@@ -30,3 +30,12 @@ Browser: run `browser.js` in a visible tab's console.
 ## Results
 `output.txt` (Node.js) and `browser-output.txt` (Chromium). Explained in
 `knowledge/js-runtime/event-loop-ticks-nexttick-and-timers-deep-dive.md`.
+
+## Operations and phases (`operations.cjs`, 2026-12-20)
+Run `node operations.cjs`; result in `operations-output.txt`. Four parts: (1) two `fs.readFile` callbacks that each queue
+a next-tick, a promise, an immediate and a 0 ms timer; (2) a socket whose `data` callback queues an immediate and a timer
+and destroys the socket, to show poll, check, close callbacks, timers in order; (3) a lone 50 ms timer (the loop sleeps
+in poll); (4) the same timer while a `setImmediate` is always pending (the loop does not sleep: about 3,500 iterations).
+
+`main-script.cjs`: a function queues a next-tick and returns; output `1. inner() returns now`, `2. rest of the main script`,
+`3. nextTick callback` (the whole script is one operation).

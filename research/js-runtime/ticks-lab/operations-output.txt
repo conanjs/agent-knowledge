@@ -1,0 +1,23 @@
+--- 1. two I/O callbacks in one poll phase, each queues a nextTick and a promise
+io-A callback (poll)
+  io-A nextTick
+  io-A promise
+  io-A immediate (check)
+io-B callback (poll)
+  io-B nextTick
+  io-B promise
+  io-B immediate (check)
+  io-A timeout 0 (timers)
+  io-B timeout 0 (timers)
+--- 2. one loop iteration seen from JavaScript: timers -> poll -> check -> close
+poll: socket data callback
+  nextTick queued in poll
+check: setImmediate
+  nextTick queued in check
+close callbacks: socket close
+timers: setTimeout 0
+--- 3. the poll phase waits only until the next timer is due
+timer 50 ms ran after 51.2 ms; nothing else was pending, so poll slept
+--- 4. a pending setImmediate makes poll not wait
+timer 50 ms ran after 49.2 ms
+loop iterations while waiting: 3536
