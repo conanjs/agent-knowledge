@@ -2173,6 +2173,22 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
     - In build 3 a story changed a function's parameters while the function's only caller was another story's file, so its worker had no move that both passed the type check and matched the plan. The dependency was written in the plan, in the right direction; what was missing was the rule that each story alone leaves the checks passing.
     - No file outside a worker's story in any of the five runs of build 4.
   - **Not checked:** build 4 changed the permission mode and the plan's cut at once, so the fall in worker turns cannot be given to one of them; one plan and one build; the deliver step of this change.
+- **Build run 5, 2026-12-20 (the same plan, workers back on the command list):**
+  - **Setup:** build run 4 had changed two things at once, so this run changed one. A new change got the spec and the plan of build 4's change, copied, on a new branch from the same base commit. Workers ran with the list of allowed commands again; the architect ran as before. One more difference: since build 4 the worker's role says to fix an old test's setup and not to add a fallback to product code for it.
+  - **Result** ✅[^lab]:
+
+    | Build | Plan | Workers' commands | Refused commands | Worker turns a run | Workers | Architect | Build | Time |
+    |---|---|---|---|---|---|---|---|---|
+    | 4 | plan run 10 | any but git state, publishing, secrets | 0 | 7 to 14 | $1.09 | $0.65 | $1.74 | 13.8 min |
+    | 5 | the same plan, copied | a list (the checks and read-only commands) | 10 | 28 to 36 | $1.78 | $0.66 | $2.44 | 17.0 min |
+
+    Five worker runs in each, all ok. Checked by hand after build 5: 141 test suites and 888 tests pass, the type check exits 0, 26 files changed, no component test file added.
+  - **What it shows:**
+    - With the same plan, workers on the command list took 28 to 36 turns and workers without it 7 to 14, and cost 63% more. The refusals were 1 to 3 a run (commands chained after `cd`, file edits through a script), so they are not the whole difference: without the list a worker reads several files, or makes several edits, in one shell call.
+    - The plan's cut, not the permission mode, kept workers inside their stories: builds 4 and 5 share the plan and both had no file outside a story and none of build 3's deviations, while build 3 had the earlier cut and build 5's mode.
+    - The fallback written for an old test in build 4 was not written in build 5.
+    - The deliver step of build 4's change passed its check; the architect had a worker correct two test titles whose criterion labels were wrong.
+  - **Not checked:** one run of each configuration; the same comparison on another repository or with another model as the worker.
 
 ## 4. Four ways to orchestrate, compared
 
