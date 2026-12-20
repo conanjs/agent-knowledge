@@ -2139,6 +2139,24 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
     - A git worktree made for a parallel worker had an empty submodule folder, so neither parallel worker could run tests, the linter or the type check: both ended blocked, and the architect copied the submodule in and ran the checks itself.
     - Workers took 20 to 41 turns a story, against 43 to 68 in the first build.
   - **Not checked:** one plan and one build, so the costs and turn counts are single values; the deliver step; whether the display matches the design.
+- **Reflect, deliver, and a second plan and build, 2026-12-20 (reflect run 1, plan run 9, build run 3):**
+  - **Setup:** after build run 2, four things changed. The repository's rules gained the commit-subject form and the steps a new git worktree needs (copy the dependencies folder, the submodule folder and the commit-hook helper folder from the main checkout). Workers are told to check only the files they changed. Two lessons from the reflector were accepted by the owner: a check runs exactly as given, and every type the plan's data section names has a file in a story. The plan and build ran on a new change with the same spec, from the same base commit.
+  - **Result** ✅[^lab]:
+
+    | Step | What happened | Cost, time |
+    |---|---|---|
+    | Reflect run 1 (52 open incidents) | The three notes whose rules already existed were listed under "No change", each with where the rule now is; one new gap (the commit-hook helper folder missing in a worktree) became a drafted repository file for the owner to install. The write of its proposals file was refused: Claude Code 2.1.347 treats a write inside the session's `--plugin-dir` folder as a sensitive file (refused with the flag, written without it, in two small runs) | $0.43, 1.8 min |
+    | Deliver of the first change | A delivery document with its six sections; the change check had 0 errors and 2 warnings; the feature was written into the repository's feature document and glossary | $0.38, 2.6 min |
+    | Plan run 9 | The same five stories; the type file missing from the first plan of this task is in the foundation story's files | $0.34 |
+    | Build run 3 | One session built all five stories: the foundation, then two pairs, each pair at once in two worktrees. Five worker runs, all ok, none blocked, none resumed | architect $0.59, workers $1.76, 16.7 min |
+
+    Build run 3 cost $2.35; build run 2 cost $3.28 with seven worker runs, three of them blocked. Checked by hand afterwards: 141 test suites and 890 tests pass, the type check exits 0, 26 files changed, no component test file.
+  - **What it shows:**
+    - With the worktree prepared by the repository's setup commands, parallel workers ran their own checks and none was blocked (4 of 4 worktree runs; 0 of 2 in build run 2).
+    - A headless architect that is told nobody can answer built every story in one session.
+    - The lesson "a check runs exactly as given" did not stop refused commands: 6 in 5 worker runs (8 in 7 before). Three were file edits through a script in the shell, two were reads chained after `cd`, one was a check with a flag added; each worker went on with its tools after the refusal.
+    - The reflector did not propose a rule again when the rule existed, and wrote a draft for a gap nobody had recorded as a rule.
+  - **Not checked:** one run of each step; the accepted lesson's own measure asks for three builds; the delivery of the second change; whether the display matches the design.
 
 ## 4. Four ways to orchestrate, compared
 
