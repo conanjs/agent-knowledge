@@ -3,8 +3,8 @@ schema: deep-dive/v1
 topic: js-runtime
 status: verified
 applies-to: ["Node.js 24.22.1 (libuv 1.52.1, V8 13.6) on macOS arm64", "Chromium 156 page", "HTML Standard (living, read 2026-12-19)"]
-last-verified: 2026-12-19
-last-updated: 2026-12-19
+last-verified: 2026-12-20
+last-updated: 2026-12-20
 synthesized-into: []
 ranked-sources: true
 tags: [nodejs, event-loop, libuv, tick, process-nexttick, microtask, queuemicrotask, promise, settimeout, setimmediate, timers, html-event-loop, browser, esm, commonjs]
@@ -15,7 +15,7 @@ tags: [nodejs, event-loop, libuv, tick, process-nexttick, microtask, queuemicrot
 ## Summary
 **TL;DR:** "Tick" has four meanings, and most confusion comes from mixing them. In Node.js, after **every** callback that libuv hands to JavaScript, Node drains the **next-tick queue** completely, then V8's **microtask queue** (promise reactions, `queueMicrotask`, `await` continuations), and repeats until both are empty; only then does the loop continue. So `process.nextTick` usually runs before promise callbacks, but not always: code already running inside a microtask (an ES module's top level, a `.then` callback, an `await` continuation) sees promises first. Timers live in the loop's **timers phase**, which libuv 1.52 runs once before the loop and then at the end of every loop iteration. `setTimeout(fn, 0)` becomes `setTimeout(fn, 1)` in Node.js, measured against a millisecond clock, so the real wait was 0.02 to 5.2 ms (p50 1.18 ms). Browsers have no next-tick queue and no `setImmediate`; they run one task, then a microtask checkpoint, then maybe rendering. Their `setTimeout(fn, 0)` really is 0 ms, except that from the 6th level of nested timers on it is at least 4 ms.
 **Use this when:** predicting the order of callbacks in Node.js or a page, explaining "after one tick" or "on the next tick", choosing between `process.nextTick`, `queueMicrotask`, `setImmediate` and `setTimeout(0)`, or reading Node.js code that batches work until `process.nextTick` (HTTP writes, stream resume).
-**Depth:** the four meanings of "tick"; one libuv 1.52.1 loop iteration step by step from `uv_run`; the C++ glue (`InternalCallbackScope::Close`) and the JS drain loop (`processTicksAndRejections`) that decide nextTick versus microtask order; ten order cases measured in CommonJS, ES modules, I/O callbacks, microtasks and between timers; `setTimeout` coercion, timer lists and the millisecond clock from source; the HTML event loop and timer clamp measured in Chromium 156; a Node.js-versus-browser matrix; a worked example where Node's HTTP layer uses `process.nextTick` to merge two writes into one HTTP chunk.
+**Depth:** the four meanings of "tick"; one libuv 1.52.1 loop iteration step by step from `uv_run`; what each phase holds and what one "operation" is; the C++ glue (`InternalCallbackScope::Close`) and the JS drain loop (`processTicksAndRejections`) that decide nextTick versus microtask order; ten order cases measured in CommonJS, ES modules, I/O callbacks, microtasks and between timers; `setTimeout` coercion, timer lists and the millisecond clock from source; the HTML event loop and timer clamp measured in Chromium 156; a Node.js-versus-browser matrix; a worked example where Node's HTTP layer uses `process.nextTick` to merge two writes into one HTTP chunk.
 
 ## 1. Mental model
 
@@ -134,6 +134,43 @@ Measured in Chromium 156, tab visible ✅[^lab-browser]:
 
 The 7th timer is the first one created by a callback whose nesting level is above 5, so it is the first one clamped. A chain that starts inside a task that is itself a nested timer inherits that level and is clamped sooner: a first attempt that started after several chained `await`ed timers was clamped from its 3rd step ✅[^lab-browser].
 
+### 3.5 Each phase, and what one "operation" is
+
+An **operation** is one call from C++ (libuv or Node's own C++) into a JavaScript function, until that function returns ✅[^node-guide]. The next-tick queue and the microtask queue are not phases: they are drained at the end of every operation, in whatever phase it happened ✅[^node-callback].
+
+```
+libuv (C) is in the poll phase and has two finished file reads
+  │
+  ├─ operation 1: C++ calls the JS callback of read A
+  │     JS runs to the end ............ "io-A callback"
+  │     └─ on return: next-tick queue . "io-A nextTick"
+  │                   microtasks ...... "io-A promise"     (repeat until both are empty)
+  │
+  ├─ operation 2: C++ calls the JS callback of read B
+  │     JS runs to the end ............ "io-B callback"
+  │     └─ on return: next-tick queue . "io-B nextTick"
+  │                   microtasks ...... "io-B promise"
+  │
+  └─ poll has nothing more → check phase: "io-A immediate", "io-B immediate" → … → timers: "io-A timeout 0", "io-B timeout 0"
+```
+
+The lab printed exactly this order ✅[^lab-ops]. An operation is the **outermost** call only: a JavaScript function that returns to other JavaScript does not end it. `process.nextTick(cb)` itself only appends `cb` to the queue and returns; a main script that calls a function which calls `process.nextTick` printed the function's line, then the rest of the script, then the callback, because the whole script is one operation ✅[^lab-ops].
+
+Two details of the poll step ✅[^uv-core] ✅[^uv-timer]:
+- **How long poll may wait:** 0 (do not wait) when the loop is stopping, has no active handles or requests, or has pending callbacks, idle handles or closing handles; otherwise the time to the nearest timer: 0 if one is already due, and without any timer it waits until an I/O event arrives.
+- **The up-to-8 extra pending rounds:** a callback that ran in poll can queue new pending callbacks (the source names write callbacks). libuv runs the pending queue again right after poll, at most 8 times, "to avoid loop starvation": so they do not wait a full iteration, and a chain of them cannot hold the loop forever. Timers and immediates are a special case: one C++ call runs many JavaScript callbacks (`processTimers`, `processImmediate`), so Node drains the two queues itself between callbacks with `runNextTicks()` ✅[^node-timers-src].
+
+What each box of the loop diagram is:
+
+| Phase | What libuv does there | What Node.js puts there | Example |
+|---|---|---|---|
+| **timers** | Runs every libuv timer whose due time is at or before the loop's cached time (`uv__run_timers`) ✅[^uv-core] | One libuv timer for all JavaScript timers; its callback `RunTimers` calls `processTimers`, which runs each due `setTimeout`/`setInterval` callback ✅[^node-env] ✅[^node-timers-src] | `setTimeout(f, 100)`: `f` runs in the first timers phase at or after 100 ms; a long callback elsewhere delays it ✅[^node-guide] |
+| **pending callbacks** | Runs I/O callbacks that an earlier step put off (`uv__run_pending`) ✅[^uv-core] | Nothing from JavaScript directly | Some systems report a TCP `ECONNREFUSED` here; write-completion callbacks are run up to 8 extra rounds after poll ✅[^node-guide] ✅[^uv-core] |
+| **idle, prepare** | Runs idle handles, then prepare handles, once each, just before poll ✅[^uv-core] | "Only used internally" ✅[^node-guide]. Node starts an empty idle handle while `setImmediate` callbacks are pending: "needed only to stop the event loop from blocking in poll" ✅[^node-env] | Not reachable from JavaScript |
+| **poll** | Asks the operating system for I/O events (`uv__io_poll`) and runs their callbacks. It may **sleep** here: the wait is the time to the nearest timer, or 0 when the loop is stopping, has nothing active, has idle handles, pending callbacks or closing handles (`uv__backend_timeout`) ✅[^uv-core] | Almost all I/O callbacks: socket data, new connections, file and DNS results ✅[^node-guide] | With only a 50 ms timer pending, the loop slept in poll and the timer ran at 51.1 ms; with a `setImmediate` always pending, the loop made about 3,500 iterations in the same 50 ms ✅[^lab-ops] |
+| **check** | Runs check handles right after poll (`uv__run_check`) ✅[^uv-core] | One check handle whose callback `CheckImmediate` runs the `setImmediate` queue ✅[^node-env] | `setImmediate(f)` from an I/O callback runs here, before any timer ✅[^lab-ops] |
+| **close callbacks** | Finishes handles that were closed and calls their close callbacks (`uv__run_closing_handles`) ✅[^uv-core] | `'close'` events of handles closed abruptly, for example `socket.destroy()`; other `'close'` events go through `process.nextTick()` ✅[^node-guide] | In the lab: socket data (poll) → immediate (check) → socket `'close'` → `setTimeout(0)` (timers) ✅[^lab-ops] |
+
 ## 4. Worked examples
 
 ### 4.1 Ten cases, measured
@@ -227,9 +264,10 @@ The client process read the bytes as two reads: 279 bytes of headers, then 61 by
 - [`lib/internal/process/task_queues.js` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/lib/internal/process/task_queues.js) — Node.js source, tag v24.22.1. Rank 1. Backs: `processTicksAndRejections` (drain next-ticks, then `runMicrotasks()`, loop), `runNextTicks`, `nextTick`, `queueMicrotask`. [^node-taskq]
 - [`src/api/callback.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/src/api/callback.cc) — Node.js source. Rank 1. Backs: `InternalCallbackScope::Close` runs `PerformCheckpoint` when no tick is scheduled, else calls the tick callback. [^node-callback]
 - [`lib/internal/timers.js` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/lib/internal/timers.js) — Node.js source. Rank 1. Backs: `Timeout` coercion (`after *= 1`, set to 1), `insert()` with `MathTrunc` and `getLibuvNow()`, timer lists and `scheduleTimer`, `runNextTicks()` in `processTimers`, `listOnTimeout` and `processImmediate`. [^node-timers-src]
-- [`src/env.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/src/env.cc) — Node.js source. Rank 1. Backs: `Environment::GetNowUint64` calls `uv_update_time` then `uv_now`. [^node-env]
+- [`src/env.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/src/env.cc) — Node.js source. Rank 1. Backs: `Environment::GetNowUint64` calls `uv_update_time` then `uv_now`; one timer handle with `RunTimers`; a check handle with `CheckImmediate`; the idle handle started in `ToggleImmediateRef` so poll does not block. [^node-env]
 - [`lib/_http_outgoing.js` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/lib/_http_outgoing.js) — Node.js source. Rank 1. Backs: `write_()` corks and queues `connectionCorkNT` on `process.nextTick`; chunked writes go to `kChunkedBuffer` while corked; `uncork()` writes one size line for the buffer; `_send` puts unsent headers in front of the first data; `flushHeaders()` calls `_send('')`. [^node-http-src]
 - [`deps/uv/src/unix/core.c` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/uv/src/unix/core.c) — libuv 1.52.1 as bundled in Node.js. Rank 1. Backs: `uv_run` phase order, timers once before the loop and after close callbacks, up to 8 extra pending rounds. [^uv-core]
+- [`deps/uv/src/timer.c` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/uv/src/timer.c) — libuv 1.52.1. Rank 1. Backs: `uv__next_timeout` returns -1 (block indefinitely) with no timer, 0 when the nearest timer is due, else the difference. [^uv-timer]
 - [`deps/uv/src/unix/internal.h` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/uv/src/unix/internal.h) — libuv 1.52.1. Rank 1. Backs: `uv__update_time` stores `uv__hrtime(UV_CLOCK_FAST) / 1000000`. [^uv-internal]
 - [libuv: Event loop, `uv_now`](https://docs.libuv.org/en/v1.x/loop.html) — libuv docs, v1.x. Rank 1. Backs: "The timestamp is cached at the start of the event loop tick". [^uv-docs]
 - [The Node.js Event Loop](https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick) — Node.js project, living. Rank 1. Backs: phases; timers after poll since libuv 1.45.0 (Node.js 20) and once before the loop; `process.nextTick` "not technically part of the event loop", "operation" definition; `setImmediate` "following iteration or 'tick'"; "the names should be swapped"; main-module order non-deterministic, I/O-cycle order immediate first. [^node-guide]
@@ -238,6 +276,7 @@ The client process read the bytes as two reads: 279 bytes of headers, then 61 by
 - [HTML Standard: Event loops](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model) — WHATWG, living. Rank 1. Backs: task, microtask checkpoint, "clean up after running script", rendering opportunity and update the rendering; microtask queue drained fully. [^html-loop]
 - [HTML Standard: Timers](https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timers) — WHATWG, living. Rank 1. Backs: negative timeout set to 0; nesting level above 5 and timeout below 4 set to 4. [^html-timers]
 - Lab [`research/js-runtime/ticks-lab/`](../../research/js-runtime/ticks-lab/README.md), Node.js part: `order.cjs`, `order.mjs`, `output.txt`; Node.js 24.22.1, macOS arm64, 2026-12-19. Rank 1 (primary measurement). Backs: §4.1 cases A–J, §3.3, §5 Node.js column. [^lab-ticks]
+- Lab [`research/js-runtime/ticks-lab/`](../../research/js-runtime/ticks-lab/README.md), operations part: `operations.cjs`, `operations-output.txt`, `main-script.cjs`; Node.js 24.22.1, macOS arm64, 2026-12-20. Rank 1 (primary measurement). Backs: §3.5 (order across two I/O callbacks; poll, check, close, timers order; poll sleeping versus spinning). [^lab-ops]
 - Lab [`research/js-runtime/ticks-lab/`](../../research/js-runtime/ticks-lab/README.md), browser part: `browser.js`, `browser-output.txt`; Chromium 156.0.8078.129, visible tab, 2026-12-19. Rank 1 (primary measurement). Backs: §3.4 table, §5 browser column. [^lab-browser]
 - Lab [`research/nestjs/sse-wire-lab/`](../../research/nestjs/sse-wire-lab/README.md): `trace.cjs`, `client.cjs`, `trace-output.txt`; Node.js 24.22.1, NestJS 11.2.4, Fastify 5.12.5, 2026-12-19. Rank 1 (primary measurement). Backs: §4.2. [^lab-wire]
 
