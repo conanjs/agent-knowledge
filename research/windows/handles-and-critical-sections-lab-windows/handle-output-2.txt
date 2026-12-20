@@ -1,0 +1,87 @@
+HandleLab: pointer size 8, CLR 4.0.30319.42000, process id 10436
+
+=== T1 what handle values look like, and that a closed value is given out again
+8 new event handles: 0x2F0 0x2F4 0x2F8 0x2FC 0x300 0x304 0x308 0x30C 
+every value is a multiple of 4: True
+closed 0x2F8 and 0x304; the next two new handles are 0x304 and 0x2F8
+SetEvent on the first handle with its two lowest bits set (0x2F3): returned True; WaitForSingleObject on the plain value: 0 (0 = signaled)
+
+=== T2 pseudo handles of the current process and thread
+GetCurrentProcess() = -1 (0xFFFFFFFFFFFFFFFF), GetCurrentThread() = -2 (0xFFFFFFFFFFFFFFFE)
+CloseHandle(GetCurrentProcess()) returned True, GetLastError=0
+DuplicateHandle of the pseudo handle: returned True, real handle 0x30C, type "Process"
+CompareObjectHandles(pseudo, real) = True
+
+=== T3 closing a handle twice, and closing a value that is no handle
+event handle 0x30C: first CloseHandle returned True; second returned False, GetLastError=6 (6 = ERROR_INVALID_HANDLE)
+CloseHandle(0x7FFF0), a value never returned to this process: returned False, GetLastError=6
+handle 0x30C with HANDLE_FLAG_PROTECT_FROM_CLOSE: CloseHandle returned False, GetLastError=6
+  after clearing the flag: CloseHandle returned True
+
+=== T4 two handles to one file object share the file pointer; two opens of one file do not
+h1 = CreateFile(read): 0xD0; read 5 bytes: "ABCDE"; file pointer of h1 is now 5
+dup = DuplicateHandle(h1): 0x30C; its file pointer is 5
+read 3 bytes through dup: "FGH"; file pointer of h1 is now 8
+h2 = CreateFile(read) again: 0x308; its file pointer is 0; read 2 bytes: "AB"
+CompareObjectHandles(h1, dup) = True; CompareObjectHandles(h1, h2) = False
+file identity from h1: volume 00000000, index 0001245F00000000; from h2: volume 00000000, index 0001245F00000000
+CloseHandle(h1) returned True; reading 4 more bytes through dup: "IJKL"
+
+=== T5 the access rights belong to the handle
+handle opened with GENERIC_READ: WriteFile returned False, GetLastError=5 (5 = ERROR_ACCESS_DENIED)
+read-write handle duplicated with only GENERIC_READ: WriteFile on the duplicate returned False, GetLastError=5; on the original returned True
+CompareObjectHandles(original, duplicate) = True
+
+=== T6 sharing: which second open succeeds while a first handle is open (32 = ERROR_SHARING_VIOLATION)
+first open (access, share)    | read, share R       | read, share RW      | write, share R      | write, share RW     
+read, share R                 | ok                  | ok                  | error 32            | error 32            
+read, share W                 | error 32            | error 32            | ok                  | ok                  
+read, share RW                | ok                  | ok                  | ok                  | ok                  
+write, share R                | error 32            | ok                  | error 32            | error 32            
+write, share RW               | error 32            | ok                  | error 32            | ok                  
+read+write, share none        | error 32            | error 32            | error 32            | error 32            
+
+=== T7 deleting a file that is open
+opened without FILE_SHARE_DELETE: DeleteFile returned False, GetLastError=32 (32 = ERROR_SHARING_VIOLATION)
+opened with FILE_SHARE_DELETE: DeleteFile returned True, GetLastError=0
+  the handle is still open. GetFileAttributes(path): not found, GetLastError=2 (2 = ERROR_FILE_NOT_FOUND, 5 = ERROR_ACCESS_DENIED)
+  CreateFile(path) again: failed, GetLastError=2
+  reading through the handle that was open before the delete: "still here"
+  File.Exists before closing that handle: False
+  File.Exists after closing it: False
+
+=== T8 which handles a child process gets
+two handles from CreateFile with no security attributes: 0xD0 and 0x30C; flags of the first: 0 (1 = HANDLE_FLAG_INHERIT)
+after SetHandleInformation(first, HANDLE_FLAG_INHERIT): flags 1; the second handle is left as it was
+  child started with bInheritHandles=True reports:
+    value 0xD0: a File object here; ReadFile read "ABCD"
+    value 0x30C: not a disk file in this process (object type query: NTSTATUS 0xC0000008; 0xC0000008 = STATUS_INVALID_HANDLE)
+  in the parent, the first handle's file pointer is now 4
+  child started with bInheritHandles=False reports:
+    value 0xD0: not a disk file in this process (object type query: EtwRegistration; 0xC0000008 = STATUS_INVALID_HANDLE)
+    value 0x30C: not a disk file in this process (object type query: NTSTATUS 0xC0000008; 0xC0000008 = STATUS_INVALID_HANDLE)
+
+=== T9 the process's handle count
+before: 192 handles; after creating 1000 events: 1192; the last value handed out: 0x12B0
+after closing them: 192
+
+=== T10 the kernel object type behind different handles (GetFileType: 0 unknown, 1 disk, 2 character, 3 pipe)
+  a disk file                       : handle 0x12B0, object type "File", GetFileType=1, name \Device\HarddiskVolume3\Users\doqua\AppData\Local\Temp\handle-lab-10436-t10.txt
+  a directory                       : handle 0x12AC, object type "File", GetFileType=1, name \Device\HarddiskVolume3\Users\doqua\AppData\Local\Temp
+  the NUL device                    : handle 0x12A8, object type "File", GetFileType=2, name \Device\Null
+  an anonymous pipe, read end       : handle 0x12A0, object type "File", GetFileType=3
+  a TCP socket                      : handle 0x11A8, object type "File", GetFileType=3, name \Device\Afd
+  an event                          : handle 0x11A4, object type "Event", GetFileType=0
+  a mutex                           : handle 0x11A0, object type "Mutant", GetFileType=0
+  a semaphore                       : handle 0x119C, object type "Semaphore", GetFileType=0
+  a file mapping                    : handle 0x1198, object type "Section", GetFileType=0
+  an I/O completion port            : handle 0x1194, object type "IoCompletion", GetFileType=0
+  the current thread (real handle)  : handle 0x1190, object type "Thread", GetFileType=0
+
+=== T11 the file pointer on a synchronous handle and on a handle opened with FILE_FLAG_OVERLAPPED
+synchronous handle: read 4: "ABCD", pointer 4; read 4: "EFGH", pointer 8
+synchronous handle, ReadFile with an OVERLAPPED whose Offset is 20: returned True, read "UVW", pointer now 23
+overlapped handle, ReadFile without an OVERLAPPED: returned False, GetLastError=87 (87 = ERROR_INVALID_PARAMETER)
+overlapped handle, ReadFile with Offset 5: returned False, GetLastError=997 (997 = ERROR_IO_PENDING); buffer "FGH"; pointer reported for the handle: 0
+
+done
