@@ -669,6 +669,46 @@ Feature: Knowledge validator
       PASS (1 warning(s))
       """
 
+  Scenario: KB-3 with --changed, a new untracked doc's URLs are probed and an unchanged doc's are not
+    Given a local web server that answers "/<code>" with that status code
+    And in "knowledge/demo/concept.md", `## Edge cases\nNone.` becomes `## Edge cases\nSee {server}/410 for details.`
+    And in "knowledge/demo/index.md", `| [deep-dive.md](deep-dive.md) | deep-dive | A valid deep dive. | verified |` becomes `| [deep-dive.md](deep-dive.md) | deep-dive | A valid deep dive. | verified |\n| [untracked.md](untracked.md) | deep-dive | A new, untracked deep dive. | draft |`
+    And "." is a git repository with everything committed
+    And the file "knowledge/demo/untracked.md" contains:
+      """
+      ---
+      schema: deep-dive/v1
+      topic: demo
+      status: draft
+      applies-to: ["any"]
+      last-updated: 2026-10-01
+      synthesized-into: []
+      tags: [fixture]
+      ---
+
+      # Untracked deep dive
+
+      ## Summary
+      **TL;DR:** A deep dive that git does not track yet.
+      **Use this when:** a scenario needs a new, untracked doc.
+      **Depth:** fixture only.
+
+      ## Body
+      See {server}/404 for details.
+
+      ## References
+      - `copilot/frameworks/knowledge/schemas/deep-dive.schema.md` — the shape this doc follows.
+
+      ## Related
+      - `demo/concept.md`
+      """
+    When the tool runs with "--urls --changed"
+    Then it exits with 1 and prints:
+      """
+      FAIL (1)
+        KB-3  demo/untracked.md: {server}/404 → HTTP 404
+      """
+
   Scenario: KB-3 URLs are not probed without --urls
     Given in "knowledge/demo/concept.md", `## Edge cases\nNone.` becomes `## Edge cases\nSee http://127.0.0.1:9/closed for details.`
     When the tool runs
