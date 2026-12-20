@@ -54,3 +54,6 @@ shows whether the second runs in the same timers phase (loop iterations counted 
 
 `node tick-spawns.cjs` → `tick-spawns-output.txt`: a next-tick that queues another next-tick and a promise, whose callback queues
 one more of each; shows that both queues are first in, first out (Node.js 24.22.1, macOS arm64, 2026-12-20).
+
+`node stale-time.cjs` → `stale-time-output.txt`: timer A (due at 10 ms) blocks for 30 ms while timer B (due at 20 ms) becomes overdue;
+prints how long after A's end B ran, with and without A creating a timer (Node.js 24.22.1, macOS arm64, 2026-12-21).
