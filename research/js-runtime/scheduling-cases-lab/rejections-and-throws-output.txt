@@ -1,0 +1,15 @@
+--- five rejected promises, by when their handler was added
+  unhandledRejection event: p4, handler added in a setImmediate
+  unhandledRejection event: p5, handler added in a setTimeout
+  rejectionHandled event (a handler was added late)
+  rejectionHandled event (a handler was added late)
+--- a next-tick that throws, with two more next-ticks and a promise behind it
+  tick1 runs, then throws
+  uncaughtException event: thrown by tick1
+  tick2
+  promise
+  immediate (check phase)
+--- a promise callback that throws, with one more promise callback behind it
+  promiseA runs, then throws
+  promiseB
+  unhandledRejection event: thrown by promiseA
