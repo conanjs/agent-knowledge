@@ -674,6 +674,66 @@ Feature: Knowledge validator
     When the tool runs
     Then it passes with no warnings
 
+  # ---- --urls --changed: only the docs that differ from the reference branch ---------------------
+  # The third scenario was written before the fix (QB-3, tests first): until 2026-12-21 a doc that git did not
+  # track yet was left out, because its path was read relative to the knowledge folder and joined to the repo root.
+
+  Scenario: KB-3 with --changed a URL in a tracked doc that was edited is probed
+    Given a local web server that answers "/<code>" with that status code
+    And "." is a git repository with everything committed
+    And in "knowledge/demo/concept.md", `## Edge cases\nNone.` becomes `## Edge cases\nSee {server}/404 for details.`
+    When the tool runs with "--urls --changed --no-cache"
+    Then it exits with 1 and prints:
+      """
+      FAIL (1)
+        KB-3  demo/concept.md: {server}/404 → HTTP 404
+      """
+
+  Scenario: KB-3 with --changed a URL in a doc that did not change is not probed
+    Given a local web server that answers "/<code>" with that status code
+    And in "knowledge/demo/concept.md", `## Edge cases\nNone.` becomes `## Edge cases\nSee {server}/404 for details.`
+    And "." is a git repository with everything committed
+    When the tool runs with "--urls --changed --no-cache"
+    Then it passes with no warnings
+
+  Scenario: KB-3 with --changed a URL in a doc that git does not track yet is probed
+    Given a local web server that answers "/<code>" with that status code
+    And "." is a git repository with everything committed
+    And the file "knowledge/demo/new-dive.md" contains:
+      """
+      ---
+      schema: deep-dive/v1
+      topic: demo
+      status: draft
+      applies-to: ["any"]
+      last-updated: 2026-10-01
+      synthesized-into: []
+      ---
+
+      # A deep dive that git does not track yet
+
+      ## Summary
+      **TL;DR:** A new file in the working tree, not added and not committed.
+      **Use this when:** checking which docs `--changed` looks at.
+      **Depth:** one link.
+
+      ## The link
+      See {server}/404 for details.
+
+      ## References
+      - `frameworks/knowledge/schemas/deep-dive.schema.md` — the shape of this file.
+
+      ## Related
+      - _None yet._
+      """
+    And in "knowledge/demo/index.md", `| [deep-dive.md](deep-dive.md) | deep-dive | A valid deep dive. | verified |` becomes `| [deep-dive.md](deep-dive.md) | deep-dive | A valid deep dive. | verified |\n| [new-dive.md](new-dive.md) | deep-dive | A deep dive that git does not track yet. | draft |`
+    When the tool runs with "--urls --changed --no-cache"
+    Then it exits with 1 and prints:
+      """
+      FAIL (1)
+        KB-3  demo/new-dive.md: {server}/404 → HTTP 404
+      """
+
   # ---- specs/022 phase 1 (US9): the knowledge area stands alone ---------------------------------
   # Written before the code (QB-3, tests first); T097 (validator) and T098 (framework schemas) made them pass.
 
