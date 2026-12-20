@@ -50,7 +50,7 @@ The program provides the memory: "Typically, this is done by simply declaring a 
 | `RecursionCount` | "the number of times that the owning thread has called EnterCriticalSection" ✅[^ms-dbg] | 0, 1, 3 |
 | `OwningThread` | the owner's thread identifier | the thread id of the caller; 0 when free |
 | `LockSemaphore` | what waiters sleep on | 0 until the first thread had to wait, then `0xFFFFFFFFFFFFFFFF` |
-| `SpinCount` | the spin count | `0xFA0` (4,000) when 4,000 was asked for; `0x20007D0` with plain `InitializeCriticalSection` |
+| `SpinCount` | the spin count in the low 24 bits, flags in the top byte (§3.4) | `0xFA0` (4,000) when 4,000 was asked for; `0x20007D0` (2,000, and the flag `0x02`) with plain `InitializeCriticalSection` |
 
 The lab filled 64 bytes with a marker and initialised a critical section in them: the last byte that changed was at offset 39, so the structure is 40 bytes on this system ✅[^lab].
 
@@ -113,7 +113,33 @@ Measured, four threads taking and releasing one lock in a tight loop for one sec
 | SRW lock, exclusive | 32.6, 33.1, 33.3 million | 7.36 to 8.90 million |
 | Mutex | 289, 291, 291 thousand | 72,281 to 72,551 |
 
-The first row needs a note. The lab asked for a spin count of 0, but the `SpinCount` field then read `0x20007D0`, the same as after plain `InitializeCriticalSection`: its low part is 2,000 (`0x7D0`), with one more bit set above it. Microsoft's pages do not describe this value; the lab only reports it. So the first row is "what Windows 11 chooses", not "no spinning" ✅[^lab].
+The first row needs a note. The lab asked for a spin count of 0 there, but that is not what it got. A second program (the fix-up lab) read the `SpinCount` field after each kind of request; the values were the same in three runs ✅[^lab-fix].
+
+| Request | `SpinCount` field | Low 24 bits | Top byte |
+|---|---|---|---|
+| `InitializeCriticalSection` | `0x20007D0` | 2,000 | `0x02` |
+| `InitializeCriticalSectionAndSpinCount(0)` | `0x20007D0` | 2,000 | `0x02` |
+| `InitializeCriticalSectionAndSpinCount(n)` for n = 1, 100, 2,000, 4,000 and 16,777,215 | n | n | `0x00` |
+| `InitializeCriticalSectionEx(4000, 0)` | `0xFA0` | 4,000 | `0x00` |
+| `InitializeCriticalSectionEx(4000, 0x01000000)` (the flag `CRITICAL_SECTION_NO_DEBUG_INFO`) | `0x1000FA0` | 4,000 | `0x01` |
+| plain initialisation, then `SetCriticalSectionSpinCount(0)` (it returned 2000) | `0x2000000` | 0 | `0x02` |
+| then `SetCriticalSectionSpinCount(4000)` (it returned 0) | `0x2000FA0` | 4,000 | `0x02` |
+
+What the table shows:
+
+1. **Asking for 0 at initialisation gives Windows' own default.** The field then holds 2,000 and the flag `0x02`, exactly as after plain `InitializeCriticalSection`. Every other number is stored as asked, without the flag. So the first row of the table above is "what Windows 11 chooses", not "no spinning".
+2. **The top byte holds flags, the low 24 bits hold the count.** The flag given to `InitializeCriticalSectionEx` appeared in the top byte. `SetCriticalSectionSpinCount` changed only the low part, kept the flag, and returned the old low part.
+3. **Only locks with the flag `0x02` had their count changed by Windows.** After one second of contention the low part had moved from 0 to 100, 103 and 100 (three runs) ✅[^lab-fix], and from 2,000 to 1,999 in the first lab ✅[^lab]. It does not always move: in the fix-up lab the default lock still read `0x20007D0` after its second. The lock without the flag never changed: it stayed `0xFA0` ✅[^lab-fix]. Microsoft's pages do not describe this flag. ReactOS's header gives the value `0x02000000` the name `RTL_CRITICAL_SECTION_FLAG_DYNAMIC_SPIN` ✅[^reactos-winnt], which fits what was measured; how Windows picks the new count was not found in any source.
+
+The fix-up lab also ran the four-thread loop with the spin count really set to 0 ✅[^lab-fix]. Its loop is not the first lab's, so compare its rows with each other only.
+
+| Setting | Acquisitions per second, all four threads, three runs |
+|---|---|
+| default (2,000 with the flag) | 7.00, 7.65, 7.24 million |
+| 4,000 asked at initialisation | 7.25, 7.15, 7.27 million |
+| default, then `SetCriticalSectionSpinCount(0)` | 15.21, 14.92, 15.30 million |
+
+With four threads fighting for a lock that is held for a few nanoseconds, less spinning gave about twice the throughput on this machine. This is one loop on one machine, not a rule: measure the real workload before changing a spin count.
 
 ### 3.5 `LockCount`: one number, three facts
 Since Windows Server 2003 SP1 the field packs three things ✅[^ms-dbg].
@@ -226,7 +252,7 @@ Two details of T6. The mutex gave almost equal shares to the four threads (72,28
 |---|---|---|
 | A thread is killed (`TerminateThread`) or exits while it owns a critical section | every later `EnterCriticalSection` on it waits for ever | no abandonment detection (§3.7) ✅[^ms-cs] ✅[^lab] |
 | Using a critical section as a turn-taking device (two threads alternating) | one thread can take it many times in a row | no arrival order since Windows Server 2003 SP1 (§3.6) ✅[^ms-cs] |
-| "Setting a spin count of 0 means no spinning" | on the lab machine the field then read `0x20007D0`, not 0 | measured; not explained by the documentation (§3.4) ✅[^lab] |
+| "Asking for a spin count of 0 at initialisation means no spinning" | on the lab machine the field then read `0x20007D0`: 2,000 and the flag `0x02`, Windows' default | only `SetCriticalSectionSpinCount(0)` after initialisation set the count to 0 (§3.4) ✅[^lab-fix] |
 | Reading `LockCount` as "number of waiters" | wrong on current Windows; -2 means "locked, nobody waits" | the encoding changed after Windows XP (§3.5) ✅[^ms-dbg] |
 | Copying a structure that contains a `CRITICAL_SECTION` | the copy is not a valid lock | it "cannot be moved or copied" ✅[^ms-init-spin] |
 | Putting a critical section in shared memory to lock between processes | does not work | it "can be used only by the threads of a single process" ✅[^ms-cs] |
@@ -237,7 +263,7 @@ Two details of T6. The mutex gave almost equal shares to the four threads (72,28
 
 ### What this doc does not show
 - The code of Windows' own implementation: §3.8 is ReactOS and uses the older `LockCount` meaning.
-- What the high bits of `SpinCount` and the value of `LockSemaphore` mean on Windows 11: the lab reports the values only.
+- What the value of `LockSemaphore` means on Windows 11, and how Windows changes the spin count of a lock that carries the flag `0x02`: the labs report the values only.
 - Behaviour under real contention patterns of an application, on other processor counts, or on other Windows versions: one machine, short synthetic loops.
 - Condition variables, `WaitOnAddress` and the C++ and .NET lock types built on these primitives.
 
@@ -262,6 +288,8 @@ Two details of T6. The mutex gave almost equal shares to the four threads (72,28
 - [Critical Section Time Outs](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/critical-section-time-outs) — Microsoft Learn (Windows debugger), living. Rank 1. Backs: `RtlpWaitForCriticalSection` on the stack; following the chain of owners. [^ms-dbg-timeout]
 - [`sdk/lib/rtl/critical.c` at 0.4.15-release](https://github.com/reactos/reactos/blob/0.4.15-release/sdk/lib/rtl/critical.c) — ReactOS project source. Rank 1. For claims about ReactOS only. Backs: §3.8. [^reactos-cs]
 - Lab [`research/windows/handles-and-critical-sections-lab-windows/`](../../../research/windows/handles-and-critical-sections-lab-windows/README.md): `CritSecLab.cs` and `critsec-output-1.txt` to `critsec-output-3.txt` (the program's source and the source list are also in [`research/windows/handles-and-critical-sections-2026-12-21/`](../../../research/windows/handles-and-critical-sections-2026-12-21/README.md)); Windows 11 Pro 10.0.26300 x64, 12 logical processors, .NET Framework C# compiler 14.8, three runs, 2026-12-21. Rank 1 (primary measurement). Backs: every measured value in §2 to §6. [^lab]
+- [`sdk/include/xdk/winnt_old.h` at 0.4.15-release](https://github.com/reactos/reactos/blob/0.4.15-release/sdk/include/xdk/winnt_old.h) — ReactOS project source. Rank 1. For claims about ReactOS only. Backs: the name `RTL_CRITICAL_SECTION_FLAG_DYNAMIC_SPIN` for the value `0x02000000`. [^reactos-winnt]
+- Lab [`research/windows/fixup-lab-windows/`](../../../research/windows/fixup-lab-windows/README.md): `FixupLab.cs`, tests T2 and T3, and `fixup-output-1.txt` to `fixup-output-3.txt`; Windows 11 Pro 10.0.26300 x64, 12 logical processors, three runs, 2026-12-21. Rank 1 (primary measurement). Backs: the `SpinCount` field table and the second throughput table of §3.4. [^lab-fix]
 
 ## Related
 - [handles-and-file-objects-deep-dive.md](handles-and-file-objects-deep-dive.md) — kernel objects and handles, which a mutex has and a critical section does not.

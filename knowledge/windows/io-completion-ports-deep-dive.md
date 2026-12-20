@@ -3,8 +3,8 @@ schema: deep-dive/v1
 topic: windows
 status: verified
 applies-to: ["Windows 8.1 and newer (the documented behaviour; older versions are named where they differ)", "Windows 11 Pro 10.0.26300 x64 for the lab results", "ReactOS 0.4.15 source for the kernel code walk"]
-last-verified: 2026-12-20
-last-updated: 2026-12-20
+last-verified: 2026-12-21
+last-updated: 2026-12-21
 synthesized-into: []
 ranked-sources: true
 tags: [windows, iocp, io-completion-port, overlapped, completion-packet, completion-key, concurrency-value, getqueuedcompletionstatus, postqueuedcompletionstatus, createiocompletionport, kqueue, irp, thread-pool, winsock, acceptex, wsarecv, cancelioex, wait-completion-packet, reactos]
@@ -263,7 +263,7 @@ The lab ran this case as test T8 (§4.2), with a cancelled read before it.
 | attach a handle opened without `FILE_FLAG_OVERLAPPED` | `NULL`, error 87 | — |
 | `WriteFile` with `hEvent` = event handle with the low bit set | `FALSE`, error 997; the event became signalled | no packet in 500 ms |
 
-On this machine no file call completed at once: all of them returned "pending" in all three runs, so the file does not show the "success and still a packet" case. The socket does.
+On this machine no file call completed at once: all of them returned "pending" in all three runs, so the file does not show the "success and still a packet" case. The socket does. A second program tried harder: 200 overlapped reads of 4,096 bytes from a 1 MiB file that had just been written and read (so its content was in the file cache). Not one of them returned `TRUE` at once: 200 "pending" and 200 packets, without and with the skip mode, in three runs ✅[^lab-fix].
 
 **T9, the socket: the zero-byte receive** ✅[^lab].
 
@@ -334,7 +334,7 @@ An epoll loop asks "which descriptors are ready?" and then reads; a port answers
 - The Windows kernel's own code: §3.7 is Microsoft's driver documentation, §3.8 is ReactOS. No Windows kernel symbol or debugger session was used.
 - The driver under sockets (the ancillary function driver) and its private control codes.
 - Performance numbers: nothing here measures throughput or compares a port with other designs.
-- The "success at once" case on a file: every file call in the lab returned "pending". It is shown on a socket only (§4.2, T9).
+- The "success at once" case on a file: every file call in the labs returned "pending", also 200 reads of a file in the cache. It is shown on a socket only (§4.2, T9). Why this machine never completed a cached read at once was not found out.
 - One machine, one Windows build; the lab was not run on Windows Server or on older versions.
 
 ### Takeaways
@@ -384,6 +384,7 @@ An epoll loop asks "which descriptors are ready?" and then reads; a port answers
 - [`dll/win32/kernel32/client/file/iocompl.c` at 0.4.15-release](https://github.com/reactos/reactos/blob/0.4.15-release/dll/win32/kernel32/client/file/iocompl.c) — ReactOS project source. Rank 1. For claims about ReactOS only. Backs: how the Win32 functions call `NtCreateIoCompletion`, `NtSetInformationFile`, `NtRemoveIoCompletion` and `NtSetIoCompletion`, and how results become `TRUE`, `FALSE` and error codes. [^reactos-k32]
 - [`dll/win32/kernel32/client/file/rw.c` at 0.4.15-release](https://github.com/reactos/reactos/blob/0.4.15-release/dll/win32/kernel32/client/file/rw.c) — ReactOS project source. Rank 1. For claims about ReactOS only. Backs: `STATUS_PENDING` in `Internal`, and the low bit of `hEvent` turning the context value into `NULL`. [^reactos-rw]
 - Lab [`research/windows/iocp-lab-windows/`](../../research/windows/iocp-lab-windows/README.md): `IocpLab.cs` (ten tests against the Win32 API; its source and the source list are in [`research/windows/iocp-2026-12-20/`](../../research/windows/iocp-2026-12-20/README.md)) and `output-1.txt` to `output-3.txt`; Windows 11 Pro 10.0.26300 x64, 12 logical processors, built with the .NET Framework C# compiler 14.8 (C# 5), three runs, 2026-12-20. Rank 1 (primary measurement). Backs: §4.2, the measured error codes of §3.5 and §5, and the measured rows of §6. [^lab]
+- Lab [`research/windows/fixup-lab-windows/`](../../research/windows/fixup-lab-windows/README.md): `FixupLab.cs`, test T4, and `fixup-output-1.txt` to `fixup-output-3.txt`; Windows 11 Pro 10.0.26300 x64, NTFS, three runs, 2026-12-21. Rank 1 (primary measurement). Backs: the 200 cached reads of §4.2. [^lab-fix]
 
 ## Related
 - [libuv-poll-backends-epoll-kqueue-and-iocp-deep-dive.md](../js-runtime/libuv-poll-backends-epoll-kqueue-and-iocp-deep-dive.md) — how one event loop (libuv inside Node.js) uses a port next to epoll and kqueue, with Windows 11 measurements.

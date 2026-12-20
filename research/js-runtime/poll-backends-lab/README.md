@@ -1,4 +1,4 @@
-# Lab: libuv's poll step on Linux (epoll), and the `uv_write` path
+# Lab: libuv's poll step on Linux (epoll) and macOS (kqueue), and the `uv_write` path
 
 Shows what libuv inside Node.js asks the Linux kernel, with the system calls printed by `strace` (a tool that prints
 every system call a process makes), and which libuv phase calls a write callback when the kernel does not take all
@@ -11,13 +11,14 @@ Explained in `knowledge/js-runtime/libuv-poll-backends-epoll-kqueue-and-iocp-dee
 | System | Versions | Date |
 |---|---|---|
 | Linux | Node.js 24.22.1 (libuv 1.52.1), official image `node:24.22.1` (Debian 12, glibc 2.36), kernel `7.2.12-orbstack` arm64 (the Linux virtual machine of OrbStack 2.2.5, Docker Engine 29.8.2), strace 6.1, gdb 13 | 2026-12-20 |
-| macOS | Node.js 24.22.1 (libuv 1.52.1), macOS 26.1 arm64 | 2026-12-20 |
+| macOS | Node.js 24.22.1 (libuv 1.52.1), macOS 26.1 arm64; for the `kevent` trace also Apple clang 17.0.0 | 2026-12-20; the `kevent` trace 2026-12-21 |
 | Windows | Node.js 24.22.1 (libuv 1.52.1), Windows 11 Pro 10.0.26300 x64; run on another machine, outputs in `../callback-path-lab/windows/` (see Windows below) | 2026-12-20 |
 
 ## How to run
 
 ```bash
 sh run-linux.sh                       # builds the image (Dockerfile), then runs inside-linux.sh twice
+sh run-macos.sh                       # macOS: builds macos/kevent-trace.c, runs the same scripts under it
 cd uv-write
 node big-write.cjs        > macos/big-write-output.txt 2>&1
 node ipc-send-handle.cjs  > macos/ipc-send-handle-output.txt 2>&1
@@ -61,6 +62,34 @@ own `bt` command stops at the first V8 frame too. `stacks.gdb` walks the stack b
 (on arm64 each frame stores the caller's frame pointer and the return address) and looks up each return address in
 the symbol table of the `node` binary, which is not stripped. A nameless address is printed as the V8 marker; the one
 below `node::Start` is start-up code of the C library, not V8.
+
+## Scripts and outputs: the poll step (macOS)
+
+macOS has no `strace`, and `dtruss` needs System Integrity Protection turned off. `macos/kevent-trace.c` gets the same
+kind of output without root: it is a library that macOS loads into the Node.js process (`DYLD_INSERT_LIBRARIES`) and
+that prints each call of `kqueue`, `kevent`, `socket`, `listen`, `accept`, `connect`, `shutdown`, and `read`, `write`
+and `close` on sockets, then makes the real call. This works for the official Node.js binary because its signature
+carries the entitlements `com.apple.security.cs.allow-dyld-environment-variables` and
+`com.apple.security.cs.disable-library-validation` (`codesign -d --entitlements - "$(which node)"`, saved in
+`macos/versions.txt`). A line shows: milliseconds since the first traced call, the thread, the call with its change
+list, the result with the events returned, and the time spent in the call.
+
+| Output in `macos/` | Script | What it shows |
+|---|---|---|
+| `kevent-tcp-one-chunk-default.txt` | `tcp-one-chunk.cjs` with Node's default flags | the calls of one connection; the wait for the client has `timeout=8099 ms` (8100 in other runs) |
+| `kevent-tcp-one-chunk-no-memory-reducer.txt` | the same with `node --no-memory-reducer` | the same calls; the wait has no time limit |
+| `kevent-poll-timeout.txt` | `poll-timeout.cjs` with `--no-memory-reducer` | timeout 0 then 300; 0 only when an immediate is pending; 0 then no limit |
+| `kevent-read-file.txt` | `read-file.cjs` with `--no-memory-reducer` | four pool threads each send an `EVFILT_USER` trigger to the loop's kqueue for one `fs.readFile`, one for `fs.stat` |
+
+Results in short:
+
+- `kevent` both registers and waits: `kevent(kq=9, changes=[{ident=12 EVFILT_READ EV_ADD}], …, timeout=0 ms)`. There is
+  no separate registration call as `epoll_ctl` on Linux.
+- An event carries a count: `data=1` waiting connection on the listening socket, `data=5` bytes on the connection.
+- The zero-timeout poll before each real poll is there, as on Linux.
+- The 8099 or 8100 ms: V8's memory reducer posts a delayed task of 8000 ms plus 100 ms of slack
+  (`deps/v8/src/heap/memory-reducer.cc`), and Node.js runs it as an un-referenced libuv timer (`src/node_platform.cc`).
+- Four `kqueue()` calls: one is closed again at once (libuv's test that `EVFILT_USER` works); three stay, one per loop.
 
 ## Scripts and outputs: the `uv_write` path (`uv-write/`)
 
@@ -123,5 +152,5 @@ Windows output of the ticks lab is in `../ticks-lab/windows/` (pull request 135,
 
 - One machine, one kernel, arm64 only; the kernel is the one OrbStack ships, not a distribution kernel.
 - `strace` and `gdb` slow the traced process down. That changes timing (see kind C above), not which calls are made.
-- The macOS side has no system-call trace: `dtruss` needs System Integrity Protection turned off.
+- The macOS trace shows only the functions `macos/kevent-trace.c` replaces. `bind`, file reads and the closes libuv makes through other entry points are not in it.
 - Ports 47001 to 47005 on `127.0.0.1` must be free; port 9 must have no listener.

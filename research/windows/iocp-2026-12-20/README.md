@@ -46,6 +46,10 @@ IocpLab.exe > output-1.txt 2>&1
 
 On macOS the file was only compiled (`dotnet build` with `LangVersion` 5), since the functions exist on Windows only.
 
+A follow-up to T7 is test T4 of `../handles-and-critical-sections-2026-12-21/lab/FixupLab.cs`: 200 overlapped reads of a
+file that is in the cache, without and with the skip mode. All 200 returned "pending" in both cases, in three runs
+(outputs in `../fixup-lab-windows/`, 2026-12-21).
+
 It was run three times on Windows 11 Pro 10.0.26300 x64 on 2026-12-20. The outputs, the machine details and the
 exact commands are in `../iocp-lab-windows/` (`output-1.txt` to `output-3.txt`, `README.md`); the `IocpLab.cs` there
 is the same file as `lab/IocpLab.cs` here.
