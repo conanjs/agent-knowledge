@@ -12,7 +12,7 @@ Explained in `knowledge/js-runtime/libuv-poll-backends-epoll-kqueue-and-iocp-dee
 |---|---|---|
 | Linux | Node.js 24.22.1 (libuv 1.52.1), official image `node:24.22.1` (Debian 12, glibc 2.36), kernel `7.2.12-orbstack` arm64 (the Linux virtual machine of OrbStack 2.2.5, Docker Engine 29.8.2), strace 6.1, gdb 13 | 2026-12-20 |
 | macOS | Node.js 24.22.1 (libuv 1.52.1), macOS 26.1 arm64 | 2026-12-20 |
-| Windows | Node.js 24.22.1 (libuv 1.52.1), Windows 11 Pro 10.0.26300 x64; run on another machine, outputs in pull request 136 (see Windows below) | 2026-12-20 |
+| Windows | Node.js 24.22.1 (libuv 1.52.1), Windows 11 Pro 10.0.26300 x64; run on another machine, outputs in `../callback-path-lab/windows/` (see Windows below) | 2026-12-20 |
 
 ## How to run
 
@@ -106,9 +106,8 @@ Numbers of kind C change from run to run: the case is a race between two process
 Five scripts ran on Windows 11 on 2026-12-20: `windows/win-handles.cjs`, `windows/win-raw-stacks.cjs` and the three
 `uv-write` scripts `stack.cjs`, `big-write.cjs`, `race-write.cjs` (byte for byte the files of this lab). The task text
 is `windows/message-for-windows-session.md`. A first send failed ("session is not active"); a second, to another
-Windows session, worked. The outputs are not in this folder: they are in pull request 136 of the knowledge
-repository (branch `kb/callback-path-lab-windows`, commit `73ae4c17`), under
-`research/js-runtime/callback-path-lab/windows/`. Machine: Windows 11 Pro 10.0.26300 x64, Node.js 24.22.1, libuv 1.52.1.
+Windows session, worked. The outputs are not in this folder: they are in `../callback-path-lab/windows/`
+(pull request 136 of the knowledge repository, merged). Machine: Windows 11 Pro 10.0.26300 x64, Node.js 24.22.1, libuv 1.52.1.
 
 | What | Windows 11 |
 |---|---|
@@ -117,8 +116,8 @@ repository (branch `kb/callback-path-lab-windows`, commit `73ae4c17`), under
 | 64 MiB write to a client that does not read | `handle.writeBuffer` returned a number: the first try took all 67,108,864 bytes; `socket.write` returned `true`; the callback ran 573 ms before the client started reading |
 | `race-write.cjs`, 780 writes (16 sizes × 30, then 4, 6, 8 MiB × 100) | A 775, B 5, C 0 |
 
-Windows output of the ticks lab is in pull request 135 (branch `kb/ticks-lab-windows`, commit `4539c336`):
-`loop-count-output.txt`, `operations-output.txt` and `econnrefused-output.txt` there are also used by the deep dive.
+Windows output of the ticks lab is in `../ticks-lab/windows/` (pull request 135, merged): `loop-count-output.txt`,
+`operations-output.txt` and `econnrefused-output.txt` there are also used by the deep dive.
 
 ## Limits
 

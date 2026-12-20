@@ -18,3 +18,7 @@ and it is the only other caller of `uv__io_cb` in libuv's `core.c`.
 
 Port 9 on `127.0.0.1` must have no listener for the last case. Thread counts and symbol names differ on other platforms.
 Explained in `knowledge/js-runtime/node-callback-path-from-kernel-to-javascript.md`.
+
+`windows/` holds five scripts run once on Windows 11 with the same Node.js (the `fd` value of sockets, the native
+stack `process.report` gives there, a 64 MiB write, the write race); see `windows/README.md`. Three of them are
+copies of the scripts in `../poll-backends-lab/uv-write/`.
