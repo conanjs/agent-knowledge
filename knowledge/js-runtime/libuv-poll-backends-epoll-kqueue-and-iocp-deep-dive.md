@@ -3,8 +3,8 @@ schema: deep-dive/v1
 topic: js-runtime
 status: verified
 applies-to: ["Node.js 24.22.1 (libuv 1.52.1) on Linux 7.2 arm64 in Docker and on macOS 26.1 arm64", "libuv 1.52.1 Windows source (read, not run)", "Windows 11 x64 (Node.js 24.22.1) for the rows and sentences marked as measured there"]
-last-verified: 2026-12-20
-last-updated: 2026-12-20
+last-verified: 2026-12-21
+last-updated: 2026-12-21
 synthesized-into: []
 ranked-sources: true
 tags: [nodejs, libuv, event-loop, poll, epoll, epoll-pwait, kqueue, iocp, io-completion-port, io-uring, overlapped, acceptex, wsarecv, readiness, completion, uv-write, uv-try-write, pending-queue, strace, gdb, native-stack, seccomp, thread-pool, eventfd]
@@ -15,7 +15,7 @@ tags: [nodejs, libuv, event-loop, poll, epoll, epoll-pwait, kqueue, iocp, io-com
 ## Summary
 **TL;DR:** In the poll phase libuv asks the kernel one question and sleeps until there is an answer. On Linux (`epoll_pwait`) and macOS (`kevent`) the answer is **readiness**: "this descriptor can be read or written now", and libuv then does the read or write itself and calls the callback inside the poll function. On Windows the answer is **completion**: libuv starts each operation in advance, `GetQueuedCompletionStatusEx` returns the operations that finished, and libuv only puts them on a list; every callback runs in the step right after. Measured on Linux with `strace`: Node.js polls with timeout 0 first and, when nothing is ready, again with the real timeout, which is 300 for a 300 ms timer, 0 with a `setImmediate` pending (one call only) and -1 with only a server; libuv 1.52.1 creates an `io_uring` at start-up and uses it only to register descriptors with epoll in one system call, never for files; and Docker's default system-call filter turns that off. A write is tried at once with `uv_try_write`; only the rest goes to `uv_write`, whose callback comes from the poll phase, except when the rest fits inside `uv_write()` itself: then it comes from the pending queue (measured on Linux and macOS). On Windows 11 the first try took a whole 64 MiB write although the client was not reading, and `socket._handle.fd` was -1 (measured).
 **Use this when:** reading an `strace` of a Node.js process, explaining why a Linux trace shows `io_uring_enter` on one machine and `epoll_ctl` on another, porting an assumption about sockets from Unix to Windows, or deciding which phase a write callback runs in.
-**Depth:** the three kernel interfaces side by side; every system call of one TCP connection on Linux; the poll timeout in three states; what libuv 1.52.1 does and does not do with `io_uring`; the thread pool's wake-up through an `eventfd`; the Windows loop from source (completion port, zero-byte read, `AcceptEx`, `WSASend`, pending requests, endgames, timers, wake-up, files, pipes, `socket._handle.fd`); the two paths of a write callback with native stacks on Linux and macOS; which stack lines differ between the two; the same write lab on Windows 11; a list of what was run and what was only read.
+**Depth:** the three kernel interfaces side by side; every system call of one TCP connection on Linux; the poll timeout in three states; what libuv 1.52.1 does and does not do with `io_uring`; the thread pool's wake-up through an `eventfd`; the Windows loop from source (completion port, zero-byte read, `AcceptEx`, `WSASend`, pending requests, endgames, timers, wake-up, files, pipes, `socket._handle.fd`); the two paths of a write callback with native stacks on Linux and macOS; which stack lines differ between the two; the same write lab on Windows 11; the same connection traced on macOS without root; a list of what was run and what was only read.
 
 ## 1. Mental model
 
@@ -55,7 +55,7 @@ libuv hides the difference from Node.js: "While the polling mechanism is differe
 | What one returned entry holds | flags and the descriptor number that libuv stored at registration ✅[^uv-linux] | a filter (read or write) and the descriptor number ✅[^uv-kqueue] | the address of the `OVERLAPPED` structure of a finished operation ✅[^ms-gqcsex] |
 | How libuv finds its own record | `w = loop->watchers[fd]` ✅[^uv-linux] | `w = loop->watchers[fd]` ✅[^uv-kqueue] | `req = container_of(overlapped, uv_req_t, u.io.overlapped)`: the structure sits inside the request, so its address gives the request ✅[^uv-win-core] |
 | Where the C callback runs | inside `uv__io_poll` (`uv__io_cb`) ✅[^uv-linux] | inside `uv__io_poll` ✅[^uv-kqueue] | not in `uv__poll`: the request goes on a list (`uv__insert_pending_req`) and `uv__process_reqs` calls it ✅[^uv-win-core] |
-| Waking the loop from another thread | an 8-byte `write` to an `eventfd` that the loop watches ✅[^uv-async] | a user event on the kqueue, or a pipe ✅[^uv-kqueue] | `PostQueuedCompletionStatus` puts a hand-made packet on the port ✅[^uv-win-async] |
+| Waking the loop from another thread | an 8-byte `write` to an `eventfd` that the loop watches ✅[^uv-async] | a user event on the kqueue, or a pipe ✅[^uv-kqueue]; measured: a `kevent` call with an `EVFILT_USER` trigger ✅[^lab-mac-trace] | `PostQueuedCompletionStatus` puts a hand-made packet on the port ✅[^uv-win-async] |
 
 ## 3. How it works
 
@@ -75,7 +75,7 @@ Measured with `strace -f` on a server that accepts one connection and reads one 
 
 `uv_run` computes the timeout before each poll (`uv__backend_timeout`): 0 when the loop is stopping, has no active handle or request, has something on the pending queue, has an active idle handle or a closing handle; otherwise the time to the nearest timer, which is -1 when there is no timer ✅[^uv-core] ✅[^uv-timer]. For the kernel, -1 means "block indefinitely" and 0 means "return immediately" ✅[^man-epoll-wait].
 
-Node.js turns on libuv's idle-time metric for its loop (`uv_loop_configure(uv_default_loop(), UV_METRICS_IDLE_TIME)`) ✅[^node-cc]. With that option `uv__io_poll` first polls with timeout 0 and, if nothing was ready, polls again with the real timeout; so only the second call counts as idle time ✅[^uv-linux]. The same two-step code is in the kqueue and the Windows poll functions ✅[^uv-kqueue] ✅[^uv-win-core].
+Node.js turns on libuv's idle-time metric for its loop (`uv_loop_configure(uv_default_loop(), UV_METRICS_IDLE_TIME)`) ✅[^node-cc]. With that option `uv__io_poll` first polls with timeout 0 and, if nothing was ready, polls again with the real timeout; so only the second call counts as idle time ✅[^uv-linux]. The same two-step code is in the kqueue and the Windows poll functions ✅[^uv-kqueue] ✅[^uv-win-core]. On macOS it was measured too: `kevent` with timeout 0, then with 300, with nothing more, or with no limit, for the same three states (§4.5) ✅[^lab-mac-trace].
 
 Measured, one state after the other in one process ✅[^lab-linux].
 
@@ -247,17 +247,44 @@ Below `uv_run` both systems show `SpinEventLoopInternal` ← `NodeMainInstance::
 
 On Windows 11 `process.report` returned 4 native frames inside each of five callbacks, and none had a libuv name: three addresses were shown as an exported Node.js function plus a large offset (for example `node::GetAnonymousMainPath+291639`) and one had no name ✅[^lab-win-cb]. So the method that works on macOS gives no usable stack on Linux or on Windows.
 
+### 4.5 The same connection on macOS, call by call
+The trace comes from a small library that macOS loads into the Node.js process (`DYLD_INSERT_LIBRARIES`); it prints each call of `kevent` and of a few socket functions and then makes the real call. No root and no `dtrace` are needed, because the official Node.js binary is signed to allow such libraries ✅[^lab-mac-trace]. The script is the one of §4.1, run with V8's memory reducer turned off (see the last paragraph).
+
+| # | Call (main thread) | Meaning | Linux counterpart in §4.1 |
+|---|---|---|---|
+| 1 | `kqueue() = 9`, then `kevent(kq=9, changes=[{ident=10 EVFILT_USER EV_ADD EV_CLEAR}], room for 0 events, …) = 0` | the loop's kqueue, and a user event to wake it from other threads | `epoll_create1`, `eventfd2` |
+| 2 | `socket(…) = 12`, `listen(12, 511) = 0` | `server.listen()` | step 2 |
+| 3 | `kevent(kq=9, changes=[{ident=12 EVFILT_READ EV_ADD}], room for 1024 events, timeout=0 ms) = 0` | **one call registers the socket and polls**: the change list and the wait travel together | steps 3 and 4 (`epoll_ctl`, then `epoll_pwait` with 0) |
+| 4 | `kevent(kq=9, changes=[], room for 1024 events, timeout=NULL) = 1 [{ident=12 EVFILT_READ data=1}] <0.642 s>` | slept until the client connected; `data=1` is the number of waiting connections | step 5 |
+| 5 | `accept(12) = 13` | the new connection | step 6 (`accept4`) |
+| 6 | `kevent(kq=9, changes=[{ident=13 EVFILT_READ EV_ADD}], …, timeout=0 ms) = 1 [{ident=13 EVFILT_READ data=5}]` | registers 13 and gets its event in the same call; `data=5` is the number of bytes waiting | step 7 |
+| 7 | `read(13, room for 65536 bytes) = 5` | one read, then the `'data'` callback | step 8 |
+| 8 | `shutdown(13, SHUT_WR) = 0` | no `kevent` call between step 7 and this one or the `socket.end()` callback: the pending queue | step 9 |
+| 9 | `kevent(…, timeout=NULL) = 1 [{ident=13 EVFILT_READ EV_EOF}]`, `read(13, …) = 0` | the client closed: end of stream | step 11 |
+
+Two differences from epoll show in the trace: kqueue needs no separate call to register a descriptor, and each event says how much is waiting (`data`). Three kqueues stayed open, as the Linux process had three epoll descriptors; the second one belonged to another thread that slept in `kevent(…, timeout=NULL)` for the whole run ✅[^lab-mac-trace]. A fourth one was used for a single call at start: libuv's test that user events work on this system (`uv__kqueue_runtime_detection`) ✅[^uv-async].
+
+The poll timeout in the three states of §3.2 ✅[^lab-mac-trace]:
+
+| State of the loop | `kevent` calls seen |
+|---|---|
+| only a 300 ms timer | timeout 0 → 0 events; then timeout 300 → 0 events after 0.301 s |
+| a `setImmediate` pending, and a 300 ms timer | timeout 0 → 0 events, and no second call; the immediate ran; then 0, then 300 |
+| only a listening server | timeout 0 (with the registration) → 0 events; then no time limit → 1 event after 0.597 s |
+
+**A timer that is not yours.** With Node's default flags the same script waited for its client with `timeout=8099 ms` (8,100 in other runs), not without limit, although it sets no timer. With `node --no-memory-reducer` the wait had no limit ✅[^lab-mac-trace]. The number comes from V8's memory reducer, a part of the garbage collector that plans a check for a later, quiet moment: its long delay is 8,000 ms and it adds 100 ms of slack when it posts the task ✅[^v8-memred]. Node.js runs such a delayed task with a libuv timer on the same loop, and un-references it, so it sets the poll timeout but does not keep the process alive ✅[^node-platform]. The Linux run of the same script waited with -1 ✅[^lab-linux]; why no such timer was pending there was not looked into.
+
 ## 5. Reference & invariants
 
 ### What was run, and what was only read
 
 | Claim | Linux | macOS | Windows |
 |---|---|---|---|
-| System calls of one TCP connection | measured (strace) ✅[^lab-linux] | source only ✅[^uv-kqueue] | source only ✅[^uv-win-tcp] |
-| Poll timeout 300 / 0 / -1 | measured ✅[^lab-linux] | source only ✅[^uv-kqueue] | source only ✅[^uv-win-core] |
-| Two poll calls per wait (idle-time metric) | measured ✅[^lab-linux] | source only ✅[^uv-kqueue] | source only ✅[^uv-win-core] |
+| System calls of one TCP connection | measured (strace) ✅[^lab-linux] | measured (a `kevent` trace, §4.5) ✅[^lab-mac-trace] | source only ✅[^uv-win-tcp] |
+| Poll timeout 300 / 0 / -1 | measured ✅[^lab-linux] | measured: 300 / 0 / no limit ✅[^lab-mac-trace] | source only ✅[^uv-win-core] |
+| Two poll calls per wait (idle-time metric) | measured ✅[^lab-linux] | measured ✅[^lab-mac-trace] | source only ✅[^uv-win-core] |
 | `io_uring` for epoll registration, not for files | measured ✅[^lab-linux] | does not apply | does not apply |
-| Thread pool wake-up | measured (`eventfd`) ✅[^lab-linux] | stack measured ✅[^lab-mac] | source only ✅[^uv-win-async] |
+| Thread pool wake-up | measured (`eventfd`) ✅[^lab-linux] | measured: the stack ✅[^lab-mac], and four pool threads each sending an `EVFILT_USER` trigger for one `fs.readFile` ✅[^lab-mac-trace] | source only ✅[^uv-win-async] |
 | Native stacks of seven callbacks | measured (gdb) ✅[^lab-linux] | measured ✅[^lab-mac] | not available: `process.report` gave 4 frames without a libuv name, measured on Windows 11 ✅[^lab-win-cb] |
 | Write callback from poll (64 MiB) | measured ✅[^lab-write] | measured ✅[^lab-write] | not reached: the first try took all 64 MiB, measured on Windows 11 ✅[^lab-win-cb] |
 | Write callback from the pending queue | measured, with a handle and by the race ✅[^lab-write] | measured, both ways ✅[^lab-write] | a write finished inside `uv_write()` in 0 of 780 writes, measured on Windows 11; the phase of a Windows write callback was not observed ✅[^lab-win-cb] |
@@ -292,13 +319,14 @@ The macOS and Windows loop counts come from the ticks lab's own files ✅[^lab-w
 | "`socket.write()` returned `true`, so the other side keeps up" | Not on Windows: a 64 MiB write returned `true` while the other side read nothing | Winsock completes a send while the socket is within its buffer quota, whatever the size of the send (§4.2) ✅[^lab-win-cb] ✅[^ms-sndbuf] |
 | `process.report.getReport().nativeStack` on Windows | 4 entries, none with a libuv name | measured ✅[^lab-win-cb] |
 | "On Windows the accepted socket is created when the client connects" | It is created before, 32 at a time by default (from source) | `AcceptEx` needs it in advance (§3.5 point 3) |
+| A poll timeout that is a number although the script has no timer | on macOS the wait was `kevent(…, timeout=8099 ms)`; with `node --no-memory-reducer` it had no limit | a timer of V8's memory reducer sits on the same loop: 8,000 ms plus 100 ms of slack (§4.5) ✅[^lab-mac-trace] ✅[^v8-memred] |
 | A 50 ms timer on Windows | Ran after 62.4 ms in the one measured run, 51.1 ms on macOS | measured ✅[^lab-win]; the cause was not investigated |
 
 ### Not reproduced, not run
 
 - **Windows, the poll step:** not observed. There is no system-call trace and no native stack from Windows, so §3.5 stays a reading of the source.
 - **Windows, a write with a rest:** it happened in 5 of 780 writes, and the phase of its callback could not be seen. A 64 MiB write did not produce one.
-- **macOS system calls:** not traced (`dtruss` needs System Integrity Protection off); the kqueue column is from source.
+- **macOS system calls:** only `kqueue`, `kevent`, `socket`, `listen`, `accept`, `connect`, `shutdown`, and `read`, `write` and `close` on sockets are in the trace (§4.5). `bind` and the calls libuv makes through other entry points (for example its close of a socket) are not.
 - **Linux on x64 hardware and other kernels:** not run; one arm64 kernel (7.2, OrbStack) only.
 - **The `iou` ring** (file operations through `io_uring`): could not be turned on from Node.js, by design of the two conditions in §3.3.
 
@@ -313,7 +341,7 @@ The macOS and Windows loop counts come from the ticks lab's own files ✅[^lab-w
 - [`deps/uv/src/unix/core.c` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/uv/src/unix/core.c) — libuv 1.52.1. Rank 1. Backs: `uv_run` step order, `uv__backend_timeout`, `uv__io_start` (queues the watcher, no system call). [^uv-core]
 - [`deps/uv/src/unix/stream.c` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/uv/src/unix/stream.c) — libuv 1.52.1. Rank 1. Backs: `uv__server_io` (one accept per event), `uv__read` (stops on a short read), `uv_write2`, `uv_try_write2`, `uv__write`, `uv__write_req_finish` and its comment, `uv__write_callbacks`, `uv__stream_io`, `uv__drain`. [^uv-stream]
 - [`deps/uv/src/unix/kqueue.c` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/uv/src/unix/kqueue.c) — libuv 1.52.1. Rank 1. Backs: `kqueue()`, `EV_ADD` changes, `kevent` with 1024 events, the zero-timeout first poll, the user-event filter. [^uv-kqueue]
-- [`deps/uv/src/unix/async.c` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/uv/src/unix/async.c) — libuv 1.52.1. Rank 1. Backs: the loop's `eventfd` and the `write` in `uv__async_send`. [^uv-async]
+- [`deps/uv/src/unix/async.c` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/uv/src/unix/async.c) — libuv 1.52.1. Rank 1. Backs: the loop's `eventfd` and the `write` in `uv__async_send`; the kqueue test `uv__kqueue_runtime_detection`. [^uv-async]
 - [`deps/uv/src/timer.c` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/uv/src/timer.c) — libuv 1.52.1. Rank 1. Backs: `uv__next_timeout` (-1, 0 or the difference), one timer heap for all systems. [^uv-timer]
 - [`deps/uv/src/threadpool.c` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/uv/src/threadpool.c) — libuv 1.52.1. Rank 1. Backs: one thread pool file for all systems; `uv_async_send` after each job. [^uv-threadpool]
 - [`deps/uv/src/win/core.c` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/uv/src/win/core.c) — libuv 1.52.1. Rank 1. Backs: `uv_loop_init` (port, `wq_async`), `uv_backend_timeout`, `uv__poll` (`GetQueuedCompletionStatusEx`, 128 entries, `container_of`, the two quoted comments, zero timeout first), `uv__process_reqs`, `uv__process_endgames`, `uv_run`, `uv__insert_pending_req`. [^uv-win-core]
@@ -326,7 +354,8 @@ The macOS and Windows loop counts come from the ticks lab's own files ✅[^lab-w
 - [`deps/uv/src/win/fs.c` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/uv/src/win/fs.c) — libuv 1.52.1. Rank 1. Backs: the `POST` macro (`uv__work_submit` with `uv__fs_work`). [^uv-win-fs]
 - [`deps/uv/include/uv/win.h` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/uv/include/uv/win.h) — libuv 1.52.1. Rank 1. Backs: `SOCKET socket` in the TCP handle. [^uv-win-h]
 - [`src/node.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/src/node.cc) — Node.js source. Rank 1. Backs: the only two `uv_loop_configure` calls for the default loop: `UV_LOOP_BLOCK_SIGNAL` and `UV_METRICS_IDLE_TIME`. [^node-cc]
-- [`src/node_platform.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/src/node_platform.cc) — Node.js source. Rank 1. Backs: a platform thread with its own `uv_loop_init` and `uv_run`. [^node-platform]
+- [`src/node_platform.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/src/node_platform.cc) — Node.js source. Rank 1. Backs: a platform thread with its own `uv_loop_init` and `uv_run`; a delayed task of V8 becomes an un-referenced `uv_timer` on the loop. [^node-platform]
+- [`deps/v8/src/heap/memory-reducer.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/deps/v8/src/heap/memory-reducer.cc) — V8 source as shipped in Node.js 24.22.1. Rank 1. Backs: `kLongDelayMs = 8000` and the 100 ms of slack added in `ScheduleTimer`. [^v8-memred]
 - [`src/node_credentials.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/src/node_credentials.cc) — Node.js source. Rank 1. Backs: the quoted comment in `UvMightBeUsingIoUring`. [^node-credentials]
 - [`src/stream_base.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/src/stream_base.cc) — Node.js source. Rank 1. Backs: `StreamBase::Write` (`DoTryWrite` unless `send_handle` is set, then `DoWrite`). [^node-stream-base]
 - [`src/stream_wrap.cc` at v24.22.1](https://github.com/nodejs/node/blob/v24.22.1/src/stream_wrap.cc) — Node.js source. Rank 1. Backs: `DoWrite` calling `uv_write2` with `AfterUvWrite`; `GetFD` returning `fd_` on Windows and `uv_fileno` elsewhere. [^node-stream-wrap]
@@ -346,6 +375,7 @@ The macOS and Windows loop counts come from the ticks lab's own files ✅[^lab-w
 - [AcceptEx function (mswsock.h)](https://learn.microsoft.com/en-us/windows/win32/api/mswsock/nf-mswsock-acceptex) — Microsoft Learn, living. Rank 1. Backs: the accept socket is supplied by the caller. [^ms-acceptex]
 - [Send data segment over TCP by using Winsock - Application Developer](https://learn.microsoft.com/en-us/troubleshoot/windows/win32/data-segment-tcp-winsock) — Microsoft Learn, 2023. Rank 1. Backs: the two quoted rules on when Winsock completes a send relative to the `SO_SNDBUF` quota. [^ms-sndbuf]
 - Lab [`research/js-runtime/poll-backends-lab/`](../../research/js-runtime/poll-backends-lab/README.md), Linux part: `tcp-one-chunk.cjs`, `poll-timeout.cjs`, `read-file.cjs`, `stacks-for-gdb.cjs` with `stacks.gdb`, and the outputs in `linux/default-seccomp/` and `linux/seccomp-unconfined/`; Node.js 24.22.1, image `node:24.22.1`, kernel 7.2.12 (OrbStack) arm64, strace 6.1, gdb 13.1, 2026-12-20. Rank 1 (primary measurement). Backs: §3.1 to §3.4, §4.1, §4.4, the Linux column of §5. [^lab-linux]
+- Lab [`research/js-runtime/poll-backends-lab/`](../../research/js-runtime/poll-backends-lab/README.md), macOS trace: `macos/kevent-trace.c`, `run-macos.sh` and the outputs `macos/kevent-*.txt`; Node.js 24.22.1 on macOS 26.1 arm64, 2026-12-21. Rank 1 (primary measurement). Backs: §4.5, the macOS column of §5 for system calls, timeouts and the wake-up, and the memory-reducer row of §6. [^lab-mac-trace]
 - Lab [`research/js-runtime/poll-backends-lab/`](../../research/js-runtime/poll-backends-lab/README.md), write part: `uv-write/big-write.cjs`, `ipc-send-handle.cjs`, `race-write.cjs` and the outputs in `uv-write/macos/` and `uv-write/linux/`; Node.js 24.22.1 on macOS 26.1 arm64 and in the Linux container above, 2026-12-20. Rank 1 (primary measurement). Backs: §3.6 point 4, §4.2, §4.3. [^lab-write]
 - Lab [`research/js-runtime/callback-path-lab/`](../../research/js-runtime/callback-path-lab/README.md): `native-stacks.cjs`, `fds-and-handles.cjs` and their outputs; Node.js 24.22.1, macOS arm64, 2026-12-20. Rank 1 (primary measurement). Backs: the macOS stacks compared in §4.4 and the macOS column of §5. [^lab-mac]
 - Lab [`research/js-runtime/callback-path-lab/`](../../research/js-runtime/callback-path-lab/README.md), Windows run: `win-handles.cjs`, `win-raw-stacks.cjs`, `big-write.cjs`, `race-write.cjs` and their outputs in [`windows/`](../../research/js-runtime/callback-path-lab/windows/README.md); Windows 11 Pro 10.0.26300 x64, Node.js 24.22.1 (libuv 1.52.1), 2026-12-20. Rank 1 (primary measurement). Backs: the sentences about handles, native stacks and writes that say "measured on Windows 11" in §3.5, §4.2 to §4.4, §5 and §6. [^lab-win-cb]
