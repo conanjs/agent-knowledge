@@ -2157,6 +2157,22 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
     - The lesson "a check runs exactly as given" did not stop refused commands: 6 in 5 worker runs (8 in 7 before). Three were file edits through a script in the shell, two were reads chained after `cd`, one was a check with a flag added; each worker went on with its tools after the refusal.
     - The reflector did not propose a rule again when the rule existed, and wrote a draft for a gap nobody had recorded as a rule.
   - **Not checked:** one run of each step; the accepted lesson's own measure asks for three builds; the delivery of the second change; whether the display matches the design.
+- **Plan run 10 and build run 4, 2026-12-20 (no command list for workers; stories cut along the calls):**
+  - **Setup:** two changes since build run 3, both made after the owner's review of it. Workers run with no list of allowed commands: any command but those that change git state, publish or read secrets, and the files a worker leaves are compared with the plan after its run. The story-cutting skill gained one section: each story is committed alone, so after each one the type check and the existing tests must pass; a change to something other files use goes into one story with its users (or is written as expand-then-contract steps); a file has one owning story; an existing test whose setup must change is in the story's files; a story of one or two files with one user joins that user's story. Same spec, new change, same base commit.
+  - **Result** ✅[^lab]:
+
+    | Build | Worker runs | Refused commands | Worker turns a run | Workers | Architect | Build | Time |
+    |---|---|---|---|---|---|---|---|
+    | 2 (command list) | 7, three blocked | 8 | 5 to 41 | $2.33 | $0.95 | $3.28 | 17.7 min, two sessions |
+    | 3 (command list, worktrees prepared) | 5 | 6 | 26 to 40 | $1.76 | $0.59 | $2.35 | 16.7 min |
+    | 4 (no command list, stories cut along the calls) | 5 | 0 | 7 to 14 | $1.09 | $0.65 | $1.74 | 13.8 min |
+
+    Plan run 10 cost $0.53 and passed the check. It put a function, its one caller and both tests into one story, gave a shared type file one owner, and listed an old test whose form setup lacked a new field; three stories were ready at once after the foundation. Checked by hand after build 4: 141 test suites and 884 tests pass, the type check exits 0, 28 files changed, no component test file added.
+  - **What it shows:**
+    - Of three places where build 3 left the plan, two were gone in build 4 (a parameter default nobody planned; a worker editing another story's file). The third was half gone: the old test's setup was fixed as planned, but a fallback written only for that test stayed in the product code, unreported.
+    - In build 3 a story changed a function's parameters while the function's only caller was another story's file, so its worker had no move that both passed the type check and matched the plan. The dependency was written in the plan, in the right direction; what was missing was the rule that each story alone leaves the checks passing.
+    - No file outside a worker's story in any of the five runs of build 4.
+  - **Not checked:** build 4 changed the permission mode and the plan's cut at once, so the fall in worker turns cannot be given to one of them; one plan and one build; the deliver step of this change.
 
 ## 4. Four ways to orchestrate, compared
 
