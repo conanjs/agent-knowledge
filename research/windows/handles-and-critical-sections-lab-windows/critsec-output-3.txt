@@ -1,0 +1,59 @@
+CritSecLab: 12 logical processors, pointer size 8, CLR 4.0.30319.42000
+
+=== T1 the structure in memory: how many bytes initialising touches, and the fresh state
+64 bytes filled with 0xCC, then InitializeCriticalSection: the last byte that changed is at offset 39 (so the structure is at most 40 bytes)
+  InitializeCriticalSection:                      LockCount=-1 (not locked, no thread woken, 0 waiting) RecursionCount=0 OwningThread=0 LockSemaphore=0x0 SpinCount=0x20007D0
+  InitializeCriticalSectionAndSpinCount(4000):    LockCount=-1 (not locked, no thread woken, 0 waiting) RecursionCount=0 OwningThread=0 LockSemaphore=0x0 SpinCount=0xFA0
+  SetCriticalSectionSpinCount(100) returned 4000:  LockCount=-1 (not locked, no thread woken, 0 waiting) RecursionCount=0 OwningThread=0 LockSemaphore=0x0 SpinCount=0x64
+  after DeleteCriticalSection:                    LockCount=0 (locked, a thread has been woken, -1 waiting) RecursionCount=0 OwningThread=0 LockSemaphore=0x0 SpinCount=0x0
+
+=== T2 ownership and recursion
+this thread's id is 11296
+  after 1 Enter:  LockCount=-2 (locked, no thread woken, 0 waiting) RecursionCount=1 OwningThread=11296 LockSemaphore=0x0 SpinCount=0x20007D0
+  after a 2nd Enter and a TryEnter by the same thread (TryEnter returned True): LockCount=-2 (locked, no thread woken, 0 waiting) RecursionCount=3 OwningThread=11296 LockSemaphore=0x0 SpinCount=0x20007D0
+  TryEnter from another thread (id 3128) while it is owned: returned False
+  after 2 Leave:  LockCount=-2 (locked, no thread woken, 0 waiting) RecursionCount=1 OwningThread=11296 LockSemaphore=0x0 SpinCount=0x20007D0
+  after the 3rd Leave: LockCount=-1 (not locked, no thread woken, 0 waiting) RecursionCount=0 OwningThread=0 LockSemaphore=0x0 SpinCount=0x20007D0
+
+=== T3 three threads wait for an owned critical section: the count of waiters, and who gets it first
+owner holds it, nobody waits:  LockCount=-2 (locked, no thread woken, 0 waiting) RecursionCount=1 OwningThread=11296 LockSemaphore=0x0 SpinCount=0x20007D0
+  W1 called Enter and blocks:  LockCount=-6 (locked, no thread woken, 1 waiting) RecursionCount=1 OwningThread=11296 LockSemaphore=0xFFFFFFFFFFFFFFFF SpinCount=0x20007D0
+  W2 called Enter and blocks:  LockCount=-10 (locked, no thread woken, 2 waiting) RecursionCount=1 OwningThread=11296 LockSemaphore=0xFFFFFFFFFFFFFFFF SpinCount=0x20007D0
+  W3 called Enter and blocks:  LockCount=-14 (locked, no thread woken, 3 waiting) RecursionCount=1 OwningThread=11296 LockSemaphore=0xFFFFFFFFFFFFFFFF SpinCount=0x20007D0
+process handle count before the test 192, now with three threads blocked 209
+the owner left; order in which the waiters got the critical section: W1, W2, W3
+  all done:  LockCount=-1 (not locked, no thread woken, 0 waiting) RecursionCount=0 OwningThread=0 LockSemaphore=0xFFFFFFFFFFFFFFFF SpinCount=0x20007CF
+
+=== T4 a thread blocked in EnterCriticalSection for 500 ms: how much processor time it uses
+spin count 0: blocked for 513 ms, processor time used while blocked 0.0 ms
+spin count 4000: blocked for 510 ms, processor time used while blocked 0.0 ms
+
+=== T5 cost of taking and releasing a lock that nobody else wants (one thread)
+two calls that do almost nothing (GetCurrentThreadId twice), the cost of calling from C#: 3.8 ns per pair
+critical section, Enter + Leave:                 21.5 ns per pair (5000000 pairs)
+SRW lock, AcquireExclusive + ReleaseExclusive:   14.9 ns per pair (5000000 pairs)
+mutex, WaitForSingleObject + ReleaseMutex:       374.2 ns per pair (500000 pairs)
+
+=== T6 four threads take the same lock in a tight loop for 1 second
+critical section, spin count 0    : total 5,974,152 in 1 s; per thread 1,594,756 / 1,449,332 / 1,472,881 / 1,457,183; shared counter equals the total
+critical section, spin count 4000 : total 6,261,801 in 1 s; per thread 1,691,243 / 1,212,086 / 1,952,146 / 1,406,326; shared counter equals the total
+SRW lock, exclusive               : total 33,271,581 in 1 s; per thread 7,855,961 / 8,874,561 / 8,578,239 / 7,962,820; shared counter equals the total
+mutex                             : total 290,920 in 1 s; per thread 72,676 / 72,659 / 72,669 / 72,916; shared counter equals the total
+the critical sections afterwards:  spin 0: LockCount=-1 (not locked, no thread woken, 0 waiting) RecursionCount=0 OwningThread=0 LockSemaphore=0xFFFFFFFFFFFFFFFF SpinCount=0x20007CC
+                                spin 4000: LockCount=-1 (not locked, no thread woken, 0 waiting) RecursionCount=0 OwningThread=0 LockSemaphore=0xFFFFFFFFFFFFFFFF SpinCount=0xFA0
+
+=== T7 a thread ends while it owns the lock: critical section against mutex
+thread 12492 entered the critical section and ended without leaving it
+  the structure now:  LockCount=-2 (locked, no thread woken, 0 waiting) RecursionCount=1 OwningThread=12492 LockSemaphore=0x0 SpinCount=0x20007D0
+  TryEnterCriticalSection from the main thread returned False
+  (EnterCriticalSection is not called here: it would wait for ever)
+a thread took the mutex and ended without releasing it; WaitForSingleObject from the main thread returned 0x80 (0x80 = WAIT_ABANDONED, 0x102 = WAIT_TIMEOUT)
+  the main thread now owns the mutex; a second wait by it returned 0x0
+
+=== T8 a completion port thread blocks on a critical section: does the port let another thread run
+port with concurrency value 1, two waiting threads; the main thread owns the critical section; 2 packets posted at 0 ms
+main thread leaves the critical section at 404 ms
+  W1: got packet 2 at 0 ms, then called EnterCriticalSection and entered at 404 ms
+  W2: got packet 1 at 0 ms, then called EnterCriticalSection and entered at 404 ms
+
+done

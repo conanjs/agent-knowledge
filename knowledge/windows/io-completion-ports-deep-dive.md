@@ -388,5 +388,7 @@ An epoll loop asks "which descriptors are ready?" and then reads; a port answers
 ## Related
 - [libuv-poll-backends-epoll-kqueue-and-iocp-deep-dive.md](../js-runtime/libuv-poll-backends-epoll-kqueue-and-iocp-deep-dive.md) — how one event loop (libuv inside Node.js) uses a port next to epoll and kqueue, with Windows 11 measurements.
 - [processes/processes-threads-and-handles.md](processes/processes-threads-and-handles.md) — handles, threads, job objects and the thread pool.
+- [processes/handles-and-file-objects-deep-dive.md](processes/handles-and-file-objects-deep-dive.md) — what the file handle attached to a port is: handle, file object and file.
+- [processes/critical-sections-deep-dive.md](processes/critical-sections-deep-dive.md) — the lock a port thread can block on, which frees its place in the port (measured).
 - [storage/ntfs-and-io.md](storage/ntfs-and-io.md) — the I/O path and IRP stacks under a file handle.
 - [fundamentals/architecture-and-kernel-mode.md](fundamentals/architecture-and-kernel-mode.md) — user and kernel mode, the executive, objects and IRPs.

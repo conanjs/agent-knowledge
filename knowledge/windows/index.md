@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: windows
-last-updated: 2026-12-20
+last-updated: 2026-12-21
 ---
 
 # Windows
@@ -20,7 +20,7 @@ How Windows works inside, and Windows-specific behavior that affects how tooling
 | Subtopic | Summary |
 |---|---|
 | [fundamentals/](fundamentals/index.md) | User vs kernel mode, executive, objects and IRPs; the four boot phases; registry hives and the Service Control Manager |
-| [processes/](processes/index.md) | Processes, threads, handles, job objects; 0–31 priorities, classes, boosts |
+| [processes/](processes/index.md) | Processes, threads, handles, job objects; 0–31 priorities, classes, boosts; deep dives on file handles and on critical sections |
 | [memory/](memory/index.md) | Reserve vs commit, commit limit, working sets, page faults, page file |
 | [storage/](storage/index.md) | NTFS MFT, logging, ACLs, alternate data streams, sharing modes, IRP stacks |
 | [security/](security/index.md) | SIDs, access tokens, ordered DACL checks, integrity levels, UAC |
