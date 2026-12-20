@@ -1,0 +1,113 @@
+IocpLab: 12 logical processors, pointer size 8, CLR 4.0.30319.42000 (the Windows version is in the README: a program built this way is told an older version number)
+
+=== T1 packets posted by hand come out first-in-first-out; an empty port times out
+posted keys 1,2,3,4,5 (bytes 10,20,30,40,50, lpOverlapped NULL)
+  dequeue, timeout 0: TRUE  key=1 bytes=10 lpOverlapped=NULL (waited 0 ms)
+  dequeue, timeout 0: TRUE  key=2 bytes=20 lpOverlapped=NULL (waited 0 ms)
+  dequeue, timeout 0: TRUE  key=3 bytes=30 lpOverlapped=NULL (waited 0 ms)
+  dequeue, timeout 0: TRUE  key=4 bytes=40 lpOverlapped=NULL (waited 0 ms)
+  dequeue, timeout 0: TRUE  key=5 bytes=50 lpOverlapped=NULL (waited 0 ms)
+  dequeue, timeout 0, port empty: FALSE lpOverlapped=NULL GetLastError=258 (waited 0 ms): no packet was dequeued
+  dequeue, timeout 200, port empty: FALSE lpOverlapped=NULL GetLastError=258 (waited 206 ms): no packet was dequeued
+posted key 9, bytes 777, lpOverlapped 0x1234 (not a real address)
+  dequeue: TRUE  key=9 bytes=777 lpOverlapped=0x1234 (waited 0 ms)
+
+=== T2 GetQueuedCompletionStatusEx takes several packets in one call
+posted keys 101..105
+  call 1 (room for 3, timeout 0): returned TRUE, entries removed=3, keys: 101 102 103 
+  call 2 (room for 3, timeout 0): returned TRUE, entries removed=2, keys: 104 105 
+  call 3 (room for 3, timeout 0): returned FALSE, entries removed=-, keys: GetLastError=258
+
+=== T3 four threads wait on one port; which thread gets each packet
+threads began to wait in the order W1, W2, W3, W4; now posting keys 1..4, one every 150 ms
+  packet key=1 was given to thread W4
+  packet key=2 was given to thread W3
+  packet key=3 was given to thread W2
+  packet key=4 was given to thread W1
+
+=== T4 the concurrency value limits how many threads of a port run at once
+T4a: concurrency value 1, each thread then computes (stays runnable) for 300 ms; 3 packets posted at 0 ms
+  W3: got key=1 at 0 ms, finished at 300 ms
+  W2: got key=2 at 300 ms, finished at 600 ms
+  W1: got key=3 at 600 ms, finished at 900 ms
+T4b: concurrency value 1, each thread then sleeps (blocks) for 300 ms; 3 packets posted at 0 ms
+  W3: got key=1 at 0 ms, finished at 310 ms
+  W1: got key=3 at 0 ms, finished at 310 ms
+  W2: got key=2 at 0 ms, finished at 310 ms
+T4c: concurrency value 3, each thread then computes (stays runnable) for 300 ms; 3 packets posted at 0 ms
+  W1: got key=3 at 0 ms, finished at 300 ms
+  W3: got key=1 at 0 ms, finished at 300 ms
+  W2: got key=2 at 0 ms, finished at 300 ms
+
+=== T5 concurrency value 1, three threads that loop: who handles 6 packets posted at once
+posted keys 1..6 at 0 ms; each takes 50 ms of computing
+  W3: handled key=1 (got it at 0 ms)
+  W3: handled key=2 (got it at 50 ms)
+  W3: handled key=3 (got it at 100 ms)
+  W3: handled key=4 (got it at 150 ms)
+  W3: handled key=5 (got it at 200 ms)
+  W3: handled key=6 (got it at 250 ms)
+  W3: got the quit packet at 607 ms
+  W2: got the quit packet at 607 ms
+  W1: got the quit packet at 607 ms
+
+=== T6 the port handle is closed while a thread waits on it
+main thread: CloseHandle(port) returned True
+  waiting thread: FALSE lpOverlapped=NULL GetLastError=735 (waited 215 ms): no packet was dequeued
+
+=== T7 a file opened for overlapped I/O and associated with a port
+CreateFile with FILE_FLAG_OVERLAPPED: handle 0xDC
+associate with the port, key 42: returned 0x2B0 (the port is 0x2B0), GetLastError=0
+WriteFile 1 MiB at offset 0, lpOverlapped=0x9900F0: returned False, GetLastError=997 (997 = ERROR_IO_PENDING)
+  dequeue: TRUE  key=42 bytes=1048576 lpOverlapped=0x9900F0 (waited 0 ms)
+  OVERLAPPED.Internal=0x0 InternalHigh=1048576
+ReadFile 4096 bytes at offset 0, lpOverlapped=0x990120: returned False, GetLastError=997
+  dequeue (is there a packet although the call may have returned TRUE?): TRUE  key=42 bytes=4096 lpOverlapped=0x990120 (waited 0 ms)
+second handle 0x450, key 43, SetFileCompletionNotificationModes(FILE_SKIP_COMPLETION_PORT_ON_SUCCESS) returned True
+ReadFile 4096 bytes on it, lpOverlapped=0x990180: returned False, GetLastError=997
+  dequeue, timeout 500: TRUE  key=43 bytes=4096 lpOverlapped=0x990180 (waited 0 ms)
+  OVERLAPPED.Internal=0x0 InternalHigh=4096
+associate the first handle with a second port: returned NULL, GetLastError=87 (87 = ERROR_INVALID_PARAMETER)
+associate the first handle with the same port again, other key: returned NULL, GetLastError=87
+associate a handle opened WITHOUT FILE_FLAG_OVERLAPPED: returned NULL, GetLastError=87
+WriteFile 4096 bytes on the first handle with hEvent = event handle | 1: returned False, GetLastError=997
+  WaitForSingleObject(event, 5000) = 0 (0 = signaled)
+  dequeue, timeout 500: FALSE lpOverlapped=NULL GetLastError=258 (waited 503 ms): no packet was dequeued
+
+=== T8 a pending read on a named pipe: cancel it, then complete one
+pipe server 0x454, client 0x45C; ConnectNamedPipe returned False, GetLastError=535 (535 = ERROR_PIPE_CONNECTED)
+ReadFile on the client (no data yet), lpOverlapped=0x990330: returned False, GetLastError=997
+  OVERLAPPED.Internal=0x103 InternalHigh=0  (0x103 = STATUS_PENDING)
+  dequeue, timeout 300: FALSE lpOverlapped=NULL GetLastError=258 (waited 311 ms): no packet was dequeued
+CancelIoEx(client, that OVERLAPPED) returned True
+  dequeue: FALSE key=77 bytes=0 lpOverlapped=0x990330 GetLastError=995 (waited 0 ms): a packet of a failed operation  (995 = ERROR_OPERATION_ABORTED)
+  OVERLAPPED.Internal=0xC0000120 InternalHigh=0
+ReadFile again, lpOverlapped=0x9905A0: returned False, GetLastError=997
+the server wrote 5 bytes ("hello") into the pipe
+  dequeue: TRUE  key=77 bytes=5 lpOverlapped=0x9905A0 (waited 0 ms)
+  the client's buffer now holds "hello"; OVERLAPPED.Internal=0x0 InternalHigh=5
+
+=== T9 a TCP socket: a zero-byte overlapped read as a 'tell me when data is here' request
+accepted socket 0x54C associated with the port, key 55: returned 0x2B0
+1. no data yet. WSARecv with a 0-byte buffer and lpOverlapped=0x9D01D0: returned -1, WSAGetLastError=997 (WSA_IO_PENDING)
+   dequeue, timeout 300: FALSE lpOverlapped=NULL GetLastError=258 (waited 310 ms): no packet was dequeued
+   the client sent 4 bytes
+   dequeue: TRUE  key=55 bytes=0 lpOverlapped=0x9D01D0 (waited 0 ms)
+   a normal recv() now returns 4 bytes without waiting
+2. data is already there. WSARecv with a 0-byte buffer and lpOverlapped=0x9D0200: returned 0, WSAGetLastError=0
+   dequeue, timeout 500: TRUE  key=55 bytes=0 lpOverlapped=0x9D0200 (waited 0 ms)
+3. SetFileCompletionNotificationModes(socket, FILE_SKIP_COMPLETION_PORT_ON_SUCCESS) returned True
+   data is already there. WSARecv with a 0-byte buffer and lpOverlapped=0x9D05C0: returned 0, WSAGetLastError=0
+   dequeue, timeout 500: FALSE lpOverlapped=NULL GetLastError=258 (waited 504 ms): no packet was dequeued
+4. same mode, no data yet. WSARecv with a 0-byte buffer and lpOverlapped=0x9D0230: returned -1, WSAGetLastError=997 (WSA_IO_PENDING)
+   the client sent 4 bytes
+   dequeue: TRUE  key=55 bytes=0 lpOverlapped=0x9D0230 (waited 0 ms)
+
+=== T10 an event object signals through the port (NtAssociateWaitCompletionPacket)
+NtCreateWaitCompletionPacket: NTSTATUS 0x0, handle 0x54C
+NtAssociateWaitCompletionPacket(event, key 0x501, apc context 0x502, information 0x503): NTSTATUS 0x0, already signaled=0
+  dequeue, timeout 300, event not set: FALSE lpOverlapped=NULL GetLastError=258 (waited 314 ms): no packet was dequeued
+  SetEvent, then dequeue: TRUE  key=1281 bytes=1283 lpOverlapped=0x502 (waited 0 ms)  (0x501 = 1281, 0x503 = 1283)
+  dequeue again, timeout 300 (the event is still set): FALSE lpOverlapped=NULL GetLastError=258 (waited 312 ms): no packet was dequeued
+
+done
