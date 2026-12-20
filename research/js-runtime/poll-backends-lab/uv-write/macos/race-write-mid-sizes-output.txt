@@ -1,0 +1,6 @@
+MARK a write of 8388608 bytes finished inside uv_write(); its callback is running now
+MARK a write of 8388608 bytes finished inside uv_write(); its callback is running now
+size (KiB) | A try_write took all | B uv_write, bytes left | C uv_write, nothing left | phase of the callback (from the native stack)
+      4096 |                   98 |                      2 |                        0 | {"B POLL":2}
+      6144 |                   70 |                     30 |                        0 | {"B POLL":30}
+      8192 |                   33 |                     65 |                        2 | {"B POLL":65,"C PENDING QUEUE":2}

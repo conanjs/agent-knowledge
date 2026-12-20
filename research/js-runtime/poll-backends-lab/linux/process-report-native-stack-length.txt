@@ -1,0 +1,5 @@
+$ docker run --rm --platform linux/amd64 node:24.22.1 node -e "<script below>"   (x64 image run through emulation on an arm64 machine, 2026-12-20)
+  script: setTimeout(()=>{const r=process.report.getReport(); console.log(process.arch, r.nativeStack.length, JSON.stringify(r.nativeStack.map(f=>f.symbol)))},5)
+x64 3 ["node::GetNodeReport(node::Environment*, char const*, char const*, v8::Local<v8::Value>, std::ostream&) [node]","node::report::GetReport(v8::FunctionCallbackInfo<v8::Value> const&) [node]",""]
+$ docker run --rm node:24.22.1 node -e "<the same script>"   (arm64)
+arm64 3 ["node::GetNodeReport(node::Environment*, char const*, char const*, v8::Local<v8::Value>, std::ostream&) [node]","node::report::GetReport(v8::FunctionCallbackInfo<v8::Value> const&) [node]"," [node]"]

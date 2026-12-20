@@ -1,0 +1,96 @@
+Catchpoint 1 (syscall 'write' [64])
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/aarch64-linux-gnu/libthread_db.so.1".
+   write
+   uv__fs_work
+   uv_fs_write
+   node::fs::WriteString
+   … V8 (running JavaScript) …
+   v8::internal::Invoke
+   v8::internal::Execution::Call
+   v8::Function::Call
+   node::InternalCallbackScope::Close
+   node::InternalCallbackScope::~InternalCallbackScope
+   node::StartExecution
+   node::LoadEnvironment
+   node::NodeMainInstance::Run
+   node::Start
+   … V8 (running JavaScript) …
+   __libc_start_main
+   _start
+--- end of stack (innermost first); the MARK line that this write() prints follows
+MARK callback of child.send(message)
+   => unknown (process.report gave no native stack on this system)
+   write
+   uv__fs_work
+   uv_fs_write
+   node::fs::WriteString
+   … V8 (running JavaScript) …
+   v8::internal::Invoke
+   v8::internal::Execution::Call
+   v8::Function::Call
+   node::InternalCallbackScope::Close
+   node::InternalCallbackScope::~InternalCallbackScope
+   node::StartExecution
+   node::LoadEnvironment
+   node::NodeMainInstance::Run
+   node::Start
+   … V8 (running JavaScript) …
+   __libc_start_main
+   _start
+--- end of stack (innermost first); the MARK line that this write() prints follows
+MARK before child.send(message, handle)
+   write
+   uv__fs_work
+   uv_fs_write
+   node::fs::WriteString
+   … V8 (running JavaScript) …
+   v8::internal::Invoke
+   v8::internal::Execution::Call
+   v8::Function::Call
+   node::InternalCallbackScope::Close
+   node::InternalCallbackScope::~InternalCallbackScope
+   node::StartExecution
+   node::LoadEnvironment
+   node::NodeMainInstance::Run
+   node::Start
+   … V8 (running JavaScript) …
+   __libc_start_main
+   _start
+--- end of stack (innermost first); the MARK line that this write() prints follows
+MARK child.send(message, handle) returned true
+   write
+   uv__fs_work
+   uv_fs_write
+   node::fs::WriteString
+   … V8 (running JavaScript) …
+   v8::internal::Invoke
+   v8::internal::Execution::Call
+   v8::Function::Call
+   node::InternalMakeCallback
+   node::AsyncWrap::MakeCallback
+   node::ReportWritesToJSStreamListener::OnStreamAfterReqFinished
+   node::WriteWrap::OnDone
+   node::LibuvStreamWrap::AfterUvWrite
+   node::MakeLibuvRequestCallback<uv_write_s, void
+   uv__write_callbacks
+   uv__stream_io
+   uv_run
+   node::SpinEventLoopInternal
+   node::NodeMainInstance::Run
+   node::Start
+   … V8 (running JavaScript) …
+   __libc_start_main
+   _start
+--- end of stack (innermost first); the MARK line that this write() prints follows
+MARK callback of child.send(message, handle)
+[Switching to Thread 0xfffff715efc0 (LWP 231)]
+[Switching to Thread 0xfffff7fe9020 (LWP 228)]
+[Switching to Thread 0xfffff715efc0 (LWP 231)]
+[Switching to Thread 0xfffff7fe9020 (LWP 228)]
+   => unknown (process.report gave no native stack on this system)
+[Switching to Thread 0xfffff715efc0 (LWP 231)]
+[Switching to Thread 0xfffff7fe9020 (LWP 228)]
+[Switching to Thread 0xfffff715efc0 (LWP 231)]
+[Switching to Thread 0xfffff7fe9020 (LWP 228)]
+[Inferior 1 (process 228) exited normally]

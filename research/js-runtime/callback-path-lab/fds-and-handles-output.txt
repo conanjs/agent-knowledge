@@ -1,0 +1,25 @@
+before listen: server._handle = null
+--- after listen
+JavaScript object server._handle: TCP | its fd: 12
+Node.js function stored on it (onconnection): onconnection
+kernel view:
+   3u KQUEUE   
+   7u KQUEUE   
+   9u KQUEUE   
+   12u IPv4 TCP localhost:58104 (LISTEN)
+   13u KQUEUE   
+libuv handles by type, before setTimeout: {"async":3,"timer":1,"check":2,"idle":1,"prepare":1,"tcp":1}
+libuv handles by type, after setTimeout:  {"async":3,"timer":1,"check":2,"idle":1,"prepare":1,"tcp":1} (no new handle, no new fd: the timer is a JavaScript object)
+--- inside the data listener
+JavaScript object Socket._handle: TCP | its fd: 15
+Node.js function stored on the handle (onread): onStreamRead
+my function is in the Socket's own listener list: true
+kernel view of this process (lsof: FD, TYPE, …):
+   3u KQUEUE   
+   7u KQUEUE   
+   9u KQUEUE   
+   12u IPv4 TCP localhost:58104 (LISTEN)
+   13u IPv4 TCP localhost:58105->localhost:58104 (ESTABLISHED)
+   15u IPv4 TCP localhost:58104->localhost:58105 (ESTABLISHED)
+   16u KQUEUE   
+libuv handles by type: {"async":3,"timer":2,"check":2,"idle":1,"prepare":1,"tcp":3}
