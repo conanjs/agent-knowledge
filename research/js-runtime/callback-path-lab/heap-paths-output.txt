@@ -1,0 +1,47 @@
+libuv tcp handles (C structs): 0x000000010c06aaf0 fd 12, 0x000000010c06acb0 fd 13, 0x0000000aecd28270 fd 14
+
+--- a socket 'data' listener, connection open and idle
+   (GC roots)  [synthetic]
+    .[10] → (Global handles)  [synthetic]
+     .56 → TCP  [object]
+      .<symbol owner_symbol> → Socket  [object]
+       ._events → Object  [object]
+        .data → waitingDataListener  [closure]
+
+--- the server's 'connection' listener
+   (GC roots)  [synthetic]
+    .[10] → (Global handles)  [synthetic]
+     .54 → TCP  [object]
+      .<symbol owner_symbol> → Server  [object]
+       ._events → Object  [object]
+        .connection → connectionListener  [closure]
+
+--- a setTimeout callback, 10 minutes away
+   (GC roots)  [synthetic]
+    .[19] → (Stack roots)  [synthetic]
+     .78 → system / Context  [object]
+      .previous → system / Context  [object]
+       .timerListMap → Object  [object]
+        .[600000] → TimersList  [object]
+         ._idlePrev → Timeout  [object]
+          ._onTimeout → waitingTimerCallback  [closure]
+
+--- an async function paused at `await` of a promise that a timer will resolve
+   (GC roots)  [synthetic]
+    .[19] → (Stack roots)  [synthetic]
+     .78 → system / Context  [object]
+      .previous → system / Context  [object]
+       .timerListMap → Object  [object]
+        .[600000] → TimersList  [object]
+         ._idleNext → Timeout  [object]
+          ._onTimeout → (unnamed)  [closure]
+           .context → system / Context  [object]
+            .[1] → Promise  [object]
+             .reactions_or_result → system / PromiseReaction  [hidden]
+              .[1] → (unnamed)  [closure]
+               .context → system / Context  [object]
+                .extension → Generator  [object]
+                 .function → asyncFunctionAwaitingTimer  [closure]
+
+--- an async function paused at `await` of a promise nobody can settle
+   asyncFunctionAtAwait: no such function in the heap
