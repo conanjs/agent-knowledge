@@ -1,0 +1,107 @@
+﻿=== Lab 2: CVE-2026-105482 DNS NUL-Byte Truncation ===
+Runtime: Node.js v24.22.1 on win32/x64
+Local mock UDP DNS server listening on 127.0.0.1:58346
+
+[Allowlist check] payload="attacker.example\u0000.trusted.example" length=33
+  payload.endsWith('.trusted.example') -> true
+  /\.trusted\.example$/.test(payload)  -> true
+
+[Control: promises.Resolver#resolve4("app.trusted.example")] -> RESOLVED
+  result: ["198.51.100.10"]
+  wireQueriesSent: [{"wireQname":"app.trusted.example","qtype":1,"wireQnameHex":"6170702e747275737465642e6578616d706c65"}]
+[Attack 1: promises.Resolver#resolve4("attacker.example\0.trusted.example")] -> REJECTED
+  error: ERR_INVALID_ARG_VALUE (TypeError): The argument 'name' must be a string without null bytes. Received 'attacker.example\x00.trusted.example'
+  wireQueriesSent: []
+[Attack 2: promises.Resolver#resolveTxt("attacker.example\0.trusted.example")] -> REJECTED
+  error: ERR_INVALID_ARG_VALUE (TypeError): The argument 'name' must be a string without null bytes. Received 'attacker.example\x00.trusted.example'
+  wireQueriesSent: []
+[Attack 3: callback dns.Resolver#resolve4("attacker.example\0.trusted.example")] -> REJECTED
+  error: ERR_INVALID_ARG_VALUE (TypeError): The argument 'name' must be a string without null bytes. Received 'attacker.example\x00.trusted.example'
+  wireQueriesSent: []
+[Attack 4: promises.Resolver#reverse("203.0.113.42\0.ignored")] -> REJECTED
+  error: ERR_INVALID_ARG_VALUE (TypeError): The argument 'name' must be a string without null bytes. Received '203.0.113.42\x00.ignored'
+  wireQueriesSent: []
+[Attack 5: Resolver#setLocalAddress("127.0.0.1\0.ignored")] -> REJECTED
+  error: ERR_INVALID_ARG_VALUE (TypeError): The argument 'ipv4' must be a string without null bytes. Received '127.0.0.1\x00.ignored'
+  wireQueriesSent: []
+[Contrast: dns.promises.lookup("attacker.example\0.trusted.example")] -> REJECTED
+  error: ERR_INVALID_ARG_VALUE (TypeError): The argument 'hostname' must be a string without null bytes. Received 'attacker.example\x00.trusted.example'
+  wireQueriesSent: []
+
+=== JSON SUMMARY ===
+[
+  {
+    "label": "Control: promises.Resolver#resolve4(\"app.trusted.example\")",
+    "outcome": "RESOLVED",
+    "value": [
+      "198.51.100.10"
+    ],
+    "wireQueriesSent": [
+      {
+        "wireQname": "app.trusted.example",
+        "qtype": 1,
+        "wireQnameHex": "6170702e747275737465642e6578616d706c65"
+      }
+    ]
+  },
+  {
+    "label": "Attack 1: promises.Resolver#resolve4(\"attacker.example\\0.trusted.example\")",
+    "outcome": "REJECTED",
+    "error": {
+      "name": "TypeError",
+      "code": "ERR_INVALID_ARG_VALUE",
+      "message": "The argument 'name' must be a string without null bytes. Received 'attacker.example\\x00.trusted.example'"
+    },
+    "wireQueriesSent": []
+  },
+  {
+    "label": "Attack 2: promises.Resolver#resolveTxt(\"attacker.example\\0.trusted.example\")",
+    "outcome": "REJECTED",
+    "error": {
+      "name": "TypeError",
+      "code": "ERR_INVALID_ARG_VALUE",
+      "message": "The argument 'name' must be a string without null bytes. Received 'attacker.example\\x00.trusted.example'"
+    },
+    "wireQueriesSent": []
+  },
+  {
+    "label": "Attack 3: callback dns.Resolver#resolve4(\"attacker.example\\0.trusted.example\")",
+    "outcome": "REJECTED",
+    "error": {
+      "name": "TypeError",
+      "code": "ERR_INVALID_ARG_VALUE",
+      "message": "The argument 'name' must be a string without null bytes. Received 'attacker.example\\x00.trusted.example'"
+    },
+    "wireQueriesSent": []
+  },
+  {
+    "label": "Attack 4: promises.Resolver#reverse(\"203.0.113.42\\0.ignored\")",
+    "outcome": "REJECTED",
+    "error": {
+      "name": "TypeError",
+      "code": "ERR_INVALID_ARG_VALUE",
+      "message": "The argument 'name' must be a string without null bytes. Received '203.0.113.42\\x00.ignored'"
+    },
+    "wireQueriesSent": []
+  },
+  {
+    "label": "Attack 5: Resolver#setLocalAddress(\"127.0.0.1\\0.ignored\")",
+    "outcome": "REJECTED",
+    "error": {
+      "name": "TypeError",
+      "code": "ERR_INVALID_ARG_VALUE",
+      "message": "The argument 'ipv4' must be a string without null bytes. Received '127.0.0.1\\x00.ignored'"
+    },
+    "wireQueriesSent": []
+  },
+  {
+    "label": "Contrast: dns.promises.lookup(\"attacker.example\\0.trusted.example\")",
+    "outcome": "REJECTED",
+    "error": {
+      "name": "TypeError",
+      "code": "ERR_INVALID_ARG_VALUE",
+      "message": "The argument 'hostname' must be a string without null bytes. Received 'attacker.example\\x00.trusted.example'"
+    },
+    "wireQueriesSent": []
+  }
+]

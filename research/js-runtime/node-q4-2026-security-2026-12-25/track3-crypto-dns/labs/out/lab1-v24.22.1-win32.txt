@@ -1,0 +1,188 @@
+﻿=== Lab 1: CVE-2026-143948 PEM Public Key Blocking DoS ===
+Runtime: Node.js v24.22.1 on win32/x64
+Watchdog timeout: 1800 ms
+
+[A1: createPublicKey PUBLIC KEY (idle pipe)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1855ms
+  stdout: [CHILD] node=v24.22.1 api=createPublicKey tag="PUBLIC KEY" stdin.isTTY=false
+  stderr: ""
+[A2: createPublicKey RSA PUBLIC KEY (idle pipe)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1839ms
+  stdout: [CHILD] node=v24.22.1 api=createPublicKey tag="RSA PUBLIC KEY" stdin.isTTY=false
+  stderr: ""
+[A3: createPublicKey CERTIFICATE (idle pipe)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1824ms
+  stdout: [CHILD] node=v24.22.1 api=createPublicKey tag="CERTIFICATE" stdin.isTTY=false
+  stderr: ""
+[A4: crypto.verify async callback (idle pipe)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1822ms
+  stdout: [CHILD] node=v24.22.1 api=verify-async tag="PUBLIC KEY" stdin.isTTY=false
+  stderr: ""
+[A5: Verify#verify sync (idle pipe)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1824ms
+  stdout: [CHILD] node=v24.22.1 api=Verify-instance tag="PUBLIC KEY" stdin.isTTY=false
+  stderr: ""
+[A6: crypto.publicEncrypt (idle pipe)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1843ms
+  stdout: [CHILD] node=v24.22.1 api=publicEncrypt tag="PUBLIC KEY" stdin.isTTY=false
+  stderr: ""
+[A7: crypto.encapsulate async (idle pipe)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1836ms
+  stdout: [CHILD] node=v24.22.1 api=encapsulate-async tag="PUBLIC KEY" stdin.isTTY=false
+  stderr: ""
+[B1: createPublicKey PUBLIC KEY (stdin=/dev/null ignore)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1830ms
+  stdout: [CHILD] node=v24.22.1 api=createPublicKey tag="PUBLIC KEY" stdin.isTTY=false
+  stderr: ""
+[B2: createPublicKey PUBLIC KEY (stdin closed EOF)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1819ms
+  stdout: [CHILD] node=v24.22.1 api=createPublicKey tag="PUBLIC KEY" stdin.isTTY=false
+  stderr: ""
+[C1: createPublicKey PUBLIC KEY (unblock after 600ms stdin write)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1816ms
+  stdout: [CHILD] node=v24.22.1 api=createPublicKey tag="PUBLIC KEY" stdin.isTTY=false
+  stderr: ""
+
+=== JSON SUMMARY ===
+[
+  {
+    "name": "A1: createPublicKey PUBLIC KEY (idle pipe)",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "api": "createPublicKey",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1855,
+    "stdout": "[CHILD] node=v24.22.1 api=createPublicKey tag=\"PUBLIC KEY\" stdin.isTTY=false",
+    "stderr": ""
+  },
+  {
+    "name": "A2: createPublicKey RSA PUBLIC KEY (idle pipe)",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "api": "createPublicKey",
+    "tag": "RSA_PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1839,
+    "stdout": "[CHILD] node=v24.22.1 api=createPublicKey tag=\"RSA PUBLIC KEY\" stdin.isTTY=false",
+    "stderr": ""
+  },
+  {
+    "name": "A3: createPublicKey CERTIFICATE (idle pipe)",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "api": "createPublicKey",
+    "tag": "CERTIFICATE",
+    "stdinMode": "idle-pipe",
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1824,
+    "stdout": "[CHILD] node=v24.22.1 api=createPublicKey tag=\"CERTIFICATE\" stdin.isTTY=false",
+    "stderr": ""
+  },
+  {
+    "name": "A4: crypto.verify async callback (idle pipe)",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "api": "verify-async",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1822,
+    "stdout": "[CHILD] node=v24.22.1 api=verify-async tag=\"PUBLIC KEY\" stdin.isTTY=false",
+    "stderr": ""
+  },
+  {
+    "name": "A5: Verify#verify sync (idle pipe)",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "api": "Verify-instance",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1824,
+    "stdout": "[CHILD] node=v24.22.1 api=Verify-instance tag=\"PUBLIC KEY\" stdin.isTTY=false",
+    "stderr": ""
+  },
+  {
+    "name": "A6: crypto.publicEncrypt (idle pipe)",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "api": "publicEncrypt",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1843,
+    "stdout": "[CHILD] node=v24.22.1 api=publicEncrypt tag=\"PUBLIC KEY\" stdin.isTTY=false",
+    "stderr": ""
+  },
+  {
+    "name": "A7: crypto.encapsulate async (idle pipe)",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "api": "encapsulate-async",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1836,
+    "stdout": "[CHILD] node=v24.22.1 api=encapsulate-async tag=\"PUBLIC KEY\" stdin.isTTY=false",
+    "stderr": ""
+  },
+  {
+    "name": "B1: createPublicKey PUBLIC KEY (stdin=/dev/null ignore)",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "api": "createPublicKey",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "ignore",
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1830,
+    "stdout": "[CHILD] node=v24.22.1 api=createPublicKey tag=\"PUBLIC KEY\" stdin.isTTY=false",
+    "stderr": ""
+  },
+  {
+    "name": "B2: createPublicKey PUBLIC KEY (stdin closed EOF)",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "api": "createPublicKey",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "eof",
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1819,
+    "stdout": "[CHILD] node=v24.22.1 api=createPublicKey tag=\"PUBLIC KEY\" stdin.isTTY=false",
+    "stderr": ""
+  },
+  {
+    "name": "C1: createPublicKey PUBLIC KEY (unblock after 600ms stdin write)",
+    "node": "v24.22.1",
+    "platform": "win32",
+    "api": "createPublicKey",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "delayed-newline",
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1816,
+    "stdout": "[CHILD] node=v24.22.1 api=createPublicKey tag=\"PUBLIC KEY\" stdin.isTTY=false",
+    "stderr": ""
+  }
+]

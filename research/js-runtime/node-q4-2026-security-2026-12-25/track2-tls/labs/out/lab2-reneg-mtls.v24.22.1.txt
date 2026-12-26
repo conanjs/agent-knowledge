@@ -1,0 +1,10 @@
+﻿=== SERVER (Node v24.22.1) ===
+Node.js v24.22.1
+[Server] Listening on 127.0.0.1:18443
+[Server] Initial handshake: protocol=TLSv1.2 authorized=true authErr=null CN=alice@example.com
+[Server] On "REQ-1-BEFORE-RENEG": authorized=true authErr=null CN=alice@example.com
+[Server] On "REQ-2-AFTER-ROGUE-RENEG": authorized=true authErr=UNABLE_TO_VERIFY_LEAF_SIGNATURE CN=admin@example.com
+VERDICT: VULNERABLE (authorized stayed true after renegotiating to untrusted CN=admin@example.com!)
+=== CLIENT (OpenSSL TLS 1.2 renegotiate) ===
+[Client] Response 1: {"msg":"REQ-1-BEFORE-RENEG","authorized":true,"authorizationError":null,"cn":"alice@example.com"}
+[Client] Response 2: {"msg":"REQ-2-AFTER-ROGUE-RENEG","authorized":true,"authorizationError":"UNABLE_TO_VERIFY_LEAF_SIGNATURE","cn":"admin@example.com"}

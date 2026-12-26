@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: js-runtime
-last-updated: 2026-12-19
+last-updated: 2026-12-25
 ---
 
 # JavaScript runtime internals
@@ -42,12 +42,15 @@ JavaScript runtime internals covers engine and Node.js behaviors that affect cor
 | [require-esm-and-cjs-interop.md](require-esm-and-cjs-interop.md) | concept | How `require()` loads ES modules since 20.19 / 22.12: what it returns, why top-level `await` anywhere breaks it, and why an ESM-only package avoids the dual package hazard (measured on 24.22.1) | verified |
 | [node-diagnostics-channel-and-reports-deep-dive.md](node-diagnostics-channel-and-reports-deep-dive.md) | deep-dive | `diagnostics_channel`, `TracingChannel` and diagnostic reports on Node.js 24.22.1, measured on Windows, Linux and a 128 MiB container: delivery rules, trace event order, late subscribers, the HTTP, `fetch` (undici), child-process, worker and module channels, report triggers and fields, and why a container OOM leaves no report | verified |
 | [node-diagnostics-channel-and-reports.md](node-diagnostics-channel-and-reports.md) | how-to | Trace one request with the built-in channels and a `TracingChannel`, carry a request ID, and capture crash and OOM reports, also inside a memory-limited container | verified |
+| [v8-json-parse-handlescope-uaf-deep-dive.md](v8-json-parse-handlescope-uaf-deep-dive.md) | deep-dive | CVE-2026-143945 in Node.js 26 (`26.0.0`–`26.15.0`): V8 14.6 `JsonParser::ParseJsonValue()` early returns (`50eba5e6c269`), forward `~std::vector` teardown on `libstdc++`/MSVC STL vs. `libc++`, `HandleScope` LIFO violation and `DeleteExtensions` UAF, reviver depth cliff, `JsonContinuations` fix (`c00d450dc609` in `26.15.1`), measured in 41 Linux x64 container lab cases | verified |
+| [v8-json-parse-handlescope-uaf.md](v8-json-parse-handlescope-uaf.md) | case-study | CVE-2026-143945 in Node.js 26: why caught `JSON.parse()` `SyntaxError`s still corrupt V8 handle memory, how the `JsonContinuations` fix in `26.15.1` closes it, and why `try/catch`, body parsers, `--permission`, and reverse proxies do not replace upgrading | verified |
 | [Node.js / nvm / corepack / pnpm / yarn Architecture](../nodejs/node-nvm-corepack-pnpm-yarn-architecture.md) | legacy | Windows Node.js toolchain dispatch and Corepack behavior | — |
 
 ## Subtopics
 | Subtopic | Summary |
 |---|---|
 | [event-loop-blocking/](event-loop-blocking/index.md) | Detecting and measuring event-loop blocking in Node.js, Bun, Deno and browsers, and whether a download needs a worker: two deep dives measured on 2026-12-03 and four typed docs |
+| [node-security/](node-security/index.md) | Q4 2026 Node.js security internals (Oct–Dec 2026): native memory & re-entrancy (`CVE-2026-143941`, `111497`, `123864`), TLS identity/renegotiation/resumption/destroy (`CVE-2026-143942`, `143943`, `143947`, `144277`, `144276`, `144283`), OpenSSL PEM blocking & DNS NUL truncation (`CVE-2026-143948`, `105482`), Permission Model TOCTOU/near-heap-limit & Worker `blockList` drop (`CVE-2026-143946`, `123873`, `143949`), plus a unified triage reference matrix (4 deep dives + 1 reference, lab-measured on 2026-12-25) |
 
 ## References
 - [V8 documentation](https://v8.dev/docs) — V8 team, living. Backs: topic scope.
