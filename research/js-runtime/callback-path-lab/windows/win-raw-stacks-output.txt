@@ -1,0 +1,25 @@
+--- inside a setTimeout callback: 4 frames, innermost first
+   0x00007ff7d695ab57  node::GetAnonymousMainPath+291639
+   0x00007ff7d695d363  node::GetNodeReport+355
+   0x00007ff7d695407c  node::GetAnonymousMainPath+264284
+   0x0000021f2fdcf64d  
+--- inside a setImmediate callback: 4 frames, innermost first
+   0x00007ff7d695ab57  class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl node::GetAnonymousMainPath(void)+291639
+   0x00007ff7d695d363  void __cdecl node::GetNodeReport(class node::Environment * __ptr64,char const * __ptr64,char const * __ptr64,class v8::Local<class v8::Value>,class std::basic_ostream<char,struct std::char_traits<char> > & __ptr64)+355
+   0x00007ff7d695407c  class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl node::GetAnonymousMainPath(void)+264284
+   0x0000021f2fdcf64d  
+--- inside an fs.readFile callback: 4 frames, innermost first
+   0x00007ff7d695ab57  class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl node::GetAnonymousMainPath(void)+291639
+   0x00007ff7d695d363  void __cdecl node::GetNodeReport(class node::Environment * __ptr64,char const * __ptr64,char const * __ptr64,class v8::Local<class v8::Value>,class std::basic_ostream<char,struct std::char_traits<char> > & __ptr64)+355
+   0x00007ff7d695407c  class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl node::GetAnonymousMainPath(void)+264284
+   0x0000021f2fdcf64d  
+--- inside a socket 'data' callback: 4 frames, innermost first
+   0x00007ff7d695ab57  class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl node::GetAnonymousMainPath(void)+291639
+   0x00007ff7d695d363  void __cdecl node::GetNodeReport(class node::Environment * __ptr64,char const * __ptr64,char const * __ptr64,class v8::Local<class v8::Value>,class std::basic_ostream<char,struct std::char_traits<char> > & __ptr64)+355
+   0x00007ff7d695407c  class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl node::GetAnonymousMainPath(void)+264284
+   0x0000021f2fdcf64d  
+--- inside the socket.end() callback: 4 frames, innermost first
+   0x00007ff7d695ab57  class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl node::GetAnonymousMainPath(void)+291639
+   0x00007ff7d695d363  void __cdecl node::GetNodeReport(class node::Environment * __ptr64,char const * __ptr64,char const * __ptr64,class v8::Local<class v8::Value>,class std::basic_ostream<char,struct std::char_traits<char> > & __ptr64)+355
+   0x00007ff7d695407c  class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl node::GetAnonymousMainPath(void)+264284
+   0x0000021f2fdcf64d  

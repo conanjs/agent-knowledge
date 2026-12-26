@@ -1,0 +1,33 @@
+--- a promise that never settles, awaited in an async function (CommonJS)
+  exit code 0, 30 ms
+  | before await
+  | exit event, code 0
+--- the same await at the top level of an ES module
+  exit code 13, 28 ms
+  | before await
+  | Warning: Detected unsettled top-level await at file:///Users/vinh.doq/workspace/agent-knowledge-sched-cases/research/js-runtime/scheduling-cases-lab/[
+  | console.log('before await'); await new Promise(() => {}); console.log('after await (never printed)');
+  |                              ^
+--- a 50 ms timer
+  exit code 0, 80 ms
+  | timer ran
+--- a 50 ms timer with .unref()
+  exit code 0, 35 ms
+  | exit event
+--- a setImmediate with .unref()
+  exit code 0, 66 ms
+  | exit event
+--- a listening server with .unref() and a 30 ms timer
+  exit code 0, 60 ms
+  | timer ran; nothing else keeps the loop alive
+--- a 'beforeExit' listener that schedules more work twice
+  exit code 0, 40 ms
+  | beforeExit 1 -> schedules a timer
+  |   timer 1
+  | beforeExit 2 -> schedules a timer
+  |   timer 2
+  | beforeExit 3 -> schedules nothing
+  | exit event
+--- process.exit() with a pending 10 ms timer and a pending nextTick
+  exit code 0, 27 ms
+  | exit event

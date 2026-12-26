@@ -4,7 +4,7 @@ topic: ai-agents/harness-lab
 status: verified
 applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E59: Claude Code 2.1.340, archkit v2 with the company workspace (T-30), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E60: Claude Code 2.1.340, archkit v2 company workspace with YAML config (yaml 2.9.1), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E61: Claude Code 2.1.340, archkit v2 after the E60 fixes, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-11", "E62: Claude Code 2.1.340, archkit v2 after E61, oasdiff 1.42.0 (docs at v1.43.0), Sonnet 5.5, Node 24.22.1, 2026-12-11", "E65: Claude Code 2.1.337, archkit v4 (one card per story, one change review), Sonnet 5.5, Node 24.22.1, 2026-12-14", "E66: Claude Code 2.1.347, no archkit engine (architect brief and implementer agent in Markdown), Sonnet 5.5, 2026-12-15"]
 last-verified: 2026-11-27
-last-updated: 2026-12-17
+last-updated: 2026-12-20
 synthesized-into: []
 tags: [lab-notebook, claude-code, subagents, plugins, hooks, orchestrator, evaluator, token-cost, experiments]
 ---
@@ -2105,6 +2105,90 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
     All three wrote the scope section, a `uses:` line per story, no component test, and the display checks as "manual by V" against the design frames; the change check had no error. No tool call was refused.
   - **What it shows:** a skill only listed by its description was not read in 2 of 2 runs; named in the step's instruction, it was read in 1 of 1. Runs 3 and 4 also read the earlier change's plan, and run 4 said it adapted that plan, so the earlier cut anchored theirs; run 5 did not open it. With the files this change touches, no two stories could run at once: every display story edits the same two files. A check now asks about an `after:` between stories that share no file (one warning left in run 5: the last story uses the banner state the third one adds, a real code dependency).
   - **Not checked:** a cut that puts every edit of the two shared files into the first story, which could let two display stories run at once; the build with `--worktree`.
+- **Plan step with the role rewritten, 2026-12-19 (plan runs 6 and 7):**
+  - **Setup:** the same change, spec, model (`sonnet` at effort `medium`, reported as `claude-sonnet-5-5`), permissions and Claude Code 2.1.347, headless. The architect's role file was rewritten to a goal, what to read, a done-when per step and guardrails, with no `tools` key in its front matter; the commands moved to a process skill that the role names by its file path. Run 7 added two changes after run 6: the script that starts the session names the session's six tools itself, and the step's prompt says to read the process skill first.
+  - **Result** ✅[^lab]:
+
+    | Plan run | Skill files read | First request | Stories | Cost, turns, time |
+    |---|---|---|---|---|
+    | 5, for comparison | the story-cutting skill | 12,658 tokens | US1 to US4 one after another | $0.42, 14, 1.9 min |
+    | 6 | the story-cutting skill (named in the step's prompt); not the process skill (named only in the role) | 31,117 tokens | US1, then US2 and US3 together, then US4 | $0.59, 15, 2.1 min |
+    | 7 | the process skill, then the story-cutting skill, as its first two calls | 12,806 tokens | US1, then US2 and US3 together, then US4 | $0.46, 17, 1.8 min |
+
+    All three passed the change check with no error and wrote no component test.
+  - **What it shows:**
+    - A session agent whose definition names no tools loads every tool Claude Code has: each request of run 6 started 18,459 tokens larger than run 5's, and the run cost 42% more. With the six tools named, run 7 started at 12,806 tokens.
+    - A skill named only in the role (the system prompt) was not read in run 6; with the step's prompt naming it, run 7 read it first. Over runs 3 to 7, a skill was read when the step's own instruction named it (3 of 3) and not when it was only listed or only in the role (0 of 3).
+    - Run 7's report said it had written no knowledge record because nothing had come up, so the skill's rule on recording what is learned reached it. Run 6, which had not read the skill, said nothing about it.
+  - **Not checked:** each row is one run, so the story split of runs 6 and 7 (two stories together) may be the run and not the role; a step in which the architect has something to record; the build and deliver steps with the new role.
+- **Plan and build with the rewritten role, 2026-12-20 (plan run 8, build run 2):**
+  - **Setup:** the same change, model and effort; Claude Code 2.1.347. Three things changed since run 7: the plan check refuses an `after:` between two stories that share no file unless the line gives its reason in brackets; the story-cutting skill asks for a small first story holding only what two or more stories import; the repository's rule on tests names unit tests of hooks, utils and helpers and leaves the order of test and code free. The plan was approved on the owner's behalf for the lab.
+  - **Result** ✅[^lab]:
+
+    | Step | What happened | Cost, time |
+    |---|---|---|
+    | Plan run 8 | Read both skills first. Five stories: a foundation story, then two stories after it, then two more after one of those; every `after:` with its reason; the check had 0 errors and 0 warnings | $0.65, 17 turns, 2.6 min |
+    | Build, session 1 | Built and committed the foundation story, then called it a checkpoint, asked whether to go on, and stopped; its record said `ok` | architect $0.31, one worker run twice $0.58, 6.9 min |
+    | Build, session 2 (after the step's prompt said nobody can answer a headless session) | Two stories at once, each in its own git worktree, merged; then the last two, one after the other | architect $0.64, five worker runs $1.75, 10.8 min |
+
+    Build total: $3.28 in 17.7 min for five stories (architect $0.95, workers $2.33). The first build of this lab, four stories one after another, cost $3.38 (architect $0.52, workers $2.86). Checked by hand afterwards: 128 test suites and 807 tests of the module pass, the type check exits 0, 27 files changed, and the eight test files are all of hooks, utils or a mapper.
+  - **What it shows:**
+    - With the rule and the skill changed, the plan had the small foundation story and a reason on every `after:` in 1 of 1 runs.
+    - A headless architect stopped to ask for a go-ahead nobody could give. After the step's prompt said so, the next session finished the four remaining stories without asking.
+    - The architect recorded what it learned three times through the harness's note command (a quirk of the plan check, the repository's commit-subject rule, the empty submodule below). All three went to the incident log; none became a knowledge-base or repository document.
+    - A git worktree made for a parallel worker had an empty submodule folder, so neither parallel worker could run tests, the linter or the type check: both ended blocked, and the architect copied the submodule in and ran the checks itself.
+    - Workers took 20 to 41 turns a story, against 43 to 68 in the first build.
+  - **Not checked:** one plan and one build, so the costs and turn counts are single values; the deliver step; whether the display matches the design.
+- **Reflect, deliver, and a second plan and build, 2026-12-20 (reflect run 1, plan run 9, build run 3):**
+  - **Setup:** after build run 2, four things changed. The repository's rules gained the commit-subject form and the steps a new git worktree needs (copy the dependencies folder, the submodule folder and the commit-hook helper folder from the main checkout). Workers are told to check only the files they changed. Two lessons from the reflector were accepted by the owner: a check runs exactly as given, and every type the plan's data section names has a file in a story. The plan and build ran on a new change with the same spec, from the same base commit.
+  - **Result** ✅[^lab]:
+
+    | Step | What happened | Cost, time |
+    |---|---|---|
+    | Reflect run 1 (52 open incidents) | The three notes whose rules already existed were listed under "No change", each with where the rule now is; one new gap (the commit-hook helper folder missing in a worktree) became a drafted repository file for the owner to install. The write of its proposals file was refused: Claude Code 2.1.347 treats a write inside the session's `--plugin-dir` folder as a sensitive file (refused with the flag, written without it, in two small runs) | $0.43, 1.8 min |
+    | Deliver of the first change | A delivery document with its six sections; the change check had 0 errors and 2 warnings; the feature was written into the repository's feature document and glossary | $0.38, 2.6 min |
+    | Plan run 9 | The same five stories; the type file missing from the first plan of this task is in the foundation story's files | $0.34 |
+    | Build run 3 | One session built all five stories: the foundation, then two pairs, each pair at once in two worktrees. Five worker runs, all ok, none blocked, none resumed | architect $0.59, workers $1.76, 16.7 min |
+
+    Build run 3 cost $2.35; build run 2 cost $3.28 with seven worker runs, three of them blocked. Checked by hand afterwards: 141 test suites and 890 tests pass, the type check exits 0, 26 files changed, no component test file.
+  - **What it shows:**
+    - With the worktree prepared by the repository's setup commands, parallel workers ran their own checks and none was blocked (4 of 4 worktree runs; 0 of 2 in build run 2).
+    - A headless architect that is told nobody can answer built every story in one session.
+    - The lesson "a check runs exactly as given" did not stop refused commands: 6 in 5 worker runs (8 in 7 before). Three were file edits through a script in the shell, two were reads chained after `cd`, one was a check with a flag added; each worker went on with its tools after the refusal.
+    - The reflector did not propose a rule again when the rule existed, and wrote a draft for a gap nobody had recorded as a rule.
+  - **Not checked:** one run of each step; the accepted lesson's own measure asks for three builds; the delivery of the second change; whether the display matches the design.
+- **Plan run 10 and build run 4, 2026-12-20 (no command list for workers; stories cut along the calls):**
+  - **Setup:** two changes since build run 3, both made after the owner's review of it. Workers run with no list of allowed commands: any command but those that change git state, publish or read secrets, and the files a worker leaves are compared with the plan after its run. The story-cutting skill gained one section: each story is committed alone, so after each one the type check and the existing tests must pass; a change to something other files use goes into one story with its users (or is written as expand-then-contract steps); a file has one owning story; an existing test whose setup must change is in the story's files; a story of one or two files with one user joins that user's story. Same spec, new change, same base commit.
+  - **Result** ✅[^lab]:
+
+    | Build | Worker runs | Refused commands | Worker turns a run | Workers | Architect | Build | Time |
+    |---|---|---|---|---|---|---|---|
+    | 2 (command list) | 7, three blocked | 8 | 5 to 41 | $2.33 | $0.95 | $3.28 | 17.7 min, two sessions |
+    | 3 (command list, worktrees prepared) | 5 | 6 | 26 to 40 | $1.76 | $0.59 | $2.35 | 16.7 min |
+    | 4 (no command list, stories cut along the calls) | 5 | 0 | 7 to 14 | $1.09 | $0.65 | $1.74 | 13.8 min |
+
+    Plan run 10 cost $0.53 and passed the check. It put a function, its one caller and both tests into one story, gave a shared type file one owner, and listed an old test whose form setup lacked a new field; three stories were ready at once after the foundation. Checked by hand after build 4: 141 test suites and 884 tests pass, the type check exits 0, 28 files changed, no component test file added.
+  - **What it shows:**
+    - Of three places where build 3 left the plan, two were gone in build 4 (a parameter default nobody planned; a worker editing another story's file). The third was half gone: the old test's setup was fixed as planned, but a fallback written only for that test stayed in the product code, unreported.
+    - In build 3 a story changed a function's parameters while the function's only caller was another story's file, so its worker had no move that both passed the type check and matched the plan. The dependency was written in the plan, in the right direction; what was missing was the rule that each story alone leaves the checks passing.
+    - No file outside a worker's story in any of the five runs of build 4.
+  - **Not checked:** build 4 changed the permission mode and the plan's cut at once, so the fall in worker turns cannot be given to one of them; one plan and one build; the deliver step of this change.
+- **Build run 5, 2026-12-20 (the same plan, workers back on the command list):**
+  - **Setup:** build run 4 had changed two things at once, so this run changed one. A new change got the spec and the plan of build 4's change, copied, on a new branch from the same base commit. Workers ran with the list of allowed commands again; the architect ran as before. One more difference: since build 4 the worker's role says to fix an old test's setup and not to add a fallback to product code for it.
+  - **Result** ✅[^lab]:
+
+    | Build | Plan | Workers' commands | Refused commands | Worker turns a run | Workers | Architect | Build | Time |
+    |---|---|---|---|---|---|---|---|---|
+    | 4 | plan run 10 | any but git state, publishing, secrets | 0 | 7 to 14 | $1.09 | $0.65 | $1.74 | 13.8 min |
+    | 5 | the same plan, copied | a list (the checks and read-only commands) | 10 | 28 to 36 | $1.78 | $0.66 | $2.44 | 17.0 min |
+
+    Five worker runs in each, all ok. Checked by hand after build 5: 141 test suites and 888 tests pass, the type check exits 0, 26 files changed, no component test file added.
+  - **What it shows:**
+    - With the same plan, workers on the command list took 28 to 36 turns and workers without it 7 to 14, and cost 63% more. The refusals were 1 to 3 a run (commands chained after `cd`, file edits through a script), so they are not the whole difference: without the list a worker reads several files, or makes several edits, in one shell call.
+    - The plan's cut, not the permission mode, kept workers inside their stories: builds 4 and 5 share the plan and both had no file outside a story and none of build 3's deviations, while build 3 had the earlier cut and build 5's mode.
+    - The fallback written for an old test in build 4 was not written in build 5.
+    - The deliver step of build 4's change passed its check; the architect had a worker correct two test titles whose criterion labels were wrong.
+  - **Not checked:** one run of each configuration; the same comparison on another repository or with another model as the worker.
 
 ## 4. Four ways to orchestrate, compared
 

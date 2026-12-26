@@ -1,0 +1,30 @@
+[    0.000 ms] [main thread 7710087] kqueue() = 3
+[    0.033 ms] [main thread 7710087] kqueue() = 6
+[    0.044 ms] [main thread 7710087] kevent(kq=6, changes=[{ident=511604497 EVFILT_USER EV_ADD EV_CLEAR}, {ident=511604497 EVFILT_USER fflags=0x1000000}], room for 1 events, timeout=0 ms) = 1 [{ident=511604497 EVFILT_USER EV_ADD EV_CLEAR}] <0.000 s>
+[    0.053 ms] [main thread 7710087] kevent(kq=3, changes=[{ident=6 EVFILT_USER EV_ADD EV_CLEAR}], room for 0 events, timeout=NULL (no limit)) = 0  <0.000 s>
+[    0.074 ms] [thread 7710090] kqueue() = 7
+[    0.085 ms] [thread 7710090] kevent(kq=7, changes=[{ident=8 EVFILT_USER EV_ADD EV_CLEAR}], room for 0 events, timeout=NULL (no limit)) = 0  <0.000 s>
+[    0.380 ms] [main thread 7710087] kqueue() = 9
+[    0.393 ms] [main thread 7710087] kevent(kq=9, changes=[{ident=10 EVFILT_USER EV_ADD EV_CLEAR}], room for 0 events, timeout=NULL (no limit)) = 0  <0.000 s>
+MARK case 1 begins: only a 300 ms timer pending
+[   13.199 ms] [main thread 7710087] kevent(kq=9, changes=[], room for 1024 events, timeout=0 ms) = 0  <0.000 s>
+[  314.236 ms] [main thread 7710087] kevent(kq=9, changes=[], room for 1024 events, timeout=300 ms) = 0  <0.301 s>
+MARK case 1 ends: the 300 ms timer fired
+MARK case 2 begins: a setImmediate pending, plus a new 300 ms timer
+[  315.239 ms] [main thread 7710087] kevent(kq=9, changes=[], room for 1024 events, timeout=0 ms) = 0  <0.000 s>
+MARK case 2: the setImmediate callback ran
+[  315.367 ms] [main thread 7710087] kevent(kq=9, changes=[], room for 1024 events, timeout=0 ms) = 0  <0.000 s>
+[  616.412 ms] [main thread 7710087] kevent(kq=9, changes=[], room for 1024 events, timeout=300 ms) = 0  <0.301 s>
+MARK case 2 ends: the second 300 ms timer fired
+[  629.374 ms] [main thread 7710087] socket(domain=2, type=1, protocol=0) = 12
+[  629.567 ms] [main thread 7710087] listen(12, 511) = 0
+MARK case 3 begins: only a listening server, no timer, no immediate
+[  629.961 ms] [main thread 7710087] kevent(kq=9, changes=[{ident=12 EVFILT_READ EV_ADD}], room for 1024 events, timeout=0 ms) = 0  <0.000 s>
+[ 1226.982 ms] [main thread 7710087] kevent(kq=9, changes=[], room for 1024 events, timeout=NULL (no limit)) = 1 [{ident=12 EVFILT_READ EV_ADD data=1}] <0.597 s>
+[ 1227.005 ms] [main thread 7710087] accept(12) = 13
+MARK case 3 ends: 'connection' callback (an outside client connected)
+[ 1228.340 ms] [main thread 7710087] kevent(kq=9, changes=[], room for 1024 events, timeout=0 ms) = 0  <0.000 s>
+[ 1228.383 ms] [main thread 7710087] kevent(kq=9, changes=[], room for 1024 events, timeout=0 ms) = 0  <0.000 s>
+[ 1228.933 ms] [main thread 7710087] kevent(kq=7, changes=[{ident=8 EVFILT_USER fflags=0x1000000}], room for 0 events, timeout=NULL (no limit)) = 0  <0.000 s>
+[ 1228.960 ms] [thread 7710090] kevent(kq=7, changes=[], room for 1024 events, timeout=NULL (no limit)) = 1 [{ident=8 EVFILT_USER EV_ADD EV_CLEAR}] <1.229 s>
+[ 1229.070 ms] [main thread 7710087] kevent(kq=3, changes=[], room for 1024 events, timeout=0 ms) = 0  <0.000 s>

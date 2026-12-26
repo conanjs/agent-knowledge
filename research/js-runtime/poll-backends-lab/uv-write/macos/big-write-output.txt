@@ -1,0 +1,36 @@
+listening
+MARK     6.1 ms client: connected, not reading for 500 ms
+MARK     6.5 ms server: handle.writeBuffer(5 bytes) -> a number: finished inside the call (uv_try_write took every byte), no libuv request; libuv write queue after the call: 0 bytes
+MARK     6.6 ms server: callback of the small write
+   node::InternalCallbackScope::Close
+   node::InternalMakeCallback
+   node::AsyncWrap::MakeCallback
+   node::ConnectionWrap<node::TCPWrap, uv_tcp_s>::OnConnection
+   uv__server_io
+   uv__io_poll
+   uv_run
+   node::SpinEventLoopInternal
+   node::NodeMainInstance::Run
+   node::Start
+   start
+   => no libuv write callback in the stack (Node.js called the JavaScript callback itself)
+MARK    39.7 ms server: handle.writeBuffer(67108864 bytes) -> a WriteWrap object: uv_write was called, a libuv write request exists; libuv write queue after the call: 66601948 bytes
+MARK    39.7 ms server: socket.write(67108864 bytes) returned false; bytes the kernel took so far: 506916
+MARK   509.8 ms client: starts reading now
+MARK   559.1 ms server: callback of the 67108864-byte write
+   node::InternalMakeCallback
+   node::AsyncWrap::MakeCallback
+   node::WriteWrap::OnDone
+   node::StreamReq::Done
+   node::LibuvStreamWrap::AfterUvWrite
+   node::MakeLibuvRequestCallback<uv_write_s, void
+   uv__write_callbacks
+   uv__stream_io
+   uv__io_poll
+   uv_run
+   node::SpinEventLoopInternal
+   node::NodeMainInstance::Run
+   node::Start
+   start
+   => POLL: AfterUvWrite is under uv__io_poll
+MARK   583.8 ms client: got 67108869 bytes, server closed its side

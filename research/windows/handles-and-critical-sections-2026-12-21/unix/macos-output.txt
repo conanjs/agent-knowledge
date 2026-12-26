@@ -1,0 +1,32 @@
+# macOS 26.1 arm64, Apple clang version 17.0.0 (clang-1700.6.4.2), 2026-12-20T17:27Z
+=== U1 descriptor numbers, and that a closed number is given out again
+three opens gave the descriptors 3, 4, 5
+closed 4; the next open gave 4
+
+=== U2 a duplicated descriptor shares the file offset; a second open does not
+fd1 = open: 3; read 5 bytes: "ABCDE"; offset of fd1 is now 5
+dupfd = dup(fd1): 4; its offset is 5
+read 3 bytes through dupfd: "FGH"; offset of fd1 is now 8
+fd2 = open again: 5; its offset is 0
+file identity from fd1: device 16777229, inode 88708464; from fd2: device 16777229, inode 88708464
+closed fd1; reading 4 more bytes through dupfd: "IJKL"
+
+=== U3 a child made by fork shares the offset with its parent
+parent: offset before fork 0
+child: descriptor 3 is valid here; read "ABCD"
+parent: offset after the child's read 4
+
+=== U4 is a new descriptor passed on to a program started with exec
+FD_CLOEXEC flag of a descriptor from open(): 0 (0 = kept across exec, 1 = closed at exec)
+FD_CLOEXEC flag of a descriptor from open() with O_CLOEXEC: 1
+
+=== U5 no sharing modes: opens for reading and writing at the same time
+open(O_RDWR) = 3, then open(O_WRONLY) = 4, then open(O_RDONLY) = 5 (all at least 0: all succeeded)
+
+=== U6 removing a file that is open
+unlink while a descriptor is open returned 0
+stat(path) now: -1, errno 2 (No such file or directory)
+open(path) again: -1, errno 2 (No such file or directory)
+reading through the descriptor that was open before: "ABCDEFGHIJ"; its link count is now 0
+
+done

@@ -1,0 +1,39 @@
+FixupLab: 12 logical processors, pointer size 8, CLR 4.0.30319.42000
+
+=== T1 the identity of a file through different handles (structure size 52 bytes; 52 is right)
+  file A, first open       (0xF4): volume serial 02427B37, file index 00AB00000000FC07, links 1, size 10
+  file A, duplicate handle (0x318): volume serial 02427B37, file index 00AB00000000FC07, links 1, size 10
+  file A, second open      (0x2CC): volume serial 02427B37, file index 00AB00000000FC07, links 1, size 10
+  file B                   (0x2EC): volume serial 02427B37, file index 023500000000FCD0, links 1, size 10
+CreateHardLink(a second name for file A) returned True, GetLastError=0
+  file A through its second name (0x31C): volume serial 02427B37, file index 00AB00000000FC07, links 2, size 10
+  file A, first open, asked again:        volume serial 02427B37, file index 00AB00000000FC07, links 2, size 10
+
+=== T2 what the SpinCount field holds for different requests (64-bit layout: the field is at byte 32)
+  InitializeCriticalSection:                         SpinCount field 0x20007D0 (low 24 bits = 2000, high byte = 0x02); DebugInfo field 0xFFFFFFFFFFFFFFFF
+  InitializeCriticalSectionAndSpinCount(       0):   SpinCount field 0x20007D0 (low 24 bits = 2000, high byte = 0x02)
+  InitializeCriticalSectionAndSpinCount(       1):   SpinCount field 0x1 (low 24 bits = 1, high byte = 0x00)
+  InitializeCriticalSectionAndSpinCount(     100):   SpinCount field 0x64 (low 24 bits = 100, high byte = 0x00)
+  InitializeCriticalSectionAndSpinCount(    2000):   SpinCount field 0x7D0 (low 24 bits = 2000, high byte = 0x00)
+  InitializeCriticalSectionAndSpinCount(    4000):   SpinCount field 0xFA0 (low 24 bits = 4000, high byte = 0x00)
+  InitializeCriticalSectionAndSpinCount(16777215):   SpinCount field 0xFFFFFF (low 24 bits = 16777215, high byte = 0x00)
+  InitializeCriticalSectionEx(4000, flags 0x00000000) returned True: SpinCount field 0xFA0 (low 24 bits = 4000, high byte = 0x00); DebugInfo field 0xFFFFFFFFFFFFFFFF
+  InitializeCriticalSectionEx(4000, flags 0x01000000) returned True: SpinCount field 0x1000FA0 (low 24 bits = 4000, high byte = 0x01); DebugInfo field 0xFFFFFFFFFFFFFFFF
+  after InitializeCriticalSection, SetCriticalSectionSpinCount(0) returned 2000: SpinCount field 0x2000000 (low 24 bits = 0, high byte = 0x02)
+  then SetCriticalSectionSpinCount(4000) returned 0: SpinCount field 0x2000FA0 (low 24 bits = 4000, high byte = 0x02)
+
+=== T3 four threads take one critical section in a tight loop for 1 second, three settings
+  InitializeCriticalSection (the default)       : total 6,996,974 in 1 s; per thread 1,767,311 / 1,822,624 / 1,714,903 / 1,692,136
+      before: SpinCount field 0x20007D0 (low 24 bits = 2000, high byte = 0x02); after: SpinCount field 0x20007D0 (low 24 bits = 2000, high byte = 0x02)
+  InitializeCriticalSectionAndSpinCount(4000)   : total 7,249,078 in 1 s; per thread 1,847,789 / 1,974,449 / 1,599,126 / 1,827,714
+      before: SpinCount field 0xFA0 (low 24 bits = 4000, high byte = 0x00); after: SpinCount field 0xFA0 (low 24 bits = 4000, high byte = 0x00)
+  default, then SetCriticalSectionSpinCount(0)  : total 15,207,358 in 1 s; per thread 3,820,191 / 3,780,929 / 3,575,264 / 4,030,974
+      before: SpinCount field 0x2000000 (low 24 bits = 0, high byte = 0x02); after: SpinCount field 0x2000064 (low 24 bits = 100, high byte = 0x02)
+
+=== T4 200 overlapped reads of a 1 MiB file that was just written (so it is in the file cache)
+file of 1048576 bytes written and read once with ordinary calls
+  handle without the skip mode: 200 reads of 4096 bytes: returned TRUE at once 0, pending 200, other error 0; packets dequeued 200, of which after a TRUE return 0
+  SetFileCompletionNotificationModes(FILE_SKIP_COMPLETION_PORT_ON_SUCCESS) on a second handle returned True
+  handle with the skip mode   : 200 reads of 4096 bytes: returned TRUE at once 0, pending 200, other error 0; packets dequeued 200, of which after a TRUE return 0
+
+done

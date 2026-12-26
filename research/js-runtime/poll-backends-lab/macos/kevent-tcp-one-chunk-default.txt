@@ -1,0 +1,35 @@
+[    0.000 ms] [main thread 7709848] kqueue() = 3
+[    0.046 ms] [main thread 7709848] kqueue() = 6
+[    0.053 ms] [main thread 7709848] kevent(kq=6, changes=[{ident=511604497 EVFILT_USER EV_ADD EV_CLEAR}, {ident=511604497 EVFILT_USER fflags=0x1000000}], room for 1 events, timeout=0 ms) = 1 [{ident=511604497 EVFILT_USER EV_ADD EV_CLEAR}] <0.000 s>
+[    0.065 ms] [main thread 7709848] kevent(kq=3, changes=[{ident=6 EVFILT_USER EV_ADD EV_CLEAR}], room for 0 events, timeout=NULL (no limit)) = 0  <0.000 s>
+[    0.089 ms] [thread 7709928] kqueue() = 7
+[    0.100 ms] [thread 7709928] kevent(kq=7, changes=[{ident=8 EVFILT_USER EV_ADD EV_CLEAR}], room for 0 events, timeout=NULL (no limit)) = 0  <0.000 s>
+[    0.757 ms] [main thread 7709848] kqueue() = 9
+[    0.771 ms] [main thread 7709848] kevent(kq=9, changes=[{ident=10 EVFILT_USER EV_ADD EV_CLEAR}], room for 0 events, timeout=NULL (no limit)) = 0  <0.000 s>
+[   15.420 ms] [main thread 7709848] kevent(kq=9, changes=[{ident=10 EVFILT_USER fflags=0x1000000}], room for 0 events, timeout=NULL (no limit)) = 0  <0.000 s>
+MARK start pid=79564 node=v24.22.1 uv=1.52.1 darwin/arm64
+MARK before listen()
+MARK after listen() returned (main script ends here; the loop starts)
+[   21.765 ms] [main thread 7709848] socket(domain=2, type=1, protocol=0) = 12
+[   21.813 ms] [main thread 7709848] listen(12, 511) = 0
+MARK 'listening' callback: server._handle.fd=12
+[   21.962 ms] [main thread 7709848] kevent(kq=9, changes=[{ident=12 EVFILT_READ EV_ADD}], room for 1024 events, timeout=0 ms) = 1 [{ident=10 EVFILT_USER EV_ADD EV_CLEAR}] <0.000 s>
+[   21.987 ms] [main thread 7709848] kevent(kq=9, changes=[], room for 1024 events, timeout=0 ms) = 0  <0.000 s>
+[  641.542 ms] [main thread 7709848] kevent(kq=9, changes=[], room for 1024 events, timeout=8099 ms) = 1 [{ident=12 EVFILT_READ EV_ADD data=1}] <0.620 s>
+[  641.564 ms] [main thread 7709848] accept(12) = 13
+MARK 'connection' callback: socket._handle.fd=13
+[  642.645 ms] [main thread 7709848] kevent(kq=9, changes=[{ident=13 EVFILT_READ EV_ADD}], room for 1024 events, timeout=0 ms) = 1 [{ident=13 EVFILT_READ EV_ADD data=5}] <0.000 s>
+[  642.659 ms] [main thread 7709848] read(13, room for 65536 bytes) = 5
+MARK 'data' callback: 5 bytes "hello"
+MARK fds: (no /proc/self/fd on this system)
+[  643.115 ms] [main thread 7709848] shutdown(13, SHUT_WR) = 0
+MARK socket.end() callback
+[  643.291 ms] [main thread 7709848] kevent(kq=9, changes=[], room for 1024 events, timeout=0 ms) = 0  <0.000 s>
+[  643.568 ms] [main thread 7709848] kevent(kq=9, changes=[], room for 1024 events, timeout=7478 ms) = 1 [{ident=13 EVFILT_READ EV_ADD EV_EOF}] <0.000 s>
+[  643.575 ms] [main thread 7709848] read(13, room for 65536 bytes) = 0
+MARK server 'close' callback
+[  644.084 ms] [main thread 7709848] kevent(kq=9, changes=[], room for 1024 events, timeout=0 ms) = 0  <0.000 s>
+[  644.119 ms] [main thread 7709848] kevent(kq=9, changes=[], room for 1024 events, timeout=0 ms) = 0  <0.000 s>
+[  644.688 ms] [main thread 7709848] kevent(kq=7, changes=[{ident=8 EVFILT_USER fflags=0x1000000}], room for 0 events, timeout=NULL (no limit)) = 0  <0.000 s>
+[  644.696 ms] [thread 7709928] kevent(kq=7, changes=[], room for 1024 events, timeout=NULL (no limit)) = 1 [{ident=8 EVFILT_USER EV_ADD EV_CLEAR}] <0.645 s>
+[  644.831 ms] [main thread 7709848] kevent(kq=3, changes=[], room for 1024 events, timeout=0 ms) = 0  <0.000 s>

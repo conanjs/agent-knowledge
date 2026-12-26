@@ -1,0 +1,11 @@
+--- 1. a client in another process sends 5 chunks of 4 bytes, 10 ms apart, while the server blocks for 150 ms
+  'data' events on the server: 4 bytes | 20 bytes at 150 ms after the block started
+--- 2. a thread pool job (crypto.pbkdf2) started just before the main thread blocks
+  the same job takes 222 ms when run on the main thread (measured just now, which also blocked it)
+  main thread was blocked until 668 ms
+  pool job callback ran at 668 ms
+--- 3. a 10 ms timer, an immediate and a promise callback, queued before a 100 ms block
+  block ended at 100 ms
+  promise callback ran at 100 ms
+  immediate ran at 100 ms
+  timer (10 ms) ran at 100 ms
