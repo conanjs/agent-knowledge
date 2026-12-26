@@ -1,0 +1,20 @@
+﻿Node.js v24.22.1
+new URL('https://[::1]/').hostname === "[::1]", net.isIP(urlHost) === 0
+
+--- Part A: Direct tls.checkServerIdentity() ---
+1) CVE-2026-143943 (bracketed IPv6 literal):
+  [DNS:[::1] cert (attacker)] host="[::1]" => ACCEPT
+  [IP:::1 cert (legitimate)] host="[::1]" => REJECT (ERR_TLS_CERT_ALTNAME_INVALID: Host: [::1]. is not cert's CN: legit-ipv6)
+  [IP:::1 cert (unbracketed)] host="::1" => ACCEPT
+2) Oct 2026 lineage (non-canonical IPv4 / fullwidth / octal):
+  [CVE-2026-106072 0x7f.0.0.1 vs DNS:127.0.0.1] host="0x7f.0.0.1" => REJECT (ERR_TLS_CERT_ALTNAME_INVALID: Host is a non-canonical IP address)
+  [CVE-2026-106072 127.1 vs DNS:127.0.0.1] host="127.1" => REJECT (ERR_TLS_CERT_ALTNAME_INVALID: Host is a non-canonical IP address)
+  [CVE-2026-105483 fullwidth １２７.0.0.1 vs DNS:127.0.0.1] host="１２７.0.0.1" => REJECT (ERR_TLS_CERT_ALTNAME_INVALID: Host is a non-canonical IP address)
+  [CVE-2026-106069 octal 0127.0.0.1 vs IP:87.0.0.1] host="0127.0.0.1" => REJECT (ERR_TLS_CERT_ALTNAME_INVALID: Host is a non-canonical IP address)
+3) v24.24.0 forbiddenHostCodePoint hardening:
+  [agent1/.bank.example vs DNS:agent1] host="agent1/.bank.example" => ACCEPT
+
+--- Part B: Live TLS handshake with servername = new URL("https://[::1]").hostname ---
+  Live handshake with DNS:[::1] cert:   CONNECTED (authorized=true)
+  Live handshake with IP:::1 cert:      REJECTED (ERR_TLS_CERT_ALTNAME_INVALID: Host: [::1]. is not cert's CN: legit-ipv6)
+

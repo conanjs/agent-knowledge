@@ -1,0 +1,13 @@
+﻿Node.js v24.24.0
+[Server newSession] id=172e21b03376... len=554 wrapped=true
+[Server secureConnection] sni=tenant-a.example reused=false authorized=true clientCN=user-a@tenant-a
+[Client -> tenant-a.example] {"accepted":true,"reused":false,"reply":{"sni":"tenant-a.example","reused":false,"authorized":true,"clientCN":"user-a@tenant-a"}}
+[Server newSession] id=533d57d3fcb3... len=559 wrapped=true
+[Server tlsClientError] sni=tenant-b.example err=ECONNRESET
+[Client -> tenant-b.example (fresh)] {"accepted":false,"reply":null,"err":"ECONNRESET: Client network socket disconnected before secure TLS connection was established"}
+[Server resumeSession] id=172e21b03376... hit=true
+[Server newSession] id=556a4122e19c... len=559 wrapped=true
+[Server tlsClientError] sni=tenant-b.example err=ECONNRESET
+[Client -> tenant-b.example (resuming tenant-a session)] {"accepted":false,"reused":false,"reply":null,"err":"ECONNRESET: Client network socket disconnected before secure TLS connection was established"}
+VERDICT: PATCHED (cross-SNI external session resumption rejected; Tenant B CA enforced)
+

@@ -1,0 +1,236 @@
+﻿=== Lab 1: CVE-2026-143948 PEM Public Key Blocking DoS ===
+Runtime: Node.js v24.24.0 on linux/x64
+Watchdog timeout: 1800 ms
+
+[A1: createPublicKey PUBLIC KEY (idle pipe)] -> RETURNED (77ms)
+  exit=0 signal=null elapsed=77ms
+  stdout: [CHILD] node=v24.24.0 api=createPublicKey tag="PUBLIC KEY" stdin=untouched | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=6 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: ""
+[A2: createPublicKey RSA PUBLIC KEY (idle pipe)] -> RETURNED (70ms)
+  exit=0 signal=null elapsed=70ms
+  stdout: [CHILD] node=v24.24.0 api=createPublicKey tag="RSA PUBLIC KEY" stdin=untouched | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=6 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: ""
+[A3: createPublicKey CERTIFICATE (idle pipe)] -> RETURNED (87ms)
+  exit=0 signal=null elapsed=87ms
+  stdout: [CHILD] node=v24.24.0 api=createPublicKey tag="CERTIFICATE" stdin=untouched | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=7 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: ""
+[A4: crypto.verify async callback (idle pipe)] -> RETURNED (82ms)
+  exit=0 signal=null elapsed=82ms
+  stdout: [CHILD] node=v24.24.0 api=verify-async tag="PUBLIC KEY" stdin=untouched | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=9 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: ""
+[A5: Verify#verify sync (idle pipe)] -> RETURNED (69ms)
+  exit=0 signal=null elapsed=69ms
+  stdout: [CHILD] node=v24.24.0 api=Verify-instance tag="PUBLIC KEY" stdin=untouched | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=5 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: ""
+[A6: crypto.publicEncrypt (idle pipe)] -> RETURNED (100ms)
+  exit=0 signal=null elapsed=100ms
+  stdout: [CHILD] node=v24.24.0 api=publicEncrypt tag="PUBLIC KEY" stdin=untouched | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=6 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: ""
+[A7: crypto.publicDecrypt (idle pipe)] -> RETURNED (75ms)
+  exit=0 signal=null elapsed=75ms
+  stdout: [CHILD] node=v24.24.0 api=publicDecrypt tag="PUBLIC KEY" stdin=untouched | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=5 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: ""
+[A8: crypto.encapsulate async (idle pipe)] -> RETURNED (67ms)
+  exit=0 signal=null elapsed=67ms
+  stdout: [CHILD] node=v24.24.0 api=encapsulate-async tag="PUBLIC KEY" stdin=untouched | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=6 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: ""
+[B1: createPublicKey PUBLIC KEY (stdin=/dev/null ignore)] -> RETURNED (61ms)
+  exit=0 signal=null elapsed=61ms
+  stdout: [CHILD] node=v24.24.0 api=createPublicKey tag="PUBLIC KEY" stdin=untouched | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=4 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: ""
+[B2: createPublicKey PUBLIC KEY (stdin closed EOF)] -> RETURNED (66ms)
+  exit=0 signal=null elapsed=66ms
+  stdout: [CHILD] node=v24.24.0 api=createPublicKey tag="PUBLIC KEY" stdin=untouched | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=6 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: ""
+[B3: createPublicKey PUBLIC KEY (idle pipe + process.stdin touched -> O_NONBLOCK on POSIX)] -> RETURNED (90ms)
+  exit=0 signal=null elapsed=90ms
+  stdout: [CHILD] node=v24.24.0 api=createPublicKey tag="PUBLIC KEY" stdin=touched(isTTY=false) | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=2 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: ""
+[C1: createPublicKey PUBLIC KEY (unblock after 600ms stdin write)] -> RETURNED (77ms)
+  exit=0 signal=null elapsed=77ms
+  stdout: [CHILD] node=v24.24.0 api=createPublicKey tag="PUBLIC KEY" stdin=untouched | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=8 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: ""
+
+=== JSON SUMMARY ===
+[
+  {
+    "name": "A1: createPublicKey PUBLIC KEY (idle pipe)",
+    "node": "v24.24.0",
+    "platform": "linux",
+    "api": "createPublicKey",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 77,
+    "stdout": "[CHILD] node=v24.24.0 api=createPublicKey tag=\"PUBLIC KEY\" stdin=untouched\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=6 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": ""
+  },
+  {
+    "name": "A2: createPublicKey RSA PUBLIC KEY (idle pipe)",
+    "node": "v24.24.0",
+    "platform": "linux",
+    "api": "createPublicKey",
+    "tag": "RSA_PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 70,
+    "stdout": "[CHILD] node=v24.24.0 api=createPublicKey tag=\"RSA PUBLIC KEY\" stdin=untouched\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=6 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": ""
+  },
+  {
+    "name": "A3: createPublicKey CERTIFICATE (idle pipe)",
+    "node": "v24.24.0",
+    "platform": "linux",
+    "api": "createPublicKey",
+    "tag": "CERTIFICATE",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 87,
+    "stdout": "[CHILD] node=v24.24.0 api=createPublicKey tag=\"CERTIFICATE\" stdin=untouched\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=7 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": ""
+  },
+  {
+    "name": "A4: crypto.verify async callback (idle pipe)",
+    "node": "v24.24.0",
+    "platform": "linux",
+    "api": "verify-async",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 82,
+    "stdout": "[CHILD] node=v24.24.0 api=verify-async tag=\"PUBLIC KEY\" stdin=untouched\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=9 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": ""
+  },
+  {
+    "name": "A5: Verify#verify sync (idle pipe)",
+    "node": "v24.24.0",
+    "platform": "linux",
+    "api": "Verify-instance",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 69,
+    "stdout": "[CHILD] node=v24.24.0 api=Verify-instance tag=\"PUBLIC KEY\" stdin=untouched\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=5 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": ""
+  },
+  {
+    "name": "A6: crypto.publicEncrypt (idle pipe)",
+    "node": "v24.24.0",
+    "platform": "linux",
+    "api": "publicEncrypt",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 100,
+    "stdout": "[CHILD] node=v24.24.0 api=publicEncrypt tag=\"PUBLIC KEY\" stdin=untouched\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=6 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": ""
+  },
+  {
+    "name": "A7: crypto.publicDecrypt (idle pipe)",
+    "node": "v24.24.0",
+    "platform": "linux",
+    "api": "publicDecrypt",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 75,
+    "stdout": "[CHILD] node=v24.24.0 api=publicDecrypt tag=\"PUBLIC KEY\" stdin=untouched\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=5 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": ""
+  },
+  {
+    "name": "A8: crypto.encapsulate async (idle pipe)",
+    "node": "v24.24.0",
+    "platform": "linux",
+    "api": "encapsulate-async",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 67,
+    "stdout": "[CHILD] node=v24.24.0 api=encapsulate-async tag=\"PUBLIC KEY\" stdin=untouched\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=6 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": ""
+  },
+  {
+    "name": "B1: createPublicKey PUBLIC KEY (stdin=/dev/null ignore)",
+    "node": "v24.24.0",
+    "platform": "linux",
+    "api": "createPublicKey",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "ignore",
+    "touchStdin": false,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 61,
+    "stdout": "[CHILD] node=v24.24.0 api=createPublicKey tag=\"PUBLIC KEY\" stdin=untouched\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=4 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": ""
+  },
+  {
+    "name": "B2: createPublicKey PUBLIC KEY (stdin closed EOF)",
+    "node": "v24.24.0",
+    "platform": "linux",
+    "api": "createPublicKey",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "eof",
+    "touchStdin": false,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 66,
+    "stdout": "[CHILD] node=v24.24.0 api=createPublicKey tag=\"PUBLIC KEY\" stdin=untouched\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=6 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": ""
+  },
+  {
+    "name": "B3: createPublicKey PUBLIC KEY (idle pipe + process.stdin touched -> O_NONBLOCK on POSIX)",
+    "node": "v24.24.0",
+    "platform": "linux",
+    "api": "createPublicKey",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": true,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 90,
+    "stdout": "[CHILD] node=v24.24.0 api=createPublicKey tag=\"PUBLIC KEY\" stdin=touched(isTTY=false)\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=2 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": ""
+  },
+  {
+    "name": "C1: createPublicKey PUBLIC KEY (unblock after 600ms stdin write)",
+    "node": "v24.24.0",
+    "platform": "linux",
+    "api": "createPublicKey",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "delayed-newline",
+    "touchStdin": false,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 77,
+    "stdout": "[CHILD] node=v24.24.0 api=createPublicKey tag=\"PUBLIC KEY\" stdin=untouched\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=8 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": ""
+  }
+]

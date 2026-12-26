@@ -1,0 +1,236 @@
+﻿=== Lab 1: CVE-2026-143948 PEM Public Key Blocking DoS ===
+Runtime: Node.js v24.22.1 on linux/x64
+Watchdog timeout: 1800 ms
+
+[A1: createPublicKey PUBLIC KEY (idle pipe)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1813ms
+  stdout: [CHILD] node=v24.22.1 api=createPublicKey tag="PUBLIC KEY" stdin=untouched
+  stderr: "Enter PEM pass phrase:"
+[A2: createPublicKey RSA PUBLIC KEY (idle pipe)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1806ms
+  stdout: [CHILD] node=v24.22.1 api=createPublicKey tag="RSA PUBLIC KEY" stdin=untouched
+  stderr: "Enter PEM pass phrase:"
+[A3: createPublicKey CERTIFICATE (idle pipe)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1807ms
+  stdout: [CHILD] node=v24.22.1 api=createPublicKey tag="CERTIFICATE" stdin=untouched
+  stderr: "Enter PEM pass phrase:"
+[A4: crypto.verify async callback (idle pipe)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1805ms
+  stdout: [CHILD] node=v24.22.1 api=verify-async tag="PUBLIC KEY" stdin=untouched
+  stderr: "Enter PEM pass phrase:"
+[A5: Verify#verify sync (idle pipe)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1807ms
+  stdout: [CHILD] node=v24.22.1 api=Verify-instance tag="PUBLIC KEY" stdin=untouched
+  stderr: "Enter PEM pass phrase:"
+[A6: crypto.publicEncrypt (idle pipe)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1806ms
+  stdout: [CHILD] node=v24.22.1 api=publicEncrypt tag="PUBLIC KEY" stdin=untouched
+  stderr: "Enter PEM pass phrase:"
+[A7: crypto.publicDecrypt (idle pipe)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1810ms
+  stdout: [CHILD] node=v24.22.1 api=publicDecrypt tag="PUBLIC KEY" stdin=untouched
+  stderr: "Enter PEM pass phrase:"
+[A8: crypto.encapsulate async (idle pipe)] -> HUNG (KILLED BY WATCHDOG)
+  exit=null signal=SIGKILL elapsed=1812ms
+  stdout: [CHILD] node=v24.22.1 api=encapsulate-async tag="PUBLIC KEY" stdin=untouched
+  stderr: "Enter PEM pass phrase:"
+[B1: createPublicKey PUBLIC KEY (stdin=/dev/null ignore)] -> RETURNED (87ms)
+  exit=0 signal=null elapsed=87ms
+  stdout: [CHILD] node=v24.22.1 api=createPublicKey tag="PUBLIC KEY" stdin=untouched | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=14 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: "Enter PEM pass phrase:"
+[B2: createPublicKey PUBLIC KEY (stdin closed EOF)] -> RETURNED (88ms)
+  exit=0 signal=null elapsed=88ms
+  stdout: [CHILD] node=v24.22.1 api=createPublicKey tag="PUBLIC KEY" stdin=untouched | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=7 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: "Enter PEM pass phrase:"
+[B3: createPublicKey PUBLIC KEY (idle pipe + process.stdin touched -> O_NONBLOCK on POSIX)] -> RETURNED (65ms)
+  exit=0 signal=null elapsed=65ms
+  stdout: [CHILD] node=v24.22.1 api=createPublicKey tag="PUBLIC KEY" stdin=touched(isTTY=false) | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=3 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: "Enter PEM pass phrase:"
+[C1: createPublicKey PUBLIC KEY (unblock after 600ms stdin write)] -> RETURNED (605ms)
+  exit=0 signal=null elapsed=605ms
+  stdout: [CHILD] node=v24.22.1 api=createPublicKey tag="PUBLIC KEY" stdin=untouched | [CHILD] CAUGHT_SYNC_ERROR elapsed_ms=552 ticks=0 detail={"name":"Error","code":"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED","library":"common libcrypto routines","reason":"interrupted or cancelled","message":"error:07880109:common libcrypto routines::interrupted or cancelled"}
+  stderr: "Enter PEM pass phrase:"
+
+=== JSON SUMMARY ===
+[
+  {
+    "name": "A1: createPublicKey PUBLIC KEY (idle pipe)",
+    "node": "v24.22.1",
+    "platform": "linux",
+    "api": "createPublicKey",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1813,
+    "stdout": "[CHILD] node=v24.22.1 api=createPublicKey tag=\"PUBLIC KEY\" stdin=untouched",
+    "stderr": "Enter PEM pass phrase:"
+  },
+  {
+    "name": "A2: createPublicKey RSA PUBLIC KEY (idle pipe)",
+    "node": "v24.22.1",
+    "platform": "linux",
+    "api": "createPublicKey",
+    "tag": "RSA_PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1806,
+    "stdout": "[CHILD] node=v24.22.1 api=createPublicKey tag=\"RSA PUBLIC KEY\" stdin=untouched",
+    "stderr": "Enter PEM pass phrase:"
+  },
+  {
+    "name": "A3: createPublicKey CERTIFICATE (idle pipe)",
+    "node": "v24.22.1",
+    "platform": "linux",
+    "api": "createPublicKey",
+    "tag": "CERTIFICATE",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1807,
+    "stdout": "[CHILD] node=v24.22.1 api=createPublicKey tag=\"CERTIFICATE\" stdin=untouched",
+    "stderr": "Enter PEM pass phrase:"
+  },
+  {
+    "name": "A4: crypto.verify async callback (idle pipe)",
+    "node": "v24.22.1",
+    "platform": "linux",
+    "api": "verify-async",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1805,
+    "stdout": "[CHILD] node=v24.22.1 api=verify-async tag=\"PUBLIC KEY\" stdin=untouched",
+    "stderr": "Enter PEM pass phrase:"
+  },
+  {
+    "name": "A5: Verify#verify sync (idle pipe)",
+    "node": "v24.22.1",
+    "platform": "linux",
+    "api": "Verify-instance",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1807,
+    "stdout": "[CHILD] node=v24.22.1 api=Verify-instance tag=\"PUBLIC KEY\" stdin=untouched",
+    "stderr": "Enter PEM pass phrase:"
+  },
+  {
+    "name": "A6: crypto.publicEncrypt (idle pipe)",
+    "node": "v24.22.1",
+    "platform": "linux",
+    "api": "publicEncrypt",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1806,
+    "stdout": "[CHILD] node=v24.22.1 api=publicEncrypt tag=\"PUBLIC KEY\" stdin=untouched",
+    "stderr": "Enter PEM pass phrase:"
+  },
+  {
+    "name": "A7: crypto.publicDecrypt (idle pipe)",
+    "node": "v24.22.1",
+    "platform": "linux",
+    "api": "publicDecrypt",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1810,
+    "stdout": "[CHILD] node=v24.22.1 api=publicDecrypt tag=\"PUBLIC KEY\" stdin=untouched",
+    "stderr": "Enter PEM pass phrase:"
+  },
+  {
+    "name": "A8: crypto.encapsulate async (idle pipe)",
+    "node": "v24.22.1",
+    "platform": "linux",
+    "api": "encapsulate-async",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": false,
+    "timedOut": true,
+    "exitCode": null,
+    "signal": "SIGKILL",
+    "elapsedMs": 1812,
+    "stdout": "[CHILD] node=v24.22.1 api=encapsulate-async tag=\"PUBLIC KEY\" stdin=untouched",
+    "stderr": "Enter PEM pass phrase:"
+  },
+  {
+    "name": "B1: createPublicKey PUBLIC KEY (stdin=/dev/null ignore)",
+    "node": "v24.22.1",
+    "platform": "linux",
+    "api": "createPublicKey",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "ignore",
+    "touchStdin": false,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 87,
+    "stdout": "[CHILD] node=v24.22.1 api=createPublicKey tag=\"PUBLIC KEY\" stdin=untouched\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=14 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": "Enter PEM pass phrase:"
+  },
+  {
+    "name": "B2: createPublicKey PUBLIC KEY (stdin closed EOF)",
+    "node": "v24.22.1",
+    "platform": "linux",
+    "api": "createPublicKey",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "eof",
+    "touchStdin": false,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 88,
+    "stdout": "[CHILD] node=v24.22.1 api=createPublicKey tag=\"PUBLIC KEY\" stdin=untouched\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=7 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": "Enter PEM pass phrase:"
+  },
+  {
+    "name": "B3: createPublicKey PUBLIC KEY (idle pipe + process.stdin touched -> O_NONBLOCK on POSIX)",
+    "node": "v24.22.1",
+    "platform": "linux",
+    "api": "createPublicKey",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "idle-pipe",
+    "touchStdin": true,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 65,
+    "stdout": "[CHILD] node=v24.22.1 api=createPublicKey tag=\"PUBLIC KEY\" stdin=touched(isTTY=false)\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=3 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": "Enter PEM pass phrase:"
+  },
+  {
+    "name": "C1: createPublicKey PUBLIC KEY (unblock after 600ms stdin write)",
+    "node": "v24.22.1",
+    "platform": "linux",
+    "api": "createPublicKey",
+    "tag": "PUBLIC_KEY",
+    "stdinMode": "delayed-newline",
+    "touchStdin": false,
+    "timedOut": false,
+    "exitCode": 0,
+    "signal": null,
+    "elapsedMs": 605,
+    "stdout": "[CHILD] node=v24.22.1 api=createPublicKey tag=\"PUBLIC KEY\" stdin=untouched\n[CHILD] CAUGHT_SYNC_ERROR elapsed_ms=552 ticks=0 detail={\"name\":\"Error\",\"code\":\"ERR_OSSL_CRYPTO_INTERRUPTED_OR_CANCELLED\",\"library\":\"common libcrypto routines\",\"reason\":\"interrupted or cancelled\",\"message\":\"error:07880109:common libcrypto routines::interrupted or cancelled\"}",
+    "stderr": "Enter PEM pass phrase:"
+  }
+]

@@ -1,0 +1,12 @@
+﻿Node.js v24.22.1
+[Server newSession] id=65ada8bb045b... len=470 wrapped=false
+[Server secureConnection] sni=tenant-a.example reused=false authorized=true clientCN=user-a@tenant-a
+[Client -> tenant-a.example] {"accepted":true,"reused":false,"reply":{"sni":"tenant-a.example","reused":false,"authorized":true,"clientCN":"user-a@tenant-a"}}
+[Server newSession] id=0245b37b97a1... len=475 wrapped=false
+[Server tlsClientError] sni=tenant-b.example err=ECONNRESET
+[Client -> tenant-b.example (fresh)] {"accepted":false,"reply":null,"err":"ECONNRESET: Client network socket disconnected before secure TLS connection was established"}
+[Server resumeSession] id=65ada8bb045b... hit=true
+[Server secureConnection] sni=false reused=true authorized=true clientCN=user-a@tenant-a
+[Client -> tenant-b.example (resuming tenant-a session)] {"accepted":true,"reused":true,"reply":{"sni":false,"reused":true,"authorized":true,"clientCN":"user-a@tenant-a"},"err":null}
+VERDICT: VULNERABLE (Tenant A mTLS session resumed onto Tenant B as authorized=true, bypassing Tenant B CA!)
+
