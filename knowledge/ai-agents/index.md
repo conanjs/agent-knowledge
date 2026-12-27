@@ -2,12 +2,12 @@
 schema: topic-index/v1
 kind: topic
 topic: ai-agents
-last-updated: 2026-12-16
+last-updated: 2026-12-25
 ---
 
 # Ai Agents
 
-Agent and workflow coordination: prompt, context and harness engineering, feedback loops, graph orchestration, the relationship to specification-driven delivery, and how Claude Code, Codex and GitHub Copilot count, report and save tokens, how the Antigravity CLI runs headless, and what each loads at session start (instructions, skills, agents, plugins, MCP tools, memory). Product setup rules live in procedures and framework configuration.
+Agent and workflow coordination: prompt, context and harness engineering, feedback loops, graph orchestration, autonomy tiers (workflows, agents and orchestrators), human oversight (HITL/HOTL/HOOTL) and durable execution, open-source agent harnesses/sandboxes/browser tools and Agent Skills ecosystems, the relationship to specification-driven delivery, and how Claude Code, Codex and GitHub Copilot count, report and save tokens, how the Antigravity CLI runs headless, and what each loads at session start (instructions, skills, agents, plugins, MCP tools, memory). Product setup rules live in procedures and framework configuration.
 
 ## Docs
 
@@ -19,6 +19,8 @@ Agent and workflow coordination: prompt, context and harness engineering, feedba
 | [Prompt engineering, end to end](prompt-engineering-deep-dive.md) | deep-dive | Prompt parts, message roles, techniques with evidence, reasoning models, evals, prompt injection, failure matrix | verified |
 | [Context engineering, end to end](context-engineering-deep-dive.md) | deep-dive | Why long contexts fail; write/select/compress/isolate; caching, memory, compaction, sub-agents; interaction and failure matrices | verified |
 | [Harness engineering, end to end](harness-engineering-deep-dive.md) | deep-dive | Agent = model + harness; guides and sensors; the five disciplines compared; Anthropic, OpenAI and LangChain cases; failure matrix | verified |
+| [Workflows, agents, and orchestrators](workflows-agents-and-orchestrators.md) | concept | Three-tier autonomy spectrum (code-directed workflows, single agents, centralized orchestrators vs. decentralized handoffs), decision triggers, token/scaling evidence and failure modes | verified |
+| [Human oversight and durable execution for autonomous agents](human-oversight-and-durable-execution.md) | concept | HITL/HOTL/HOOTL oversight spectrum (EU AI Act Art. 14, HLEG, NIST AI RMF), operational HOTL controls, durable execution mechanics (replay, idempotency, signals/timers), and Temporal, Restate, Inngest, DBOS and LangGraph compared | verified |
 | [Unhobbling agent harnesses](unhobbling-agent-harnesses.md) | concept | Structure newer Claude models no longer need (verification rituals, per-step review, reasoning scaffolds, fixed steps, narrow tools, fixed sub-agent roles, small budgets, boosters), what to keep, and the prompt and harness audits | draft |
 | [Efficient coding agents, end to end](efficient-coding-agents-deep-dive.md) | deep-dive | Cost model (requests × request size), evidence on context length, instruction count, personas, self-grading, hallucination and multi-agent scaling; a nine-role framework measured; levers mapped to Claude Code settings; a ten-technique list checked; failure matrix; measurement script | verified |
 | [Model Context Protocol (MCP)](model-context-protocol.md) | deep-dive | Roles, the 2026-07-28 and 2025-11-25 revisions, primitives, transports, OAuth, security; written from a plain prompt and kept for comparison, with 3 known errors listed in its Summary | draft |
@@ -42,6 +44,7 @@ Agent and workflow coordination: prompt, context and harness engineering, feedba
 | [GitHub Copilot usage, AI credits and hooks](copilot-usage-reference.md) | reference | Session logs with per-call tokens and exact AI-credit cost, the monthly allowance, the shared CLI/VS Code hooks (`agentStop`, progress lines), and VS Code's stale instruction copy | verified |
 | [LangGraph.js: graph runtime facts](langgraph-js-reference.md) | reference | Nodes as functions, conditional edges, `Send` fan-out, reducers and joins, SQLite checkpoints, `interrupt()` gates resumed from another process (tested) | verified |
 | [Tools and techniques that cut agent tokens](token-saving-tools.md) | reference | Third-party tools (ccusage, RTK, Serena, code-review-graph, Context7, Repomix, TOON, claude-mem, routers) and vendor techniques, with activity and evidence | draft |
+| [Open-source AI agent harnesses, infrastructure and Agent Skills repositories](agent-ecosystem-tools-and-skills.md) | reference | Verified late-2026 catalog of open-source harnesses, fleets, sandboxes, browser controllers, context gateways (`openclaw`, `ECC`, `deepseek-harness`, `orca`, `browser-use`, `agent-browser`, `monty`, `lean-ctx`) and Agent Skills packs (`ponytail`, `gstack`, `ui-ux-pro-max-skill`, `mattpocock/skills`, `addyosmani/agent-skills`, `awesome-claude-skills`) | verified |
 | [Loop Engineering](loop-engineering.md) | legacy | Existing explanation of agent feedback loops | — |
 | [Loop Engineering playbook](loop-engineering-playbook.md) | legacy | Existing implementation-oriented playbook | — |
 
