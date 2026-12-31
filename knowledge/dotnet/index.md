@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: dotnet
-last-updated: 2026-12-04
+last-updated: 2026-12-31
 ---
 
 # C# and .NET
@@ -29,6 +29,7 @@ The C# language and the .NET platform from the basics to the runtime, written in
 | [concurrency/](concurrency/index.md) | Threads and the thread pool; locks and `Interlocked`; the .NET memory model; concurrent collections and channels; signaling and coordination primitives |
 | [runtime/](runtime/index.md) | The JIT (just-in-time compiler), tiered compilation, Dynamic PGO (profile-guided optimization), ReadyToRun and Native AOT (ahead-of-time compilation); the garbage collector; object layout, boxing and dispatch; assembly loading, plugins and unloading |
 | [performance/](performance/index.md) | `Span<T>` and `Memory<T>`; `ref` safety and `ref struct`; measuring and reducing allocations; SIMD (single instruction, multiple data) and vectorization |
+| [systems-internals/](systems-internals/index.md) | C# to silicon deep dive and synthesized concept guides linking C# (`struct[]`, `Span<T>`, `Vector256<T>`, `Volatile`, `Interlocked`, `Lock`, `async`/`await`, `NativeMemory`) directly to RyuJIT x86-64 disassembly, CPU pipelines, caches, NUMA, OS futexes/syscalls/IOCP/`epoll`, schedulers, and GPU/PCIe/audio DMA |
 | [metaprogramming/](metaprogramming/index.md) | Reflection and attributes; source generators; unsafe code and native interop; expression trees and `dynamic` |
 | [app-model/](app-model/index.md) | Dependency injection; the generic host, configuration, options and logging; `System.Text.Json`; `HttpClient` and `IHttpClientFactory`; the ASP.NET Core request pipeline; caching; tracing, metrics and diagnostic tools; OpenAPI document generation; localization and resources; health checks and SDK container publishing; web security middleware; gRPC services and clients; SignalR hubs |
 | [data/](data/index.md) | ADO.NET below an ORM: providers and `DbProviderFactories`, connections, commands, parameters, readers, local transactions, connection pooling and `DbDataSource` |
