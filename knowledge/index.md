@@ -1,7 +1,7 @@
 ---
 schema: topic-index/v1
 kind: root
-last-updated: 2026-12-25
+last-updated: 2026-12-31
 ---
 
 # Global knowledge
@@ -71,6 +71,7 @@ New docs follow `../frameworks/knowledge/schemas/_system.md`. Topics marked *leg
 | [redis/](redis/index.md) | Redis from the application side: one Lua script for an atomic counter with expiry (`INCR`, `EXPIREAT`, the `EXISTS`-guarded `DECR`), `KEYS` and `ARGV`, no rollback on error, `EVALSHA` and `NOSCRIPT`, versus `MULTI`/`EXEC` — run on Redis 7.4.12 | 1 concept |
 | [rxjs/](rxjs/index.md) | RxJS at run time: Observable, Observer, Subscriber and `subscribe()` from the basics, who subscribes in NestJS (HTTP, `@Sse()`, gRPC client and server), teardown on unsubscribe, error and complete, forwarding a per-stream Subject, async setup without an `async` subscribe function — run on RxJS 7.8.1 | 2 concepts |
 | [webgpu/](webgpu/index.md) | WebGPU and WGSL from the W3C Candidate Recommendation Drafts of November 2026: the adapter, device and queue model, validation and device loss, resources and pipelines, WGSL types and memory layout, compute shaders, performance, browser and runtime support, and how it differs from WebGL 2 | topic index |
+| [media-and-rendering/](media-and-rendering/index.md) | Digital media representations and the end-to-end rendering and hardware pipeline: pixels, subpixels, color spaces (sRGB, Display P3, Rec. 2020, HDR PQ/HLG), YCbCr chroma subsampling, raster/vector/RAW/GPU image formats; digital audio (PCM, Nyquist, FLAC/Opus/AAC, WASAPI/Core Audio/PipeWire, DMA clocking); digital video (I/P/B frames, GOPs, MP4/WebM/MKV vs. H.264/HEVC/VP9/AV1, PTS/DTS sync, hardware decoders); 3D GPU rasterization, browser RenderingNG compositing, DWM/Wayland+DRM/KMS, swapchains, VSync/VRR, HDMI/DisplayPort scanout, LCD/OLED panels; and cross-hardware coordination across CPU, RAM, PCIe/DMA/ReBAR, discrete VRAM vs. Unified Memory, GPU engines, DirectStorage, and audio DACs | 5 concepts + 1 reference |
 
 ## References
 - `../frameworks/knowledge/index.md` — the framework that governs this folder.
